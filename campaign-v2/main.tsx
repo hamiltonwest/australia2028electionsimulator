@@ -7,7 +7,7 @@ import {candidates,colours,historical,imageOf,results,seats} from './data'
 import Atlas from './Atlas'
 import {Campaign as Local} from './Campaign'
 import './style.css'
-import {Federal} from './Federal'
+import {Federal,nationalKey} from './Federal'
 import {Table} from './Table'
 import {MainMenu} from './MainMenu'
 import {Lab} from './Lab'
@@ -18,7 +18,8 @@ import {type Party} from './federalAI'
 import {scenarios,type Scenario} from './house'
 import {Loading} from './Loading'
 import {nominees} from './nominees'
-import {roles} from './leadership'
+import {profileOf,type Leadership} from './leadership'
+import {PartyRoom,type Handover} from './PartyRoom'
 import {type BaseCity} from './states'
 import {resetMap} from './mapReady'
 import './board.css'
@@ -57,17 +58,22 @@ function Explorer({playing,back}:{playing:boolean,back:()=>void}){
  {places.map((row,i)=>{const [,,v,p,,n]=row;return <button className="line" key={n+i} disabled={row[0]==null||row[1]==null} onClick={()=>{locate(count.b.indexOf(row));document.querySelector(".geo")?.scrollIntoView({block:"nearest"})}}><span>{n}</span><span>{v.toLocaleString('en-AU')}</span><b>{(p/10).toFixed(1)}%</b></button>})}
  {!places.length&&<p>No matching booths</p>}</section></>
 }
+/** Going back to the result and in again resumes that campaign. A new win starts a new one. */
+function startOver(h:Handover){
+ const key=nationalKey(h.party,h.scenario,h.leader)
+ try{if(JSON.parse(localStorage.getItem(key)??'null')?.opening?.room!==h.opening.room)localStorage.removeItem(key)}catch{try{localStorage.removeItem(key)}catch{}}
+}
 function App(){const [federal,lead]=useState(false);const [playing,set]=useState(false);const [table,show]=useState(false)
  const [loading,load]=useState(false)
- const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario,base:BaseCity}}>()
+ const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario,base?:BaseCity,leader?:Leadership['leader'],opening?:Leadership['opening']}}>()
  const [setup,setSetup]=useState(()=>location.hash==='#play')
- const [ticket,pick]=useState<Ticket>(),[lab,setLab]=useState(()=>location.hash==='#lab'),[office,setOffice]=useState(()=>location.hash==='#office')
+ const [ticket,pick]=useState<Ticket>(),[lab,setLab]=useState(()=>location.hash==='#lab'),[office,setOffice]=useState(()=>location.hash==='#office'),[room,setRoom]=useState(()=>location.hash==='#partyroom')
  useEffect(()=>{
   if(!trial)return
   function route(){
    const next=location.hash==='#play'
    if(!next){load(false);build(undefined);pick(undefined)}
-   setSetup(next);setLab(location.hash==='#lab');setOffice(location.hash==='#office')
+   setSetup(next);setLab(location.hash==='#lab');setOffice(location.hash==='#office');setRoom(location.hash==='#partyroom')
   }
   window.addEventListener('hashchange',route)
   return ()=>window.removeEventListener('hashchange',route)
@@ -78,7 +84,8 @@ function App(){const [federal,lead]=useState(false);const [playing,set]=useState
   if(lab)return <Lab leave={()=>{location.hash=''}}/>
   const open=(b:typeof built)=>{resetMap();load(true);build(b)},shut=()=>{load(false);build(undefined)}
   if(built?.local){const l=built.local,who=nominees[l.nominee];return <><Table initial={l.seat} start={l} back={shut}/>{loading&&<Loading kind="local" title={l.seat} seat={l.seat} line={who.name+' · '+scenarios[l.scenario].title} done={()=>load(false)}/>}</>}
-  if(built?.national){const n=built.national;return <><Federal start={n} back={shut}/>{loading&&<Loading kind="national" title="Australia" line={roles[n.party].name+' · '+scenarios[n.scenario].title} done={()=>load(false)}/>}</>}
+  if(built?.national){const n=built.national;return <><Federal start={n} back={shut}/>{loading&&<Loading kind="national" title="Australia" line={profileOf(n).name+' · '+scenarios[n.scenario].title} done={()=>load(false)}/>}</>}
+  if(room)return <PartyRoom leave={()=>{location.hash=''}} begin={h=>{startOver(h);open({national:h})}}/>
   if(!setup)return <MainMenu play={choice=>{pick(choice);location.hash='play'}}/>
   return <Build ticket={ticket} home={()=>{location.hash=''}} local={s=>open({local:s})} national={(party,scenario,base)=>open({national:{party,scenario,base}})}/>
  }

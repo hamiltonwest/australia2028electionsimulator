@@ -25,7 +25,7 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 | --- | --- | --- |
 | Local candidate | Defend Dickson, Rankin, Sydney or Grayndler. The home result is distinct from the national count. | Verified real branch meetings, local relationships and more seats. Record party, electorate, source and verification date. Mark missing data explicitly. |
 | PM or opposition leader | Lead Labor or the Coalition across 150 seats. A majority requires 76. Report the leader’s own seat separately. | Illustrated questions, debate, election-night count and negotiations for a hung House. |
-| Leadership challenger | Planned | Secure individual and faction support, promise posts and face the consequences. On winning leadership, replace the active leader effect. Keep the candidate effect local and apply each once. |
+| Leadership challenger | Started, [PARTY-ROOM](PARTY-ROOM.md) | Secure individual and faction support, promise posts and face the consequences. On winning leadership, replace the active leader effect. Keep the candidate effect local and apply each once. |
 
 **Beta collection rule.** A new player starts with the Richard Marles candidate edition in Corio and the Anthony Albanese leader edition for Labor. All other politicians require their role-specific pack edition. Local campaigns require both cards unless the team uses a free campaign manager. National campaigns require the leader. Owned Vault Legends can fill compatible roles. Keep previews open, identify required packs and distinguish collecting a politician from drawing a turn card. Wins alone grant no editions.
 

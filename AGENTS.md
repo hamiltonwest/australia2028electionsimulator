@@ -23,7 +23,7 @@ The owner has asked for changes to be pushed as they are finished, and for the b
 ```sh
 cd campaign-v2
 npm ci                 # Node 22.18 or newer
-npm test               # 274 tests
+npm test               # 292 tests
 npx tsc --noEmit -p .
 npm run build          # writes ../campaign-build, commit it too
 
@@ -71,6 +71,7 @@ Run browser checks one at a time. They time out when the computer is busy.
 | Document | Covers |
 | --- | --- |
 | [ROADMAP.md](campaign-v2/ROADMAP.md) | What is done, what is next, in order |
+| [PARTY-ROOM.md](campaign-v2/PARTY-ROOM.md) | Leadership challenges: stages, rules, measures |
 | [DESIGN-BRIEF.md](campaign-v2/DESIGN-BRIEF.md) | Look, screens, house style, code map (section 6) |
 | [BUILD-BRIEF.md](campaign-v2/BUILD-BRIEF.md) | Campaign build page, all 150 seats, how to build or change a seat |
 | [BALANCE-B2.md](campaign-v2/BALANCE-B2.md) | Local and national balance rules and every measured figure |

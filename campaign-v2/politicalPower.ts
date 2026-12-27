@@ -5,9 +5,9 @@ export type Office='candidate'|'ALP'|'COA'
 type Entry={decision?:string,turn:number,source:string,change:number,balance:number,overflow:number}
 /** With a campaign office, every role earns the same each morning. */
 export const officeIncome=10
-export function treasury(office:Office,seed?:number,/** Paid the office's flat income. */flat=false){
- const entries:Entry[]=[{turn:1,source:'opening',change:40,balance:40,overflow:0}]
- return {office,seed,balance:40,entries,...(flat?{flat}:{})}
+export function treasury(office:Office,seed?:number,/** Paid the office's flat income. */flat=false,opening=40){
+ const entries:Entry[]=[{turn:1,source:'opening',change:opening,balance:opening,overflow:0}]
+ return {office,seed,balance:opening,entries,...(flat?{flat}:{})}
 }
 export type Treasury=ReturnType<typeof treasury>
 export const redrawPrice=10

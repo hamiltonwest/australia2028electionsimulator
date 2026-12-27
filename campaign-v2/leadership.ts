@@ -25,21 +25,17 @@ import {banksStory,closeDeck,dusk,newHQ,officeChanges,officeReceipts,plainCard,s
 import {officeDecision} from './dilemmas.ts'
 import {talks as hold,type Talk} from './negotiation.ts'
 
-export const roles={
- ALP:{party:'Labor',office:'Prime Minister',name:'Anthony Albanese',home:'Grayndler',
-  strength:'Incumbency Machine',good:'Successful visits gain 20% more support.',
-  liability:'Third-Term Fatigue',bad:'Revisiting a seat within three turns adds 15% backfire risk.'},
- COA:{party:'Coalition',office:'Opposition Leader',name:'Angus Taylor',home:'Hume',
-  strength:'Inflation Hawk',good:'A successful ad blitz adds 1 to your national pitch.',
-  liability:'Two-Front Squeeze',bad:'Backfires cost 25% more support.'}
-}
+import {roles,challengers,isChallenger,profileOf,type Challenger,type Profile} from './nationalLeaders.ts'
+export {roles,challengers,isChallenger,profileOf,type Challenger,type Profile}
 export const actions=[
  {mode:'Volunteer Drive',cost:1,risk:5,gain:14,loss:10},
  {mode:'Town Hall',cost:2,risk:14,gain:28,loss:10},
  {mode:'Ad Blitz',cost:4,risk:30,gain:46,loss:25}
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
-export type Leadership=Choice&{/** Phase F: talks with the crossbench after a hung result, one entry a night. */talks?:Talk[],/** Phase E: your answers, one list for each event evening. A debate takes four. */answers?:number[][],/** Phase E is on. Needs the new rules. */events?:true,/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
+/** What a new leader brings from the party room. It is applied once, before the first day. */
+export type Opening={/** The challenge it came from. */room?:number,unity:number,support:number,power:number,/** Points of primary vote for the leader's side. */swing:number,states?:Record<string,number>}
+export type Leadership=Choice&{/** Phase F: someone other than the usual leader. */leader?:Challenger,/** Phase F: how they start after a leadership challenge. */opening?:Opening,/** Phase F: talks with the crossbench after a hung result, one entry a night. */talks?:Talk[],/** Phase E: your answers, one list for each event evening. A debate takes four. */answers?:number[][],/** Phase E is on. Needs the new rules. */events?:true,/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
 const weekOf=(turn:number)=>Math.floor((turn-1)/7)
 /** The opposing leader sets up headquarters in the state capital with the thickest cluster of close contests. */
@@ -54,23 +50,40 @@ export function rivalBase(poll:House,party:Party):BaseCity{
  }
  return best
 }
-export function terms(party:Party,desk:Desk,turn:number,order:Order,trip?:Trip,standing=0){
- const {seat,action}=order
+export function terms(who:Party|Profile,desk:Desk,turn:number,order:Order,trip?:Trip,standing=0){
+ const {seat,action}=order,fx=(typeof who==='string'?roles[who]:who).fx
  const option=actions[action]
  if(!Number.isInteger(action)||!option)throw Error('Unknown action')
  const repeat=desk.recent.includes(seat)
  const late=stakes.visit*(order.play?.decision==='prepoll'||trip?.office?.full?1:voteScale(turn,trip?.cards[0].poll)),scale=late*(repeat?.5:1)
  const now=trip?.now,bonus=standing*(now?fresher.step:2)
  const rush=trip?.office?.viral?1.5:1
- const gain=Math.round(rush*((trip?Math.max(2,option.gain+(.55*(trip.reach+(trip.office?.wins??0)-39+(now?.ease??0)))):option.gain)*scale*(party==='ALP'?1.2:1)+bonus))
- const loss=trip?.office?.shield?0:Math.round(option.loss*late*(party==='COA'?1.25:1)*(now?.lossScale??1))
- return {...option,repeat,gain,loss,standing,bonus,risk:Math.max(0,Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))-(trip?.office?.odds??0))}
+ const gain=Math.round(rush*((trip?Math.max(2,option.gain+(.55*(trip.reach+(trip.office?.wins??0)-39+(now?.ease??0)))):option.gain)*scale*(fx.gain??1)*(fx.gainAt?.[option.cost]??1)+bonus))
+ const loss=trip?.office?.shield?0:Math.round(option.loss*late*(fx.loss??1)*(now?.lossScale??1))
+ return {...option,repeat,gain,loss,standing,bonus,risk:Math.max(0,Math.max(3,option.risk+Number(repeat)*(fx.repeat??0)+(fx.riskAt?.[option.cost]??0)+(fx.risk??0)+(trip?.risk??0))-(trip?.office?.odds??0))}
+}
+
+function validOpening({opening:o,leader}:Leadership){
+ return o===undefined||!!leader&&!!o&&[o.unity,o.support,o.power].every(n=>Number.isInteger(n)&&n>=1&&n<=100)&&Number.isFinite(o.swing)&&Math.abs(o.swing)<=3&&
+  Object.values(o.states??{}).every(n=>Number.isFinite(n)&&Math.abs(n)<=3)
+}
+/** The leader's traits that changed this visit, for the report. */
+function notes({fx,strength,liability}:Profile,cost:number,repeat:boolean,backfire:boolean){
+ const out:string[]=[],pct=(n:number)=>Math.round((n-1)*100)+'%'
+ const gain=(fx.gain??1)*(fx.gainAt?.[cost]??1),pitch=(fx.pitch??0)+(fx.pitchAt?.[cost]??0),risk=(fx.risk??0)+(fx.riskAt?.[cost]??0)
+ if(repeat&&fx.repeat)out.push(liability+' · +'+fx.repeat+' risk points')
+ if(risk>0)out.push(liability+' · +'+risk+' risk points')
+ if(risk<0)out.push(strength+' · −'+-risk+' risk points')
+ if(backfire&&fx.loss)out.push(liability+' · +'+pct(fx.loss)+' visit loss')
+ if(!backfire&&gain>1)out.push(strength+' · +'+pct(gain)+' visit gain')
+ if(!backfire&&pitch>0)out.push(strength+' · +'+pitch+' pitch')
+ return out
 }
 
 function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip?:Trip,pp?:Treasury,tracks=attributes('national'),stateStanding=0,fresh?:Fresh):Move{
- const {party,seed}=save
+ const {party,seed}=save,who=profileOf(save),fx=who.fx
  const target=poll.rows.find(r=>r.name===order.seat)
- const {cost,risk:base,mode,gain,loss,repeat,standing,bonus}=terms(party,desk,turn,order,trip,pp?stateStanding:0)
+ const {cost,risk:base,mode,gain,loss,repeat,standing,bonus}=terms(who,desk,turn,order,trip,pp?stateStanding:0)
  if(!target||cost>funds(desk))throw Error('Invalid campaign stop')
  const decision=order.play?.decision,second=order.play?.target
  if(second!==undefined&&decision!=='digital'&&decision!=='adbuy'&&decision!=='tour')throw Error('Unexpected blitz target')
@@ -87,14 +100,11 @@ function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip
  const prepped=turn===debateTurn&&!!pp?.entries.some(e=>e.decision==='debate')
  const risk=prepped?Math.max(3,base-10):base
  const backfire=roll(seed,party+'-event',turn)*100<risk
- const pitch=(backfire?-2:cost+(trip?.pitch??0)+Number(party==='COA'&&cost===4))+(pp?3+(roll(seed,party+'-pitch',turn)-.5)*swings.luck:roll(seed,party+'-pitch',turn)*6)+(prepped?4:0)
+ const pitch=(backfire?-2:cost+(trip?.pitch??0)+(fx.pitch??0)+(fx.pitchAt?.[cost]??0))+(pp?3+(roll(seed,party+'-pitch',turn)-.5)*swings.luck:roll(seed,party+'-pitch',turn)*6)+(prepped?4:0)
  const traits:string[]=[]
  if(trip?.scrutiny)traits.push('Low confidence · +8 risk points')
- if(party==='ALP'){
-  if(repeat)traits.push(roles.ALP.liability+' · +15 risk points')
-  if(!backfire)traits.push(roles.ALP.strength+' · +20% visit gain')
- }else if(backfire)traits.push(roles.COA.liability+' · +25% visit loss')
- else if(cost===4)traits.push(roles.COA.strength+' · +1 pitch')
+ const said=notes(who,cost,repeat,backfire)
+ traits.push(...said)
  if(standing>0&&!backfire)traits.push(target.state+' standing '+standing+'/3 · +'+(bonus/100).toFixed(2)+' pts')
  const effect=backfire?(loss?-loss:0):gain
  if(prepped)traits.push('Debate Prep · +4 pitch, −10 risk')
@@ -154,7 +164,7 @@ export type Asking={turn:number}&({kind:'question',question:Question,power:numbe
 export type StateStep={state:string,before:number,after:number}
 export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?:Defaults){
  const {seed,scenario,party,orders}=save
- if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Object.hasOwn(roles,party)||!Object.hasOwn(scenarios,scenario)||
+ if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Object.hasOwn(roles,party)||save.leader!==undefined&&(!save.experiment||!isChallenger(save.leader)||challengers[save.leader].side!==party)||!validOpening(save)||!Object.hasOwn(scenarios,scenario)||
   (save.base!==undefined&&!Object.hasOwn(baseCities,save.base))||
   !Array.isArray(orders)||orders.length>DAYS||(save.review!==undefined&&typeof save.review!=='boolean'))throw Error('Invalid campaign')
  if(save.rules!==undefined&&(save.rules!=='new'||!save.experiment))throw Error('Invalid rules')
@@ -167,11 +177,13 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const nights:(EventReport|undefined)[]=[];let asking:Asking|undefined
  let ground:Ground|undefined=save.rules?newGround():undefined,rivalGround:Ground|undefined=save.rules?newGround():undefined
  const receipts:(Receipt[]|undefined)[]=[]
+ const me=profileOf(save),start=save.opening,mine=party==='ALP'?1:-1
  const swing={...neutral(),seats:{} as Record<string,number>}
+ if(start){swing.national+=mine*start.swing;for(const [st,n] of Object.entries(start.states??{}))swing.states[st]=(swing.states[st]??0)+mine*n}
  const agenda=federalAgenda(seed)
  if(save.ticket!==undefined&&(!save.experiment||!save.ticket||orders.length<DEAL_DAY||!defaults))throw Error('Unexpected national preferences')
  const signed=save.ticket?nationalPolicy(party,save.ticket,defaults!,seed):undefined
- const forecast=(policy?:ReturnType<typeof nationalPolicy>['policy'])=>house(data,count,roles[party].home,0,swing,scenario,undefined,undefined,'ALP',policy)
+ const forecast=(policy?:ReturnType<typeof nationalPolicy>['policy'])=>house(data,count,me.home,0,swing,scenario,undefined,undefined,'ALP',policy)
  const previewTicket=(ticket:NationalTicket)=>{
   if(!save.experiment||orders.length!==DEAL_DAY||!defaults||signed)throw Error('Printing closed')
   return forecast(nationalPolicy(party,ticket,defaults).policy)
@@ -180,8 +192,8 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const polls=[forecast()],reports=[]
  let desk=openingDesk(),opponent=openingDesk()
  let previous:Card[]=[],carry:Carry=[]
- const pp=save.experiment?treasury(party,seed,!!save.office):undefined
- let tracks=attributes('national')
+ const pp=save.experiment?treasury(party,seed,!!save.office,start?.power):undefined
+ let tracks=attributes('national',start?.unity,start?.support)
  let hearing:ReturnVisit|undefined,rivalHearing:ReturnVisit|undefined
  const effects:EffectReport[]=[]
  const trips:(Trip|undefined)[]=[]
@@ -198,7 +210,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const stateOf=(poll:House,seat:string)=>poll.rows.find(r=>r.name===seat)!.state
  const playerM5=(turn:number):TourM5|undefined=>pp?{base,baseFree:baseWeek!==weekOf(turn),standing}:undefined
  const rivalM5=(turn:number):TourM5|undefined=>rivalPP?{base:aiBase,baseFree:rivalBaseWeek!==weekOf(turn),standing:rivalStanding}:undefined
- const chooseRival=(poll:House,turn:number)=>rivalPP?rivalOrder(seed,turn,other,opponent,poll,rivalCards,desk.recent[0]??roles[party].home,rivalTracks,rivalPP,rivalHearing,rivalM5(turn),rivalGround?{ground:rivalGround,turn,tracks:rivalTracks}:undefined):null
+ const chooseRival=(poll:House,turn:number)=>rivalPP?rivalOrder(seed,turn,other,opponent,poll,rivalCards,desk.recent[0]??me.home,rivalTracks,rivalPP,rivalHearing,rivalM5(turn),rivalGround?{ground:rivalGround,turn,tracks:rivalTracks}:undefined):null
  /** The player's hand, once this morning's office choices are in it. */
  function playerTour(choice:Choice,...a:Parameters<typeof drawTour>){
   if(!hq){if(choice.use||choice.borrow||choice.peek)throw Error('No office');return drawTour(...a)}
@@ -218,7 +230,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
   if(choice&&rivalPP){
    const {trip}=readTour(choice.tour,poll,opponent,choice.order.play!,i)
    const aiOrigin=rivalCards[0]?.name??roles[other].home,aiState=stateOf(poll,choice.order.seat)
-   ai=visit({...save,party:other},turn,opponent,poll,choice.order,trip,rivalPP,rivalTracks,rivalStanding[aiState]??0,choice.tour.fresh)
+   ai=visit({...save,leader:undefined,party:other},turn,opponent,poll,choice.order,trip,rivalPP,rivalTracks,rivalStanding[aiState]??0,choice.tour.fresh)
    if(form){ai.pitch+=form;ai.traits=[...ai.traits??[],(form>0?'Sharp Campaign · +':'Loose Campaign · −')+Math.abs(form).toFixed(1)+' pitch']}
    if(stateOf(poll,aiOrigin)!==aiBaseState&&ai.state===aiBaseState)rivalBaseWeek=weekOf(turn)
    let rivalUnity=0
@@ -240,7 +252,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
   let trip:Trip|undefined,stamina=0
   const fresh:Fresh|undefined=ground?{...(save.deck?{decks:true as const}:{}),ground,turn,tracks,intent:stateIntent(seed,turn,ground,standing,{seat:ai.seat,state:ai.state})}:undefined
   let unity=0
-  const originSeat=previous[0]?.name??roles[party].home
+  const originSeat=previous[0]?.name??me.home
   if(order.play){
    const tour=playerTour(order.play,seed,i,poll,party,ai.seat,previous,carry,pp?tracks:undefined,hearing,playerM5(turn),fresh)
    stamina=tour.stamina

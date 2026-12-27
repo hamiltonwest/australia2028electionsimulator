@@ -421,7 +421,7 @@ See the [design brief](DESIGN-BRIEF.md) for the test matrix, proposed thresholds
 | --- | --- |
 | 4.4 | Election night, seat counting and minority government negotiations |
 | 5.0 | Verify real branch locations by electorate and build relationships through meetings |
-| 5.1 | Party Room, factions, individual commitments and leadership challenges |
+| 5.1 | [Party Room](PARTY-ROOM.md), factions, individual commitments and leadership challenges |
 | 5.2 | Cabinet appointments, promises and the consequences of breaking deals |
 | 6.0 | Pack opening, binder and achievements using existing trading card designs and unlocks |
 
@@ -893,7 +893,9 @@ After a hung national result you can talk to the crossbench. It is in every nati
 - Talks don’t change campaign rewards.
 - `talks-browser.py` plays one through on `talks.fixture.json`. Remake that with `tools/talks-fixture.mjs` after changes to cards or rules.
 
-**Left in Phase F:** Party Room challenges, cabinet promises, verified branches and collection features. Phase G follows: more leaders, electorates, start dates and polling baselines.
+**The Party Room** has started: [stages, rules and measures](PARTY-ROOM.md). PR1 and PR2 are built, on a test page no menu links to. PR3, the desk, is next.
+
+**Left in Phase F:** the rest of the Party Room, cabinet promises, verified branches and collection features. Phase G follows: more leaders, electorates, start dates and polling baselines.
 
 ## Leader traits
 
