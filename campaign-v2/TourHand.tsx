@@ -56,7 +56,7 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
  const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action,play:{decision,ids:[]}},trip,tour.standing?.[poll.rows.find(r=>r.name===trip.cards[0].name)!.state]??0):null
  const hq=tour.hq,now=tour.fresh,home=venue?poll.rows.find(r=>r.name===venue)?.state??'':'',spendable=!!now?.ground.teams[home]&&!!secondSeat(poll,party,venue!,home),cashed=cash&&spendable
  const seatState=(name:string)=>poll.rows.find(r=>r.name===name)!.state
- const facts=(plan:Pick3,t:NonNullable<typeof trip>)=>({place:seatState(plan[0].name),national:true,turn,met:!!t.now?.covered,kept:stateHearing(turn,tour.hearing,plan[1],plan[0].name,seatState(plan[0].name),false).support===10})
+ const facts=(plan:Pick3,t:NonNullable<typeof trip>)=>({place:seatState(plan[0].name),national:true,turn,spent:t.spent,met:!!t.now?.covered,kept:stateHearing(turn,tour.hearing,plan[1],plan[0].name,seatState(plan[0].name),false).support===10})
  // New rules: both branches of what the plan leaves in the states, and the extra seats it reaches.
  const leaves=(plan:Pick3,t:NonNullable<typeof trip>,ok:boolean)=>now&&t.now?settleStates(quiet(now,hq),plan,t.now,tour.standing??{},poll.rows.find(r=>r.name===plan[0].name)!.state,ok,cash&&!!now.ground.teams[poll.rows.find(r=>r.name===plan[0].name)!.state]):undefined
  const withHq=(plan:Pick3,t:NonNullable<typeof trip>,ok:boolean)=>{const map=leaves(plan,t,ok);if(map&&hq&&t.office)map.receipts.push(...officeReceipts(hq,plan,facts(plan,t),t.office,ok,tour.stamina-t.spent,true));return map}

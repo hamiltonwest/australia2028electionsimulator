@@ -61,7 +61,7 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ2a · Office in local campaigns | In the new rules preview, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
 | HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
 | C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
-| HQ3 · 50 perks and 25 Advantages | 21 and 12 so far, in the new rules preview | [First batch](#hq3--more-for-the-office). 29 perks and 13 Advantages to go. The brief wants each design approved by the owner. |
+| HQ3 · 50 perks and 25 Advantages | 35 and 18 so far, in the new rules preview | [Both batches](#hq3--more-for-the-office). 15 perks and 7 Advantages to go. |
 | N2 · 34 everyday cards | Next | 13 Venues, 11 Diaries and 10 Crew in five batches. |
 
 ### The N1.2 lab
@@ -613,7 +613,7 @@ Street Walk, Morning Radio, Policy Launch and Social Post still wait. They need 
 
 ### HQ3 · More for the office
 
-The brief names four of these and leaves the rest open. **The owner hasn’t approved the ones marked “ours”.**
+The brief names four of the first batch and leaves the rest open, for the owner to approve. The owner saw the first batch on 27 December and said to go on.
 
 | Perk | PP | What it does | From |
 | --- | ---: | --- | --- |
@@ -639,3 +639,33 @@ The Messiah goes off by itself on the first good day you start behind, once you 
 For leaders, Local Hero now pays once a state, not once a seat.
 
 `trial.perks` in `office.ts` gives perks to a simulated campaign. It is always empty in the game. The full-campaign tests use it to play every perk for real.
+
+**Second batch.** All ours. All four Legendary places are filled, so none are here.
+
+| Perk | PP | What it does |
+| --- | ---: | --- |
+| Day Off | 25 | Any Rest card in the plan gives 4 Unity |
+| Local Paper | 25 | Photo Opportunity and Reply to Residents gain 5 reach |
+| Weekend Crowd | 25 | +5 reach on Saturdays and Sundays |
+| Front Foot | 30 | +3 reach at the rival’s stop |
+| The Long Road | 30 | +3 reach at a far-off stop, or in another state |
+| Penny Pincher | 30 | 3 PP for a plan that costs 5 stamina or less |
+| Well Prepared | 30 | +3 reach for each pinned card you play |
+| Pre-Poll Crew | 35 | +3 reach at polling places |
+| Open Door | 35 | A good forum or Listening Session gives 3 Support |
+| Broad Church | 40 | One Local and one Media, Diary and Crew, give 3 Support on a good day |
+| On a Roll | 45 | +3 reach after two good days, until a backfire |
+| Happy Team | 45 | +4 reach while Unity is 67% or more |
+| Spin Doctor | 55 | The first backfire each week costs no votes |
+| The Fixer | 60 | The first Advantage each week stays in reserve |
+
+| Advantage | PP | What it does |
+| --- | ---: | --- |
+| Rally Cry | 20 | 8 reach today |
+| Open House | 20 | 10 Support |
+| Dress Rehearsal | 20 | 15 points safer today |
+| Encore | 20 | Today’s Crew card goes back on top of its pile |
+| Deep Canvass | 25 | 1 more Standing if today works |
+| Viral Moment | 35 | Half as many votes again if today works |
+
+Still to come: 8 Common, 5 Uncommon and 2 Rare perks, and 7 Advantages. `reachPerks` in `officeEffects.ts` lists every perk that adds reach, so a new one is a line.

@@ -27,7 +27,7 @@ test('full national campaigns: the forecast is the result, trades settle once, a
  const used={},owned={};let booked=0,shields=0,loans=0
  for(const party of ['ALP','COA'])for(let seed=party==='ALP'?0:500;seed<(party==='ALP'?20:520);seed++){
   // Half start with four perks in turn, so even the rarest are played for real.
-  trial.perks=seed%2?[0,1,2,3].map(k=>perks[(seed*2+k*5)%perks.length].id):[]
+  trial.perks=seed%2?[0,1,2,3].map(k=>perks[((seed>>1)*4+k)%perks.length].id):[]
   let save=start(party,seed),n=0;const r=k=>roll(seed,'hq-'+party+k,n++)
   while(true){
    let s=run(save);const again=run(JSON.parse(JSON.stringify(save)));assert.deepEqual([again.result.tally,again.tracks,again.pp,again.hq,again.tour?.hand],[s.result.tally,s.tracks,s.pp,s.hq,s.tour?.hand])
@@ -53,7 +53,7 @@ test('full national campaigns: the forecast is the result, trades settle once, a
    const t=plans[Math.floor(r('plan')*plans.length)],seat=t.cards[0].name,state=s.result.rows.find(x=>x.name===seat).state,pledge=t.cards[1].id==='forum'&&!s.tour.hearing&&turn<=DAYS-2
    assert.equal(tripCostNotes(t).reduce((n,x)=>n+x[1],0),t.spent)
    const a=terms(party,s.desk,turn,{seat,action:t.action},t,s.standing[state]??0),follow=stateHearing(turn,s.tour.hearing,t.cards[1],seat,state,pledge)
-   const ctx={place:state,national:true,turn,met:!!t.now.covered,kept:follow.support===10},told=ok=>[...settleStates(quiet(s.tour.fresh,s.tour.hq),t.cards,t.now,s.standing,state,ok,false).receipts,...E.officeReceipts(s.tour.hq,t.cards,ctx,t.office,ok,s.tour.stamina-t.spent,true)]
+   const ctx={place:state,national:true,turn,spent:t.spent,met:!!t.now.covered,kept:follow.support===10},told=ok=>[...settleStates(quiet(s.tour.fresh,s.tour.hq),t.cards,t.now,s.standing,state,ok,false).receipts,...E.officeReceipts(s.tour.hq,t.cards,ctx,t.office,ok,s.tour.stamina-t.spent,true)]
    const fx=previewEffects(s.tracks,t.cards,s.trips.at(-1)?.cards??[],follow,undefined,s.desk.recent.includes(seat),false,settleStates(s.tour.fresh,t.cards,t.now,s.standing,state,true,false).unity,E.officeChanges(s.tour.hq,t.cards,ctx)),good=told(true),bad=told(false)
    save=order(save,t,{...extra,...(pledge?{pledge}:{})});const after=run(save),me=after.reports.at(-1)[party==='ALP'?'labor':'coalition']
    assert.deepEqual(after.receipts.at(-1),me.backfire?bad:good);assert.equal(me.effect,me.backfire?(a.loss?-a.loss:0):a.gain);assert.equal(me.risk,a.risk)
@@ -64,7 +64,7 @@ test('full national campaigns: the forecast is the result, trades settle once, a
   assert.equal(new Set(pp.entries.map(e=>e.turn+e.source)).size,pp.entries.length);assert.ok(hq.office.bought.length<=5)
  }
  trial.perks=[]
- assert.ok(booked>25,String(booked));assert.ok(advantages.filter(x=>used[x.id]).length>=11,JSON.stringify(used))
+ assert.ok(booked>25,String(booked));assert.ok(advantages.filter(x=>used[x.id]).length>=15,JSON.stringify(used))
  assert.ok(perks.filter(x=>owned[x.id]).length>=10)
 })
 test('the shield covers a leader’s Confidence, and leaders read their own words',()=>{

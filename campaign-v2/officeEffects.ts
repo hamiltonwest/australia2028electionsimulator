@@ -11,16 +11,16 @@ import {bookings} from './officeStock.ts'
 import {officePost,type Treasury} from './politicalPower.ts'
 import {shuffled} from './trail.ts'
 
-export const office={support:5,press:5,riser:2,volunteers:3,fallback:2,brand:-2,underdog:6,chest:2,chestMost:6,debater:8,loan:3,interest:5,empire:-10,team:2,trade:[20,-10],regulars:3,steady:10,phones:3,discipline:2,echo:.5,legs:3,barbecue:10} as const
+export const office={support:5,press:5,riser:2,volunteers:3,fallback:2,brand:-2,underdog:6,chest:2,chestMost:6,debater:8,loan:3,interest:5,empire:-10,team:2,trade:[20,-10],regulars:3,steady:10,phones:3,discipline:2,echo:.5,legs:3,barbecue:10,dayOff:4,mixed:3,hearing:3,penny:3,cheap:5,cry:8,open:10,rehearsal:15} as const
 /** An Advantage played today. Some act on one card. */
 export type Use={id:string,uid:number,row?:1|2,card?:string}
 export type HQ={office:Office,/** C3: the campaign's deck as today began, and as it stands with today's hand out. */deck?:Deck,today?:Deck,/** Good Local Diaries since the last reserved Volunteers. */grass:number,/** Last campaign week with a free Crew, and with a look ahead. */crewWeek:number,peekWeek:number,
- /** Cards promised to today's hand. */booked?:string,reserve?:boolean,/** Started the day behind. */behind:boolean,/** Areas or states already campaigned in. */visited:string[],/** Stamina today's choices add to or take from tomorrow. */dawn:number,/** Yesterday backfired. */burned?:boolean,use?:Use,borrow?:number,peek?:boolean}
-export const newHQ=(s:Office):HQ=>({office:s,grass:0,crewWeek:-1,peekWeek:-1,behind:false,visited:[],dawn:0})
+ /** Cards promised to today's hand. */booked?:string,reserve?:boolean,/** Started the day behind. */behind:boolean,/** Areas or states already campaigned in. */visited:string[],/** Stamina today's choices add to or take from tomorrow. */dawn:number,/** Yesterday backfired. */burned?:boolean,/** Good days in a row. */streak:number,/** Last week Spin Doctor and The Fixer were used. */spinWeek:number,fixerWeek:number,use?:Use,borrow?:number,peek?:boolean}
+export const newHQ=(s:Office):HQ=>({office:s,grass:0,crewWeek:-1,peekWeek:-1,behind:false,visited:[],dawn:0,streak:0,spinWeek:-1,fixerWeek:-1})
 export const weekOf=(turn:number)=>Math.floor((turn-1)/7)
 export const has=(h:HQ,id:string)=>h.office.perks.some(p=>p.id===id)
 /** Political Dynasty doubles one number: the earliest perk you hold that adds reach, Unity, Support or safety. Never Power, stamina, cards or itself. */
-const doubled=['localHero','friendlyPress','personalBrand','underdog','regulars','steadyHands','phoneTree','discipline']
+const doubled=['localHero','friendlyPress','personalBrand','underdog','regulars','steadyHands','phoneTree','discipline','dayOff','localPaper','frontFoot','longRoad','weekend','prepared','prePoll','onARoll','broadChurch','happyTeam','openDoor']
 const bonus=(h:HQ,id:string,n:number)=>has(h,'dynasty')&&h.office.perks.find(p=>doubled.includes(p.id))?.id===id?n*2:n
 /** These change what you can see or draw, so they are spent on the spot. */
 export const instant=(id:string)=>id==='lateChange'||id==='internalPolling'||id==='extraShift'
@@ -75,7 +75,8 @@ export function deckHand(h:HQ,x:Omit<DeckDay,'booked'|'reserve'|'change'|'extra'
  h.today=deck;return withFlags(hand,h)
 }
 /** Put today's cards away. Call it once, when the day is settled. */
-export function closeDeck(h:HQ,keep:Carry,turn:number,flip=false){if(h.deck&&h.today){h.deck=endDay(h.today,keep,turn,flip);delete h.today}}
+export function closeDeck(h:HQ,keep:Carry,turn:number,flip=false,/** Today's Crew card, for Encore. */crew?:Card){if(h.deck&&h.today){h.deck=endDay(h.today,keep,turn,flip,again(h,crew));delete h.today}}
+const again=(h:HQ,crew?:Card)=>h.use?.id==='encore'?crew?.copy:undefined
 export type RowAhead={/** What comes off the pile tomorrow, in order. */next:string[],/** Why no new card comes, or what comes before it. */note:string,draw:number,discard:number,cycle:number,/** What is left, by name, in no order. */pile:[string,number][],used:[string,number][]}
 /** Tomorrow's draw for each row, for the plan and pins on the table. Exact, unless a dear hand has to be made affordable. */
 export function deckAhead(h:HQ,x:{turn:number,/** Today's tracks, or both ways the plan can leave them. */tracks:Attributes[],keep:Keep,cards?:Pick3|null,/** A hearing falls due tomorrow. */due:boolean,/** Polling places among tomorrow's stops. */polls:number,flip?:boolean}):RowAhead[]|undefined{
@@ -85,7 +86,7 @@ export function deckAhead(h:HQ,x:{turn:number,/** Today's tracks, or both ways t
  const tracks=x.tracks.slice().sort((a,b)=>handSlots(a)[0]+handSlots(a)[1]-handSlots(b)[0]-handSlots(b)[1])[0]
  const t=tomorrowFor(tracks,0,x.keep,(x.cards??[]) as unknown as Pick3,{reserve:has(h,'grassroots')&&h.grass===2&&d?.tag==='local'},x.due)
  const pins=x.keep.map((k,row)=>{const copy=k&&h.today!.hand[row].find(c=>typeOf(c)===k.id);return k&&copy?{slot:k.slot,card:cardOf(row as Row,copy)}:null}) as Carry
- const deck=endDay(h.today,pins,x.turn,x.flip),stops=3-x.polls-Number(!!pins[0]),show=[1,far||h.peek?3:x.cards?.[0].id==='platform'&&d?.tag==='local'?2:1,far?3:1]
+ const deck=endDay(h.today,pins,x.turn,x.flip,again(h,x.cards?.[2])),stops=3-x.polls-Number(!!pins[0]),show=[1,far||h.peek?3:x.cards?.[0].id==='platform'&&d?.tag==='local'?2:1,far?3:1]
  const name=(row:Row,copy:string)=>row===0?cardOf(row,copy).text.split(' · ')[0]:cardOf(row,copy).name
  const tally=(row:Row,list:string[])=>{const n=new Map<string,number>();for(const c of list){const k=name(row,c);n.set(k,(n.get(k)??0)+1)}return [...n].sort((a,b)=>a[0].localeCompare(b[0]))}
  return ([0,1,2] as const).map(row=>{
@@ -102,7 +103,8 @@ export const aheadLine=(rows:RowAhead[])=>'Diary: '+(rows[1].next.join(', ')||ro
 export function useBlock(h:HQ,id:string,x:{turn:number,hand:Hand,tracks:Attributes,card?:Card,due:boolean,low:boolean}){
  if(h.use)return 'One Advantage a day'
  if(id==='extraShift'&&x.hand[2].length>=3)return 'Your Crew row is already full'
- if((id==='internalPolling'||id==='exclusive'||id==='freshLegs')&&x.turn>=DAYS)return 'There is no tomorrow to plan for'
+ if((id==='internalPolling'||id==='exclusive'||id==='freshLegs'||id==='encore')&&x.turn>=DAYS)return 'There is no tomorrow to plan for'
+ if(id==='openHouse'&&x.tracks.support>=100)return (x.tracks.scope==='national'?'Confidence':'Support')+' is already full'
  if(id==='barbecue'&&x.tracks.unity>=100)return 'Unity is already full'
  if(id==='intervention'&&x.tracks.support<=10)return 'Needs at least 11% '+(x.tracks.scope==='national'?'Confidence':'Support')
  if(id==='lateChange'){if(!x.card)return 'Choose a Diary or Crew card first';if(keepsItsPlace(x.card,{due:x.due,low:x.low} as Day))return x.card.name+' is protected'}
@@ -129,16 +131,21 @@ export function startDay(h:HQ,{use,borrow,peek}:Choice,x:{turn:number,tracks:Att
  return lent+(use?.id==='emergencyTeam'?office.team:0)
 }
 /** Settle counters, spent cards and spare stamina once the day is decided. Returns the tracks and any Power earned. */
-export function dusk(h:HQ,x:{cards:Pick3,terms:OfficeTerms,success:boolean,spare:number,turn:number,tracks:Attributes,keep?:Keep,place?:string,/** Political Survivor works once. The Messiah does too, and its own terms say when. */survived?:boolean}){
+export function dusk(h:HQ,x:{cards:Pick3,terms:OfficeTerms,success:boolean,spare:number,/** Stamina the plan cost. */spent:number,turn:number,tracks:Attributes,keep?:Keep,place?:string,/** Political Survivor works once. The Messiah does too, and its own terms say when. */survived?:boolean}){
  const d=x.cards[1];let {tracks}=x
  if(x.place&&!h.visited.includes(x.place))h.visited=[...h.visited,x.place]
- if(h.use)h.office={...h.office,reserves:h.office.reserves.filter(r=>r.uid!==h.use!.uid)}
+ if(h.use){
+  // The Fixer keeps the week's first Advantage in reserve.
+  if(fixes(h,x.turn))h.fixerWeek=weekOf(x.turn)
+  else h.office={...h.office,reserves:h.office.reserves.filter(r=>r.uid!==h.use!.uid)}
+ }
  if(x.terms.crew)h.crewWeek=weekOf(x.turn)
  if(h.peek)h.peekWeek=weekOf(x.turn)
- const chest=has(h,'warChest')&&x.spare>0?Math.min(office.chestMost,x.spare*office.chest):0
+ const chest=(has(h,'warChest')&&x.spare>0?Math.min(office.chestMost,x.spare*office.chest):0)+(has(h,'penny')&&x.spent<=office.cheap?office.penny:0)
  if(has(h,'masterDebater')&&d.id==='night'&&x.success)h.office={...h.office,perks:h.office.perks.filter(p=>p.id!=='masterDebater')}
  for(const [id,spent] of [['messiah',x.success&&x.terms.echo.length>0],['survivor',x.survived]] as const)if(spent)h.office={...h.office,perks:h.office.perks.filter(p=>p.id!==id)}
- h.burned=!x.success
+ if(!x.success&&x.terms.spin)h.spinWeek=weekOf(x.turn)
+ h.burned=!x.success;h.streak=x.success?h.streak+1:0
  h.reserve=false;delete h.booked
  if(!has(h,'grassroots'))h.grass=0
  else if(x.success&&d.tag==='local'&&++h.grass===3){
@@ -165,20 +172,38 @@ export function visitOffice(h:HQ,book:Treasury,visits:Action[][],day:number,t:To
 export const visitsBy=(days:number)=>Math.ceil(Math.min(days,DAYS-1)/2)
 export const canPeek=(h:HQ,turn:number)=>has(h,'campaignManager')&&turn<DAYS&&h.peekWeek!==weekOf(turn)
 
-export type OfficeTerms={/** Places that echo a good day, thanks to The Messiah. */echo:string[],odds:number,discount:number,/** Reach from perks. */reach:number,reachNotes:Note[],freeTravel:boolean,shield:boolean,next:number,crew:boolean,notes:Note[]}
+const fixes=(h:HQ,turn:number)=>has(h,'fixer')&&h.fixerWeek!==weekOf(turn)
+type Facts={v:Card,d:Card,c:Card,active:boolean,turn:number,h:HQ,held:number,far:boolean,unity:number}
+/** Perks that add reach: how much, and when. */
+const reachPerks:[id:string,name:string,amount:number,when:(f:Facts)=>number|boolean][]=[
+ ['regulars','The Regulars',office.regulars,f=>f.held>=2],
+ ['phoneTree','Phone Tree',office.phones,f=>f.active&&(f.c.id==='phones'||f.c.id==='leaflet')],
+ ['localPaper','Local Paper',5,f=>f.d.id==='photo'||f.d.id==='letters'],
+ ['frontFoot','Front Foot',3,f=>atRival(f.v)],
+ ['longRoad','The Long Road',3,f=>f.far],
+ // Day 1 is a Sunday.
+ ['weekend','Weekend Crowd',5,f=>f.turn%7<=1],
+ ['prepared','Well Prepared',3,f=>[f.v,f.d,f.c].filter(c=>c.carried).length],
+ ['prePoll','Pre-Poll Crew',3,f=>!!f.v.poll],
+ ['onARoll','On a Roll',3,f=>f.h.streak>=2],
+ ['happyTeam','Happy Team',4,f=>f.unity>=67]
+]
+export type OfficeTerms={/** Spin Doctor is ready to absorb a backfire. */spin:boolean,/** Viral Moment. */viral:boolean,/** Places that echo a good day, thanks to The Messiah. */echo:string[],odds:number,discount:number,/** Reach from perks. */reach:number,reachNotes:Note[],freeTravel:boolean,shield:boolean,next:number,crew:boolean,notes:Note[]}
 /** Prices, reach and chances for one plan. */
-export function officeTerms(h:HQ,[,d,c]:Pick3,turn:number,x:{/** What a leader already takes off this Crew card. */off:number,/** Standing where you are going, and in every other place. */held:number,others:readonly (readonly [string,number])[]}):OfficeTerms{
+export function officeTerms(h:HQ,[v,d,c]:Pick3,turn:number,x:{/** What a leader already takes off this Crew card. */off:number,/** Standing where you are going, and in every other place. */held:number,others:readonly (readonly [string,number])[],/** A stop that costs stamina to reach, before anything waives it. */far:boolean,unity:number}):OfficeTerms{
  const active=!c.meeting,crew=has(h,'volunteerNetwork')&&h.crewWeek!==weekOf(turn)&&active&&(c.cost===1||c.cost===2),notes:Note[]=[],reachNotes:Note[]=[]
  if(crew&&c.cost>x.off)notes.push(['Volunteer Network',x.off-c.cost])
  if(has(h,'partyMachine')&&active&&c.cost>=4)notes.push(['Party Machine',-1])
  if(has(h,'walkingShoes')&&d.id==='doors')notes.push(['Walking Shoes',-1])
- if(has(h,'regulars')&&x.held>=2)reachNotes.push(['The Regulars',bonus(h,'regulars',office.regulars)])
- if(has(h,'phoneTree')&&active&&(c.id==='phones'||c.id==='leaflet'))reachNotes.push(['Phone Tree',bonus(h,'phoneTree',office.phones)])
+ for(const [id,name,amount,when] of reachPerks)if(has(h,id)){const n=Number(when({v,d,c,active,turn,h,held:x.held,far:x.far,unity:x.unity}));if(n)reachNotes.push([name,bonus(h,id,amount)*n])}
+ if(h.use?.id==='rallyCry')reachNotes.push(['Rally Cry',office.cry])
  const wakes=h.office.perks.some(p=>p.id==='earlyRiser'&&(turn+1-p.day)%3===0)&&turn<DAYS,total=(list:Note[])=>list.reduce((n,[,v])=>n+v,0)
- return {echo:echoes(h,x.others),odds:(has(h,'friendlyPress')&&d.tag==='media'?bonus(h,'friendlyPress',office.press):0)+(has(h,'steadyHands')&&h.burned?bonus(h,'steadyHands',office.steady):0),
-  discount:0-total(notes),reach:total(reachNotes),reachNotes,crew,freeTravel:h.use?.id==='bus',shield:h.use?.id==='crisis',
+ return {echo:echoes(h,x.others),odds:(has(h,'friendlyPress')&&d.tag==='media'?bonus(h,'friendlyPress',office.press):0)+(has(h,'steadyHands')&&h.burned?bonus(h,'steadyHands',office.steady):0)+(h.use?.id==='rehearsal'?office.rehearsal:0),
+  discount:0-total(notes),reach:total(reachNotes),reachNotes,crew,freeTravel:h.use?.id==='bus',shield:h.use?.id==='crisis'||has(h,'spinDoctor')&&h.spinWeek!==weekOf(turn),spin:h.use?.id!=='crisis'&&has(h,'spinDoctor')&&h.spinWeek!==weekOf(turn),viral:h.use?.id==='viral',
   next:(wakes?office.riser:0)+(h.use?.id==='freshLegs'?office.legs:0)-(h.borrow??0),notes}
 }
+/** Deep Canvass. */
+export const deepens=(h:HQ|undefined)=>h?.use?.id==='deepCanvass'
 /** Spoiler Campaign: the rival's announced move finds nothing to do. */
 export const spoiled=(h:HQ|undefined)=>h?.use?.id==='spoiler'
 /** The other places that would echo today: up to three you hold, the strongest first. */
@@ -188,16 +213,20 @@ const echoes=(h:HQ,others:readonly (readonly [string,number])[])=>{
 }
 /** A story to run tomorrow, from a debate or an exclusive. */
 export const banksStory=(h:HQ,d:Card,ok:boolean,turn:number)=>turn<DAYS&&(has(h,'masterDebater')&&d.id==='night'&&ok||h.use?.id==='exclusive')
-type Ctx={/** The area or state of today's stop. */place?:string,national?:boolean,turn:number,/** Met the rival at their stop. */met:boolean,/** A promised hearing is kept today. */kept:boolean}
+type Ctx={/** Stamina the plan costs, for receipts. */spent?:number,/** The area or state of today's stop. */place?:string,national?:boolean,turn:number,/** Met the rival at their stop. */met:boolean,/** A promised hearing is kept today. */kept:boolean}
 /** Unity and Support changes on each branch. */
 export function officeChanges(h:HQ,cards:Pick3,x:Ctx){
- const [v,d]=cards,crisis=h.use?.id==='crisis',both:Change[]=[],good:Change[]=[],bad:Change[]=[]
+ const [v,d,c]=cards,crisis=h.use?.id==='crisis',both:Change[]=[],good:Change[]=[],bad:Change[]=[]
  const add=(list:Change[],source:string,unity:number,support:number,spend=false)=>{list.push({source,name:item(source).name,unity,support,...(spend?{spend:true}:{})})}
  if(has(h,'localHero')&&x.place&&!h.visited.includes(x.place))add(good,'localHero',0,bonus(h,'localHero',office.support))
  if(has(h,'personalBrand')&&x.kept)add(both,'personalBrand',office.brand,bonus(h,'personalBrand',office.support))
  if(has(h,'underdog')&&h.behind&&x.met&&atRival(v))add(good,'underdog',bonus(h,'underdog',office.underdog),0)
  const paid=pay(cards)
  if(has(h,'discipline')&&paid.links[0]&&paid.links[1])add(good,'discipline',bonus(h,'discipline',office.discipline),0)
+ if(has(h,'dayOff')&&cards.some(z=>z.tag==='rest'))add(both,'dayOff',bonus(h,'dayOff',office.dayOff),0)
+ if(has(h,'broadChurch')&&!c.meeting&&(d.tag==='local'&&c.tag==='media'||d.tag==='media'&&c.tag==='local'))add(good,'broadChurch',0,bonus(h,'broadChurch',office.mixed))
+ if(has(h,'openDoor')&&isForum(d))add(good,'openDoor',0,bonus(h,'openDoor',office.hearing))
+ if(h.use?.id==='openHouse')add(both,'openHouse',0,office.open)
  if(h.use?.id==='barbecue')add(both,'barbecue',office.barbecue,0)
  if(has(h,'masterDebater')&&d.id==='night')add(good,'masterDebater',office.debater,0)
  if(has(h,'mediaEmpire')&&d.tag==='media'&&!crisis)add(bad,'mediaEmpire',0,office.empire)
@@ -220,6 +249,12 @@ export function officeReceipts(h:HQ,cards:Pick3,x:Ctx,t:OfficeTerms,ok:boolean,s
  if(has(h,'grassroots')&&ok&&d.tag==='local'&&x.turn<DAYS)say(h.grass===2?'gain':'note','grassroots',h.grass===2?'Volunteers reserved for tomorrow, or +'+office.fallback+' Unity with no place':h.grass+1+' of 3 Local Diaries')
  if(has(h,'warChest')&&spare>0&&x.turn<DAYS)say('gain','warChest','+'+Math.min(office.chestMost,spare*office.chest)+' PP from '+spare+' spare stamina')
  if(has(h,'masterDebater')&&d.id==='night'&&ok&&x.turn<DAYS)say('gain','masterDebater','Story banked for tomorrow. The perk is finished')
+ if(has(h,'penny')&&x.spent!==undefined&&x.spent<=office.cheap&&x.turn<DAYS)say('gain','penny','+'+office.penny+' PP for a cheap day')
+ if(t.spin&&!ok)say('held','spinDoctor',saved?'The backfire cost no votes. Used for this week':'Nothing to protect')
+ if(h.use&&fixes(h,x.turn))say('held','fixer',item(h.use.id).name+' stays in reserve')
+ if(h.use?.id==='rehearsal')say('note','rehearsal',office.rehearsal+' points less risk today')
+ if(h.use?.id==='viral'&&ok)say('gain','viral','Half as many votes again')
+ if(h.use?.id==='encore'&&x.turn<DAYS&&cards[2].copy)say('gain','encore',cards[2].name+' goes back on top of the pile')
  if(h.use?.id==='exclusive'&&x.turn<DAYS)say('gain','exclusive','Story banked. Tomorrow’s Media Diary gains '+numbers.story+' reach')
  if(h.use?.id==='freshLegs')say('gain','freshLegs','+'+office.legs+' stamina tomorrow, up to 15')
  if(h.use?.id==='spoiler')say('held','spoiler','Your rival’s move did nothing')

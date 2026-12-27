@@ -22,7 +22,7 @@ export function stateIntent(seed:number,turn:number,g:Ground,standing:Readonly<R
  if(kind==='canvass'&&!standing[rival.state])kind='attack'
  return {kind,...rival}
 }
-export type Fresh={decks?:true,ground:Ground,turn:number,tracks?:Attributes,intent?:StateIntent}
+export type Fresh={/** Deep Canvass. */deep?:boolean,decks?:true,ground:Ground,turn:number,tracks?:Attributes,intent?:StateIntent}
 /** Reach, risk, loss and travel the cards add to a trip. */
 export function tripTerms(f:Fresh,p:Pick3){
  const [v,d,c]=p,g=f.ground,crew=c.meeting?'':c.id,media=d.tag==='media',spends=media&&g.story>=f.turn&&g.story>0,paid=pay(p),notes:Note[]=[]
@@ -64,7 +64,7 @@ export function settleStates(f:Fresh,p:Pick3,t:TripTerms,standing:Readonly<Recor
   else{next[there]--;lostIn[there]=true;say('loss',there,'Rival unanswered. Standing '+(next[there]+1)+' → '+next[there])}
  }
  if(success){
-  const was=next[state]??0,friendly=v.id==='home',plus=(name==='Packed Hall'||name==='Taking the Fight to Them'?1:0)+(v.id==='swing'&&lostIn[state]?1:0)
+  const was=next[state]??0,friendly=v.id==='home',plus=(name==='Packed Hall'||name==='Taking the Fight to Them'?1:0)+(v.id==='swing'&&lostIn[state]?1:0)+Number(!!f.deep)
   next[state]=Math.min(3,was+(friendly?0:1)+plus)
   if(next[state]>was)say('gain',state,'Standing '+was+' → '+next[state])
   if(plus&&next[state]-was<(friendly?0:1)+plus)say('note',name||'Marginal Area','Standing is full, so nothing extra lands')

@@ -117,12 +117,13 @@ export function dealDay(old:Deck,x:DeckDay):{hand:Hand,deck:Deck}{
  return {hand,deck:d}
 }
 /** End of the day: pins wait aside, and everything else in the hand is discarded, played or not. `flip` puts tomorrow's second Diary card first. */
-export function endDay(old:Deck,keep:Carry,turn:number,flip=false):Deck{
+export function endDay(old:Deck,keep:Carry,turn:number,flip=false,/** Encore: this played copy goes back on top. */again?:string):Deck{
  const d=structuredClone(old)
  for(const row of [0,1,2] as const){
   const pin=keep[row]?.card.copy
   d.piles[row].discard.push(...d.hand[row].filter(c=>c!==pin));d.hand[row]=[];d.pins[row]=pin
  }
+ if(again){const p=d.piles[2],at=p.discard.lastIndexOf(again);if(at>=0)p.draw.unshift(...p.discard.splice(at,1))}
  if(flip){
   const [a,b]=nextUp(d,1,2,turn+1,keep[1]?[keep[1].card.id]:[]),p=d.piles[1].draw
   if(a&&b){const i=p.indexOf(a),j=p.indexOf(b);p[i]=b;p[j]=a}

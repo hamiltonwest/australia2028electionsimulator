@@ -59,7 +59,8 @@ export function terms(party:Party,desk:Desk,turn:number,order:Order,trip?:Trip,s
  const repeat=desk.recent.includes(seat)
  const late=stakes.visit*(order.play?.decision==='prepoll'?1:voteScale(turn,trip?.cards[0].poll)),scale=late*(repeat?.5:1)
  const now=trip?.now,bonus=standing*(now?fresher.step:2)
- const gain=Math.round((trip?Math.max(2,option.gain+(.55*(trip.reach-39+(now?.ease??0)))):option.gain)*scale*(party==='ALP'?1.2:1))+bonus
+ const rush=trip?.office?.viral?1.5:1
+ const gain=Math.round(rush*((trip?Math.max(2,option.gain+(.55*(trip.reach-39+(now?.ease??0)))):option.gain)*scale*(party==='ALP'?1.2:1)+bonus))
  const loss=trip?.office?.shield?0:Math.round(option.loss*late*(party==='COA'?1.25:1)*(now?.lossScale??1))
  return {...option,repeat,gain,loss,standing,bonus,risk:Math.max(0,Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))-(trip?.office?.odds??0))}
 }
@@ -263,7 +264,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     hearing=followup.pending
     if(followup.note)player.hearing=followup.note
     if(ground&&'support' in followup&&followup.support===10)ground={...ground,kept:ground.kept+1}
-    const ctx={place:player.state,national:true,turn,met:!!trip.now?.covered,kept:'support' in followup&&followup.support===10}
+    const ctx={place:player.state,national:true,turn,spent:trip.spent,met:!!trip.now?.covered,kept:'support' in followup&&followup.support===10}
     if(hq&&trip.office){
      receipts[i]!.push(...officeReceipts(hq,trip.cards,ctx,trip.office,!player.backfire,stamina-trip.spent,true))
      if(ground&&banksStory(hq,trip.cards[1],!player.backfire,turn))ground={...ground,story:turn+1}
@@ -272,9 +273,9 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     effects[i]=report
     tracks=report.after
     if(order.play?.flip&&!(hq?.deck&&trip.pair.name==='Morning Rush'&&turn<DAYS))throw Error('No Diary to bring forward')
-    if(hq)closeDeck(hq,carry,turn,order.play?.flip)
+    if(hq)closeDeck(hq,carry,turn,order.play?.flip,trip.cards[2])
     if(hq&&pp&&trip.office&&turn<DAYS){
-     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,survived:report.changes.some(c=>c.source==='survivor')})
+     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,spent:trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,survived:report.changes.some(c=>c.source==='survivor')})
      tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',end.chest)
      if(officeOpen(turn)){
       open=visitOffice(hq,pp,save.office!,turn,tomorrowFor(tracks,trip.next,order.play?.keep,trip.cards,hq,hearing?.due===turn+1))

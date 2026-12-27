@@ -15,7 +15,7 @@ export const numbers={link:2,story:8,team:12,amplify:4,delegation:5,unity:8,atta
 export type NewState={/** C3: Morning Rush orders tomorrow's Diary pile, so it no longer cancels fatigue. */decks?:true,teams:boolean[],planted:boolean[],lostIn:boolean[],story:number,kept:number,intents:Intent['kind'][]}
 export const newState=():NewState=>({teams:[],planted:[],lostIn:[],story:0,kept:0,intents:[]})
 export type Game=NewState&{seed:number,orders:readonly unknown[],standing?:number[],sites?:Sites,tracks?:Attributes}
-export type Options={cash?:boolean,convert?:boolean}
+export type Options={/** Deep Canvass. */deep?:boolean,cash?:boolean,convert?:boolean}
 
 /** The rival commits before the hand is dealt. Canvassing takes a Standing. Attacking the launch makes Media riskier. */
 export type Intent={kind:'canvass'|'attack',target:string,area:number}
@@ -86,7 +86,7 @@ export function settle(g:Game&{built?:boolean[],lastArea?:number},p:Pick3,ctx:{c
   const k=here.index,was=standing[k],friendly=v.id==='home'
   const visit=friendly||k===g.lastArea?0:here.size==='small'&&!built[k]?2:1
   // A named play that returns a hearing as Support gives up its extra Standing.
-  const plus=(name==='Packed Hall'&&!o.convert||name==='Taking the Fight to Them'?1:0)+(v.id==='swing'&&lostIn[k]?1:0)
+  const plus=(name==='Packed Hall'&&!o.convert||name==='Taking the Fight to Them'?1:0)+(v.id==='swing'&&lostIn[k]?1:0)+Number(!!o.deep)
   standing[k]=Math.min(3,was+visit+plus);gained=standing[k]-was
   if(visit)built[k]=true
   if(gained)say('gain',here.name,'Standing '+was+' → '+standing[k])

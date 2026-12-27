@@ -14,6 +14,18 @@ export const perks:Item[]=[
  perk('regulars','The Regulars','common',35,'votes','Visits to an area where you hold 2 or more Standing gain 3 reach.','You keep moving to new areas.'),
  perk('steadyHands','Steady Hands','common',25,'confidence','The day after a backfire, you are 10 points less likely to backfire again.','You rarely take a risk.'),
  perk('phoneTree','Phone Tree','common',30,'reach','Phone Bank and Letterbox Run gain 3 reach.','You play bigger Crew cards.'),
+ perk('dayOff','Day Off','common',25,'unity','A day with any Rest card gives 4 Unity.','You never slow down.'),
+ perk('localPaper','Local Paper','common',25,'reach','Photo Opportunity and Reply to Residents gain 5 reach.','You save your Diary for bigger days.'),
+ perk('frontFoot','Front Foot','common',30,'pressure','Meeting your rival at their stop gains 3 reach.','You prefer to stay out of their way.'),
+ perk('longRoad','The Long Road','common',30,'travel','A far-off stop, one that normally costs a stamina to reach, gains 3 reach.','You campaign close to the office.'),
+ perk('weekend','Weekend Crowd','common',25,'votes','Saturdays and Sundays gain 5 reach.','No weekends are left.',13),
+ perk('penny','Penny Pincher','common',30,'power','A plan that costs 5 stamina or less earns 3 PP.','You spend everything you have.'),
+ perk('prepared','Well Prepared','common',30,'pair','Each card you pinned yesterday gains 3 reach when you play it.','You seldom pin a card.'),
+ perk('prePoll','Pre-Poll Crew','common',35,'votes','Polling places gain 3 reach.','Early voting is still a long way off.'),
+ perk('onARoll','On a Roll','uncommon',45,'reach','After two good days in a row, gain 3 reach until a day backfires.','Your plans are often risky.'),
+ perk('broadChurch','Broad Church','uncommon',40,'support','When your Diary and Crew are one Local and one Media, a good day gives 3 Support.','You build around links.'),
+ perk('happyTeam','Happy Team','uncommon',45,'unity','While Unity is 67% or more, gain 4 reach.','Your Unity is low and staying there.'),
+ perk('openDoor','Open Door','uncommon',35,'support','Community Forum and Listening Session give 3 Support when they work.','Your Support is already high.'),
  perk('partyMachine','Party Machine','uncommon',40,'stamina','Crew cards that cost 4 or more cost 1 less stamina.','You play cheap Crew cards.'),
  perk('discipline','Message Discipline','uncommon',40,'pair','When both links light and the day works, gain 2 Unity.','Your Unity is already high.'),
  perk('grassroots','Grassroots Movement','uncommon',40,'unity','Every third successful Local Diary reserves Volunteers for tomorrow. With no free slot, gain 2 Unity.','You already carry a Crew card most days.'),
@@ -22,6 +34,8 @@ export const perks:Item[]=[
  perk('warChest','War Chest','rare',55,'power','Each evening, spare stamina becomes 2 PP each, up to 6 PP.','You spend your full stamina most days.'),
  perk('campaignManager','Campaign Manager','rare',60,'pair','Your first refresh each visit costs 5 less, from the next visit. Once a week, see your next three Diary cards.','Few office visits are left.',17),
  perk('masterDebater','Master Debater','rare',50,'pitch','One successful TV debate banks a headline and restores 8 Unity. Then this effect ends.','No TV debate is left to play.'),
+ perk('spinDoctor','Spin Doctor','rare',55,'risk','The first backfire each campaign week costs no votes.','You play it safe.'),
+ perk('fixer','The Fixer','rare',60,'power','The first Advantage you play each campaign week stays in reserve.','You have no Advantages, or no Power to buy one.',17),
  perk('survivor','Political Survivor','rare',55,'confidence','The first time a day would leave Unity or Support at 33% or less, it stops at 34%. Then this effect ends.','Both are comfortably high.'),
  perk('messiah','The Messiah','legendary',90,'votes','Once, when you start a day behind and gain votes, half that gain is echoed by each of up to three other areas you hold. You need two to set it off.','You are ahead, or hold few areas.',17),
  perk('dynasty','Political Dynasty','legendary',85,'power','Doubles the bonus on the first of your other perks that adds reach, Unity, Support or safety.','Your other perks save stamina or Power.'),
@@ -36,6 +50,12 @@ export const advantages:Item[]=[
  one('bus','Campaign Bus',20,'travel','Travel to one stop is free today.','Your best stop is close by.'),
  one('endorsement','Last-Minute Endorsement',25,'pair','Your Crew card links with today’s Diary, whatever its type. It doesn’t save stamina.','Your cards already link.'),
  one('crisis','Crisis Management',30,'confidence','If today backfires, you lose no votes.','Today is low risk.'),
+ one('rallyCry','Rally Cry',20,'reach','Gain 8 reach today.','Today’s plan is weak anyway.'),
+ one('openHouse','Open House',20,'support','After today, gain 10 Support.','Another 10 Support would not add a Diary place.'),
+ one('rehearsal','Dress Rehearsal',20,'risk','You are 15 points less likely to backfire today.','Today is already safe.'),
+ one('encore','Encore',20,'pair','Today’s Crew card goes back on top of its pile, so it can come again tomorrow.','You won’t want that card tomorrow.'),
+ one('deepCanvass','Deep Canvass',25,'votes','If today works, gain 1 more Standing where you are.','Standing there is already full.'),
+ one('viral','Viral Moment',35,'reach','If today works, gain half as many votes again.','Today’s gain is small.'),
  one('exclusive','Press Exclusive',15,'pitch','Bank a story. A Media Diary tomorrow gains 8 reach.','No Media Diary is coming tomorrow.'),
  one('freshLegs','Fresh Legs',20,'stamina','Start tomorrow with 3 more stamina, up to 15.','Tomorrow is already well rested.'),
  one('barbecue','Team Barbecue',20,'unity','After today, gain 10 Unity.','Another 10 Unity would not add a Crew place.'),
@@ -53,6 +73,12 @@ const national:Record<string,string>={
  personalBrand:'Keeping a hearing promise gives 5 Confidence and costs 2 Unity.',
  mediaEmpire:'Media Diaries also link as Local. A backfire costs 10 more Confidence.',
  regulars:'Visits to a state where you hold 2 or more Standing gain 3 reach.',
+ frontFoot:'Meeting your rival at their stop gains 3 reach.',
+ longRoad:'A stop in another state gains 3 reach.',
+ broadChurch:'When your Diary and Crew are one Local and one Media, a good day gives 3 Confidence.',
+ openDoor:'Community Forum and Listening Session give 3 Confidence when they work.',
+ openHouse:'After today, gain 10 Confidence.',
+ deepCanvass:'If today works, gain 1 more Standing in this state.',
  survivor:'The first time a day would leave Unity or Confidence at 33% or less, it stops at 34%. Then this effect ends.',
  messiah:'Once, when you start a day behind and it works, half the visit’s gain is echoed in a close seat in each of up to three other states you hold. You need two to set it off.',
  dynasty:'Doubles the bonus on the first of your other perks that adds reach, Unity, Confidence or safety.',
@@ -62,7 +88,7 @@ const national:Record<string,string>={
 }
 for(const x of [...perks,...advantages])if(national[x.id])x.national=national[x.id]
 export const catalogue=new Map([...perks,...advantages,...bookings].map(x=>[x.id,x]))
-const passes:Record<string,string>={localHero:'You have already been to most states.',walkingShoes:'Your states already have their teams.',regulars:'You keep moving to new states.',messiah:'You are ahead, or hold few states.',bus:'You are staying in this state.',intervention:'Your Confidence is already low.'}
+const passes:Record<string,string>={localHero:'You have already been to most states.',longRoad:'You stay in one state at a time.',openDoor:'Your Confidence is already high.',openHouse:'Another 10 Confidence would not add a Diary place.',walkingShoes:'Your states already have their teams.',regulars:'You keep moving to new states.',messiah:'You are ahead, or hold few states.',bus:'You are staying in this state.',intervention:'Your Confidence is already low.'}
 export const ruleOf=(x:Item,leader:boolean)=>leader&&x.national||x.rule
 export const passOf=(x:Item,leader:boolean)=>leader&&passes[x.id]||x.pass
 export const kindName:Record<Kind,string>={perk:'Perk',booking:'Booking',advantage:'Advantage'}

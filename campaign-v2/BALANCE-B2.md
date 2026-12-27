@@ -777,3 +777,26 @@ No opening or party gains more than about 3 seats, so there is no guaranteed rou
 
 **Five perks.** With more cheap perks to choose from, “Perks first” buys all five in 46% of campaigns, up from 17%. The brief wants 40–70%. Prices stay as they are.
 
+## HQ3 · Second batch of office cards (27 December 2026)
+
+Fourteen perks and six Advantages, for 35 and 18. Measured the same way as the first batch, with a script that also pins for pairs in the first run. Seats are for strong national play, 150 campaigns.
+
+| Perk | Local share, first | National seats, first | Trimmed to | Local share after |
+| --- | --- | ---: | --- | --- |
+| On a Roll | +0.66 ±0.17 | +1.7 | 5 to 3 reach, 45 PP | +0.54 ±0.15 |
+| Pre-Poll Crew | +0.61 ±0.17 | +2.3 | 4 to 3 reach, 35 PP | +0.50 ±0.16 |
+| Front Foot | +0.48 ±0.21 | +0.4 | 4 to 3 reach | +0.41 ±0.17 |
+| The Long Road | +0.28 ±0.17 | +2.0 | 4 to 3 reach | +0.33 ±0.14 |
+| Spin Doctor | +0.56 ±0.22 | −0.8 | Kept at 55 PP | |
+| Weekend Crowd | +0.29 ±0.09 | +0.6 | Kept | |
+| Broad Church | +0.22 ±0.17 and 16 Support | +0.5 | Kept | |
+| Open Door | +0.15 ±0.17 and 19 Support | +0.2 | Kept | |
+
+- The strongest pair found is On a Roll with Political Dynasty: +0.84 ±0.20 points for 130 PP.
+- Day Off, Local Paper, Well Prepared and Happy Team measured within 0.1 of nothing. The script doesn’t play for them: it seldom rests, pins or keeps Unity high. Watch them with people.
+- One national run of 150 campaigns moves by a seat or so on its own, so treat single-seat gaps as noise.
+
+**The gate**, 600 national campaigns on new seeds: +9.9 seats without purchases and +11.2 with perks first. No opening or party gains more than about 3 seats. Four local seats: 51.1% and 51.9%.
+
+**Five perks:** “Perks first” now buys all five in 55% of campaigns, inside the brief’s 40–70%.
+
