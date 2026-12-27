@@ -9,6 +9,29 @@ Run: pip install rdata; python3 tools/careers.py; node --experimental-strip-type
 """
 import csv,os,re,json,collections,warnings,sys;warnings.filterwarnings('ignore')
 import rdata
+# State seats: points over 50 in the final two-candidate count, from Wikipedia's "Electoral results for the district of ..." pages, read 28 December 2026.
+# None means no two-candidate count was published. UNOPPOSED lists the years nobody else stood.
+STATE_MARGINS={
+ 'gladys_berejiklian':[(2003,50.2),(2007,64.5),(2011,78.1),(2015,74.5),(2019,71.03)],
+ 'mike_baird':[(2007,53.4),(2011,77.0),(2015,74.5)],
+ 'dominic_perrottet':[(2011,80.8),(2015,67.8),(2019,62.38),(2023,54.8)],
+ 'chris_minns':[(2015,56.9),(2019,51.77),(2023,68.3)],
+ 'kristina_keneally':[(2003,73.9),(2007,73.7),(2011,57.1)],
+ 'matt_kean':[(2011,62.1),(2015,68.9),(2019,66.30),(2023,58.0)],
+ 'john_barilaro':[(2011,52.1),(2015,52.5),(2019,61.61)],
+ 'dugald_saunders':[(2019,52.02),(2023,68.6)],
+ 'jeff_kennett':[(1976,64.6),(1979,59.1),(1982,56.6),(1985,55.6),(1988,55.59),(1992,59.3),(1996,58.6),(1999,56.8)],
+ 'daniel_andrews':[(2002,66.2),(2006,65.6),(2010,58.48),(2014,54.5),(2018,62.71),(2022,60.8)],
+ 'joh_bjelke_petersen':[(1947,None),(1950,75.2),(1953,None),(1956,None),(1957,70.4),(1960,None),(1963,72.3),(1966,74.2),(1969,78.2),(1972,73.7),(1974,83.4),(1977,78.3),(1980,81.8),(1983,78.5),(1986,77.5)],
+ 'annastacia_palaszczuk':[(2006,76.3),(2009,71.5),(2012,56.9),(2015,75.12),(2017,76.1),(2020,78.17)],
+ 'campbell_newman':[(2012,55.7)],
+ 'david_crisafulli':[(2012,60.19),(2017,68.0),(2020,66.57),(2024,71.32)],
+ 'mark_mcgowan':[(1996,57.5),(2001,65.6),(2005,62.3),(2008,60.6),(2013,63.2),(2017,73.4),(2021,87.7)],
+ 'roger_cook':[(2008,50.8),(2013,52.6),(2017,68.1),(2021,84.8),(2025,75.0)],
+ 'steven_marshall':[(2010,54.9),(2014,53.1),(2018,56.1),(2022,50.5)],
+ 'peter_malinauskas':[(2018,74.4),(2022,74.8),(2026,74.0)]}
+UNOPPOSED={'joh_bjelke_petersen':[1953,1956]}
+over=lambda v:None if v is None else round(v-50+1e-9,1)
 SRC=os.environ.get('SRC','/tmp/src')
 B=SRC+'/ausPH/inst/extdata/';V=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','')
 T=rdata.read_rda(B+'tenures_raw.Rdata')['data'].to_dict('records')
@@ -143,10 +166,10 @@ HAND={
 'gough_whitlam':[(1952,'Elected in Werriwa'),(1967,'Labor Leader'),(1972,'Prime Minister'),(1975,'Dismissed from office')],
 'natasha_stott_despoja':[(1995,'Senator for South Australia'),(2001,'Democrats Leader'),(2008,'Left the Senate')],
 'don_chipp':[(1960,'Elected in Higinbotham'),(1969,'Minister for Customs'),(1977,'Founded the Democrats'),(1978,'Senator for Victoria')],
-'joh_bjelke_petersen':[(1947,'Elected to the Queensland Parliament'),(1963,'Queensland Minister'),(1968,'Premier of Queensland')],
+'joh_bjelke_petersen':[(1947,'Elected in Nanango, Queensland'),(1963,'Queensland Minister'),(1968,'Premier of Queensland')],
 'gladys_berejiklian':[(2003,'Elected in Willoughby, NSW'),(2011,'NSW Transport Minister'),(2015,'NSW Treasurer'),(2017,'Premier of NSW')],
 'matt_kean':[(2011,'Elected in Hornsby, NSW'),(2019,'NSW Energy Minister'),(2021,'NSW Treasurer'),(2024,'Climate Change Authority Chair')],
-'david_crisafulli':[(2012,'Elected in Mundingburra, Queensland'),(2017,'Elected in Broadwater, Queensland'),(2020,'Queensland Opposition Leader'),(2024,'Premier of Queensland')],
+'david_crisafulli':[(2012,'Elected in Mundingburra, Queensland'),(2015,'Lost Mundingburra, Queensland'),(2017,'Elected in Broadwater, Queensland'),(2020,'Queensland Opposition Leader'),(2024,'Premier of Queensland')],
 'jeff_kennett':[(1976,'Elected in Burwood, Victoria'),(1982,'Victorian Opposition Leader'),(1992,'Premier of Victoria')],
 'mike_baird':[(2007,'Elected in Manly, NSW'),(2011,'NSW Treasurer'),(2014,'Premier of NSW')],
 'steven_marshall':[(2010,'Elected in Norwood, South Australia'),(2013,'South Australian Opposition Leader'),(2018,'Premier of South Australia')],
@@ -321,7 +344,10 @@ if __name__=='__main__':
     for k in list(lead)+[c for c in cand if c not in lead]:
         o=data[k];print(k,o['since'],o['years'],o['cabinet'],' ; '.join(str(y)+' '+t for y,t in o['career']))
     
-    order=['surname','since','federal','years','cabinet','premier','state','role','wins','senate','margins','spans','career']
+    for k,l in STATE_MARGINS.items():
+        out_k=data[k];out_k['margins']=[[y,over(v)] for y,v in l]
+        if k in UNOPPOSED:out_k['unopposed']=UNOPPOSED[k]
+    order=['surname','since','federal','years','cabinet','premier','state','role','wins','senate','margins','unopposed','spans','career']
     body=',\n'.join(' '+json.dumps(k)+':'+json.dumps({f:o[f] for f in order if f in o and not(f=='federal' and o[f]==o['since'])},ensure_ascii=False,separators=(',',':')) for k,o in sorted(data.items()))
     open(V+'collection/careers.json','w').write('{\n'+body+'\n}\n')
     print('SHORT',[(k,o['career']) for k,o in data.items() if k in lead and len(o['career'])<3 and not o.get('margins')])

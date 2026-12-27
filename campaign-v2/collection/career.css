@@ -45,5 +45,4 @@
 .tcard .cr-log small{display:block;font:500 12.5px/14px var(--text);color:#4f483b}
 .tcard .cr-log .up{color:#17622d}.tcard .cr-log .down{color:#a3222a}
 .tcard .cr-log>span.best:nth-child(n){background:#f3d58a;font-weight:750}
-.tcard .cr-log.cr-jobs>span{flex-basis:21px;grid-template-columns:minmax(0,1fr) 46px 46px 46px}.tcard .cr-log.cr-jobs>span>:nth-child(2){text-align:right;color:inherit}
 .tcard .cr-about{display:block;margin:10px 12px 0;padding:9px 12px;border-radius:6px;background:#f4ead2;font:14px/1.35 var(--text)}

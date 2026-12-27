@@ -9,7 +9,7 @@ export type Career={surname:string,since:number,federal?:number,years:number,cab
  state?:string,role?:string,
  /** Senate elections won: place on the ticket, the ticket's share of the state's first preferences, seats it won there. */
  senate?:[year:number,place:number,vote:number,seats:number][],
- margins?:[year:number,margin:number|null][],spans?:[name:string,years:[from:number,to:number][]][],career:[year:number,text:string][]}
+ margins?:[year:number,margin:number|null][],/** Years nobody else stood. */unopposed?:number[],spans?:[name:string,years:[from:number,to:number][]][],career:[year:number,text:string][]}
 export const nameKey=(name:string)=>name.toLowerCase().replaceAll('ö','o').replaceAll('à','a').replace(/['’]/g,'').replace(/[^a-z]+/g,'_')
 export const careerOf=(name:string)=>(careers as unknown as Record<string,Career|undefined>)[nameKey(name)]
 const signed=(n:number)=>'+'+n.toFixed(1)
@@ -43,23 +43,16 @@ export function Perk({good,name,text}:{good:boolean,name:string,text:string}){
  </span>
 }
 
-/** State politicians have no seat margins in the records, so the card says how long they held each job. */
-function Jobs({c}:{c:Career}){
- const both=c.spans!.some(([n])=>n==='Senate'),total=(name:string)=>name==='Premier'?c.premier:name==='Cabinet'?c.cabinet:name==='Parliament'?c.years:undefined
- return <span className="cr-log cr-jobs"><span className="cr-heads"><b>Time in Each Job</b><b>From</b><b>To</b><b>Years</b></span>
-  {c.spans!.flatMap(([name,list])=>list.map(([a,b])=><span key={name+a}><b>{name==='Senate'||name==='Premier'?name:c.state+' '+(name==='State'?'Parliament':name)}</b><span>{a}</span><span>{b}</span><b>{(list.length===1&&!(both&&name==='Parliament')?total(name):undefined)??b-a}</b></span>))}</span>
-}
 export function CareerBack({name,party,about}:{name:string,party?:string,about?:string}){
  const c=careerOf(name)
  if(!c)return <span className="cr-about">{about}</span>
- const log=careerLog(c,y=>sideAt(nameKey(name),party,y)),polled=!!(c.margins||c.senate)
+ const log=careerLog(c,y=>sideAt(nameKey(name),party,y,c.state)),polled=!!(c.margins||c.senate)
  return <>
   <span className={'cr-log'+(log.some(r=>r.under)?' cr-tall':'')}><span className="cr-heads"><b>Year</b><b>What Happened</b>{polled&&<><b>{c.senate?'Vote':'Margin'}</b><b>Change</b></>}</span>
    {log.map(r=><span key={r.year+r.text} className={r.best?'best':undefined}><b>{r.year}</b>
     <span className={(r.job?'job':'')+(r.result?'':' wide')}>{r.text}{r.under&&<small>{r.under}</small>}</span>
-    {r.result&&<><b>{r.result}</b><span className={r.change===undefined?'':r.change<0?'down':'up'}>{r.change===undefined?'–':(r.change<0?'−':'+')+Math.abs(r.change).toFixed(1)}</span></>}</span>)}
+    {r.result&&<><b>{r.result}</b><span className={r.change===undefined?'':r.change<0?'down':'up'}>{r.change===undefined?'–':(r.change<0?'−':r.change?'+':'')+Math.abs(r.change).toFixed(1)}</span></>}</span>)}
   </span>
-  {c.spans&&<Jobs c={c}/>}
   {!c.years&&<span className="cr-about"><b>Never stood for Parliament.</b></span>}
   <Stats of="back" list={backStats(c)}/>
  </>
