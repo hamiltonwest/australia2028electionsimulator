@@ -90,7 +90,7 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
     return <div className="ofPlace" key={s.day+'-'+s.refreshes+'-'+k} style={{'--n':k} as CSSProperties}><button type="button" className="ofCard" data-kind={x.kind} data-tier={x.tier} data-no={!!why||undefined} {...tap({from:'offer',slot:k})}>
      <span className="ofArt" data-grip><Picture x={x}/><i>{x.tier&&<TierMark tier={x.tier}/>}{label(x)}</i></span>
      <b className="ofName">{x.name}</b><span className="ofRule">{withIcons(ruleOf(x,lead))}</span>
-     <span className="ofPrice">{cut&&<s>{x.price}</s>}{o.price} PP</span>{why&&<span className="ofWhy">{why}</span>}</button></div>
+     <span className="ofPrice">{cut&&<s>{x.price}<span className="srOnly"> PP, now </span></s>}{o.price} PP</span>{why&&<span className="ofWhy">{why}</span>}</button></div>
    })}</div>
    <div className="ofBar" ref={bar} data-on={over&&!now?.why||undefined} data-lit={!!now||undefined} data-bad={!!now?.why||undefined}>
     {held&&now?<p className="ofHint" data-drag><b>{now.why||now.verb+' '+now.x.name}</b>{!now.why&&<> · {now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</>}</p>:now?<><div className="ofInspect"><b>{now.x.name}</b><p>{withIcons(ruleOf(now.x,lead))}</p><p className="ofPass"><b>Pass if</b> {passOf(now.x,lead)[0].toLowerCase()+passOf(now.x,lead).slice(1)}</p>

@@ -95,7 +95,7 @@ export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,r
    <span className="artFoot">{delta?<Swap delta={delta}/>:hint&&<Hint text={hint}/>}{site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<span>{site}</span></span>}</span></span>
   <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('Pre-Poll','Pre\u2011Poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
   <Line {...{row,tag,reach}}/>
-  <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<6||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>
+  <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<7||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>
  </span>
 },same)
 

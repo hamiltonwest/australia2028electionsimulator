@@ -16,6 +16,11 @@ export function perkState(h:HQ,p:{id:string,day:number},turn:number){
   case 'earlyRiser':return (turn-p.day)%3===0?'Worked this morning':wake<=DAYS?'Next on '+dayName(wake):'No more mornings'
   case 'volunteerNetwork':return h.crewWeek===week?'Used. Back on '+(monday<=DAYS?dayName(monday):'no later day'):'Ready this week'
   case 'grassroots':return h.grass+' of 3 Local Diaries'
+  case 'counterpunch':return h.struck?'Your rival took a Standing yesterday, so it counts':'Waits for your rival to take a Standing'
+  case 'storyFactory':return h.media+' of 3 Media Diaries'
+  case 'deepPockets':return h.purse>=40?'You started with '+h.purse+' PP, so it counts':'You started with '+h.purse+' PP. It needs 40'
+  case 'grandTour':return h.visited.length>=4?'Working':h.visited.length+' of 4 places visited'
+  case 'finalStretch':return turn>=15?'Working':'Starts on '+dayName(15)
   case 'onARoll':return h.streak>=2?h.streak+' good days running, so it counts':h.streak===1?'One more good day':'Two good days to go'
   case 'spinDoctor':return h.spinWeek===week?'Used. Back on '+(monday<=DAYS?dayName(monday):'no later day'):'Ready this week'
   case 'fixer':return h.fixerWeek===week?'Used. Back on '+(monday<=DAYS?dayName(monday):'no later day'):'Ready this week'

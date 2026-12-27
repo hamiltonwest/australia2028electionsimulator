@@ -57,7 +57,7 @@ export function terms(party:Party,desk:Desk,turn:number,order:Order,trip?:Trip,s
  const option=actions[action]
  if(!Number.isInteger(action)||!option)throw Error('Unknown action')
  const repeat=desk.recent.includes(seat)
- const late=stakes.visit*(order.play?.decision==='prepoll'?1:voteScale(turn,trip?.cards[0].poll)),scale=late*(repeat?.5:1)
+ const late=stakes.visit*(order.play?.decision==='prepoll'||trip?.office?.full?1:voteScale(turn,trip?.cards[0].poll)),scale=late*(repeat?.5:1)
  const now=trip?.now,bonus=standing*(now?fresher.step:2)
  const rush=trip?.office?.viral?1.5:1
  const gain=Math.round(rush*((trip?Math.max(2,option.gain+(.55*(trip.reach-39+(now?.ease??0)))):option.gain)*scale*(party==='ALP'?1.2:1)+bonus))
@@ -199,7 +199,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
   const draw=()=>drawTour(seed_,i_,poll_,party_,rival_,previous_,carry_,tracks_,hearing_,m5_,fresh_,hq)
   delete hq.use;delete hq.borrow;delete hq.peek
   hq.behind=(poll_.tally[party]??0)<(poll_.tally[other]??0)
-  const extra=startDay(hq,choice,{turn:i_+1,tracks:tracks_!,due:hearing_?.due===i_+1,look:()=>draw().hand}),tour=draw()
+  const extra=startDay(hq,choice,{turn:i_+1,tracks:tracks_!,due:hearing_?.due===i_+1,purse:pp?.balance??0,look:()=>draw().hand}),tour=draw()
   // A loan or a long day can leave too little for any plan. The day then starts with enough for the cheapest one.
   tour.stamina=Math.max(tour.stamina+extra,Math.min(...combinations(tour.hand).map(p=>itinerary(tour,poll_,desk,p).spent)))
   return tour
@@ -275,7 +275,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     if(order.play?.flip&&!(hq?.deck&&trip.pair.name==='Morning Rush'&&turn<DAYS))throw Error('No Diary to bring forward')
     if(hq)closeDeck(hq,carry,turn,order.play?.flip,trip.cards[2])
     if(hq&&pp&&trip.office&&turn<DAYS){
-     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,spent:trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,survived:report.changes.some(c=>c.source==='survivor')})
+     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,spent:trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,kept:ctx.kept,struck:receipts[i]?.some(r=>/^Rival unanswered/.test(r.text)),survived:report.changes.some(c=>c.source==='survivor')})
      tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',end.chest)
      if(officeOpen(turn)){
       open=visitOffice(hq,pp,save.office!,turn,tomorrowFor(tracks,trip.next,order.play?.keep,trip.cards,hq,hearing?.due===turn+1))

@@ -31,7 +31,7 @@ function deckRun(seed,vote){
   if(ask&&!x.redraw)ask.next.forEach((id,k)=>{if(!id)return;stats.shown++;const swapped=hand[k].some(c=>c.kept==='Swapped in to fit your stamina');if(swapped)stats.cheap++;else assert.ok(hand[k].some(c=>c.id===id),'promised '+id);stats.right+=Number(hand[k].some(c=>c.id===id))})
   if(hand.flat().filter(c=>c.copy).length&&turn===DAYS)break
   carry=hand.map((row,k)=>{const j=row.findIndex(c=>c.copy&&!holdBlock(c,turn-1));return j>=0&&r('pin')<.3?{slot:j,card:E.plainCard(row[j])}:null})
-  d=D.endDay(deck,carry,turn,r('flip')<.1);whole(d,want)
+  d=D.endDay(deck,carry,turn,{flip:r('flip')<.1});whole(d,want)
   if(D.exchangeNights.includes(turn)){
    const offers=D.exchangeOffers(d,seed,turn,bookings);assert.equal(offers.length,3);const pick=offers[Math.floor(r('swap')*4)]
    for(const o of offers){const next=D.applySwap(d,o,turn),ids=D.copiesOf(next,o.row).map(D.typeOf),cards=ids.map(id=>D.types[o.row].find(c=>c.id===id));assert.ok(cards.filter(c=>c.cost<=2).length>=4);if(o.row===1)assert.ok(cards.filter(isForum).length>=2);assert.ok(!carry[o.row]||carry[o.row].card.copy!==o.out);assert.deepEqual(D.goneFrom(next,bookings),o.gone)}
@@ -61,7 +61,7 @@ test('the opening deck keeps the promises in the brief',()=>{
  assert.ok(D.copiesOf(d,1).filter(c=>['forum','listen'].includes(D.typeOf(c))).length>=2);assert.notDeepEqual(D.newDeck(6).piles[1].draw,d.piles[1].draw)
 })
 test('Morning Rush swaps the first two Diary cards and nothing else',()=>{
- const d={...D.newDeck(3)},[a,b]=D.nextUp(d,1,2,4),e=D.endDay(d,[null,null,null],3,true);assert.deepEqual(D.nextUp(e,1,2,4).map(D.typeOf),[b,a].map(D.typeOf));assert.deepEqual([...e.piles[1].draw].sort(),[...d.piles[1].draw].sort());assert.deepEqual(e.piles[2],d.piles[2])
+ const d={...D.newDeck(3)},[a,b]=D.nextUp(d,1,2,4),e=D.endDay(d,[null,null,null],3,{flip:true});assert.deepEqual(D.nextUp(e,1,2,4).map(D.typeOf),[b,a].map(D.typeOf));assert.deepEqual([...e.piles[1].draw].sort(),[...d.piles[1].draw].sort());assert.deepEqual(e.piles[2],d.piles[2])
 })
 test('the weekly exchange comes before the shop, once, and Continue keeps the deck',()=>{
  const offers=D.exchangeOffers(D.newDeck(2),2,7,bookings),o=enter(campaignOffice(2,'candidate'),7,60,plainDay,offers);assert.deepEqual(o.stock,[])

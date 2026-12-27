@@ -8,7 +8,7 @@ import {applySwap,dealtId,replacement,replaceSelected,spareStop,atRival,checkKee
 import { baseCities, type BaseCity, type State } from './states.ts'
 import type {House} from './house.ts'
 import type {Party,Desk} from './federalAI.ts'
-import {deckHand,officeHand,deepens,officeTerms,spoiled,type HQ,type Use} from './officeEffects.ts'
+import {deckHand,officeHand,deepens,guarded,officeTerms,spoiled,type HQ,type Use} from './officeEffects.ts'
 import {tripTerms,type Fresh} from './newRulesNational.ts'
 
 export type TourM5={base:BaseCity,baseFree:boolean,standing:Readonly<Record<string,number>>}
@@ -50,13 +50,13 @@ export function visitAction(d:Card,desk:Desk){
 }
 
 /** The day's facts, without the rival's move when it has been spoiled. */
-export const quiet=(f:Fresh,h?:HQ):Fresh=>spoiled(h)?{...f,intent:undefined}:deepens(h)?{...f,deep:true}:f
+export const quiet=(f:Fresh,h?:HQ):Fresh=>spoiled(h)||f.intent?.kind==='canvass'&&guarded(h,f.turn)?{...f,intent:undefined}:deepens(h)?{...f,deep:true}:f
 export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:Strategy){
  const [v,d,c]=cards
  const state=(name:string)=>poll.rows.find(r=>r.name===name)!.state
  const interstate=state(tour.origin)!==state(v.name)
  const baseTrip=!!(interstate&&tour.baseFree&&state(v.name)===tour.baseState)
- const now=tour.fresh?tripTerms(quiet(tour.fresh,tour.hq),cards):undefined,office=tour.hq&&tour.fresh?officeTerms(tour.hq,cards,tour.fresh.turn,{off:0,held:tour.standing?.[state(v.name)]??0,others:Object.entries(tour.standing??{}).filter(([k])=>k!==state(v.name)),far:interstate,unity:tour.tracks?.unity??0}):undefined
+ const now=tour.fresh?tripTerms(quiet(tour.fresh,tour.hq),cards):undefined,office=tour.hq&&tour.fresh?officeTerms(tour.hq,cards,tour.fresh.turn,{off:0,held:tour.standing?.[state(v.name)]??0,others:Object.entries(tour.standing??{}).filter(([k])=>k!==state(v.name)),far:interstate,unity:tour.tracks?.unity??0,place:state(v.name)}):undefined
  let travel=Number(interstate&&!baseTrip&&(c.id!=='drivers'||!!c.meeting)&&(now?.travels??true)&&!office?.freeTravel)
  const pair:ReturnType<typeof combo>=now?{name:now.paid.name,boost:now.paid.boost,discount:now.paid.discount}:combo(cards),price=cards.reduce((n,x)=>n+x.cost,0)-pair.discount-(office?.discount??0)
  const action=visitAction(d,desk)

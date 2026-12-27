@@ -116,13 +116,14 @@ export function dealDay(old:Deck,x:DeckDay):{hand:Hand,deck:Deck}{
  if(x.extra){const copy=take(d,2,x.seed,c=>eligible(2,c,x.turn,hand[2].map(z=>z.id)));if(copy){hand[2].push({...cardOf(2,copy),temp:true});lay(hand)}}
  return {hand,deck:d}
 }
-/** End of the day: pins wait aside, and everything else in the hand is discarded, played or not. `flip` puts tomorrow's second Diary card first. */
-export function endDay(old:Deck,keep:Carry,turn:number,flip=false,/** Encore: this played copy goes back on top. */again?:string):Deck{
+/** End of the day: pins wait aside, and everything else in the hand is discarded, played or not. */
+export function endDay(old:Deck,keep:Carry,turn:number,{flip,again,fresh}:{/** Morning Rush: tomorrow's second Diary card comes first. */flip?:boolean,/** Encore: this played copy goes back on top. */again?:string,/** Fresh Pack: shuffle everything back in, with this seed. */fresh?:number}={}):Deck{
  const d=structuredClone(old)
  for(const row of [0,1,2] as const){
   const pin=keep[row]?.card.copy
   d.piles[row].discard.push(...d.hand[row].filter(c=>c!==pin));d.hand[row]=[];d.pins[row]=pin
  }
+ if(fresh!==undefined)for(const row of [0,1,2] as const){const p=d.piles[row];p.draw=shuffled(fresh,'fresh-pack-'+turn+'-'+row,[...p.draw,...p.discard]);p.discard=[]}
  if(again){const p=d.piles[2],at=p.discard.lastIndexOf(again);if(at>=0)p.draw.unshift(...p.discard.splice(at,1))}
  if(flip){
   const [a,b]=nextUp(d,1,2,turn+1,keep[1]?[keep[1].card.id]:[]),p=d.piles[1].draw

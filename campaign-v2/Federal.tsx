@@ -1,6 +1,7 @@
 import {seatVerdict} from './seatVerdict'
 import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {act as officeAct,visitOf,type Office} from './office'
+import {guarded,spoiled} from './officeEffects'
 import {nationalId} from './collection/access'
 import {Rewards} from './collection/Rewards'
 import {HtvEvent} from './HtvEvent'
@@ -172,7 +173,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   const go=(n:number)=>{setView(n);document.querySelector('.s'+n)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
   const threat=tour?.fresh?.intent
   const alerts:Alert[]=hand?[
-   ...(threat?[{text:stateIntentWords(threat),act:()=>go(threat.kind==='canvass'?0:1)}]:[]),
+   ...(threat?[{text:spoiled(hq)?'Your rival’s move does nothing today':threat.kind==='canvass'&&guarded(hq,turn)?threat.state+' is safe from your rival tonight':stateIntentWords(threat),act:()=>go(threat.kind==='canvass'?0:1)}]:[]),
    ...(hand.flat().some(c=>c.booked)?[{text:hand.flat().filter(c=>c.booked).map(c=>c.name).join(' and ')+' arrived as promised',act:()=>go(hand[1].some(c=>c.booked)?1:2)}]:[]),
    ...(due===turn?[{text:tour.hearing!.state+' hearing due this turn',act:()=>choose(tour.hearing!.seat)}]:[]),
    ...(hand[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),

@@ -22,6 +22,19 @@ export const perks:Item[]=[
  perk('penny','Penny Pincher','common',30,'power','A plan that costs 5 stamina or less earns 3 PP.','You spend everything you have.'),
  perk('prepared','Well Prepared','common',30,'pair','Each card you pinned yesterday gains 3 reach when you play it.','You seldom pin a card.'),
  perk('prePoll','Pre-Poll Crew','common',35,'votes','Polling places gain 3 reach.','Early voting is still a long way off.'),
+ perk('newFaces','New Faces','common',25,'travel','Your first visit to an area gains 5 reach.','You have been nearly everywhere.'),
+ perk('changeOfTune','Change of Tune','common',30,'reach','Swapping between a Local and a Media Diary from one day to the next gains 3 reach.','You stick to one kind of day.'),
+ perk('packedLunch','Packed Lunch','common',25,'stamina','Volunteers and Volunteer Drivers give 1 more stamina tomorrow.','You play bigger Crew cards.'),
+ perk('regularCustomer','Regular Customer','common',25,'power','Bookings cost 5 PP less, from your next visit.','You seldom book.',15),
+ perk('nightOwl','Night Owl','common',30,'stamina','TV Debate and Talkback Calls cost 1 less stamina.','You stay off the air.'),
+ perk('finalStretch','Final Stretch','common',30,'votes','From day 15, gain 3 reach.','You need help sooner.'),
+ perk('thickSkin','Thick Skin','common',25,'support','A backfire gives 4 Support.','You rarely take a risk.'),
+ perk('cornerStore','Corner Store','common',25,'votes','Venues that cost 1 stamina or less gain 4 reach.','You go for the big rooms.'),
+ perk('favours','Favours Owed','uncommon',35,'power','Keeping a hearing promise earns 10 PP.','You don’t make promises.'),
+ perk('counterpunch','Counterpunch','uncommon',35,'pressure','The day after your rival takes a Standing, gain 6 reach.','You always answer your rival.'),
+ perk('fortress','Fortress','uncommon',40,'confidence','Where you hold 3 Standing, you are 10 points less likely to backfire.','You spread yourself around.'),
+ perk('storyFactory','Story Factory','uncommon',45,'pitch','Every third good Media Diary banks a story for tomorrow.','You are a Local campaigner.'),
+ perk('deepPockets','Deep Pockets','uncommon',45,'power','On days you start with 40 PP or more, gain 3 reach.','You would rather spend it.'),
  perk('onARoll','On a Roll','uncommon',45,'reach','After two good days in a row, gain 3 reach until a day backfires.','Your plans are often risky.'),
  perk('broadChurch','Broad Church','uncommon',40,'support','When your Diary and Crew are one Local and one Media, a good day gives 3 Support.','You build around links.'),
  perk('happyTeam','Happy Team','uncommon',45,'unity','While Unity is 67% or more, gain 4 reach.','Your Unity is low and staying there.'),
@@ -35,6 +48,8 @@ export const perks:Item[]=[
  perk('campaignManager','Campaign Manager','rare',60,'pair','Your first refresh each visit costs 5 less, from the next visit. Once a week, see your next three Diary cards.','Few office visits are left.',17),
  perk('masterDebater','Master Debater','rare',50,'pitch','One successful TV debate banks a headline and restores 8 Unity. Then this effect ends.','No TV debate is left to play.'),
  perk('spinDoctor','Spin Doctor','rare',55,'risk','The first backfire each campaign week costs no votes.','You play it safe.'),
+ perk('advanceTeam','Advance Team','rare',50,'stamina','A booked card costs 2 less stamina to play.','You seldom book.',17),
+ perk('grandTour','Grand Tour','rare',60,'travel','Once you have been to four different areas, gain 4 reach for the rest of the campaign.','You work one or two areas hard.',15),
  perk('fixer','The Fixer','rare',60,'power','The first Advantage you play each campaign week stays in reserve.','You have no Advantages, or no Power to buy one.',17),
  perk('survivor','Political Survivor','rare',55,'confidence','The first time a day would leave Unity or Support at 33% or less, it stops at 34%. Then this effect ends.','Both are comfortably high.'),
  perk('messiah','The Messiah','legendary',90,'votes','Once, when you start a day behind and gain votes, half that gain is echoed by each of up to three other areas you hold. You need two to set it off.','You are ahead, or hold few areas.',17),
@@ -55,6 +70,13 @@ export const advantages:Item[]=[
  one('rehearsal','Dress Rehearsal',20,'risk','You are 15 points less likely to backfire today.','Today is already safe.'),
  one('encore','Encore',20,'pair','Today’s Crew card goes back on top of its pile, so it can come again tomorrow.','You won’t want that card tomorrow.'),
  one('deepCanvass','Deep Canvass',25,'votes','If today works, gain 1 more Standing where you are.','Standing there is already full.'),
+ one('overtime','Overtime',15,'stamina','Add 3 stamina today. Start tomorrow with 2 less.','Tomorrow matters more.'),
+ one('apology','Apology Tour',15,'support','If today backfires, gain 10 Support.','Today is safe.'),
+ one('donorDinner','Donor Dinner',15,'power','After today, lose 10 Support and earn 30 PP.','Your Support is already low.'),
+ one('freshPack','Fresh Pack',15,'pair','Tonight, shuffle your discards back into all three piles.','You like what is coming.'),
+ one('perfectMatch','Perfect Match',20,'pair','Each lit link gains 3 more reach today.','Your cards don’t link.'),
+ one('postalPush','Postal Push',25,'votes','Today’s stop counts in full, despite early voting.','You are at a polling place, which already does.'),
+ one('holdTheLine','Hold the Line',30,'confidence','Your rival can’t take a Standing from you today or for two days after.','You hold nothing they want.'),
  one('viral','Viral Moment',35,'reach','If today works, gain half as many votes again.','Today’s gain is small.'),
  one('exclusive','Press Exclusive',15,'pitch','Bank a story. A Media Diary tomorrow gains 8 reach.','No Media Diary is coming tomorrow.'),
  one('freshLegs','Fresh Legs',20,'stamina','Start tomorrow with 3 more stamina, up to 15.','Tomorrow is already well rested.'),
@@ -73,6 +95,11 @@ const national:Record<string,string>={
  personalBrand:'Keeping a hearing promise gives 5 Confidence and costs 2 Unity.',
  mediaEmpire:'Media Diaries also link as Local. A backfire costs 10 more Confidence.',
  regulars:'Visits to a state where you hold 2 or more Standing gain 3 reach.',
+ newFaces:'Your first visit to a state gains 5 reach.',
+ thickSkin:'A backfire gives 4 Confidence.',
+ grandTour:'Once you have been to four different states, gain 4 reach for the rest of the campaign.',
+ apology:'If today backfires, gain 10 Confidence.',
+ donorDinner:'After today, lose 10 Confidence and earn 30 PP.',
  frontFoot:'Meeting your rival at their stop gains 3 reach.',
  longRoad:'A stop in another state gains 3 reach.',
  broadChurch:'When your Diary and Crew are one Local and one Media, a good day gives 3 Confidence.',
@@ -88,7 +115,7 @@ const national:Record<string,string>={
 }
 for(const x of [...perks,...advantages])if(national[x.id])x.national=national[x.id]
 export const catalogue=new Map([...perks,...advantages,...bookings].map(x=>[x.id,x]))
-const passes:Record<string,string>={localHero:'You have already been to most states.',longRoad:'You stay in one state at a time.',openDoor:'Your Confidence is already high.',openHouse:'Another 10 Confidence would not add a Diary place.',walkingShoes:'Your states already have their teams.',regulars:'You keep moving to new states.',messiah:'You are ahead, or hold few states.',bus:'You are staying in this state.',intervention:'Your Confidence is already low.'}
+const passes:Record<string,string>={localHero:'You have already been to most states.',grandTour:'You work one or two states hard.',donorDinner:'Your Confidence is already low.',longRoad:'You stay in one state at a time.',openDoor:'Your Confidence is already high.',openHouse:'Another 10 Confidence would not add a Diary place.',walkingShoes:'Your states already have their teams.',regulars:'You keep moving to new states.',messiah:'You are ahead, or hold few states.',bus:'You are staying in this state.',intervention:'Your Confidence is already low.'}
 export const ruleOf=(x:Item,leader:boolean)=>leader&&x.national||x.rule
 export const passOf=(x:Item,leader:boolean)=>leader&&passes[x.id]||x.pass
 export const kindName:Record<Kind,string>={perk:'Perk',booking:'Booking',advantage:'Advantage'}

@@ -26,7 +26,7 @@ type Move=Action extends infer A?A extends Action?Omit<A,'at'>:never:never
 export const plainDay:Tomorrow={rows:[3,2,2],held:[],stamina:10}
 export const tomorrowOf=(s:Office)=>s.tomorrow??s.setup.tomorrow??plainDay
 export const item=(id:string)=>catalogue.get(id)!
-const offer=(x:Item):Offer=>({id:x.id,kind:x.kind,price:x.price})
+const offer=(x:Item,less=0):Offer=>({id:x.id,kind:x.kind,price:x.price-less})
 export const purchases=(s:Office)=>s.setup.variant==='lifetime'?s.bought.length:s.perks.length
 export const refund=(o:{paid:number})=>Math.floor(o.paid/2)
 
@@ -87,7 +87,7 @@ export function stockFor(s:Office):{stock:Slot[],seen:string[]}{
    const have=(Object.keys(tiers) as Tier[]).filter(t=>pool.some(x=>x.tier===t)),tier=weighted(have.map(t=>[t,tiers[t]]),draw(k,'tier'))
    pool=pool.filter(x=>x.tier===tier)
   }
-  const x=pickFrom(pool,k);out[k]=offer(x);here.add(x.id);seen.push(x.id);return true
+  const x=pickFrom(pool,k);out[k]=offer(x,kind==='booking'&&s.live&&s.perks.some(p=>p.id==='regularCustomer'&&p.day<s.day)?5:0);here.add(x.id);seen.push(x.id);return true
  }
  // On the first evening one of the two upper perks is always affordable.
  for(const k of [0,1])if(!place('perk',k,k===0&&s.day===1&&!s.refreshes?s.pp:Infinity))out[k]={none:'No perks left to offer'}

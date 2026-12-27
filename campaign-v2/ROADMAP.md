@@ -61,7 +61,7 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ2a · Office in local campaigns | In the new rules preview, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
 | HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
 | C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
-| HQ3 · 50 perks and 25 Advantages | 35 and 18 so far, in the new rules preview | [Both batches](#hq3--more-for-the-office). 15 perks and 7 Advantages to go. |
+| HQ3 · 50 perks and 25 Advantages | Done, in the new rules preview | [All three batches](#hq3--more-for-the-office). 50 perks and 25 Advantages. Each design can still be changed or dropped by the owner. |
 | N2 · 34 everyday cards | Next | 13 Venues, 11 Diaries and 10 Crew in five batches. |
 
 ### The N1.2 lab
@@ -668,4 +668,36 @@ For leaders, Local Hero now pays once a state, not once a seat.
 | Deep Canvass | 25 | 1 more Standing if today works |
 | Viral Moment | 35 | Half as many votes again if today works |
 
-Still to come: 8 Common, 5 Uncommon and 2 Rare perks, and 7 Advantages. `reachPerks` in `officeEffects.ts` lists every perk that adds reach, so a new one is a line.
+**Last batch.** All ours.
+
+| Perk | PP | What it does |
+| --- | ---: | --- |
+| New Faces | 25 | First visit to an area or state gains 5 reach |
+| Packed Lunch | 25 | Volunteers and Volunteer Drivers give 1 more stamina tomorrow |
+| Regular Customer | 25 | Bookings cost 5 PP less |
+| Thick Skin | 25 | A backfire gives 4 Support |
+| Corner Store | 25 | Venues costing 1 stamina or less gain 4 reach |
+| Change of Tune | 30 | Swapping between Local and Media gains 3 reach |
+| Night Owl | 30 | TV Debate and Talkback Calls cost 1 less |
+| Final Stretch | 30 | +3 reach from day 15 |
+| Favours Owed | 35 | A kept promise earns 10 PP |
+| Counterpunch | 35 | +6 reach the day after the rival takes a Standing |
+| Fortress | 40 | 10 points safer where you hold 3 Standing |
+| Story Factory | 45 | Every third good Media Diary banks a story |
+| Deep Pockets | 45 | +3 reach on days you start with 40 PP |
+| Advance Team | 50 | A booked card costs 2 less stamina |
+| Grand Tour | 60 | +4 reach once you have been to four areas or states |
+
+| Advantage | PP | What it does |
+| --- | ---: | --- |
+| Overtime | 15 | 3 stamina today, 2 less tomorrow |
+| Apology Tour | 15 | 10 Support if today backfires |
+| Donor Dinner | 15 | 30 PP for 10 Support |
+| Fresh Pack | 15 | Shuffles your discards back in |
+| Perfect Match | 20 | +3 reach for each lit link |
+| Postal Push | 25 | Today’s stop counts in full, for better or worse |
+| Hold the Line | 30 | The rival can’t take a Standing for three days |
+
+`reachPerks` in `officeEffects.ts` lists every perk that adds reach, so a new one is a line.
+
+**Desk scenes.** The owner asked on 27 December for the office to look like a computer or phone on a desk, with an early 2000s auction site on it. Three designs are drafted and none is chosen yet.

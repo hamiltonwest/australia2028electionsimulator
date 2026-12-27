@@ -230,3 +230,59 @@ test('Encore brings the Crew card back tomorrow, Deep Canvass adds a Standing, a
  }
  assert.ok(Object.values(seen).every(n=>n>=3),JSON.stringify(seen))
 })
+
+test('HQ3, last batch: every perk and Advantage follows the words on its card',()=>{
+ const X={off:0,held:0,others:[],far:false,unity:50},C={place:'Norlane',turn:5,met:false,kept:false},day=trio('hall','forum','phones')
+ const T=(id,p=day,x={},rest={},turn=4)=>E.officeTerms(holding([id],rest),p,turn,{...X,...x}),use=(id,rest={})=>holding([],{use:{id,uid:9},...rest})
+ for(const [id,n,yes,no] of [['newFaces',5,[day,{place:'Corio'}],[day,{place:'Corio'},{visited:['Corio']}]],['changeOfTune',3,[trio('hall','radio','phones'),{},{lastTag:'local'}],[trio('hall','radio','phones'),{},{lastTag:'media'}]],
+  ['finalStretch',3,[day,{},{},15],[day,{},{},14]],['counterpunch',6,[day,{},{struck:true}],[day]],['deepPockets',3,[day,{},{purse:40}],[day,{},{purse:39}]],
+  ['grandTour',4,[day,{},{visited:['a','b','c','d']}],[day,{},{visited:['a','b','c']}]]])assert.deepEqual([T(id,...yes).reach,T(id,...no).reach],[n,0],id)
+ const small=[{...card('hall'),cost:1},day[1],day[2]],big=[{...card('hall'),cost:2},day[1],day[2]];assert.deepEqual([T('cornerStore',small).reach,T('cornerStore',big).reach],[4,0])
+ assert.equal(T('packedLunch',trio('hall','forum','volunteers')).next,1);assert.equal(T('packedLunch',trio('hall','forum','volunteers'),{},{},21).next,0);assert.equal(T('packedLunch').next,0)
+ assert.equal(T('nightOwl',trio('hall','night','phones')).discount,1);assert.equal(T('nightOwl').discount,0)
+ assert.equal(T('fortress',day,{held:3}).odds,10);assert.equal(T('fortress',day,{held:2}).odds,0)
+ // A booked card is never cheaper than free, even when something else already cut it.
+ const p=trio('hall','doors','phones');p[1].booked=true;p[2].booked=true
+ for(const extra of [[],['walkingShoes'],['volunteerNetwork'],['walkingShoes','volunteerNetwork']]){const t=E.officeTerms(holding(['advanceTeam',...extra]),p,4,X);assert.ok(t.discount<=p[1].cost+p[2].cost,extra.join());assert.ok(t.discount>=Math.min(2,p[1].cost)+Math.min(2,p[2].cost))}
+ assert.equal(T('advanceTeam').discount,0)
+ const ch=(h,k)=>E.officeChanges(h,day,C)[k].map(c=>[c.unity,c.support])
+ assert.deepEqual(ch(holding(['thickSkin']),'backfire'),[[0,4]]);assert.deepEqual(ch(holding(['thickSkin']),'success'),[]);assert.deepEqual(ch(use('apology'),'backfire'),[[0,10]]);assert.deepEqual(ch(use('apology'),'success'),[]);assert.deepEqual(ch(use('donorDinner'),'success'),[[0,-10]])
+ const night=(h,x={},q=day)=>E.dusk(h,{cards:q,terms:E.officeTerms(h,q,x.turn??4,X),success:true,spare:0,spent:9,turn:4,tracks:attributes('local'),...x})
+ assert.equal(night(holding(['favours']),{kept:true}).chest,10);assert.equal(night(holding(['favours'])).chest,0);assert.equal(night(use('donorDinner')).chest,30)
+ const media=trio('hall','radio','phones'),story=holding(['storyFactory']),bank=[];for(const ok of [true,false,true,true,true]){bank.push(E.banksStory(story,media[1],ok,4));night(story,{success:ok},media)}assert.deepEqual(bank,[false,false,false,true,false])
+ const line=use('holdTheLine');assert.ok(E.guarded(line,4));night(line);assert.deepEqual([5,6,7].map(t=>E.guarded(line,t)),[true,true,false])
+ const over=use('overtime');assert.equal(E.officeTerms(over,day,4,X).next,-2)
+ const linked=pay(day).links.filter(Boolean).length;assert.equal(E.officeTerms(use('perfectMatch'),day,4,X).reach,3*linked);assert.ok(E.officeTerms(use('postalPush'),day,16,X).full)
+ const block=(id,x={})=>E.useBlock({...use(id),use:undefined,deck:{}},id,{turn:4,hand:[[],[],[]],tracks:attributes('local'),due:false,low:false,...x})
+ assert.ok(block('postalPush')&&!block('postalPush',{turn:16}));assert.ok(block('freshPack',{turn:21})&&!block('freshPack'));assert.ok(block('donorDinner',{turn:21})&&!block('donorDinner'))
+})
+test('Regular Customer cuts bookings from the next visit, and the lower price is what is charged',()=>{
+ let seen=0
+ for(let seed=0;seed<60;seed++){
+  const s=enter({...campaignOffice(seed,'candidate'),perks:[{uid:1,id:'regularCustomer',paid:25,day:1}]},3,100,plainDay),plain=enter({...campaignOffice(seed,'candidate'),perks:[{uid:1,id:'dayOff',paid:25,day:1}]},3,100,plainDay)
+  s.stock.forEach((o,k)=>{if(o.kind!=='booking'||plain.stock[k].id!==o.id||buyBlock(s,o))return;assert.equal(o.price,plain.stock[k].price-5);const after=step(s,act(s,{type:'buy',slot:k}));assert.equal(s.pp-after.pp,o.price);seen++})
+ }
+ assert.ok(seen>5,String(seen))
+})
+test('Fresh Pack returns every discard, and Hold the Line and Postal Push work in real campaigns',()=>{
+ const sites=localSites('Corio'),ids=['freshPack','holdTheLine','postalPush','overtime'],seen=Object.fromEntries(ids.map(i=>[i,0]))
+ for(let seed=0;seed<1200&&Object.values(seen).some(n=>n<2);seed++){
+  let save={...start('Corio',seed),deck:true}
+  for(let guard=0;guard<60;guard++){
+   const s=play(save,sites),o=s.officeDue;if(s.pending){save=reply(save,sites,1);continue}
+   if(o){const j=o.exchange?-1:o.stock.findIndex(x=>ids.includes(x.id)&&seen[x.id]<2&&!buyBlock(o,x));save=send(save,o,o.exchange?{type:'exchange',pick:-1}:j>=0?{type:'buy',slot:j}:{type:'next'});continue}
+   if(s.history.length>18)break
+   const have=s.g.hq.office.reserves[0],ps=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina&&p[0].id!=='home'),p=ps.find(p=>assess(s.g,p,s.previous).odds===100&&!p[0].poll)??ps[0],turn=s.history.length+1
+   const block=have&&E.useBlock({...s.g.hq,use:undefined},have.id,{turn,hand:s.current,tracks:s.g.tracks,due:false,low:false})
+   if(!have||block){save=commit(save,p);continue}
+   const with_={...save,use:{id:have.id,uid:have.uid}},a=play(with_,sites),q=combinations(a.current).find(q=>q.every((c,k)=>c.id===p[k].id&&c.name===p[k].name)),A=assess(a.g,q,a.previous),B=assess(s.g,p,s.previous),done=play(commit(with_,q),sites)
+   if(done.pending)break
+   if(have.id==='freshPack')assert.deepEqual(done.g.hq.deck.piles.map(x=>x.discard.length),[0,0,0])
+   else if(have.id==='overtime')assert.equal(a.stamina,s.stamina+3)
+   else if(have.id==='postalPush'){assert.equal(A.scale,1);if(!p[0].poll)assert.ok(B.scale<1)}
+   else assert.ok(!done.g.history?.at?.(-1)?.receipts?.some(r=>/^Rival unanswered/.test(r.text)))
+   seen[have.id]++;save=commit(with_,q)
+  }
+ }
+ assert.ok(Object.values(seen).every(n=>n>=2),JSON.stringify(seen))
+})

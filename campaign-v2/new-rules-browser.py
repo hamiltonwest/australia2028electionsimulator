@@ -61,8 +61,8 @@ with sync_playwright() as w:
     c=o.locator('.ofCard:not([data-no])')
     if not c.count():break
     names=c.locator('.ofName').all_inner_texts();want=['Community Forum','Emergency Team','Campaign Bus','Local Hero','Friendly Press'];j=next((names.index(n) for n in want if n in names),0)
-    c.nth(j).click();was=int(o.locator('.ofPower b').inner_text());price=int(c.nth(j).locator('.ofPrice').inner_text().split()[-2]);o.locator('.ofGo').click();p.wait_for_timeout(60)
-    assert int(o.locator('.ofPower b').inner_text())==was-price;seen.add('bought')
+    c.nth(j).click();was=int(o.locator('.ofPower b').inner_text());price=int(c.nth(j).locator('.ofPrice').inner_text().split()[-2]);label=o.locator('.ofGo').inner_text();o.locator('.ofGo').click();p.wait_for_timeout(60)
+    now=int(o.locator('.ofPower b').inner_text());assert now==was-price,(width,day,names[j],label,was,price,now);seen.add('bought')
    stock=o.locator('.ofGrid').inner_text();booked=o.locator('.ofNext .booked').count()
    if day==5:
     p.reload();resume();p.locator('.officeOver .ofGrid').wait_for();assert p.locator('.ofGrid').inner_text()==stock,'the desk changed on reload'

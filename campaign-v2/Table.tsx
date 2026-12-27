@@ -8,7 +8,7 @@ import {Decisions} from './Decisions'
 import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {OfficeTray} from './OfficeTray'
 import {act as officeAct,item,visitOf} from './office'
-import {aheadLine,deckAhead,instant,loanLimit,lookAhead,useBlock,type Use} from './officeEffects'
+import {aheadLine,deckAhead,guarded,spoiled,instant,loanLimit,lookAhead,useBlock,type Use} from './officeEffects'
 import {depleted} from './attributes'
 import {localHand,localChoices,type Action} from './localDecisions'
 import {applySwap,hearingSwap,combinations} from './hand'
@@ -380,7 +380,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const hearingNow=!!promise||due===i+1
   const go=(row:number)=>{setView(row);document.querySelector('.s'+row)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
   const alerts:Alert[]=current?[
-   ...(intent?[{text:intentWords(intent,areaOf(seat,intent.target)?.name??intent.target),act:()=>go(intent.kind==='canvass'?0:1)}]:[]),
+   ...(intent?[{text:spoiled(g.hq)?'Your rival’s move does nothing today':intent.kind==='canvass'&&guarded(g.hq,i+1)?(areaOf(seat,intent.target)?.name??intent.target)+' is safe from your rival tonight':intentWords(intent,areaOf(seat,intent.target)?.name??intent.target),act:()=>go(intent.kind==='canvass'?0:1)}]:[]),
    ...(hearingNow?[{text:all&&isForum(all[1])?'Hearing kept this turn':'Hearing due this turn',act:()=>go(1)}]:[]),
    ...(current[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
    ...(current[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
@@ -430,7 +430,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
    return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??(pp&&areaOf(seat,c.name)?site(c.id)+' · '+areaOf(seat,c.name)!.name:site(c.id)):undefined,
-    rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})})],
+    rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})}).filter(r=>r.when!=='Early votes'||g.hq?.use?.id!=='postalPush')],
     hint:linked?on===!!all?linked.hints.get(c):undefined:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}

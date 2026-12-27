@@ -800,3 +800,26 @@ Fourteen perks and six Advantages, for 35 and 18. Measured the same way as the f
 
 **Five perks:** “Perks first” now buys all five in 55% of campaigns, inside the brief’s 40–70%.
 
+## HQ3 · Last batch of office cards (27 December 2026)
+
+Fifteen perks and seven Advantages, for the full 50 and 25. Same method: 40 seeds in four local seats, and 72 strong national campaigns for each perk (base +11.4 seats on these seeds). These are scripts, not people.
+
+| Perk | Local share | National seats |
+| --- | --- | ---: |
+| Deep Pockets, at 4 reach | +0.82 ±0.20 | |
+| Deep Pockets, trimmed to 3 reach | +0.69 ±0.19 | +2.8 |
+| Grand Tour (Rare, 60 PP) | +0.71 ±0.18 | +2.0 |
+| Final Stretch | +0.38 ±0.11 | +1.0 |
+| Change of Tune | +0.34 ±0.14 | +0.8 |
+| Fortress | +0.28 ±0.13 | +2.0 |
+| Thick Skin | +0.28 ±0.18 and 14 Support | |
+| New Faces | +0.19 ±0.13 | +1.8 |
+| Counterpunch | +0.14 ±0.09 | +1.5 |
+| Corner Store | +0.06 ±0.14 | +0.2 |
+
+- Deep Pockets is flattered here: this script holds its Power and buys nothing else. Watch it with people.
+- Grand Tour with Political Dynasty adds +1.28 ±0.26 points for 145 PP. Deep Pockets, Grand Tour and On a Roll together add +1.57 ±0.31 for 150 PP. Those are the strongest sets found.
+- Packed Lunch, Night Owl and Story Factory measured within 0.1 of nothing. Regular Customer, Favours Owed and Advance Team measured nothing, because the script never books a card or makes a promise.
+
+**The gate**, on new seeds: 150 strong national campaigns average +9.3 seats without purchases and +9.9 with perks first. Four local seats: 51.1% and 51.8%. “Perks first” buys all five in 62% of campaigns, inside the brief’s 40–70%.
+
