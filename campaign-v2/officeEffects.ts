@@ -1,8 +1,9 @@
 // HQ2: what office purchases do in a local campaign. The forecast and the result both call these, so they always agree.
 import {attributes,depleted,handSlots,type Attributes} from './attributes.ts'
+import {applySwap,cardOf,dealDay,endDay,exchangeNights,exchangeOffers,goneFrom,nextUp,typeOf,type Deck,type DeckDay,type Row} from './deck.ts'
 import type {Change} from './campaignEffects.ts'
 import {DAYS} from './days.ts'
-import {atRival,isForum,printed,type Card,type Hand,type Keep,type Pick3} from './hand.ts'
+import {atRival,isForum,printed,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
 import type {Receipt} from './newRules.ts'
 import type {Note} from './planNotes.ts'
 import {enter,item,step,visitOf,type Action,type Office,type Tomorrow} from './office.ts'
@@ -13,7 +14,7 @@ import {shuffled} from './trail.ts'
 export const office={support:5,press:5,riser:2,volunteers:3,fallback:2,brand:-2,underdog:6,chest:2,chestMost:6,debater:8,loan:3,interest:5,empire:-10,team:2,trade:[20,-10]} as const
 /** An Advantage played today. Some act on one card. */
 export type Use={id:string,uid:number,row?:1|2,card?:string}
-export type HQ={office:Office,/** Good Local Diaries since the last reserved Volunteers. */grass:number,/** Last campaign week with a free Crew, and with a look ahead. */crewWeek:number,peekWeek:number,
+export type HQ={office:Office,/** C3: the campaign's deck as today began, and as it stands with today's hand out. */deck?:Deck,today?:Deck,/** Good Local Diaries since the last reserved Volunteers. */grass:number,/** Last campaign week with a free Crew, and with a look ahead. */crewWeek:number,peekWeek:number,
  /** Cards promised to today's hand. */booked?:string,reserve?:boolean,/** Started the day behind. */behind:boolean,/** Areas or seats already campaigned in. */visited:string[],/** Stamina today's choices add to or take from tomorrow. */dawn:number,use?:Use,borrow?:number,peek?:boolean}
 export const newHQ=(s:Office):HQ=>({office:s,grass:0,crewWeek:-1,peekWeek:-1,behind:false,visited:[],dawn:0})
 export const weekOf=(turn:number)=>Math.floor((turn-1)/7)
@@ -23,14 +24,14 @@ export const instant=(id:string)=>id==='lateChange'||id==='internalPolling'||id=
 
 const flag=(row:Card[],f:(c:Card)=>Card)=>row.map(f)
 /** A pinned card goes to tomorrow as it was printed. */
-export const plainCard=({also,endorsed,booked,temp,...c}:Card):Card=>c
+export const plainCard=({also,endorsed,booked,temp,kept,...c}:Card):Card=>c
 /** Cards a day can still draw: not in the hand, and not resting after yesterday. */
 function pool(row:1|2,hand:Card[],previous:Card[],final:boolean){
  return printed[row].filter(c=>!hand.some(x=>(x.original??x.id)===c.id)&&!(final&&c.next>0)&&!(c.next!==0&&previous.some(p=>p.id===c.id)))
 }
 const nextCard=(row:1|2,hand:Card[],previous:Card[],seed:number,turn:number)=>shuffled(seed,'office-draw-'+turn+'-'+row,pool(row,hand,previous,turn===DAYS))[0]
 type Day={seed:number,turn:number,previous:Card[],/** A hearing or forum is due today. */due:boolean,/** Low Support guarantees a Listening Session. */low:boolean,redraw:boolean}
-const keepsItsPlace=(c:Card,d:Day)=>!!c.carried||!!c.booked||!!c.swap||d.due&&isForum(c)||d.low&&c.id==='listen'
+const keepsItsPlace=(c:Card,d:Day)=>!!c.carried||!!c.booked||c.kept==='Hearing due'||c.kept==='Low Support'||!!c.swap||d.due&&isForum(c)||d.low&&c.id==='listen'
 export function officeHand(drawn:Hand,h:HQ,d:Day):Hand{
  const hand=drawn.map(r=>r.slice()) as Hand
  // A redraw gives the booking up. The screen says so first.
@@ -54,10 +55,46 @@ export function officeHand(drawn:Hand,h:HQ,d:Day):Hand{
   if(hand[2].length>=3)throw Error('Your Crew row is full')
   hand[2].push({...nextCard(2,hand[2],d.previous,d.seed,d.turn),temp:true})
  }
+ return withFlags(hand,h)
+}
+/** Links that purchases add, shown on the cards. */
+function withFlags(hand:Hand,h:HQ):Hand{
+ const u=h.use
  if(has(h,'mediaEmpire'))hand[1]=flag(hand[1],c=>c.tag==='media'?{...c,also:'local'}:c)
  if(u?.id==='endorsement')hand[2]=flag(hand[2],c=>({...c,endorsed:true}))
  return hand
 }
+/** C3: today's hand off the top of the campaign's own deck. */
+export function deckHand(h:HQ,x:Omit<DeckDay,'booked'|'reserve'|'change'|'extra'>):Hand{
+ const u=h.use
+ if(u?.id==='extraShift'&&x.slots[1]>=3)throw Error('Your Crew row is full')
+ const {hand,deck}=dealDay(h.deck!,{...x,booked:h.booked,reserve:h.reserve,...(u?.id==='lateChange'?{change:{row:u.row!,card:u.card!}}:{}),...(u?.id==='extraShift'?{extra:true}:{})})
+ h.today=deck;return withFlags(hand,h)
+}
+/** Put today's cards away. Call it once, when the day is settled. */
+export function closeDeck(h:HQ,keep:Carry,turn:number,flip=false){if(h.deck&&h.today){h.deck=endDay(h.today,keep,turn,flip);delete h.today}}
+export type RowAhead={/** What comes off the pile tomorrow, in order. */next:string[],/** Why no new card comes, or what comes before it. */note:string,draw:number,discard:number,cycle:number,/** What is left, by name, in no order. */pile:[string,number][],used:[string,number][]}
+/** Tomorrow's draw for each row, for the plan and pins on the table. Exact, unless a dear hand has to be made affordable. */
+export function deckAhead(h:HQ,x:{turn:number,/** Today's tracks, or both ways the plan can leave them. */tracks:Attributes[],keep:Keep,cards?:Pick3|null,/** A hearing falls due tomorrow. */due:boolean,/** Polling places among tomorrow's stops. */polls:number,flip?:boolean}):RowAhead[]|undefined{
+ if(!h.deck||!h.today||x.turn>=DAYS)return
+ const [,d,]=x.cards??[],far=h.use?.id==='internalPolling'
+ // If the plan could leave fewer places, promise only what is certain.
+ const tracks=x.tracks.slice().sort((a,b)=>handSlots(a)[0]+handSlots(a)[1]-handSlots(b)[0]-handSlots(b)[1])[0]
+ const t=tomorrowFor(tracks,0,x.keep,(x.cards??[]) as unknown as Pick3,{reserve:has(h,'grassroots')&&h.grass===2&&d?.tag==='local'},x.due)
+ const pins=x.keep.map((k,row)=>{const copy=k&&h.today!.hand[row].find(c=>typeOf(c)===k.id);return k&&copy?{slot:k.slot,card:cardOf(row as Row,copy)}:null}) as Carry
+ const deck=endDay(h.today,pins,x.turn,x.flip),stops=3-x.polls-Number(!!pins[0]),show=[1,far||h.peek?3:x.cards?.[0].id==='platform'&&d?.tag==='local'?2:1,far?3:1]
+ const name=(row:Row,copy:string)=>row===0?cardOf(row,copy).text.split(' · ')[0]:cardOf(row,copy).name
+ const tally=(row:Row,list:string[])=>{const n=new Map<string,number>();for(const c of list){const k=name(row,c);n.set(k,(n.get(k)??0)+1)}return [...n].sort((a,b)=>a[0].localeCompare(b[0]))}
+ return ([0,1,2] as const).map(row=>{
+  const held=t.held.filter(z=>z.row===row),free=row===0?stops:t.rows[row]-held.length,p=deck.piles[row],first=held.find(z=>z.why!=='Pinned')
+  const next=free>0?nextUp(deck,row,show[row],x.turn+1,held.map(z=>z.id)):[]
+  return {next:next.map(c=>name(row,c)),draw:p.draw.length,discard:p.discard.length,cycle:p.cycle,pile:tally(row,p.draw),used:tally(row,p.discard),
+   note:free<=0?row===0?'Polling places only':first?first.name+' takes the place · '+first.why:'Your pin fills the row':
+    first?first.name+' first · '+first.why:row===0&&stops===1&&typeOf(next[0]??'.')==='hq'?'Your rival never stands at Headquarters, so another stop may come first':''}
+ })
+}
+/** The same facts in one line, for Internal Polling and Campaign Manager. */
+export const aheadLine=(rows:RowAhead[])=>'Diary: '+(rows[1].next.join(', ')||rows[1].note||'reshuffle')+(rows[2].next.length>1?'. Crew: '+rows[2].next.join(', '):'')
 /** Why an Advantage can't be played now. Empty when it can. */
 export function useBlock(h:HQ,id:string,x:{turn:number,hand:Hand,tracks:Attributes,card?:Card,due:boolean,low:boolean}){
  if(h.use)return 'One Advantage a day'
@@ -109,9 +146,11 @@ export function dusk(h:HQ,x:{cards:Pick3,terms:OfficeTerms,success:boolean,spare
 }
 /** Run tonight's visit from its saved actions and post every trade once. True while the player is still inside. */
 export function visitOffice(h:HQ,book:Treasury,visits:Action[][],day:number,t:Tomorrow){
- h.office=enter(h.office,day,book.balance,t)
+ const offers=h.deck&&(exchangeNights as readonly number[]).includes(day)?exchangeOffers(h.deck,h.office.setup.seed,day,bookings):undefined
+ h.office=enter(h.office,day,book.balance,h.deck?{...t,resting:undefined,gone:goneFrom(h.deck,bookings)}:t,offers)
  for(const move of visits[visitOf(day)-1]??[]){const was=h.office;h.office=step(was,move);if(h.office===was)throw Error('Invalid office action')}
  for(const p of h.office.posts)officePost(book,day,'office-'+p.id,p.change)
+ if(h.office.swapped&&h.deck)h.deck=applySwap(h.deck,h.office.swapped,day)
  if(!h.office.closed)return true
  h.booked=h.office.booking?.id;delete h.office.booking
  return false

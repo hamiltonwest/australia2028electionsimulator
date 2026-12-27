@@ -10,7 +10,8 @@ import {numbers,pay,type Intent,type Receipt} from './newRules.ts'
 import {roll} from './trail.ts'
 
 /** `step`: hundredths of a point a standing adds to a visit. `ease`: reach the pitch and the visit are measured from, below today's 39. */
-export const national={step:8,attack:6,teamShare:.5,audienceShare:1/3,ease:2}
+/** `deckEase` replaces `ease` for a leader with a deck, whose hands carry a little more reach (BALANCE-B2, C3). */
+export const national={step:8,attack:6,teamShare:.5,audienceShare:1/3,ease:2,deckEase:0}
 export type Ground={teams:Record<string,true>,planted:Record<string,true>,lostIn:Record<string,true>,story:number,kept:number,intents:Intent['kind'][]}
 export const newGround=():Ground=>({teams:{},planted:{},lostIn:{},story:0,kept:0,intents:[]})
 export type StateIntent={kind:Intent['kind'],state:string,seat:string}
@@ -21,7 +22,7 @@ export function stateIntent(seed:number,turn:number,g:Ground,standing:Readonly<R
  if(kind==='canvass'&&!standing[rival.state])kind='attack'
  return {kind,...rival}
 }
-export type Fresh={ground:Ground,turn:number,tracks?:Attributes,intent?:StateIntent}
+export type Fresh={decks?:true,ground:Ground,turn:number,tracks?:Attributes,intent?:StateIntent}
 /** Reach, risk, loss and travel the cards add to a trip. */
 export function tripTerms(f:Fresh,p:Pick3){
  const [v,d,c]=p,g=f.ground,crew=c.meeting?'':c.id,media=d.tag==='media',spends=media&&g.story>=f.turn&&g.story>0,paid=pay(p),notes:Note[]=[]
@@ -33,9 +34,9 @@ export function tripTerms(f:Fresh,p:Pick3){
  const staffed=v.id==='church'&&(f.tracks?.unity??0)>=44
  if(staffed)notes.push(['Branch staffs the booth',numbers.booth])
  const covered=!!v.contested&&d.tag!=='rest'
- return {paid,notes,spends,staffed,covered,extra:notes.reduce((n,x)=>n+x[1],0),
+ return {ease:f.decks?national.deckEase:national.ease,paid,notes,spends,staffed,covered,extra:notes.reduce((n,x)=>n+x[1],0),
   risk:media&&f.intent?.kind==='attack'&&!covered&&d.id!=='callin'?national.attack:0,shielded:v.id==='queue'&&d.cost<=2,calm:v.id==='studio',steady:!c.meeting&&(crew==='media'||crew==='camera'),
-  lossScale:(crew==='research'&&media?.5:1)*(v.id==='showground'&&v.contested?1.25:1),travels:v.id!=='road'&&v.id!=='mobile',next:paid.name==='Morning Rush'?1:0}
+  lossScale:(crew==='research'&&media?.5:1)*(v.id==='showground'&&v.contested?1.25:1),travels:v.id!=='road'&&v.id!=='mobile',next:paid.name==='Morning Rush'&&!f.decks?1:0}
 }
 export type TripTerms=ReturnType<typeof tripTerms>
 /** The closest other seat in this state that the party is in the running for. */

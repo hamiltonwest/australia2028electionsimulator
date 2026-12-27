@@ -1,4 +1,5 @@
 // The campaign office screen. Four offers, one bar that buys or sells, and what you own. Rules are in office.ts.
+import {cardOf,rowNames,types} from './deck'
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {artSrc} from './cardArt'
 import {ModIcon,withIcons} from './Mod'
@@ -9,7 +10,7 @@ import {LAST,PERK_LIMIT,RESERVES,ahead,bookingBlock,buyBlock,item,purchases,refr
 import {passOf,ruleOf,type Item} from './officeStock'
 import './office.css'
 
-export type Doing={type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next'}
+export type Doing={type:'exchange',pick:number}|{type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next'}
 type Pick={from:'offer',slot:number}|{from:'owned',uid:number}
 const same=(a:Pick|undefined,b:Pick)=>!!a&&a.from===b.from&&(a.from==='offer'?a.slot===(b as {slot:number}).slot:a.uid===(b as {uid:number}).uid)
 const rows=['Venue','Diary','Crew']
@@ -39,7 +40,7 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
  }
  const now=deal(held??picked)
  const settle=(p:Pick|undefined)=>{
-  const t=deal(p);if(!t||t.why)return
+  const t=deal(p);if(!t||t.why||s.exchange)return
   // Selling something for nothing takes a second, deliberate tap.
   if(t.free&&!sure){pick(p);confirm(true);return}
   say((t.verb==='Buy'?'Bought ':t.verb==='Sell'?'Sold ':'Discarded ')+t.x.name+'. '+s.pp+' to '+(s.pp+t.change)+' PP.'+(t.x.kind==='perk'?' '+(purchases(s)+Number(t.verb==='Buy')-Number(t.verb!=='Buy'&&s.setup.variant==='active'))+' of '+PERK_LIMIT+' perks '+(s.setup.variant==='active'?'held.':'purchased.'):''))
@@ -80,7 +81,10 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
   <header className="ofTop"><div><h1>{place}</h1><p>Evening {s.day} of {LAST} · {dayName(s.day)} <span>· {ahead(s.day,s.setup.role,s.live)}</span></p></div>
    <div className="ofTopRight">{peek&&<button type="button" className="ofPeek" onClick={peek} aria-label="See the Map"><span className="wide">See the Map</span><span className="slim">Map</span></button>}<div className="ofPower" key={s.pp}><ModIcon of="power"/><b>{s.pp}</b><small>PP</small></div></div></header>
   <div className={"ofBody"+(side?"":" alone")}><div className="ofMain" role="main">
-   <div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
+   {s.exchange?<div className="ofSwaps"><h2>Change One Card</h2><p>Swap a spare card for a second copy of one your deck can use. It’s free, and you can do it twice a campaign. Or keep your deck as it is. Tonight’s offers come next.</p>
+    {s.exchange.map((x,k)=>{const card=types[x.row].find(c=>c.id===x.into)!,out=cardOf(x.row,x.out),call=(c:typeof card)=>x.row===0?c.text.split(' · ')[0]:c.name
+     return <button type="button" key={k} onClick={()=>dispatch({type:'exchange',pick:k})}><img src={artSrc(x.into)} alt=""/><b>Add {call(card)}</b><span>{rowNames[x.row]} · {card.cost} stamina, +{card.reach} reach · Good for {x.why}. Your spare {call(out)} leaves</span></button>})}
+    <button type="button" className="keep" onClick={()=>dispatch({type:'exchange',pick:-1})}>Keep My Deck</button></div>:<><div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
     if(!('id' in o))return <div className="ofPlace ofEmpty" key={k}><p>{'sold' in o?item(o.sold).name+' bought':o.none}</p></div>
     const x=item(o.id),why=buyBlock(s,o),cut=o.price<x.price
     return <div className="ofPlace" key={s.day+'-'+s.refreshes+'-'+k} style={{'--n':k} as CSSProperties}><button type="button" className="ofCard" data-kind={x.kind} data-tier={x.tier} data-no={!!why||undefined} {...tap({from:'offer',slot:k})}>
@@ -93,7 +97,7 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
       {now.verb!=='Buy'&&<p>{now.free?'It was free, so it sells for nothing. ':`You paid ${now.paid} PP and get half back. `}{now.x.kind==='perk'&&s.setup.variant==='lifetime'?'The purchase still counts towards '+PERK_LIMIT+'.':now.x.kind==='perk'?'This frees a place, and you can’t buy it again.':''}</p>}</div>
      <button type="button" ref={go} className="ofGo" disabled={!!now.why} onClick={()=>settle(picked)}>{now.why?<span>{now.why}</span>:sure?<span>Tap Again to Discard {now.x.name}</span>:<><span>{now.verb} {now.x.name}</span><small>{now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</small></>}</button></>:
      <p className="ofHint">Tap a card to read it, or drag it here to buy or sell</p>}
-   </div>
+   </div></>}
    <div className="ofOwned">
     <section aria-label="Your perks"><h2>Perks <small>{s.setup.variant==='lifetime'?'Bought '+count+'/'+PERK_LIMIT+' · Holding '+s.perks.length:'Holding '+count+'/'+PERK_LIMIT}</small></h2>
      <div>{s.perks.map(mini)}{!s.perks.length&&<p>None yet</p>}</div></section>
@@ -105,7 +109,7 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
    </div>
   </div>{side&&<div className="ofSide">{side}</div>}</div>
   <footer className="ofFoot">
-   <button type="button" disabled={!!refreshWhy} onClick={()=>dispatch({type:'refresh'})}><span>Refresh</span><small>{refreshWhy||refreshPrice(s)+' PP for four new offers'}</small></button>
+   <button type="button" disabled={!!refreshWhy||!!s.exchange} onClick={()=>dispatch({type:'refresh'})}><span>Refresh</span><small>{refreshWhy||refreshPrice(s)+' PP for four new offers'}</small></button>
    <button type="button" disabled={!s.before} onClick={()=>{say('Undone. '+s.before!.pp+' PP.');dispatch({type:'undo'})}}><span>Undo</span><small>{s.before?s.before.label:'Nothing to undo'}</small></button>
    <button type="button" className="ofOn" onClick={()=>dispatch({type:'next'})}><span>Continue →</span></button></footer>
   <p className="srOnly" role="status">{said}</p>

@@ -1,6 +1,7 @@
 // HQ1: the campaign office between turns. Calendar, stock, trades and ledger, with no effect on any campaign.
 // A run is a setup and a list of actions. Replaying them gives the same office, so a reload can never charge or pay twice.
 import {roll} from './trail.ts'
+import type {Swap} from './deck.ts'
 import {advantages,bookings,catalogue,perks,type Item,type Kind,type Tier} from './officeStock.ts'
 
 export const LAST=21,CAP=100,OPENING=40,INCOME=10,PERK_LIMIT=5,RESERVES=2,refreshPrices=[10,15] as const
@@ -11,15 +12,15 @@ const tiers:Record<Tier,number>={common:55,uncommon:28,rare:13,legendary:4},lowe
 /** `lifetime` counts every purchase towards five. `active` counts only perks you still hold. The brief tests both. */
 export type Variant='lifetime'|'active'
 export type Role='candidate'|'leader'
-export type Tomorrow={/** Cards tomorrow's rows can hold. */rows:[number,number,number],/** Pinned or promised cards already taking a place. */held:{row:number,id:string,name:string,cost:number,why:string}[],stamina:number,/** Bookings that must rest tomorrow. */resting?:string[]}
+export type Tomorrow={/** Cards tomorrow's rows can hold. */rows:[number,number,number],/** Pinned or promised cards already taking a place. */held:{row:number,id:string,name:string,cost:number,why:string}[],stamina:number,/** Bookings that must rest tomorrow. */resting?:string[],/** Bookings with no copy left in the draw pile. */gone?:string[]}
 export type Offer={id:string,kind:Kind,price:number}
 export type Slot=Offer|{sold:string}|{none:string}
 export type Owned={uid:number,id:string,paid:number,day:number}
 export type Post={id:string,day:number,source:string,change:number,balance:number,overflow:number}
 export type Setup={seed:number,role:Role,variant:Variant,day?:number,pp?:number,owned?:{id:string,paid:number}[],bought?:string[],stock?:Offer[],tomorrow?:Tomorrow}
 type Core={pp:number,stock:Slot[],refreshes:number,bought:string[],perks:Owned[],reserves:Owned[],booking?:Owned,visitBuys:string[],posts:Post[],uid:number}
-export type Office=Core&{setup:Setup,/** Inside a campaign: perks work, and the campaign keeps the calendar and the power. */live?:true,closed?:boolean,tomorrow?:Tomorrow,revision:number,day:number,seen:string[],usedDay:number,debt:number,/** The state before the latest trade. */before?:Core&{label:string},delivered?:{id:string,day:number},over:boolean}
-export type Action={at:number}&({type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next',deal?:number}|{type:'use',uid:number})
+export type Office=Core&{setup:Setup,/** Inside a campaign: perks work, and the campaign keeps the calendar and the power. */live?:true,closed?:boolean,tomorrow?:Tomorrow,/** C3: three swaps to choose from before tonight's offers are drawn. */exchange?:Swap[],/** The swap taken tonight. */swapped?:Swap,revision:number,day:number,seen:string[],usedDay:number,debt:number,/** The state before the latest trade. */before?:Core&{label:string},delivered?:{id:string,day:number},over:boolean}
+export type Action={at:number}&({type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'exchange',/** −1 keeps the deck. */pick:number}|{type:'next',deal?:number}|{type:'use',uid:number})
 type Move=Action extends infer A?A extends Action?Omit<A,'at'>:never:never
 
 export const plainDay:Tomorrow={rows:[3,2,2],held:[],stamina:10}
@@ -34,6 +35,7 @@ export function bookingBlock(t:Tomorrow,id:string){
  const x=item(id),row=x.row!,name=['Venue','Diary','Crew'][row],held=t.held.filter(h=>h.row===row)
  if(t.held.some(h=>h.id===id))return x.name+' is already in tomorrow’s hand'
  if(t.resting?.includes(id))return x.name+' needs a rest tomorrow'
+ if(t.gone?.includes(id))return 'None left in the draw pile'
  if(held.length>=t.rows[row])return 'Every '+name+' place tomorrow is taken'
  return ''
 }
@@ -109,8 +111,11 @@ const blank=(setup:Setup):Office=>({setup,revision:0,day:setup.day??1,pp:0,stock
 /** An office with its doors still shut, for a campaign to open on each visit. */
 export const campaignOffice=(seed:number,role:Role):Office=>({...blank({seed,role,variant:'lifetime'}),live:true,closed:true})
 /** Open the doors for one evening of a campaign. */
-export function enter(old:Office,day:number,pp:number,tomorrow:Tomorrow):Office{
- const s=structuredClone(old);s.day=day;s.pp=pp;s.tomorrow=tomorrow;s.posts=[];s.closed=false;delete s.before;delete s.booking;openDesk(s);return s
+export function enter(old:Office,day:number,pp:number,tomorrow:Tomorrow,exchange?:Swap[]):Office{
+ const s=structuredClone(old);s.day=day;s.pp=pp;s.tomorrow=tomorrow;s.posts=[];s.closed=false;delete s.before;delete s.booking;delete s.exchange;delete s.swapped
+ // The exchange is settled first, so nobody can choose it with the shop in view.
+ if(exchange?.length){s.exchange=exchange;s.stock=[];s.refreshes=0;s.visitBuys=[]}else openDesk(s)
+ return s
 }
 export function begin(setup:Setup):Office{
  const s=blank(setup)
@@ -129,6 +134,12 @@ export function step(old:Office,a:Action):Office{
  if(a.at!==old.revision||old.over||old.closed)return old
  const s=structuredClone(old);s.revision++
  const evening=officeOpen(s.day)
+ if(a.type==='exchange'){
+  const swap=s.exchange?.[a.pick];if(!s.exchange||!Number.isInteger(a.pick)||a.pick<-1||a.pick>=0&&!swap)throw Error('No such exchange')
+  if(swap){s.swapped=swap;s.tomorrow={...s.tomorrow!,gone:swap.gone}}
+  delete s.exchange;openDesk(s);return s
+ }
+ if(s.exchange&&a.type!=='next')throw Error('Choose an exchange or keep your deck')
  if(a.type==='buy'){
   const o=s.stock[a.slot],why=!evening?'The office is closed':buyBlock(s,o)
   if(why||!o||!('id' in o))throw Error(why)
@@ -154,7 +165,7 @@ export function step(old:Office,a:Action):Office{
   if(s.usedDay===s.day)throw Error('One Advantage a day')
   if(!s.reserves.some(r=>r.uid===a.uid))throw Error('Not in reserve')
   s.reserves=s.reserves.filter(r=>r.uid!==a.uid);s.usedDay=s.day
- }else if(s.live){s.closed=true;delete s.before
+ }else if(s.live){s.closed=true;delete s.before;delete s.exchange
  }else{
   if(a.deal){if(s.day!==8||!deals.some(x=>x.cost===a.deal)||a.deal>s.pp)throw Error('Invalid deal');s.debt=a.deal}
   delete s.before

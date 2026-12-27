@@ -720,3 +720,30 @@ Known limits: the strong script beats a rival that does not adapt, and the best 
 - Shoppers end with about 20 points more Confidence, mostly from Local Hero, because a leader is nearly always in a new seat. Watch whether it becomes an automatic purchase.
 - The rival leader has no office. They still spend on the old Decisions.
 
+## C3 · Finite decks (27 December 2026)
+
+**The next card shown is the next card dealt.** `deck.test.mjs` runs 1,000 seeded decks a role with random pins, promises, bookings, redraws, Advantages and exchanges. No copy was lost or doubled. The preview was right 98.9% of the time. Each miss was a dear card swapped for a cheaper one so the hand could be played, and the card says so. In the browser, 155 of 155 were right.
+
+**Difficulty.** Matched seeds, scripts not people.
+
+| | Old hands | Deck |
+| --- | ---: | ---: |
+| Four local seats, no spending (40 seeds each) | 50.8% | 51.1% |
+| Four local seats, perks first | 51.5% | 51.6% |
+| National, strong play (72 campaigns) | +13.8 seats | +13.6 |
+| National, middling play | −0.5 | −0.9 |
+| National, random play | +0.3 | +2.0 |
+| National, weak play | −16.2 | −13.6 |
+
+National hands from a deck carry a little more reach, which was worth about 2.5 seats at every level. `deckEase` in `newRulesNational.ts` takes it back. Weak and random play are still about 2 seats better off.
+
+**Special pairs.** `PLAN=1 DECK=1 office-balance.mjs` pins half a special pair when the other half is coming. The brief wants a special pair on 30–50% of days.
+
+| | Can afford one | Plays one |
+| --- | ---: | ---: |
+| Old hands | 16% of days | 6% |
+| Deck, no planning | 20% | 6–7% |
+| Deck, planning with pins | 26% | 19% |
+
+Planning ahead triples them without raising the score, so they are a choice and not a winning trick. Reaching 30% needs more cards that pair, which is N2’s job.
+

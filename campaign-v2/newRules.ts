@@ -12,7 +12,7 @@ import {roll} from './trail.ts'
 
 /** Every number under test. `ease` lowers the reach needed, because links pay less than the old pairs did. */
 export const numbers={link:2,story:8,team:12,amplify:4,delegation:5,unity:8,attack:12,booth:8,crowd:8,ease:2,teams:3}
-export type NewState={teams:boolean[],planted:boolean[],lostIn:boolean[],story:number,kept:number,intents:Intent['kind'][]}
+export type NewState={/** C3: Morning Rush orders tomorrow's Diary pile, so it no longer cancels fatigue. */decks?:true,teams:boolean[],planted:boolean[],lostIn:boolean[],story:number,kept:number,intents:Intent['kind'][]}
 export const newState=():NewState=>({teams:[],planted:[],lostIn:[],story:0,kept:0,intents:[]})
 export type Game=NewState&{seed:number,orders:readonly unknown[],standing?:number[],sites?:Sites,tracks?:Attributes}
 export type Options={cash?:boolean,convert?:boolean}
@@ -61,7 +61,7 @@ export function terms(g:Game,p:Pick3,ctx:{covered:boolean,issue:'local'|'media',
  return {paid,notes,extra:notes.reduce((n,x)=>n+x[1],0),spends,cash,staffed,
   risk:attacked?numbers.attack:0,shielded:quiet,calm:v.id==='studio',steady:crew==='media'||crew==='camera',
   cost:Math.round((crew==='research'&&media?.5:1)*46)+(v.id==='showground'&&v.contested?numbers.crowd:0),
-  travels:!remote,next:paid.name==='Morning Rush'?1:0,clears:d.id==='callin'}
+  travels:!remote,next:paid.name==='Morning Rush'&&!g.decks?1:0,clears:d.id==='callin'}
 }
 export const canCash=(g:Game,v:Card)=>!!v.poll&&!!g.teams[areaOf(g.sites?.seat,v.name)?.index??-1]
 
@@ -117,16 +117,17 @@ export function settle(g:Game&{built?:boolean[],lastArea?:number},p:Pick3,ctx:{c
 /** What each redesigned card says, on its face and in the reader. Cards not listed keep their old text. */
 export const jobs:Record<string,Rule[]>={
  home:[{kind:'gain',when:'If it works',text:'+8 Unity, not Standing'}],swing:[{kind:'gain',when:'If it works',text:'Wins back lost ground'}],studio:[{kind:'gain',when:'Risk',text:'No low-Support penalty'}],
+ platform:[{kind:'gain',when:'With a Local Diary',text:'Shows two Diaries ahead'}],
  road:[{kind:'gain',when:'Travel',text:'Free travel'}],mobile:[{kind:'gain',when:'Travel',text:'Free travel'}],queue:[{kind:'gain',when:'Risk',text:'Short Diary avoids rival'}],
  prepollshop:[{kind:'gain',when:'Today’s Issue',text:'A story fits the issue'}],church:[{kind:'gain',when:'Unity 44% or more',text:'+8 reach for −10 Unity'}],sausage:[{kind:'gain',when:'After a kept hearing',text:'+8 reach once'}],showground:[{kind:'cost',when:'If it backfires',text:'−8 reach if contested'}],
  doors:[{kind:'gain',when:'If it works',text:'Places a team'}],callin:[{kind:'gain',when:'Risk',text:'Ignores rival attacks'}],
  research:[{kind:'gain',when:'If it backfires',text:'Halves a Media backfire'}],phones:[{kind:'gain',when:'Standing',text:'Holds the rival’s target'}],press:[{kind:'gain',when:'With a Media Diary',text:'+5 reach on Media'}],
  union:[{kind:'cost',when:'Without a Local Diary',text:'−6 reach off Local'}],digital:[{kind:'gain',when:'With a banked story',text:'+4 reach on a story'}]
 }
-export const rewards:Record<string,string>={'Packed Hall':'+1 Standing here','Taking the Fight to Them':'+1 Standing here','Morning Rush':'No fatigue tomorrow','National Audience':'+1 Standing in a second area','Inbox Cleared':'Holds the rival’s target','Front Page':'Story for tomorrow'}
+export const rewards:Record<string,string>={'Packed Hall':'+1 Standing here','Taking the Fight to Them':'+1 Standing here','Morning Rush':'Choose tomorrow’s first Diary','National Audience':'+1 Standing in a second area','Inbox Cleared':'Holds the rival’s target','Front Page':'Story for tomorrow'}
 export const intentWords=(i:Intent,area:string)=>i.kind==='canvass'?'Rival canvass. '+area+' loses 1 Standing tonight':'Rival attack. Media Diary +'+numbers.attack+' risk today'
 /** The same words cut to fit a small card. */
-export const faces:Record<string,string>={'+8 Unity, not Standing':'+8 Unity instead','Wins back lost ground':'Regains','No low-Support penalty':'No scrutiny','Short Diary avoids rival':'2-cost safe','A story fits the issue':'Story fits issue','+8 reach for −10 Unity':'+8 if Unity 44',
+export const faces:Record<string,string>={'+8 Unity, not Standing':'+8 Unity instead','Swapped in to fit your stamina':'Cheaper swap','Wins back lost ground':'Regain','Shows two Diaries ahead':'See 2 ahead','No low-Support penalty':'No scrutiny','Short Diary avoids rival':'2-cost safe','A story fits the issue':'Story fits issue','+8 reach for −10 Unity':'+8 if Unity 44',
  '−8 reach if contested':'−8 if beaten','Places a team':'Places a team','Ignores rival attacks':'Safe on air','Halves a Media backfire':'Halves backfire','Halves a Media loss':'Halves backfire','25% more lost if met':'Worse if beaten','Holds the rival’s target':'Holds target','+5 reach on Media':'+5 on Media','−6 reach off Local':'−6 off Local','+4 reach on a story':'+4 on a story','+8 reach once':'+8 if kept'}
 /** The pair line in the reader. */
 export function pairRule(c:Card,row:number,names:Record<string,[string,string[]]>,pays=rewards):Rule|undefined{

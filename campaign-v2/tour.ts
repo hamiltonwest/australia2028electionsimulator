@@ -8,11 +8,11 @@ import {applySwap,dealtId,replacement,replaceSelected,spareStop,atRival,checkKee
 import { baseCities, type BaseCity, type State } from './states.ts'
 import type {House} from './house.ts'
 import type {Party,Desk} from './federalAI.ts'
-import {officeHand,officeTerms,type HQ,type Use} from './officeEffects.ts'
-import {national as fresher,tripTerms,type Fresh} from './newRulesNational.ts'
+import {deckHand,officeHand,officeTerms,type HQ,type Use} from './officeEffects.ts'
+import {tripTerms,type Fresh} from './newRulesNational.ts'
 
 export type TourM5={base:BaseCity,baseFree:boolean,standing:Readonly<Record<string,number>>}
-export type TourPlay={/** HQ2: today's Advantage, loan and look ahead. */use?:Use,borrow?:number,peek?:true,/** New rules: spend the team in this state. */cash?:true,swap?:true,pledge?:boolean,decision?:Strategy,target?:string,ids:string[],keep?:Keep,route?:string}
+export type TourPlay={/** Morning Rush: bring tomorrow's second Diary card forward. */flip?:true,/** HQ2: today's Advantage, loan and look ahead. */use?:Use,borrow?:number,peek?:true,/** New rules: spend the team in this state. */cash?:true,swap?:true,pledge?:boolean,decision?:Strategy,target?:string,ids:string[],keep?:Keep,route?:string}
 export type Tour={/** HQ2. The player's office, never the rival's. */hq?:HQ,/** N1.4 preview rules. */fresh?:Fresh,hearing?:ReturnVisit,due?:boolean,tracks?:Attributes,hand:Hand,stamina:number,origin:string,base?:BaseCity,baseState?:State,baseFree?:boolean,standing?:Readonly<Record<string,number>>}
 export function drawTour(seed:number,i:number,poll:House,party:Party,rival:string,previous:Card[],carry:Carry,tracks?:Attributes,hearing?:ReturnVisit,m5?:TourM5,fresh?:Fresh,hq?:HQ):Tour{
  const races=poll.rows.filter(r=>r.winner===party||r.runner===party).sort((a,b)=>a.margin-b.margin)
@@ -20,12 +20,12 @@ export function drawTour(seed:number,i:number,poll:House,party:Party,rival:strin
  const origin=previous[0]?.name??poll.local.name
  // Reserve the maximum travel cost so the hand remains playable after a reroute.
  const due=hearing?.due===i+1
- const hand=deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,DAYS,carry,false,due||!!tracks&&depleted(tracks.support),handSlots(tracks),voteDay(seed,i+1))
+ const hand=hq?.deck?deckHand(hq,{seed,turn:i+1,stamina:stamina-1,slots:handSlots(tracks),vote:voteDay(seed,i+1)!,rival,names:races.slice(0,12).map(r=>r.name),carry,due,low:!!tracks&&depleted(tracks.support),redraw:false}):deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,DAYS,carry,false,due||!!tracks&&depleted(tracks.support),handSlots(tracks),voteDay(seed,i+1))
  if(due&&hearing&&!hand[0].some(c=>c.name===hearing.seat)){
   const slot=spareStop(hand[0])
   hand[0][slot]={...hand[0][slot],name:hearing.seat}
  }
- if(hq){const h=officeHand(hand,hq,{seed,turn:i+1,previous,due,low:!!tracks&&depleted(tracks.support),redraw:false});hand[1]=h[1];hand[2]=h[2]}
+ if(hq&&!hq.deck){const h=officeHand(hand,hq,{seed,turn:i+1,previous,due,low:!!tracks&&depleted(tracks.support),redraw:false});hand[1]=h[1];hand[2]=h[2]}
  return {...(fresh?{fresh}:{}),...(hq?{hq}:{}),hand,stamina,origin,tracks,hearing,due,...(m5?{base:m5.base,baseState:baseCities[m5.base].state,baseFree:m5.baseFree,standing:m5.standing}:{})}
 }
 
@@ -62,7 +62,7 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:S
  const scrutiny=!now?.calm&&tour.tracks&&tour.tracks.support<=30&&desk.recent.includes(v.name)&&d.id!=='listen'?8:0
  const risk=scrutiny+(atRival(v)&&!now?.shielded||v.tag==='contest'?12:0)+(d.tag==='media'?6:0)-((now?now.steady:c.tag==='media')?8:0)+(now?.risk??0)
  const mobilisation=tour.tracks&&c.id==='blitz'&&!c.meeting&&!atRival(v)?.5:0
- const pitch=(reach-39+(now?fresher.ease:0))/12+(atRival(v)?.5:0)+mobilisation
+ const pitch=(reach-39+(now?.ease??0))/12+(atRival(v)?.5:0)+mobilisation
  // Only the cheapest crew and a Listening Session at the promised stop
  // qualify for emergency assistance on the deadline.
  const relief=tour.due&&v.name===tour.hearing?.seat&&d.id==='listen'&&c.cost===Math.min(...tour.hand[2].map(x=>x.cost))?

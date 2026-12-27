@@ -1,5 +1,5 @@
 // How far a national campaign moves the House, against real Australian campaigns (BALANCE-B2).
-// Usage: node --experimental-strip-types national-swing.mjs <seeds> ['{"size":2}']. RULES=new plays the new card rules. OFFICE=open visits Campaign HQ and buys nothing, OFFICE=shop buys perks first. DECIDE=1 spends on the old Decisions instead.
+// Usage: node --experimental-strip-types national-swing.mjs <seeds> ['{"size":2}']. RULES=new plays the new card rules. OFFICE=open visits Campaign HQ and buys nothing, OFFICE=shop buys perks first. DECK=1 plays from the finite deck. DECIDE=1 spends on the old Decisions instead.
 import './beta-env.mjs'
 import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url)
@@ -18,6 +18,7 @@ const {funds}=await import('./leadership.ts')
 const bought={}
 const {swings}=await import('./voting.ts')
 const {seatTargets}=await import('./house.ts')
+if(process.env.EASE)(await import('./newRulesNational.ts')).national.deckEase=Number(process.env.EASE)
 const seeds=Number(process.argv[2]??10),from=Number(process.env.FROM??0);Object.assign(swings,JSON.parse(process.argv[3]??'{}'))
 const run=s=>leadership(s,data,engine.count)
 /** Strong play takes the best visible plan each day, middling one from the middle, weak the worst. Random picks any. Nobody sees a roll. */
@@ -26,9 +27,10 @@ const q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))]
 for(const [name,choose] of Object.entries(pick)){
  const all=[],goals={},vote=[],each={},sides={}
  for(const party of ['ALP','COA'])for(const scenario of ['blues','recovers','rebirth'])for(let seed=from;seed<from+seeds;seed++){
-  const save={experiment:true,party,scenario,seed,orders:[],...(process.env.RULES==='new'?{rules:'new',...(process.env.OFFICE?{office:[]}:{})}:{})};let st=run(save);const go=m=>{const o=st.officeDue,k=(o.day-1)/2;save.office[k]=[...(save.office[k]??[]),act(o,m)];st=run(save)}
+  const save={experiment:true,party,scenario,seed,orders:[],...(process.env.RULES==='new'?{rules:'new',...(process.env.OFFICE?{office:[],...(process.env.DECK?{deck:true}:{})}:{})}:{})};let st=run(save);const go=m=>{const o=st.officeDue,k=(o.day-1)/2;save.office[k]=[...(save.office[k]??[]),act(o,m)];st=run(save)}
   for(let i=0;i<DAYS;i++){
    while(st.officeDue){
+    if(st.officeDue.exchange){go({type:'exchange',pick:process.env.OFFICE==='shop'?st.officeDue.exchange.findIndex(x=>!/links$/.test(x.why)):-1});continue}
     const o=st.officeDue,k=process.env.OFFICE==='shop'?o.stock.map((x,j)=>({x,j})).filter(({x})=>'id' in x&&!buyBlock(o,x)&&(x.kind!=='booking'||o.pp>=60)).sort((a,b)=>Number(b.x.kind==='perk')-Number(a.x.kind==='perk')||b.x.price-a.x.price)[0]:undefined
     if(k){bought[k.x.id]=(bought[k.x.id]??0)+1;go({type:'buy',slot:k.j})}else go({type:'next'})
    }

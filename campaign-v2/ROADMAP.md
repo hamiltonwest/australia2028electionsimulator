@@ -60,7 +60,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ1 · Campaign office | Standalone test built, waiting for players | [What it does](#hq1--the-campaign-office). On each input, 8 of 10 players predict a sale’s refund and how many purchases are left. |
 | HQ2a · Office in local campaigns | In the new rules preview, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
 | HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
-| C3 · Finite decks | Next | A deck you can count, a visible next card, and an optional exchange after days 7 and 15. |
+| C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
+| HQ3 · 50 perks and 25 Advantages | Next | 38 more perks and 17 more Advantages, in tested batches. |
 
 ### The N1.2 lab
 
@@ -113,7 +114,7 @@ Two faults the panel found in the lab itself, now fixed: day 11 made Front Page 
 Setup → The Race → Card Rules → New Rules Preview. It plays the full 21 days in any local seat, keeps its own save, and pays no rewards. The current rules stay the default and are unchanged.
 
 - **Links:** neighbours that match on Local or Media pay 2 reach each. Both save 1 stamina.
-- **Special pairs change the map:** Packed Hall and Taking the Fight to Them add 1 Standing. National Audience adds 1 in a second area. Inbox Cleared holds the rival’s target. Front Page banks a story. Morning Rush cancels tomorrow’s fatigue.
+- **Special pairs change the map:** Packed Hall and Taking the Fight to Them add 1 Standing. National Audience adds 1 in a second area. Inbox Cleared holds the rival’s target. Front Page banks a story. Morning Rush lets you choose tomorrow’s first Diary card.
 - **Rival:** says each morning whether they will canvass (1 Standing tonight) or attack the launch (+12 risk on Media Diary cards). It replaces their hidden tactic. A canvass can be met, held by a team, by Phone Bank or by Inbox Cleared.
 - **Teams and stories:** as in lab version B+.
 - **New jobs for 17 cards**, listed in `newRules.ts` and printed on the cards.
@@ -122,7 +123,7 @@ Difficulty, 100 seeds in six seats: a sensible script finishes 0.03 points from 
 
 Card use, one-day-ahead script, 40 seeds in four seats (`card-use.mjs`): every card is played between 11% and 82% of the times it is offered. None is dead and none is automatic. Special pairs still come up on only about 5% of days, the same as now. The brief wants 30–50%. That needs C3’s finite decks and a visible next card, not bigger rewards.
 
-Waiting on something else, so still on their old text: Street Walk, Morning Radio, Policy Launch, Station and Social Post need a visible next card or a new kind of promise. School Polling Place and Letterbox Run need the voter-group rules changed. Morning Rush’s reward is a stand-in until C3.
+Waiting on something else, so still on their old text: Street Walk, Morning Radio, Policy Launch, Station and Social Post need a visible next card or a new kind of promise. School Polling Place and Letterbox Run need the voter-group rules changed. Morning Rush got its real reward in C3.
 
 Not done: the margin target on the top bar. The house rules say to leave that score note as it is.
 
@@ -562,7 +563,7 @@ Our readings, where the brief didn’t fit the local rules:
 
 - **Crisis Management** saves votes. A local backfire costs votes, not Candidate Support.
 - **Late Schedule Change** covers Diary and Crew cards. Venues are real places tied to the map.
-- **Internal Polling** shows likely cards for the plan you’ve chosen. Pins, hearings and bookings can change them. Finite decks (C3) will make it exact.
+- **Internal Polling** shows likely cards for the plan you’ve chosen. Pins, hearings and bookings can change them. With a deck (C3) it is exact.
 - **Extra Shift** only works when your Crew row has a free place.
 - **Bookings** can’t be a card that changes stamina if you played it that day, because those rest for a day.
 
@@ -589,3 +590,22 @@ Not done from the brief:
 - **A 10 PP redraw.** National campaigns don’t have one.
 
 Local and national share one set of rules in `officeEffects.ts` for the morning, the evening and the forecast. `office-national.test.mjs` plays 32 full campaigns and checks every forecast against its result.
+
+### C3 · Finite decks
+
+New campaigns on New Rules Preview, local and national, draw from a deck of 20 cards a row. The rival leader keeps the old hands.
+
+- **What you see:** each row says what comes next and how many cards are left. Tap it for the whole deck: what is still to draw, what is discarded, and when it reshuffles.
+- **What comes first:** a hearing you owe, the Listening Session that low Support guarantees, then bookings. The tag names them. Everything else comes off the top in order.
+- **Polling places** come from the calendar and aren’t in the deck.
+- **The weekly exchange:** at the office on days 7 and 15, before the offers. Swap one spare for a second copy of a card your deck can use, or keep your deck. The deck always keeps four cheap cards a row and two hearings.
+- **Unlocked cards:** Station with a Local Diary shows two Diary cards ahead. Morning Rush lets you choose which of them comes first.
+- **Office changes:** a Booking must have a copy left in the draw pile. Internal Polling shows three cards ahead for Diary and Crew. Campaign Manager shows three Diary cards once a week.
+
+Our readings: cards that change stamina no longer rest for a day, because playing one already sends it to the discard. Only everyday cards have second copies at the start.
+
+Street Walk, Morning Radio, Policy Launch and Social Post still wait. They need to show the rival’s next area, the issue in two days, a promise to an audience and a banked headline. None of those is about the deck.
+
+`deck.ts` holds the rules, `DeckViewer.tsx` the screen, and `deck.test.mjs` the checks. `office` without `deck` still plays the old hands, for comparisons.
+
+**Fixed along the way:** answering a press question could make a campaign unreadable if you held The Underdog. The answer replayed the campaign without your preference deal, which could change your Unity and so your hand.

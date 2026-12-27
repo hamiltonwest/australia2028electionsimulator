@@ -1,3 +1,5 @@
+import {NextTag} from './DeckViewer'
+import type {RowAhead} from './officeEffects'
 import {Fragment,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode,type RefObject} from 'react'
 import {labels,nextSlotAt,type Attributes} from './attributes'
 import {HandCard,Glyph,rows,type Tier} from './PlayCard'
@@ -28,11 +30,11 @@ export function RowLimit({tracks,row,count,last,swapped,swap}:{tracks:Attributes
  </div>
 }
 
-function Row({k,cards,selected,pinned,combo,last,phone,limit,partners,play,pin,read,peek}:{partners:ReadonlySet<number>,phone:boolean,k:number,cards:Spot[],selected:number,pinned:number,combo:boolean,last:boolean,limit?:ReactNode,
+function Row({k,cards,selected,pinned,combo,last,phone,limit,next,partners,play,pin,read,peek}:{partners:ReadonlySet<number>,phone:boolean,k:number,cards:Spot[],selected:number,pinned:number,combo:boolean,last:boolean,limit?:ReactNode,next?:ReactNode,
  play:(j:number)=>void,pin:(j:number)=>void,read:(j:number)=>void,peek:(j:number,text?:string)=>void}){
  const hold=useHold(read)
  return <section className={'suit s'+k} aria-label={rows[k]}>
-  <span className="suitTag"><Glyph row={k}/>{rows[k]}{selected>=0&&<i aria-label="chosen">✓</i>}</span>
+  {next?<div className="suitHead"><span className="suitTag"><Glyph row={k}/>{rows[k]}{selected>=0&&<i aria-label="chosen">✓</i>}</span>{next}</div>:<span className="suitTag"><Glyph row={k}/>{rows[k]}{selected>=0&&<i aria-label="chosen">✓</i>}</span>}
   <div className="slots">
   {cards.map((c,j)=>{
    const on=selected===j,held=pinned===j,canPin=!on&&!last&&!c.carried&&!c.blocked
@@ -52,11 +54,11 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,partners,play,pin,r
   {limit}</div></section>
 }
 
-type Hand={hand:Spot[][],selected:number[],pins:number[],combo:boolean[],last:boolean,dealKey:number,
+type Hand={/** C3: tomorrow's draw for each row. */ahead?:RowAhead[],hand:Spot[][],selected:number[],pins:number[],combo:boolean[],last:boolean,dealKey:number,
  stamina:{total:number,spent:number,next?:number,travel?:number},undo?:()=>void,tools?:ReactNode,
  limit:(k:number)=>ReactNode,play:(k:number,j:number)=>void,unplay:(k:number)=>void,pairs:PairPlan[],gaps:PairGap[],pin:(k:number,j:number)=>void,
  view:number,setView:(n:number)=>void,act:RefObject<((j:number)=>void)|undefined>,plan:Omit<PlanProps,'root'|'peek'>}
-export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,tools,limit,play:commitPlay,unplay,pairs,gaps,pin,view,setView,act,plan}:Hand){
+export function DeskHand({ahead,hand,selected,pins,combo,last,dealKey,stamina,undo,tools,limit,play:commitPlay,unplay,pairs,gaps,pin,view,setView,act,plan}:Hand){
  const root=useRef<HTMLDivElement>(null)
  const [peek,setPeek]=useState<string>(),[at,look]=useState<readonly [number,number]>()
  // The cards that would make a pair with the one under the pointer. Signature pairs come first.
@@ -115,7 +117,7 @@ export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,too
    <span className="deckPoint" aria-hidden="true"/>
   </div>
   <div className="handRows" {...phone?swipe:{}}>{hand.map((cards,k)=><Row key={k} {...{k,cards,last,phone}} selected={selected[k]} pinned={pins[k]} combo={combo[k]}
-   limit={limit(k)} play={j=>play(k,j)} pin={j=>pin(k,j)} read={j=>read([k,j])} partners={partners[k]} peek={(j,text)=>{look(j<0?undefined:[k,j]);setPeek(text)}}/>)}</div>
+   limit={limit(k)} next={ahead&&<NextTag k={k} ahead={ahead[k]} deck={ahead}/>} play={j=>play(k,j)} pin={j=>pin(k,j)} read={j=>read([k,j])} partners={partners[k]} peek={(j,text)=>{look(j<0?undefined:[k,j]);setPeek(text)}}/>)}</div>
  </div>
  <PlanBar {...plan} phone={phone} root={root} peek={phone?undefined:peek} tray={phone&&<Tray {...{hand,selected,pins,combo,view}} open={go}/>}/>
  {reading&&hand[reading[0]][reading[1]]&&<CardReader card={hand[reading[0]][reading[1]]} row={reading[0]} from={()=>root.current?.querySelectorAll<HTMLElement>('.s'+reading[0]+' .handSlot')[reading[1]]??null}

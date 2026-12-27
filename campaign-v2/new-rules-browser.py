@@ -17,6 +17,9 @@ faults="""()=>{const out=[];if(document.documentElement.scrollWidth>innerWidth)o
 choose="""()=>{const want=['doors','photo','night','letters','forum','listen','radio','camera','research','phones','digital','press','volunteers','union','hall','tv','office','home','swing','prepoll','queue','mobile','church','sausage']
  for(const row of document.querySelectorAll('.suit')){const c=[...row.querySelectorAll('[data-card]')].sort((a,b)=>(want.indexOf(a.dataset.card)+99)%99-(want.indexOf(b.dataset.card)+99)%99)[0];if(c.getAttribute('aria-pressed')!=='true')c.click()}}"""
 cheap="""()=>{for(const row of document.querySelectorAll('.suit')){const c=[...row.querySelectorAll('[data-card]')].sort((a,b)=>a.querySelector('.coin').textContent-b.querySelector('.coin').textContent)[0];if(c.getAttribute('aria-pressed')!=='true')c.click()}}"""
+# What each Next tag promises. A row with a note first promises only the note.
+ahead="()=>[0,1,2].map(k=>{const b=document.querySelector('.s'+k+' .nextTag b').textContent,l=document.querySelector('.s'+k+' .nextTag').getAttribute('aria-label');return /only|first|fills|Reshuffle|Low Support|Due tomorrow|Reserved/.test(b+l.split('. ')[0])?'':b.split(', then ')[0]})"
+total=[0,0];missed=[]
 office="()=>{const out=[];for(const e of document.querySelectorAll('.office button,.office b,.office small,.office p')){const b=e.getBoundingClientRect();if(!b.width)continue;if(b.right>innerWidth+1||b.left<-1)out.push('office off screen '+e.textContent.slice(0,30));if(e.tagName==='BUTTON'&&b.height<43.5)out.push('office small '+e.textContent.slice(0,30))}return out}"
 tray="()=>{const out=[];for(const e of document.querySelectorAll('.tray-office button,.tray-office p,.tray-office b')){const b=e.getBoundingClientRect();if(!b.width)continue;if(b.right>innerWidth+1)out.push('tray off screen '+e.textContent.slice(0,30));if(e.tagName==='BUTTON'&&b.height<43.5)out.push('tray small '+e.textContent.slice(0,30)+b.height)}return out}"
 with sync_playwright() as w:
@@ -29,7 +32,7 @@ with sync_playwright() as w:
    if shots:p.wait_for_timeout(350);p.screenshot(path=f'{shots}/new_{width}_{n}.png')
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   key=p.evaluate("""s=>{const k='beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_Dickson_ali_france_anthony_albanese',run={experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:s,redraw:false}
-   localStorage.setItem(k,JSON.stringify(run));localStorage.setItem(k+'_newrules',JSON.stringify({...run,rules:'new',practice:true,office:[]}));return k}""",seed)
+   localStorage.setItem(k,JSON.stringify(run));localStorage.setItem(k+'_newrules',JSON.stringify({...run,rules:'new',practice:true,office:[],deck:true}));return k}""",seed)
   seed_collection(p);p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(200)
   if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450)
   p.get_by_role('radio',name='New Rules Preview').click();shot('setup')
@@ -42,7 +45,7 @@ with sync_playwright() as w:
    (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
    p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
   before=p.evaluate("k=>[localStorage.getItem(k),JSON.stringify(Object.entries(localStorage).filter(([n])=>!n.includes('_newrules')&&!n.includes('campaign_v2_7')).sort())]",key)
-  seen=set();evenings=[]
+  seen=set();evenings=[];shown=None
   def visit(day):
    """Buy what is affordable, look at the map and come back, reload, and leave."""
    o=p.locator('.officeOver');evenings.append(day);assert f'Evening {day} of 21' in o.inner_text(),o.inner_text()[:80]
@@ -50,6 +53,10 @@ with sync_playwright() as w:
    if day in (1,9):shot(f'office{day}')
    if day==3:
     p.get_by_role('button',name='See the Map').click();p.locator('.ofReturn').wait_for();shot('peek');p.locator('.ofReturn').click();o.locator('.office').wait_for()
+   if o.locator('.ofSwaps').count():
+    assert day in (7,15);shot(f'swap{day}');bad.extend((width,day,x) for x in p.evaluate(office))
+    o.locator('.ofSwaps button').nth(0 if day==7 else 3).click();o.locator('.ofGrid').wait_for();seen.add('exchange')
+   else:assert day not in (7,15)
    for k in range(4):
     c=o.locator('.ofCard:not([data-no])')
     if not c.count():break
@@ -77,7 +84,14 @@ with sync_playwright() as w:
     p.locator('.tray button').nth(0).click()
    else:bad+=[(width,day,x) for x in p.evaluate(faults)]
    if day in (1,4,11):shot(f'{day}a')
+   if shown:
+    for k,want in enumerate(shown):
+     if not want:continue
+     names=p.locator(f'.s{k} .pcName').all_inner_texts() if k else p.locator('.s0 .siteTag').all_inner_texts();whole=' | '.join(names).replace('\u2011','-');total[1]+=1
+     if want in whole:total[0]+=1
+     else:missed.append((width,day,k,want,whole))
    p.evaluate(choose);p.wait_for_timeout(40)
+   if day==6:p.locator(f'.s{0 if width<980 else 1} .nextTag').click();p.locator('.deckSheet[open]').wait_for();shot('deck');p.locator('.deckSheet[open] header button').click()
    if day%2==0:
     p.locator('.decisionToggle').click();t=p.locator('.tray-office[open]');t.wait_for();bad+=[(width,day,x) for x in p.evaluate(tray)]
     if day in (2,10):shot(f'tray{day}')
@@ -95,6 +109,7 @@ with sync_playwright() as w:
    if day in (4,11):shot(f'{day}b')
    if day==4:p.locator('.planLead').click();shot('details');p.keyboard.press('Escape')
    assert p.locator('.endTurn').is_enabled(),(width,day,p.locator('.planBar').inner_text())
+   shown=p.evaluate(ahead) if day<21 else None
    if width>980:assert p.locator('.planMain').bounding_box()['height']==78,'the plan bar must keep one height'
    p.locator('.endTurn').click();d=p.locator('dialog[open]');d.wait_for()
    if d.locator('.onTheMap').count():
@@ -106,8 +121,9 @@ with sync_playwright() as w:
   run=json.loads(p.evaluate("k=>localStorage.getItem(k+'_newrules')",key));assert run['rules']=='new' and len(run['orders'])==21
   if after[1]!=before[1]:
    a,c=dict(json.loads(before[1])),dict(json.loads(after[1]));changed=[k for k in c if a.get(k)!=c[k]];assert not any('wallet' in k or 'reward' in k or 'profile' in k or 'mastery' in k for k in changed),changed
-  p.reload();p.wait_for_timeout(500);assert not errors,errors;assert {'map lines','bought','advantage'}<=seen,seen;assert evenings==list(range(1,20,2)),evenings
+  p.reload();p.wait_for_timeout(500);assert not errors,errors;assert {'map lines','bought','advantage'}<=seen and 'exchange' in seen,seen;assert evenings==list(range(1,20,2)),evenings
   print(width,'passed',sorted(seen));p.close()
+ print('next card right',total[0],'of',total[1],missed[:6]);assert total[0]/total[1]>.93
  # The current rules cut the same tag , so it is not a fault of the new cards.
  bad=[x for x in bad if not x[2].endswith('| +9 today')]
  for x in sorted(set((w,m) for w,_,m in bad)):print('FAULT',x)

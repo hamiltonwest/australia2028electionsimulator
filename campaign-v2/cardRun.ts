@@ -22,11 +22,12 @@ import {calendar,leaders,type Leader} from './calendar.ts'
 import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,shiftTo,relean,nudge,type Lean,type Morning,type Applied,type Stake} from './stakes.ts'
 
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
-import {dusk,has,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
+import {newDeck} from './deck.ts'
+import {closeDeck,deckHand,dusk,has,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
 import {newState,numbers,intentOf,settle,terms,type NewState,type Receipt} from './newRules.ts'
 
-type Order={use?:Use,borrow?:number,peek?:true,cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={/** HQ2: one list of actions for each office visit. Needs the new rules. */office?:OfficeAction[][],use?:Use,borrow?:number,peek?:true,/** N1.4 preview. Unset plays the current rules. */rules?:'new',practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+type Order={/** Morning Rush: bring tomorrow's second Diary card forward. */flip?:true,use?:Use,borrow?:number,peek?:true,cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
+export type CardSave={/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each office visit. Needs the new rules. */office?:OfficeAction[][],use?:Use,borrow?:number,peek?:true,/** N1.4 preview. Unset plays the current rules. */rules?:'new',practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader,fresh?:NewState,hq?:HQ},cards:Pick3,previous:Card[],action?:Action,convert=false,cash=false){
  const [v,d,c]=cards
@@ -88,8 +89,9 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
  if(save.rules!==undefined&&(save.rules!=='new'||!save.experiment||!save.leader))throw Error('Invalid rules')
  if(save.office!==undefined&&(save.rules!=='new'||!Array.isArray(save.office)))throw Error('Invalid office')
+ if(save.deck!==undefined&&(save.deck!==true||!save.office))throw Error('Invalid deck')
  const pp=save.experiment?treasury('candidate',seed,!!save.office):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:newState()}:{}),...(save.office?{hq:newHQ(campaignOffice(seed,'candidate'))}:{})} as Playing,journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:{...newState(),...(save.deck?{decks:true as const}:{})}}:{}),...(save.office?{hq:{...newHQ(campaignOffice(seed,'candidate')),...(save.deck?{deck:newDeck(seed)}:{})}}:{})} as Playing,journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
@@ -138,13 +140,14 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
     g.power--
    }
   }
-  const drawn=deal(seed,g.orders.length,sites,briefing(g).target,base,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&depleted(g.tracks.support),handSlots(pp?g.tracks:undefined),save.leader?voteDay(seed,g.orders.length+1,sites):undefined)
+  const owed=!!promise||due===g.orders.length+1,low=!!pp&&depleted(g.tracks.support),decked=g.hq?.deck?deckHand(g.hq,{seed,turn:g.orders.length+1,stamina:base,slots:handSlots(g.tracks),vote:voteDay(seed,g.orders.length+1,sites)!,rival:briefing(g).target,names:sites,carry,due:owed,low,redraw}):undefined
+  const drawn=decked??deal(seed,g.orders.length,sites,briefing(g).target,base,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&depleted(g.tracks.support),handSlots(pp?g.tracks:undefined),save.leader?voteDay(seed,g.orders.length+1,sites):undefined)
   const target=orders[g.orders.length-1]?.target
   if(target&&!drawn[0].some(c=>c.name===target)){
    const index=daily?spareStop(drawn[0],!!(sites.centres?.includes(target)||sites.booths?.includes(target))):drawn[0].findIndex(c=>c.id!=='rival'&&!c.carried)
    drawn[0][index]={...drawn[0][index],name:target}
   }
-  const h=g.hq?officeHand(drawn,g.hq,{seed,turn:g.orders.length+1,previous,due:!!promise||due===g.orders.length+1,low:!!pp&&depleted(g.tracks.support),redraw}):undefined
+  const h=g.hq&&!decked?officeHand(drawn,g.hq,{seed,turn:g.orders.length+1,previous,due:!!promise||due===g.orders.length+1,low:!!pp&&depleted(g.tracks.support),redraw}):undefined
   if(h){drawn[1]=h[1];drawn[2]=h[2]}
   if(crew)drawn[2]=drawn[2].map(c=>c.id==='union'?{...c,name:crew}:c)
   if(pp)nearStop(drawn[0],sites,seed,g.orders.length,redraw,target,briefing(g).target)
@@ -215,7 +218,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   const map=g.fresh&&a.now&&a.intent?settle({...g,...g.fresh},cards,{covered:a.covered,turn:i+1,intent:a.intent,...a.now},success,{convert:order.convert}):undefined
   if(map&&g.fresh){
    g.standing=map.standing;g.built=map.built;g.lastArea=map.lastArea;g.standingLog.push(map.change)
-   g.fresh={teams:map.teams,planted:map.planted,lostIn:map.lostIn,story:map.story,kept:g.fresh.kept-map.used,intents:[...g.fresh.intents,a.intent!.kind]}
+   g.fresh={...(g.fresh.decks?{decks:true}:{}),teams:map.teams,planted:map.planted,lostIn:map.lostIn,story:map.story,kept:g.fresh.kept-map.used,intents:[...g.fresh.intents,a.intent!.kind]}
   }else if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
   const h=g.hq,spare=stamina-a.cost,story=h&&map&&has(h,'masterDebater')&&d.id==='night'&&success&&i+1<DAYS
   if(map&&h)map.receipts.push(...officeReceipts(h,cards,officeCtx(g,a,hearingKept(due,d,i+1)),a.hq!,success,spare,swing(false)>lossOf(a)))
@@ -258,6 +261,8 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    const end=dusk(h,{cards,terms:a.hq!,success,spare,turn:i+1,tracks:g.tracks,keep:order.keep,place:a.area?.name})
    g.tracks=end.tracks;if(end.chest)officePost(pp,i+1,'war chest',end.chest)
   }
+  if(order.flip&&!(g.hq?.deck&&a.pair.name==='Morning Rush'&&i+1<dates.length))throw Error('No Diary to bring forward')
+  if(g.hq)closeDeck(g.hq,carry,i+1,order.flip)
   previous=cards
   stamina=a.next
   if(h&&pp&&officeOpen(i+1)){
@@ -290,11 +295,12 @@ const officeCtx=(g:Playing,a:{covered:boolean,area?:{name:string}},kept:boolean)
 const lossOf=(a:{power:number,pressure:number,riskCost:number,scale:number})=>Math.round((a.power-a.pressure-a.riskCost)*a.scale*.6)
 /** Unity and Support from purchases, for the forecast. */
 export const purchases=(g:Playing,cards:Pick3,a:ReturnType<typeof assess>,kept:boolean)=>g.hq&&officeChanges(g.hq,cards,officeCtx(g,a,kept))
-export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean,cash?:boolean):CardSave{
- return {...save,use:undefined,borrow:undefined,peek:undefined,orders:[...save.orders,{...(save.use?{use:save.use}:{}),...(save.borrow?{borrow:save.borrow}:{}),...(save.peek?{peek:true as const}:{}),...(cash?{cash:true as const}:{}),...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
+export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean,cash?:boolean,flip?:boolean):CardSave{
+ return {...save,use:undefined,borrow:undefined,peek:undefined,orders:[...save.orders,{...(save.use?{use:save.use}:{}),...(save.borrow?{borrow:save.borrow}:{}),...(save.peek?{peek:true as const}:{}),...(flip?{flip:true as const}:{}),...(cash?{cash:true as const}:{}),...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
 }
-export function reply(save:CardSave,sites:Sites,option:number,lean?:Lean):CardSave{
- const {pending}=play(save,sites,lean)
+/** Replay with the same stakes the screen used. They can decide a perk, and a perk can change the hand. */
+export function reply(save:CardSave,sites:Sites,option:number,lean?:Lean,later?:Lean,worth?:number[]):CardSave{
+ const {pending}=play(save,sites,lean,later,worth)
  if(!pending||!Number.isInteger(option)||!pending.options[option])throw Error('Invalid response')
  const orders=save.orders.slice()
  orders[orders.length-1]={...orders.at(-1)!,reply:{id:pending.id,option}}

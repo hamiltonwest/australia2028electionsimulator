@@ -56,7 +56,7 @@ const portraits={
 // The top bar needs one face, so the Coalition uses the member directory portrait there.
 const barArt={ALP:portraitOf('Anthony Albanese'),COA:portraitOf('Angus Taylor')}
 const key=(party:Party,scenario:Scenario,rules?:'new')=>trialPrefix+'campaign_national_1_'+party+'_'+scenario+(rules?'_newrules':'')
-const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules,office:[]}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
+const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules,office:[],deck:true as const}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
 function load(party:Party,scenario:Scenario,rules?:'new'){
  try{
   const raw=localStorage.getItem(key(party,scenario,rules))

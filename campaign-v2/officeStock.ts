@@ -14,7 +14,7 @@ export const perks:Item[]=[
  perk('personalBrand','Personal Brand','uncommon',35,'support','Keeping a hearing promise gives 5 Support and costs 2 Unity.','Losing 2 Unity would shrink your Crew row.'),
  perk('underdog','The Underdog','uncommon',40,'pressure','If you start the day behind, a good visit to your rival’s stop restores 6 Unity.','You are defending a comfortable lead.'),
  perk('warChest','War Chest','rare',55,'power','Each evening, spare stamina becomes 2 PP each, up to 6 PP.','You spend your full stamina most days.'),
- perk('campaignManager','Campaign Manager','rare',60,'pair','Your first refresh each visit costs 5 less, from the next visit. Once a week, see your next Diary card before pinning.','Few office visits are left.',17),
+ perk('campaignManager','Campaign Manager','rare',60,'pair','Your first refresh each visit costs 5 less, from the next visit. Once a week, see your next three Diary cards.','Few office visits are left.',17),
  perk('masterDebater','Master Debater','rare',50,'pitch','One successful TV debate banks a headline and restores 8 Unity. Then this effect ends.','No TV debate is left to play.'),
  perk('whateverItTakes','Whatever It Takes','legendary',80,'stamina','Once a day, borrow up to 3 stamina. Each costs 5 Unity and comes off tomorrow’s stamina.','Your team is fragile, or tomorrow is expensive.'),
  perk('mediaEmpire','Media Empire','legendary',85,'reach','Media Diaries also link as Local. A backfire costs 10 more Support.','Your odds on air are poor.')

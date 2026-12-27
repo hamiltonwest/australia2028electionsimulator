@@ -1,10 +1,13 @@
 // HQ2: matched local campaigns on the new rules, with the old Decisions, with no purchases, and with the office. Scripts, not people.
+// DECK=1 plays from the finite deck (C3). PLAN=1 also pins half a special pair when the other half is coming, and plays it when it can.
 // Usage: node --experimental-strip-types office-balance.mjs <seeds> [seats]
 import './beta-env.mjs'
 import './allSeats.mjs'
 const {assess,begin,commit,leaves,play,purchases,reply,planFlags}=await import('./cardRun.ts')
 const {hearing,previewEffects}=await import('./campaignEffects.ts')
-const {combinations,isForum,dealtId}=await import('./hand.ts')
+const {combinations,isForum,dealtId,holdBlock}=await import('./hand.ts')
+const {nextUp,typeOf}=await import('./deck.ts')
+const halves=[['platform','commute',0,1],['hall','forum',0,1],['hall','listen',0,1],['tv','night',0,1],['office','letters',0,1],['photo','camera',1,2]]
 const {act,buyBlock}=await import('./office.ts')
 const E=await import('./officeEffects.ts')
 const {catalogue}=await import('./officeStock.ts')
@@ -32,7 +35,7 @@ const value=(s,p,cash)=>{
  const future=hearing(i+1,due,p[1])
  const val=ok=>{const m=leaves(g,p,a,ok),t=previewEffects(g.tracks,p,previous,future,undefined,false,false,m.unity,purchases(g,p,a,future.support===10))[ok?'success':'backfire'].after
   return a.swing(ok)/.6+Math.min(left,8)*.5*m.standing.reduce((x,y)=>x+y,0)+(left?10:0)*m.teams.filter(Boolean).length+(m.story>i+1?5:0)+(left?.25*(Math.min(t.unity,75)+Math.min(t.support,75)):0)}
- return {p,cash,a,v:a.odds/100*val(true)+(1-a.odds/100)*val(false)+(isForum(p[1])&&(due||promise)?20:0)+(left?(a.next-10)*2:0)-a.nextPressure*(left?.7:0)}
+ return {p,cash,a,v:(process.env.PLAN&&named.has(a.pair.name)?12:0)+a.odds/100*val(true)+(1-a.odds/100)*val(false)+(isForum(p[1])&&(due||promise)?20:0)+(left?(a.next-10)*2:0)-a.nextPressure*(left?.7:0)}
 }
 const best=s=>{let b;for(const p of combinations(s.current))for(const cash of canCash({teams:[],...s.g,...s.g.fresh},p[0])?[false,true]:[false]){const x=value(s,p,cash);if(x&&(!b||x.v>b.v))b=x}return b}
 const worth={personalBrand:.7,underdog:.7,masterDebater:.8,campaignManager:.6}
@@ -40,13 +43,14 @@ const worth={personalBrand:.7,underdog:.7,masterDebater:.8,campaignManager:.6}
 const shop={random:(o,n)=>o[n%o.length],
  perks:o=>o.filter(x=>x.o.kind==='perk').sort((a,b)=>(worth[b.o.id]??1)*(b.o.price)-(worth[a.o.id]??1)*a.o.price)[0]??o.find(x=>x.o.kind==='advantage'),
  useful:o=>o.filter(x=>['localHero','volunteerNetwork','earlyRiser','grassroots','emergencyTeam','crisis','bus','endorsement'].includes(x.o.id)).sort((a,b)=>a.o.price-b.o.price)[0]??o.filter(x=>x.o.id==='forum'||x.o.id==='union'||x.o.id==='rally')[0]}
-const bought={},seen={},used={},sum={}
+const days={},named=new Set((await import('./newRules.ts')).order),bought={},seen={},used={},sum={}
 function campaign(place,seed,mode){
- const sites=localSites(place),lean=leanFor(place,seed);let save={...begin(seed,leadersOf(place)[0],homes[place]),experiment:true,rules:'new',...(mode==='decisions'?{}:{office:[]})};let later;const look=()=>play(save,sites,lean,later)
+ const sites=localSites(place),lean=leanFor(place,seed);let save={...begin(seed,leadersOf(place)[0],homes[place]),experiment:true,rules:'new',...(mode==='decisions'?{}:{office:[],...(process.env.DECK?{deck:true}:{})})};let later;const look=()=>play(save,sites,lean,later)
  for(let guard=0;guard<400;guard++){
   let s=look()
-  if(s.pending){save=reply(save,sites,1,lean);continue}
+  if(s.pending){save=reply(save,sites,1,lean,later);continue}
   if(s.officeDue){
+   if(s.officeDue.exchange){const o=s.officeDue,k=(o.day-1)/2,v=save.office.slice(),best=mode==='nothing'?-1:o.exchange.findIndex(x=>!/links$/.test(x.why));v[k]=[act(o,{type:'exchange',pick:best})];save={...save,office:v};continue}
    const o=s.officeDue,k=(o.day-1)/2,send=m=>{const v=save.office.slice();v[k]=[...(v[k]??[]),act(o,m)];save={...save,office:v}}
    const can=o.stock.map((x,j)=>({o:x,j})).filter(x=>'id' in x.o&&!buyBlock(o,x.o))
    if(mode==='useful'&&!o.visitBuys.length)for(const x of o.stock){(seen[x.id]??=[0,0])[0]++;if(!buyBlock(o,x))seen[x.id][1]++}
@@ -56,6 +60,7 @@ function campaign(place,seed,mode){
   if(s.htvDue){const who=whoOf(place),me=who?.me??0;save={...save,htv:{...(who?{who}:{}),deal:'open',o:honour('open',defaults[me],who),follow:followFrom(s.g.standing,areasOf(place)?.areas.length??0)}};later=table(place,swingOf(seed),overrides(save.htv,defaults,rivalReply(seed,'open',who)));continue}
   const i=s.history.length;if(i===DAYS)return s
   let b=best(s),queued
+  days[mode]??=[0,0,0];days[mode][0]++;days[mode][1]+=Number(named.has(b.a.pair.name));days[mode][2]+=Number(combinations(s.current).some(p=>named.has(assess(s.g,p,s.previous).pair.name)&&assess(s.g,p,s.previous).cost<=s.stamina))
   if(mode==='decisions'){
    // The old tab: the best everyday spend for this plan, when it can afford one.
    const c=localChoices(s.pp,s.g.tracks,i+1,s.g.rivalPressure,b.p[1],b.a.covered,false,planFlags(s.g,b.p,s.previous,place)).filter(c=>!c.reason&&['doorknock','release','standby','barbecue','phonebank','postal'].includes(c.id)).sort((x,y)=>Number(y.id==='postal')-Number(x.id==='postal')||x.cost-y.cost)[0];queued=c?.id
@@ -67,7 +72,18 @@ function campaign(place,seed,mode){
    }
    if(pickUse){save={...save,use:pickUse.use};b=pickUse.n;used[pickUse.use.id]=(used[pickUse.use.id]??0)+1}
   }
-  save=commit(queued?{...save,queued}:save,b.p,undefined,undefined,undefined,b.cash)
+  let keep
+  if(process.env.PLAN&&s.g.hq?.deck&&!save.use&&i<DAYS-1){
+   // Hold half of a special pair when the other half comes off the pile tomorrow, or when it is already pinned.
+   const h=s.g.hq,none=[null,null,null]
+   const next=[0,1,2].map(row=>nextUp(h.today,row,1,i+2).map(typeOf)[0]);keep=none.slice()
+   for(const [x,y,rx,ry] of halves)for(const [mine,other,r,o] of [[x,y,rx,ry],[y,x,ry,rx]]){
+    const j=s.current[r].findIndex(c=>c.id===mine&&c.id!==b.p[r].id&&!holdBlock(c,i));if(j<0||keep[r])continue
+    const k=s.current[o].findIndex(c=>c.id===other&&c.id!==b.p[o].id&&!holdBlock(c,i))
+    if(next[o]===other||k>=0){keep[r]={slot:j,id:mine,name:s.current[r][j].name};if(next[o]!==other&&!keep[o])keep[o]={slot:k,id:other,name:s.current[o][k].name}}
+   }
+  }
+  save=commit(queued?{...save,queued}:save,b.p,keep,undefined,undefined,b.cash)
  }
  throw Error('stuck')
 }
@@ -78,3 +94,4 @@ for(const place of places)for(const mode of ['nothing','decisions','random','per
 }
 console.log(Object.entries(sum).map(([k,a])=>k+' '+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2)).join(' · '))
 console.log('Advantages used',JSON.stringify(used))
+for(const [k,[n,a,b]] of Object.entries(days))console.log(k,'special pair played on',(100*a/n).toFixed(0)+'% of days, affordable on',(100*b/n).toFixed(0)+'%')

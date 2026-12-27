@@ -19,7 +19,8 @@ import {roll} from './trail.ts'
 import {national as fresher,newGround,reaches,settleStates,stateIntent,type Fresh,type Ground} from './newRulesNational.ts'
 import type {Receipt} from './newRules.ts'
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
-import {dusk,has,newHQ,officeChanges,officeReceipts,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type Choice,type HQ} from './officeEffects.ts'
+import {newDeck} from './deck.ts'
+import {closeDeck,dusk,has,newHQ,officeChanges,officeReceipts,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type Choice,type HQ} from './officeEffects.ts'
 import {officeDecision} from './dilemmas.ts'
 
 export const roles={
@@ -36,7 +37,7 @@ export const actions=[
  {mode:'Ad Blitz',cost:4,risk:30,gain:46,loss:25}
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
-export type Leadership=Choice&{/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
+export type Leadership=Choice&{/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
 const weekOf=(turn:number)=>Math.floor((turn-1)/7)
 /** The opposing leader sets up headquarters in the state capital with the thickest cluster of close contests. */
@@ -58,7 +59,7 @@ export function terms(party:Party,desk:Desk,turn:number,order:Order,trip?:Trip,s
  const repeat=desk.recent.includes(seat)
  const late=stakes.visit*(order.play?.decision==='prepoll'?1:voteScale(turn,trip?.cards[0].poll)),scale=late*(repeat?.5:1)
  const now=trip?.now,bonus=standing*(now?fresher.step:2)
- const gain=Math.round((trip?Math.max(2,option.gain+(.55*(trip.reach-39+(now?fresher.ease:0)))):option.gain)*scale*(party==='ALP'?1.2:1))+bonus
+ const gain=Math.round((trip?Math.max(2,option.gain+(.55*(trip.reach-39+(now?.ease??0)))):option.gain)*scale*(party==='ALP'?1.2:1))+bonus
  const loss=trip?.office?.shield?0:Math.round(option.loss*late*(party==='COA'?1.25:1)*(now?.lossScale??1))
  return {...option,repeat,gain,loss,standing,bonus,risk:Math.max(0,Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))-(trip?.office?.odds??0))}
 }
@@ -153,7 +154,8 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
   !Array.isArray(orders)||orders.length>DAYS||(save.review!==undefined&&typeof save.review!=='boolean'))throw Error('Invalid campaign')
  if(save.rules!==undefined&&(save.rules!=='new'||!save.experiment))throw Error('Invalid rules')
  if(save.office!==undefined&&(save.rules!=='new'||!Array.isArray(save.office)))throw Error('Invalid office')
- const hq:HQ|undefined=save.office?newHQ(campaignOffice(seed,'leader')):undefined
+ const hq:HQ|undefined=save.office?{...newHQ(campaignOffice(seed,'leader')),...(save.deck?{deck:newDeck(seed)}:{})}:undefined
+ if(save.deck!==undefined&&(save.deck!==true||!hq))throw Error('Invalid deck')
  let open=false
  let ground:Ground|undefined=save.rules?newGround():undefined,rivalGround:Ground|undefined=save.rules?newGround():undefined
  const receipts:(Receipt[]|undefined)[]=[]
@@ -228,7 +230,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
    if(turn<DAYS)openTurn(rivalPP,turn+1,rivalTracks)
   }else ai=plan(seed,turn,other,opponent,poll.rows,poll.majority)
   let trip:Trip|undefined,stamina=0
-  const fresh:Fresh|undefined=ground?{ground,turn,tracks,intent:stateIntent(seed,turn,ground,standing,{seat:ai.seat,state:ai.state})}:undefined
+  const fresh:Fresh|undefined=ground?{...(save.deck?{decks:true as const}:{}),ground,turn,tracks,intent:stateIntent(seed,turn,ground,standing,{seat:ai.seat,state:ai.state})}:undefined
   let unity=0
   const originSeat=previous[0]?.name??roles[party].home
   if(order.play){
@@ -269,6 +271,8 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     const report=previewEffects(tracks,trip.cards,previous,followup,order.play?.decision,desk.recent.includes(player.seat),false,unity,hq&&officeChanges(hq,trip.cards,ctx))[player.backfire?'backfire':'success']
     effects[i]=report
     tracks=report.after
+    if(order.play?.flip&&!(hq?.deck&&trip.pair.name==='Morning Rush'&&turn<DAYS))throw Error('No Diary to bring forward')
+    if(hq)closeDeck(hq,carry,turn,order.play?.flip)
     if(hq&&pp&&trip.office&&turn<DAYS){
      const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,turn,tracks,keep:order.play?.keep,place:player.seat})
      tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',end.chest)
@@ -292,7 +296,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const planned=orders.length<DAYS?chooseRival(result,orders.length+1):null
  const rival=planned?{seat:planned.order.seat,mode:actions[planned.order.action].mode}:
   orders.length<DAYS?plan(seed,orders.length+1,other,opponent,result.rows,result.majority):null
- const fresh:Fresh|undefined=ground&&rival?{ground,turn:orders.length+1,tracks,intent:stateIntent(seed,orders.length+1,ground,standing,{seat:rival.seat,state:stateOf(result,rival.seat)})}:undefined
+ const fresh:Fresh|undefined=ground&&rival?{...(save.deck?{decks:true as const}:{}),ground,turn:orders.length+1,tracks,intent:stateIntent(seed,orders.length+1,ground,standing,{seat:rival.seat,state:stateOf(result,rival.seat)})}:undefined
  if(save.office&&save.office.length>visitsBy(orders.length)||hq&&(open||orders.length===DAYS)&&(save.use||save.borrow||save.peek))throw Error('Invalid office')
  const tour=rival&&!open?playerTour(save,seed,orders.length,result,party,rival.seat,previous,carry,pp?tracks:undefined,hearing,playerM5(orders.length+1),fresh):null
  return {hq,/** Campaign HQ is open tonight, waiting for you. */officeDue:open?hq!.office:undefined,ground,rivalGround,receipts,previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}

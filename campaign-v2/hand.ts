@@ -3,7 +3,7 @@ import {byCrowd,type Vote} from './voting.ts'
 import {shuffled} from './trail.ts'
 import {paid} from './recipes.ts'
 
-export type Card={/** Office purchases: a second type to link with, a link with any Diary, a promised place, and a card for today only. */also?:string,endorsed?:true,booked?:true,temp?:true,poll?:true,swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={/** Office purchases: a second type to link with, a link with any Diary, a promised place, and a card for today only. */also?:string,endorsed?:true,booked?:true,temp?:true,/** C3: which physical card this is, and why it was given a place. */copy?:string,kept?:string,poll?:true,swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -122,6 +122,27 @@ export function applySwap(hand:Hand,swap?:boolean):Hand{
  if(!result)throw Error('Hearing swap unavailable')
  return result
 }
+/** Three stops: the rival is at one of them, and the calendar says how many are polling places. Types come from `ordinary` and `polling`, and places are named last. */
+export function placeStops({seed,turn,redraw,vote,rival,names,fixed,ordinary,polling}:{seed:number,turn:number,redraw:number,vote:Vote,rival:string,names:readonly string[],fixed?:{slot:number,card:Card},ordinary:(rival:boolean)=>Card,polling:Card[]}):Card[]{
+ const {polls,rivalPoll}=vote,slots:Card[]=new Array(3)
+ const stops=[{rival:true,poll:rivalPoll},...[0,1].map(n=>({rival:false,poll:n<polls-Number(rivalPoll)}))]
+ if(fixed){
+  // A kept stop takes the place of one like it. If the rival turns up there, it is the rival's stop.
+  const clash=fixed.card.name===rival,like=stops.findIndex(s=>!s.rival&&s.poll===!!fixed.card.poll)
+  stops.splice(clash?0:like>0?like:1,1)
+  slots[fixed.slot]={...fixed.card,carried:true,contested:clash}
+  if(polls&&!fixed.card.poll&&!stops.some(s=>s.poll))stops.at(-1)!.poll=true
+ }
+ const centres=vote.names&&byCrowd(seed,'polls'+turn+'-'+redraw,vote.names.filter(n=>n!==rival&&n!==fixed?.card.name),vote.votes)
+ const suburbs=[...names],free=shuffled(seed,'slots'+turn+'-'+redraw,[0,1,2].filter(j=>!slots[j]))
+ // No early voting centre left to visit: the stop is an ordinary one.
+ if(centres){let left=centres.length;for(const s of stops)if(s.poll&&!s.rival&&--left<0)s.poll=false}
+ stops.forEach((s,n)=>{
+  const c=s.poll?polling.splice(Math.max(0,s.rival?polling.findIndex(c=>c.tag!=='rest'):0),1)[0]:ordinary(s.rival)
+  slots[free[n]]={...c,name:s.rival?rival:(s.poll&&centres?.shift()||suburbs.shift())!,...(s.rival?{contested:true,text:'Rival Here · '+c.text}:{})}
+ })
+ return slots
+}
 export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false,[diarySlots,crewSlots]:readonly [number,number]=[3,3],vote?:Vote):Hand{
  const reduced=diarySlots<3||crewSlots<3
  const extended=length>=20
@@ -133,32 +154,14 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
  const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival&&n!==carry[0]?.card.name))
  const contest=card('rival',rival,4,0,'Rival Here · disrupt or backfire','contest',18)
  const held=carry.some(Boolean)
- // Three stops: the rival is at one of them, and the calendar says how many are polling places.
  function venueRow(attempt:number):Card[]{
-  const fixed=carry[0],{polls,rivalPoll}=vote!
+  const fixed=carry[0]
   const pick=(pool:Card[],tag:string)=>{
    const options=pool.filter(c=>available(c)&&c.id!==fixed?.card.id)
    return attempt<32?shuffled(seed,[turn,redraw,tag,attempt].join('/'),options):options.sort((a,b)=>a.cost-b.cost)
   }
-  const stops=[{rival:true,poll:rivalPoll},...[0,1].map(n=>({rival:false,poll:n<polls-Number(rivalPoll)}))],slots:Card[]=new Array(3)
-  if(fixed){
-   // A kept stop takes the place of one like it. If the rival turns up there, it is the rival's stop.
-   const clash=fixed.card.name===rival,like=stops.findIndex(s=>!s.rival&&s.poll===!!fixed.card.poll)
-   stops.splice(clash?0:like>0?like:1,1)
-   slots[fixed.slot]={...fixed.card,carried:true,contested:clash}
-   if(polls&&!fixed.card.poll&&!stops.some(s=>s.poll))stops.at(-1)!.poll=true
-  }
   const ordinary=pick(locationsPool,'venue'),polling=pick(final?dayPolls:earlyPolls,'polling')
-  const centres=vote!.names&&byCrowd(seed,'polls'+turn+'-'+redraw,vote!.names.filter(n=>n!==rival&&n!==fixed?.card.name),vote!.votes)
-  const suburbs=[...names],free=shuffled(seed,'slots'+turn+'-'+redraw,[0,1,2].filter(j=>!slots[j]))
-  // No early voting centre left to visit: the stop is an ordinary one.
-  if(centres){let left=centres.length;for(const s of stops)if(s.poll&&!s.rival&&--left<0)s.poll=false}
-  stops.forEach((s,n)=>{
-   const pool=s.poll?polling:ordinary
-   const c=pool.splice(Math.max(0,s.rival?pool.findIndex(c=>c.tag!=='rest'):0),1)[0]
-   slots[free[n]]={...c,name:s.rival?rival:(s.poll&&centres?.shift()||suburbs.shift())!,...(s.rival?{contested:true,text:'Rival Here · '+c.text}:{})}
-  })
-  return slots
+  return placeStops({seed,turn,redraw,vote:vote!,rival,names,fixed:fixed??undefined,polling,ordinary:met=>ordinary.splice(Math.max(0,met?ordinary.findIndex(c=>c.tag!=='rest'):0),1)[0]})
  }
  function drawHand(attempt:number):Hand{
   function row(pool:Card[],k:number,tag:string){

@@ -7,14 +7,14 @@ import {cardRules,site,tagName} from './cardRules'
 import {comboSlots} from './verdict'
 import {Decisions} from './Decisions'
 import {nationalChoices,blitzTargets,adTargets,tourTargets,type Strategy} from './nationalDecisions'
-import {voteScale} from './voting'
+import {voteDay,voteScale} from './voting'
 import {nationalHand} from './tour'
 import {previewEffects,stateHearing} from './campaignEffects'
 import {applySwap,hearingSwap,dealtId} from './hand'
 import type {Treasury} from './politicalPower'
 import {item} from './office'
 import {OfficeTray} from './OfficeTray'
-import {instant,loanLimit,lookAhead,officeChanges,officeReceipts,useBlock,type Choice} from './officeEffects'
+import {aheadLine,deckAhead,instant,loanLimit,lookAhead,officeChanges,officeReceipts,useBlock,type Choice} from './officeEffects'
 import {officeDecision} from './dilemmas'
 import {depleted,type Attributes} from './attributes'
 import type {Card} from './hand'
@@ -39,7 +39,7 @@ import {playCue,soundPref} from './sound'
 export type DeskLink={slot:HTMLElement|null,view:number,setView:(n:number)=>void,act:RefObject<((j:number)=>void)|undefined>,report:(plan?:{projection:Projection,queued:boolean})=>void}
 type Props={/** HQ2: this morning's office choices, kept in the save. */seed?:number,choice?:Choice,choose?:(c:Choice)=>void,link?:DeskLink,restorePlan:(venue:string|undefined,pin:number)=>void,pp?:Treasury,target?:string,setTarget:(seat?:string)=>void,tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
 export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan,pp,target,setTarget,tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
- const [pledge,promise]=useState(''),[cash,setCash]=useState(false)
+ const [pledge,promise]=useState(''),[cash,setCash]=useState(false),[flip,setFlip]=useState(false)
  const [decision,setDecision]=useState<Strategy>()
  const [undo,setUndo]=useState<()=>void>()
  const [picks,pick]=useState([-1,-1,-1])
@@ -87,9 +87,10 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
   if(!card||selected[k]===slot)return null
   return {slot,id:card.id,name:card.name}
  })
- const likely=(p:Pick3)=>{const n=choice.use?.id==='internalPolling'?3:1,x=lookAhead(seed,turn,p,keep,n);return 'Diary: '+x.diary.join(', ')+(n>1?'. Crew: '+x.crew.join(', '):'')+'. Pins, hearings and bookings can change this'}
+ const likely=(p:Pick3)=>{if(deckView)return aheadLine(deckView);const n=choice.use?.id==='internalPolling'?3:1,x=lookAhead(seed,turn,p,keep,n);return 'Diary: '+x.diary.join(', ')+(n>1?'. Crew: '+x.crew.join(', '):'')+'. Pins, hearings and bookings can change this'}
  const tomorrow=nextHand(tracks,projected,true,keep.map(Boolean))
- const last=turn===DAYS
+ const last=turn===DAYS,canFlip=!!hq?.deck&&trip?.pair.name==='Morning Rush'&&!last,flipped=canFlip&&flip
+ const deckView=hq&&tracks?deckAhead(hq,{turn,tracks:projected?[projected.success.after,projected.backfire.after]:[tracks],keep,cards:trip?.cards,due:tour.hearing?.due===turn+1&&!followup?.support,polls:voteDay(seed,turn+1)?.polls??0,flip:flipped}):undefined
  const swaps=trip?compare(hand,trip.cards,tour.stamina,last,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
   const a=terms(party,desk,turn,{seat:plan[0].name,action:t.action},t,tour.standing?.[state(plan[0].name)]??0)
@@ -144,7 +145,7 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
    const active=selected[k]===j,hint=hints.get(c)
    const cardState=k===0?state(c.name):'',cardInter=k===0&&cardState!==state(tour.origin),cardBase=!!(cardInter&&tour.baseFree&&cardState===tour.baseState)
    return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?(c.poll?pollPlace(c.name,turn,last):site(c.id))+', '+cardState:undefined,
-    rules:[...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({fresh:!!now,card:c,row:k,national:true,last,previous,desk,turn,baseFree:cardBase,stateStanding:k===0?tour.standing?.[cardState]:undefined,
+    rules:[...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({fresh:!!now,card:c,row:k,national:true,last,previous,desk,turn,baseFree:cardBase,stateStanding:k===0?tour.standing?.[cardState]:undefined,
      travel:cardInter&&!cardBase&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)})],
     hint:linked?active===!!trip?linked.hints.get(c):undefined:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,
     blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
@@ -154,7 +155,7 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
    {link.slot&&hq&&createPortal(<OfficeTray h={hq} turn={turn} used={choice.use} choices={choices} queued={decision} queue={x=>queue(x as Strategy|undefined)} loan={loanLimit(hq,tracks,turn)} lend={n=>decide({...choice,borrow:n||undefined})} peek={()=>decide({...choice,peek:true})}
      block={(x,row)=>useBlock(hq,x,{turn,hand,tracks,card:row?hand[row][picks[row]]:undefined,due:!!tour.due,low:depleted(tracks.support)})} play={u=>decide({...choice,use:u?.row?{...u,card:dealtId(hand[u.row][picks[u.row]])}:u})}/>,link.slot)}
    {link.slot&&!hq&&createPortal(<Decisions<Strategy> choices={choices} targets={targets} balance={pp.balance} queued={decision} queue={queue}/>,link.slot)}
-   <DeskHand act={link.act} hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.now?[...trip.now.paid.slots]:trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
+   <DeskHand ahead={deckView} act={link.act} hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.now?[...trip.now.paid.slots]:trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
     view={link.view} setView={link.setView} stamina={{total:tour.stamina,spent,next:trip?.next,travel}} undo={undo} play={play} unplay={unplay} pairs={pairs} gaps={gaps} pin={(k,j)=>{
      const held=keep[k]?.slot===j
      snapshot()
@@ -166,7 +167,7 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
      swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,m)=>m===1?0:x))}:undefined}/>:null}
     plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-tour.stamina)+' Stamina Short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:trip?.pair.discount&&!over?'−1 stamina':undefined,
      star:!!trip?.pair.name&&!over,tone:over?'over':trip?'ready':undefined,reach:trip&&!over?trip.reach:undefined,cost:trip?{spent,of:tour.stamina,
-      lines:[...tripCostNotes(trip).map(signedNote),['Total cost',spent+' of '+tour.stamina+' stamina']]}:undefined,why:trip&&!now?overlap(trip.cards):'',ready:pairs.filter(p=>p.named).map(p=>p.name),
+      lines:[...tripCostNotes(trip).map(signedNote),['Total cost',spent+' of '+tour.stamina+' stamina']]}:undefined,why:trip&&!now?overlap(trip.cards):'',ready:[...new Set(pairs.filter(p=>p.named).map(p=>p.name))],
      short:!trip||!chosen?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:(100-chosen.risk)+'% for '+points(chosen.gain)+', else '+points(-chosen.loss),
      outcome:!trip||!chosen?'One card from each group':over?'Swap a card to fit your stamina':(100-chosen.risk)+'% chance of '+points(chosen.gain)+' pts, otherwise '+points(-chosen.loss)+extra.map(x=>' · '+x.seat+' '+points(x.effect)).join('')+(mapOk?inBrief(mapOk.receipts).map(x=>' · '+x).join(''):''),
      fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>play(swaps.fix!.k,swaps.fix!.j)}:undefined,
@@ -176,17 +177,18 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
       ['Visit cost',chosen.cost+' fund'+(chosen.cost===1?'':'s')],['Headline pitch',(trip.pitch>=0?'+':'−')+Math.abs(trip.pitch).toFixed(2)]]:undefined,
      more:trip&&chosen&&<>{mapOk&&mapBad&&<><h3>If It Works</h3><Receipts of={[...extra.map(x=>({mark:'gain' as const,source:x.why,text:x.seat+' '+points(x.effect)+' pts too'})),...mapOk.receipts]}/><h3>If It Backfires</h3><Receipts of={mapBad.receipts}/></>}<p>{withIcons([trip.travel?'Interstate travel costs 1 stamina':trip.baseTrip?'First trip to '+tour.base+' base this week is free':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',
       trip.mobilisation?'Mobilisation adds 0.5 pitch':'',trip.scrutiny?'Low Confidence adds 8 risk points on repeat visits':'',followup?.note].filter(Boolean).join(' · '))}</p></>,
-     chips:(queued||canPledge&&venue||tour.hearing||spendable||choice.use||choice.borrow||hq?.peek)&&<>
+     chips:(queued||canPledge&&venue||tour.hearing||spendable||canFlip||choice.use||choice.borrow||hq?.peek)&&<>
       {choice.use&&<span className="chip queued"><span>{item(choice.use.id).name}<small>{instant(choice.use.id)?'Used today':'Spent at End Turn'}</small></span>{!instant(choice.use.id)&&<button type="button" aria-label={'Undo '+item(choice.use.id).name} onClick={()=>decide({...choice,use:undefined})}>×</button>}</span>}
       {!!choice.borrow&&<span className="chip queued"><span>Borrowed {choice.borrow} Stamina<small>{withIcons('−'+choice.borrow*5+' Unity, and '+choice.borrow+' less stamina tomorrow')}</small></span><button type="button" aria-label="Undo the loan" onClick={()=>decide({...choice,borrow:undefined})}>×</button></span>}
       {(choice.use?.id==='internalPolling'||hq?.peek)&&<span className="chip queued look"><span>Likely Tomorrow<small>{trip?likely(trip.cards):'Choose a plan to see the cards that follow it'}</small></span></span>}
+       {canFlip&&<Chip on={flipped} change={on=>{snapshot();setFlip(on)}} label={'Bring '+deckView![1].next[1-Number(flipped)]+' Forward'} detail="Morning Rush lets you choose tomorrow’s first Diary"/>}
       {spendable&&<Chip on={cashed} change={on=>{snapshot();setCash(on)}} label={'Spend Your '+home+' Team'} detail={'Half today’s gain in '+secondSeat(poll,party,venue!,home)+' too'}/>}
       {queued&&<span className={'chip queued'+(invalid?' invalid':'')}><span>{queued.name}{target?' · '+target:''}<small>{invalid||(queued.price??queued.cost+' PP')+(decision==='digital'&&chosen?' · '+points(chosen.gain/2)+' or '+points(-chosen.loss/2)+' pts there':' when you end the turn')}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
       {canPledge&&venue&&<Chip on={accepted} change={on=>promise(on?venue:'')} label={'Promise a '+state(venue)+' hearing by '+when(turn+2)} detail="+10 Confidence kept, −10 missed"/>}
       {tour.hearing&&venue!==tour.hearing.seat&&<button type="button" className="chip go" onClick={()=>select(tour.hearing!.seat)}><span>Return to {tour.hearing.seat}<small>{tour.hearing.state} hearing by {when(tour.hearing.due)}</small></span></button>}</>,
      compare:swaps&&<Compare data={swaps} apply={play}/>,
      end:{label:last?'Count Votes':'End Turn',disabled:!trip||over||!!invalid,act:()=>{
-      if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{...(cashed?{cash:true as const}:{}),...(cards[1].swap?{swap:true as const}:{}),pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})
+      if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{...(flipped?{flip:true as const}:{}),...(cashed?{cash:true as const}:{}),...(cards[1].swap?{swap:true as const}:{}),pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})
      }}}}/></>
  }
  return <div ref={plans} data-motion={pace?true:undefined} className="plans tourHand">

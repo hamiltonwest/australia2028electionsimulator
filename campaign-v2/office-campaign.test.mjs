@@ -16,6 +16,8 @@ const {homes,leadersOf}=await import('./progress.ts')
 const {attributes}=await import('./attributes.ts')
 const {roll}=await import('./trail.ts')
 const {DAYS}=await import('./days.ts')
+const {followFrom}=await import('./preferences.ts')
+const {areasOf}=await import('./areas.ts')
 const start=(seat,seed)=>({...begin(seed,leadersOf(seat)[0],homes[seat]),experiment:true,rules:'new',office:[]})
 const send=(save,office,m)=>{const day=(office.day+1)/2-1,visits=save.office.slice();visits[day]=[...(visits[day]??[]),act(office,m)];return {...save,office:visits}}
 const card=(id,more={})=>({...printed.flat().find(c=>c.id===id),...more}),trio=(...ids)=>ids.map(id=>card(id))
@@ -122,4 +124,19 @@ test('old choices, unowned cards and forged visits are refused',()=>{
  assert.throws(()=>play(commit({...save,queued:'extra'},p),sites));assert.throws(()=>play({...save,office:[[{type:'next',at:0}]]},sites))
  save=commit(save,p);const o=play(save,sites).officeDue;assert.throws(()=>play(commit(save,p),sites));assert.throws(()=>play({...save,office:[[{type:'next',at:o.revision+4}]]},sites))
  const {rules,...old}=start('Corio',3);assert.throws(()=>play(old,sites))
+})
+test('answering the press replays with the stakes on the screen, whatever the perks',()=>{
+ const sites=localSites('Corio'),flat=c=>({c,lo:-30,shares:Array.from({length:61},(_,k)=>c+(k-30))}),lean=flat(49.9),later=flat(51.5);let asked=0
+ for(let seed=0;seed<60;seed++){
+  let save={...start('Corio',seed),deck:true}
+  for(let guard=0;guard<90;guard++){
+   const s=play(save,sites,lean,later)
+   if(s.pending){asked++;save=reply(save,sites,1,lean,later);continue}
+   if(s.officeDue){const o=s.officeDue;if(o.exchange){save=send(save,o,{type:'exchange',pick:-1});continue}const j=o.stock.findIndex(x=>x.id==='underdog'&&!buyBlock(o,x));save=send(save,o,j>=0?{type:'buy',slot:j}:{type:'next'});continue}
+   if(s.htvDue){save={...save,htv:{deal:'open',o:[2,4,3,1],follow:followFrom(s.g.standing,areasOf('Corio').areas.length)}};continue}
+   if(s.history.length===DAYS)break
+   const legal=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina);save=commit(save,legal.find(p=>p[0].contested)??legal[0])
+  }
+ }
+ assert.ok(asked>200)
 })

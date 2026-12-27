@@ -31,6 +31,8 @@ with sync_playwright() as w:
    if day in (1,9):shot(f'hq{day}')
    if day==3:
     p.get_by_role('button',name='See the Map').click();p.locator('.ofReturn').wait_for();shot('peek');p.locator('.ofReturn').click();o.locator('.office').wait_for()
+   if o.locator('.ofSwaps').count():
+    shot(f'swap{day}');o.locator('.ofSwaps button').nth(1 if day==7 else 3).click();o.locator('.ofGrid').wait_for();seen.add('exchange')
    for k in range(4):
     c=o.locator('.ofCard:not([data-no])')
     if not c.count():break
@@ -56,6 +58,8 @@ with sync_playwright() as w:
    if day in (1,5):shot(f'{day}a')
    p.evaluate(choose);p.wait_for_timeout(40)
    if p.locator('.endTurn').is_disabled():p.evaluate(cheap);p.wait_for_timeout(40)
+   if fresh:assert p.locator('.nextTag').count()==(3 if day<21 else 0),day
+   else:assert not p.locator('.nextTag').count()
    if fresh and width>980:
     top=p.locator('.topBar').inner_text().replace('\n',' ');assert '+11 next' not in top and '+12 next' not in top and (day!=4 or '+10 next' in top),(day,top)
    if fresh and day%2==0:
@@ -87,7 +91,7 @@ with sync_playwright() as w:
   night=p.locator('.deskOutcome').inner_text();assert re.search('An? \\w+ campaign: you',night),night[:400]
   assert other()==before,'the other save changed'
   if fresh:
-   assert rewards()==paid,'the preview paid rewards';assert {'map lines','bought','advantage'}<=seen,seen;assert evenings==list(range(1,20,2)),evenings
+   assert rewards()==paid,'the preview paid rewards';assert {'map lines','bought','advantage','exchange'}<=seen,seen;assert evenings==list(range(1,20,2)),evenings
    assert any(json.loads(v).get('rules')=='new' and len(json.loads(v)['orders'])==21 for k,v in saves().items() if k.endswith('_newrules'))
   assert not errors,errors
   print(width,party,'new' if fresh else 'current','passed',sorted(seen),re.search('An? \\w+ campaign: [^.]*',night).group(0));p.close()
