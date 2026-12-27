@@ -13,7 +13,7 @@ with sync_playwright() as w:
   p=b.new_page(viewport={'width':width,'height':height});p.set_default_timeout(20000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play');p.locator('.bd-ticket').first.wait_for(state='attached')
   p.evaluate("s=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_national_1_ALP_blues_newrules',JSON.stringify(s))",save)
-  start_national(p,'ALP','New Rules Preview');p.locator('.natNight .nSkipBtn').click();p.locator('.talks').wait_for()
+  start_national(p,'ALP','New Rules');p.locator('.natNight .nSkipBtn').click();p.locator('.talks').wait_for()
   wiki=p.get_by_role('button',name='Wikipedia');assert wiki.is_disabled() and p.locator('.natTitle').inner_text()=='Hung Parliament'
   def fits():
    bad=p.evaluate("()=>[...document.querySelectorAll('.talks li,.talks button,.talks p,.talks b,.talks small,.talks span')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline'||parseFloat(getComputedStyle(e).fontSize)<12||e.tagName==='BUTTON'&&r.height<44)}).map(e=>e.textContent)")
@@ -22,7 +22,7 @@ with sync_playwright() as w:
    if shots:p.locator('.talks').evaluate('e=>e.scrollIntoView()');p.wait_for_timeout(500);p.screenshot(path=f'{shots}/{n}_{width}.png')
   fits();shot('start')
   p.locator('.tkOffers button:enabled').first.click();p.locator('.tkLast').wait_for();line=p.locator('.tkLast').inner_text();fits();shot('mid')
-  p.reload();start_national(p,'ALP','New Rules Preview');p.locator('.tkLast').wait_for();assert p.locator('.tkLast').inner_text()==line
+  p.reload();start_national(p,'ALP','New Rules');p.locator('.tkLast').wait_for();assert p.locator('.tkLast').inner_text()==line
   p.get_by_role('button',name='Go Into Opposition').click();p.get_by_role('button',name='Keep Talking').click()
   for _ in range(9):
    if 'Minority' in p.locator('.natTitle').inner_text():break

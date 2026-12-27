@@ -1,5 +1,5 @@
 """Run against the repository root on port 4917. Uses the beta's dev skip tool."""
-import shutil
+import shutil, sys
 from playwright.sync_api import sync_playwright
 from betastart import start_local
 
@@ -8,7 +8,7 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={'width':1440, 'height':860})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    url = 'http://127.0.0.1:4917/campaign-build/?effects=1#play'
+    url = 'http://127.0.0.1:' + sys.argv[1] + '/campaign-build/?effects=1#play'
     tabs = page.locator('.wikiDesk nav button')
 
     def enter():

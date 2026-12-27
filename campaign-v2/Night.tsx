@@ -11,7 +11,7 @@ import {Mark} from './Mark'
 import {ballotParty,type Side} from './sides'
 import './night.css'
 
-type Props={candidateId?:string,leaderId?:string,readyToPay:boolean,practice?:boolean|'preview',deal?:string,result:Election["result"],leader?:string,side?:Side,seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,yours?:number,won:boolean,
+type Props={candidateId?:string,leaderId?:string,readyToPay:boolean,practice?:boolean,deal?:string,result:Election["result"],leader?:string,side?:Side,seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,yours?:number,won:boolean,
  standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number,house?:House|null}|null)=>void,actions:ReactNode,children?:ReactNode}
 
 const colour=(code:string)=>official[code]??official.OTH

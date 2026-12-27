@@ -26,7 +26,7 @@ with sync_playwright() as w:
   def enter():
    p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(250)
    if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(500)
-   p.get_by_role('radio',name='New Rules Preview').click()
+   p.get_by_role('radio',name='New Rules').click()
    (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
    p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached');p.locator('[data-card],.officeOver .ofOn,.commit,.advance').first.wait_for(state='attached');p.wait_for_timeout(1200)
   saved=lambda:p.evaluate('k=>JSON.parse(localStorage.getItem(k))',key)

@@ -318,7 +318,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
  const [base,setBase]=useState<BaseCity>('Sydney')
  const [query,setQuery]=useState('')
  const [filter,setFilter]=useState<Filter>('All')
- const [scenario,setScenario]=useState<Scenario>('blues'),[rules,setRules]=useState<'new'>()
+ const [scenario,setScenario]=useState<Scenario>('blues'),[rules,setRules]=useState<'new'|undefined>('new')
  const [pickedLeader,setLeader]=useState<Leader>(selected?.leader??incumbent)
  const [pickedNominee,setNominee]=useState<Nominee|undefined>(selected?.nominee)
  const [step,setStep]=useState(initial?1:0)
@@ -559,8 +559,8 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
     </>}
     <p className="bd-label">Starting Conditions</p>
     <div className="bd-seg" role="radiogroup" aria-label="Starting Conditions">{betaScenarios.map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
-    <p className="bd-label">Card Rules</p><div className="bd-seg" role="radiogroup" aria-label="Card Rules"><button role="radio" aria-checked={!rules} onClick={()=>setRules(undefined)}>Current</button><button role="radio" aria-checked={!!rules} onClick={()=>setRules('new')}>New Rules Preview</button></div>
-     {rules&&<p className="bd-rules">Neighbouring cards that match pay +2 reach. Each row is a deck of 20 cards, and you can see what comes next. Special pairs change the map, and your rival says what’s coming. {mode==='local'?'The Electorate Office':'Campaign HQ'} opens every second evening and replaces Decisions. Previews use their own save and don’t pay rewards.</p>}
+    <p className="bd-label">Card Rules</p><div className="bd-seg" role="radiogroup" aria-label="Card Rules"><button role="radio" aria-checked={!!rules} onClick={()=>setRules('new')}>New Rules</button><button role="radio" aria-checked={!rules} onClick={()=>setRules(undefined)}>Old Rules</button></div>
+     <p className="bd-rules">{rules?<>Neighbouring cards that match pay +2 reach. Each row is a deck of 20 cards, and you can see what comes next. Special pairs change the map, and your rival says what’s coming. {mode==='local'?'The Electorate Office':'Campaign HQ'} opens every second evening and replaces Decisions.</>:<>The earlier beta rules, with a fresh hand each day and Decisions instead of {mode==='local'?'the Electorate Office':'Campaign HQ'}.</>} Each set of rules keeps its own save, and both pay rewards.</p>
     <Mood scenario={scenario} tally={forecast.tally} total={forecast.rows.length}/>
     {locked&&<p className="bd-trouble" role="status">Requires {locked}</p>}
     {trouble&&<p className="bd-trouble" role="alert">{trouble}</p>}

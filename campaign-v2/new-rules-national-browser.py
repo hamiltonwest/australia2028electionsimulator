@@ -1,5 +1,5 @@
 """N1.4, HQ2 and the national swing: full 21-day national campaigns, new card rules with Campaign HQ and current ones, to election night.
-Each keeps its own save, the preview pays no rewards, and the results say how the campaign went.
+Each keeps its own save, both pay rewards, and the results say how the campaign went.
 Usage: python3 new-rules-national-browser.py 4917 [--shots folder]"""
 import json,os,re,sys
 from playwright.sync_api import sync_playwright
@@ -20,11 +20,10 @@ with sync_playwright() as w:
   def shot(n):
    if shots:p.wait_for_timeout(350);p.screenshot(path=f'{shots}/nat_{width}_{party}_{"new" if fresh else "cur"}_{n}.png')
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
-  start_national(p,party,'New Rules Preview' if fresh else None)
+  start_national(p,party,'New Rules' if fresh else None)
   saves=lambda:p.evaluate("()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.includes('campaign_national_1')))")
   other=lambda:{k:v for k,v in saves().items() if k.endswith('_newrules')!=fresh}
-  rewards=lambda:p.evaluate("()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>/wallet|reward|profile|mastery/.test(k)).sort())")
-  before,paid=other(),rewards();seen=set();evenings=[]
+  before=other();seen=set();evenings=[]
   def visit(day):
    o=p.locator('.officeOver');evenings.append(day);text=o.inner_text();assert f'Evening {day} of 21' in text and 'Campaign HQ' in text;assert 'Support' not in text,text
    bad.extend((width,day,x) for x in p.evaluate(office))
@@ -39,7 +38,7 @@ with sync_playwright() as w:
     names=c.locator('.ofName').all_inner_texts();want=['Community Forum','Emergency Team','Campaign Bus','Local Hero','Friendly Press'];kinds=c.evaluate_all('l=>l.map(e=>e.dataset.kind)');c.nth(next((names.index(n) for n in want if n in names),kinds.index('advantage') if 'advantage' in kinds else 0)).click();o.locator('.ofGo').click();p.wait_for_timeout(60);seen.add('bought')
    stock=o.locator('.ofGrid').inner_text()
    if day==5:
-    p.reload();start_national(p,party,'New Rules Preview');p.locator('.officeOver .ofGrid').wait_for();assert p.locator('.ofGrid').inner_text()==stock,'the desk changed on reload'
+    p.reload();start_national(p,party,'New Rules');p.locator('.officeOver .ofGrid').wait_for();assert p.locator('.ofGrid').inner_text()==stock,'the desk changed on reload'
    booked=o.locator('.ofNext .booked').count();p.locator('.ofOn').click();p.locator('.officeOver').wait_for(state='detached')
    if booked:seen.add('booking')
   for day in range(1,22):
@@ -102,7 +101,7 @@ with sync_playwright() as w:
   night=p.locator('.deskOutcome').inner_text();assert re.search('An? \\w+ campaign: you',night),night[:400]
   assert other()==before,'the other save changed'
   if fresh:
-   assert rewards()==paid,'the preview paid rewards';assert {'map lines','bought','advantage','exchange'}<=seen,seen;assert evenings==list(range(1,20,2)),evenings
+   assert {'map lines','bought','advantage','exchange'}<=seen,seen;assert evenings==list(range(1,20,2)),evenings
    assert any(json.loads(v).get('rules')=='new' and len(json.loads(v)['orders'])==21 for k,v in saves().items() if k.endswith('_newrules'))
   assert not errors,errors
   print(width,party,'new' if fresh else 'current','passed',sorted(seen),re.search('An? \\w+ campaign: [^.]*',night).group(0));p.close()

@@ -73,8 +73,7 @@ import './table.css'
 
 function begin(seed:number,leader?:Leader,nominee?:Nominee,rules?:'new'):CardSave{
  const save=start(seed,leader,nominee)
- // Preview runs never pay rewards.
- return trial&&leader?{...save,experiment:true,...(rules?{rules,practice:true as const,office:[],deck:true as const}:{})}:save
+ return trial&&leader?{...save,experiment:true,...(rules?{rules,office:[],deck:true as const}:{})}:save
 }
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const locations=(seat:SeatName)=>daily?localSites(seat):seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
@@ -536,7 +535,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      done&&trial&&local?<Night
       candidateId={nominee&&(nominees[nominee].grade==='V'?'vault:':'candidate:')+nominee}
       leaderId={leader&&leader!=='campaign_manager'?leaderId(leader):undefined}
-      readyToPay={!save.review&&!pending} practice={save.rules?'preview':save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
+      readyToPay={!save.review&&!pending} practice={save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
       yours={alp} share={inFinal(local,side)?shareOf(local,side):50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee,save.rules))}>New Campaign</button>

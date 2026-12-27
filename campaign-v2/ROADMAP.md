@@ -26,7 +26,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in the new rules preview. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in the preview, and national election night and talks after a hung result are in the beta. Next is the rest of Phase F, then the jobs below that need a decision or real players.
+1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in New Rules. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in New Rules too. National election night and talks after a hung result are in the beta. New Rules became the beta’s default on 28 December 2026. Next is the rest of Phase F, then the jobs below that need a decision or real players.
 
 **Must do before the beta replaces the standard game**
 
@@ -50,21 +50,21 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | N1.1 · Legible rules | In code, waiting for players | On each device, 8 of 10 new players name a pair and its price before tapping, 8 of 10 explain a pair lost in a swap, and 4 of 5 read a simple card in five seconds. |
 | N1.2 · Seven-day lab | In code. Provisional pass with simulated players | [How to run it](#the-n12-lab). In a 12-person comparison: 8 give up score now for a named later gain, 8 explain a delayed result, 7 describe two good lines in one hand, 8 prefer B+ for a reason tied to a decision, and at most 2 need help after day 8. |
 | N1.3 · Three new cards | Simulated. One held, two cut | [Results](#n13--three-new-cards-one-at-a-time). |
-| N1.4a · New rules, local campaign | Preview, off by default | [What it does](#n14a--new-card-rules-local-preview). |
-| N1.4b · New rules, national campaign | Preview, off by default | [What it does](#n14b--new-card-rules-national-preview). |
+| N1.4a · New rules, local campaign | The beta’s default since 28 December 2026 | [What it does](#n14a--new-card-rules-local-preview). |
+| N1.4b · New rules, national campaign | The beta’s default since 28 December 2026 | [What it does](#n14b--new-card-rules-national-preview). |
 | National swing | Live in the beta | Campaign quality now moves the House. Figures in [BALANCE-B2](BALANCE-B2.md#national-swing-27-december-2026). |
 | HQ1 · Campaign office | Standalone test built, waiting for players | [What it does](#hq1--the-campaign-office). On each input, 8 of 10 players predict a sale’s refund and how many purchases are left. |
-| HQ2a · Office in local campaigns | In the new rules preview, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
-| HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
-| C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
-| HQ3 · 50 perks and 25 Advantages | Done, in the new rules preview | [All three batches](#hq3--more-for-the-office). 50 perks and 25 Advantages. Each design can still be changed or dropped by the owner. |
-| N2 · 34 everyday cards | Done, in the new rules preview | [All 34](#n2--everyday-cards). Waiting for players. |
-| N3 · 35 history cards | Done, in the new rules preview | [All 35](#n3--cards-that-remember). Waiting for players. |
-| N4 · 35 rule-bending cards | Done, in the new rules preview | [All 35](#n4--cards-that-bend-a-rule). Waiting for players. |
-| C4 · Rarity | Done, in the new rules preview | [What it does](#c4--rarity). Waiting for players. |
+| HQ2a · Office in local campaigns | In New Rules, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
+| HQ2b · Campaign HQ in national campaigns | In New Rules, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
+| C3 · Finite decks | In New Rules, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
+| HQ3 · 50 perks and 25 Advantages | Done, in New Rules | [All three batches](#hq3--more-for-the-office). 50 perks and 25 Advantages. Each design can still be changed or dropped by the owner. |
+| N2 · 34 everyday cards | Done, in New Rules | [All 34](#n2--everyday-cards). Waiting for players. |
+| N3 · 35 history cards | Done, in New Rules | [All 35](#n3--cards-that-remember). Waiting for players. |
+| N4 · 35 rule-bending cards | Done, in New Rules | [All 35](#n4--cards-that-bend-a-rule). Waiting for players. |
+| C4 · Rarity | Done, in New Rules | [What it does](#c4--rarity). Waiting for players. |
 | C5 · Feel and accessibility | Checked by script, waiting for real devices | [What it does](#c5--feel-and-accessibility). |
 | B3 and B4 · Economy and skill | Checked by script, waiting for players | [Figures](BALANCE-B2.md#b3-and-b4--economy-and-skill-28-december-2026). |
-| Phase E · National questions and debate | Done, in the new rules preview | [What it does](#phase-e--national-questions-and-the-debate). Waiting for players. |
+| Phase E · National questions and debate | Done, in New Rules | [What it does](#phase-e--national-questions-and-the-debate). Waiting for players. |
 | National election night | Done, in beta | [What it does](#national-election-night). |
 | Phase F · Forming a government | In beta. The rest of Phase F is open | [What it does](#phase-f--forming-a-government). |
 | Leader traits | Done, in beta | [A pair of their own for all 117](#leader-traits). |
@@ -117,7 +117,7 @@ Two faults the panel found in the lab itself, now fixed: day 11 made Front Page 
 
 ### N1.4a · New card rules, local preview
 
-Setup → The Race → Card Rules → New Rules Preview. It plays the full 21 days in any local seat, keeps its own save, and pays no rewards. The current rules stay the default and are unchanged.
+**The beta’s default since 28 December 2026, by the owner’s decision.** It plays the full 21 days in any local seat, keeps its own save and pays the same rewards as the old rules. Setup → The Race → Card Rules → Old Rules brings the earlier beta back. The standard game is unchanged.
 
 - **Links:** neighbours that match on Local or Media pay 2 reach each. Both save 1 stamina.
 - **Special pairs change the map:** Packed Hall and Taking the Fight to Them add 1 Standing. National Audience adds 1 in a second area. Inbox Cleared holds the rival’s target. Front Page banks a story. Morning Rush lets you choose tomorrow’s first Diary card.
@@ -522,7 +522,7 @@ All twelve pairings use the same fictional local race. Only the three numbered c
 
 ### N1.4b · New card rules, national preview
 
-The same switch as local, for either leader. It keeps its own save and pays no rewards.
+The same switch as local, for either leader. It is also the default, keeps its own save and pays rewards.
 
 - **Standing** is held by state, and each step is worth 0.08 points on a visit there.
 - **Teams** are placed in a state and spent on a later visit for half the day’s gain in a second seat.
@@ -547,7 +547,7 @@ Six fixed starts cover the brief’s cases H01–H05, H07, H08 and H10. H06 (a l
 
 ### HQ2a · The office in local campaigns
 
-New local campaigns on New Rules Preview open the Electorate Office every second evening. All 12 perks, 8 Advantages and 13 Bookings work. The forecast shows each effect before you end the turn, and the report names it after.
+New local campaigns on New Rules open the Electorate Office every second evening. All 12 perks, 8 Advantages and 13 Bookings work. The forecast shows each effect before you end the turn, and the report names it after.
 
 - **Office button:** replaces Decisions. It holds your Advantages, your perks and where each is up to, today-only questions and the free Team Meeting.
 - **Power:** a flat 10 each morning for everyone, plus press answers as before. The 10 PP redraw stays. It gives up a booked card, and says so.
@@ -563,7 +563,7 @@ Where the old Decisions went:
 | Crisis Comms on Standby | Friendly Press, Crisis Management |
 | Community Host, Call In Reserves | Bookings, Late Schedule Change, Extra Shift |
 | Team Meeting and today-only questions | Kept, free |
-| Borrow Organisers, Call Local Radio, Doorknock Blitz, Press Release, Shadow the Rival, Postal Vote Drive | Gone from the preview |
+| Borrow Organisers, Call Local Radio, Doorknock Blitz, Press Release, Shadow the Rival, Postal Vote Drive | Gone from New Rules |
 
 Our readings, where the brief didn’t fit the local rules:
 
@@ -577,7 +577,7 @@ Our readings, where the brief didn’t fit the local rules:
 
 ### HQ2b · Campaign HQ in national campaigns
 
-New national campaigns on New Rules Preview open Campaign HQ every second evening, with the same perks, Advantages and Bookings. The Office button replaces Decisions. Leaders read Confidence where candidates read Support.
+New national campaigns on New Rules open Campaign HQ every second evening, with the same perks, Advantages and Bookings. The Office button replaces Decisions. Leaders read Confidence where candidates read Support.
 
 | Purchase | For a leader |
 | --- | --- |
@@ -587,7 +587,7 @@ New national campaigns on New Rules Preview open Campaign HQ every second evenin
 | Crisis Management | A backfire costs no votes and no Confidence. The headline pitch is still lost |
 | Whatever It Takes, War Chest and the rest | As in a seat |
 
-Gone from the preview: Frontbench Travel, Public Hearing, Backbench Peace Summit, Digital Blitz, Fundraiser Dinner, Targeted Ad Buy, Shadow Cabinet Tour, Debate Prep, Preference Deal and Pre-Poll Staffing. The day 8 preference choice, Team Meeting and today-only questions stay.
+Gone from New Rules: Frontbench Travel, Public Hearing, Backbench Peace Summit, Digital Blitz, Fundraiser Dinner, Targeted Ad Buy, Shadow Cabinet Tour, Debate Prep, Preference Deal and Pre-Poll Staffing. The day 8 preference choice, Team Meeting and today-only questions stay.
 
 Not done from the brief:
 
@@ -599,7 +599,7 @@ Local and national share one set of rules in `officeEffects.ts` for the morning,
 
 ### C3 · Finite decks
 
-New campaigns on New Rules Preview, local and national, draw from a deck of 20 cards a row. The rival leader keeps the old hands.
+New campaigns on New Rules, local and national, draw from a deck of 20 cards a row. The rival leader keeps the old hands.
 
 - **What you see:** each row says what comes next and how many cards are left. Tap it for the whole deck: what is still to draw, what is discarded, and when it reshuffles.
 - **What comes first:** a hearing you owe, the Listening Session that low Support guarantees, then bookings. The tag names them. Everything else comes off the top in order.
@@ -705,7 +705,7 @@ For leaders, Local Hero now pays once a state, not once a seat.
 
 `reachPerks` in `officeEffects.ts` lists every perk that adds reach, so a new one is a line.
 
-**Desk scene (live in the new rules preview).** The owner chose “late night war room” on 27 December from the drafts. The office is now an early 2000s auction site, Backbench Bargains, on a monitor for PC or a phone lying on the desk.
+**Desk scene (live in New Rules).** The owner chose “late night war room” on 27 December from the drafts. The office is now an early 2000s auction site, Backbench Bargains, on a monitor for PC or a phone lying on the desk.
 
 - `OfficeRoom.tsx` lays out the room. `layoutFor` keeps the words at a readable size and crops the edges of the room first. Under 960 px wide it’s a phone, and under 560 px tall there’s no room at all.
 - `tools/office-scene.py` draws the fixed parts to one scale and writes `officeScene.ts`. Change the drawing there. Every cord ends somewhere: the mouse and keyboard behind the monitor, and the lamp and monitor at the power point.
@@ -715,7 +715,7 @@ For leaders, Local Hero now pays once a state, not once a seat.
 
 ## N2 · Everyday cards
 
-All 34 are in the new rules preview, in `everyday.ts`: one entry has the card, its effect and its words, so the forecast, result and card face can’t disagree. They are only in decks, so the standard game and the current beta rules never draw one.
+All 34 are in New Rules, in `everyday.ts`: one entry has the card, its effect and its words, so the forecast, result and card face can’t disagree. They are only in decks, so the standard game and the current beta rules never draw one.
 
 With more than 20 designs a row, each campaign now gets its own deck. `recipe` in `deck.ts` keeps a fixed core, doubles one special pair for the campaign, and fills the rest from the seed. A weekly exchange can bring in a card you were not dealt.
 
@@ -758,7 +758,7 @@ With more than 20 designs a row, each campaign now gets its own deck. `recipe` i
 
 ## N3 · Cards that remember
 
-All 35 are in the new rules preview, in `history.ts`. The campaign keeps a record of finished days, and each card reads it. Its panel shows what it is waiting for, and a ✓ when it’s ready.
+All 35 are in New Rules, in `history.ts`. The campaign keeps a record of finished days, and each card reads it. Its panel shows what it is waiting for, and a ✓ when it’s ready.
 
 | Card | Type | Stamina | Reach | What it does |
 | --- | --- | ---: | ---: | --- |
@@ -800,7 +800,7 @@ All 35 are in the new rules preview, in `history.ts`. The campaign keeps a recor
 
 ## N4 · Cards that bend a rule
 
-All 35 are in the new rules preview, in `bend.ts`. That makes 150 designs, 50 of each type. Each card bends one rule once, and the target is chosen for you and named on the card. Nothing touches votes already counted, and no card can bring itself back. Several ideas in the brief needed a second tap or a second screen (a rewritten card, a reserve folder, a chosen satellite stop), so a simpler design took the slot.
+All 35 are in New Rules, in `bend.ts`. That makes 150 designs, 50 of each type. Each card bends one rule once, and the target is chosen for you and named on the card. Nothing touches votes already counted, and no card can bring itself back. Several ideas in the brief needed a second tap or a second screen (a rewritten card, a reserve folder, a chosen satellite stop), so a simpler design took the slot.
 
 The pictures are original drawings, made by `tools/card-art.py`. They need no photo credit and always show the card’s own subject.
 
@@ -844,7 +844,7 @@ The pictures are original drawings, made by `tools/card-art.py`. They need no ph
 
 ## C4 · Rarity
 
-In the new rules preview. `rarity.ts` marks every design: 30 Common, 12 Uncommon, 6 Rare and 2 Legendary in each type. It says how unusual a card is, not how strong. The silver, gold and holo frames now show it.
+In New Rules. `rarity.ts` marks every design: 30 Common, 12 Uncommon, 6 Rare and 2 Legendary in each type. It says how unusual a card is, not how strong. The silver, gold and holo frames now show it.
 
 - A campaign’s deck has exactly one Legendary, in one row, picked from the seed. A row starts with at most three Rares.
 - Core cards are all Common, so hearings, rests and special pairs never depend on luck.
@@ -862,7 +862,7 @@ In the new rules preview. `rarity.ts` marks every design: 30 Common, 12 Uncommon
 
 ## Phase E · National questions and the debate
 
-In the new rules preview, for national campaigns. `nationalEvents.ts` has the schedule and rules, `NationalEvent.tsx` the screens.
+In New Rules, for national campaigns. `nationalEvents.ts` has the schedule and rules, `NationalEvent.tsx` the screens.
 
 - **Eight questions**, on the evenings of days 2, 6, 10, 12, 14, 16, 18 and 20. Six are open to both leaders and two are for your side only. Each has three answers, and the screen shows what each one does before you choose.
 - **The leaders’ debate**, on day 4. Four rounds, three styles: Attack beats One-Liner, One-Liner beats Plan, and Plan beats Attack. Word from the other camp is right about 7 times in 10.
@@ -873,7 +873,7 @@ In the new rules preview, for national campaigns. `nationalEvents.ts` has the sc
 
 ## National election night
 
-National campaigns now end on a live count, for the current beta rules and the preview. `NationalNight.tsx` has the screen and `nationalNight.ts` the facts.
+National campaigns now end on a live count, for both sets of rules. `NationalNight.tsx` has the screen and `nationalNight.ts` the facts.
 
 - Every seat is declared state by state on the real map, at 1×, 2× or 4×, with Skip. The top bar follows the count, so it can’t give the ending away. The last day goes straight there for the same reason.
 - Then: the headline, your goal, seats won and lost since day one, each state, the five closest seats, and the same Wikipedia article as the local night.
