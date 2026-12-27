@@ -29,7 +29,7 @@ with sync_playwright() as w:
    for c in order:tap(c)
    p.wait_for_function("()=>document.querySelectorAll('[data-card][aria-pressed=true]').length===3")
    details=p.locator('.planDetails').text_content()
-   assert 'its' in details and 'Packed Hall also fits' in details and '9 of 10 stamina' in details,details
+   assert 'its' in details and 'Packed Hall also fits' in details and '10 of 10 stamina' in details,details
    results.add(details)
    # A swap keeps the place and says what is lost.
    if width<=980:
