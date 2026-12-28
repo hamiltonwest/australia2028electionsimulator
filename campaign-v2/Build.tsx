@@ -19,7 +19,9 @@ import {leaders,type Leader} from './calendar'
 import {candidatePair,leaderPair} from './cardRun'
 import {nominees,type Nominee} from './nominees'
 import {Portrait,slot} from './Leaders'
-import {roles} from './leadership'
+import {challengers,profileOf,roles,type Challenger} from './leadership'
+import {canLead} from './partyRoomRecord'
+import {load as roomSave} from './PartyRoom'
 import {type Party} from './federalAI'
 import {areasOf} from './areas'
 import {loadSeat} from './seatFiles'
@@ -310,11 +312,12 @@ export function useAlbum(){
 }
 export const albumArt=(c:Edition)=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>
 
-export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity)=>void}){
+export function Build({local,national,challenge,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity,leader?:Challenger)=>void,/** Phase F: open the party room. */challenge:(who:Challenger,scenario:Scenario)=>void}){
  const selected=initial&&'seat' in initial?initial:undefined
  const [mode,setMode]=useState<'local'|'national'>(initial&&!selected?'national':'local')
  const [seat,setSeat]=useState<string>(selected?.seat??'Corio')
  const [party,setParty]=useState<Party>(initial&&'party' in initial?initial.party:'ALP')
+ const [boss,setBoss]=useState<Challenger>()
  const [base,setBase]=useState<BaseCity>('Sydney')
  const [query,setQuery]=useState('')
  const [filter,setFilter]=useState<Filter>('All')
@@ -392,13 +395,13 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
    el.removeEventListener('scroll',onScroll)
   }
  },[])
- const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario
+ const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario+(boss?'_'+boss:'')
  useEffect(()=>{
   try{const raw=localStorage.getItem(saveKey);if(raw){const s=JSON.parse(raw);if(s.base&&Object.hasOwn(baseCities,s.base))setBase(s.base)}}catch{}
  },[saveKey])
  const saveLabel=mode==='national'?status(saveKey):
   ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
- const required=mode==='national'?[nationalId(party)]:nominee?[(nominees[nominee].grade==='V'?'vault:':'candidate:')+nominee,leaderId(leader)]:[]
+ const required=mode==='national'?[boss?'leader:'+boss:nationalId(party)]:nominee?[(nominees[nominee].grade==='V'?'vault:':'candidate:')+nominee,leaderId(leader)]:[]
  const missing=required.filter(id=>!canUse(album,id))
  const locked=missing.map(id=>byId.get(id)).map(c=>c?packName(c):'Card unavailable').join(' + ')
  const canStart=required.length>0&&!missing.length
@@ -412,7 +415,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
   }catch{setTrouble('Could not verify your collection.');return}
   const pace=animationPace()
   leave(true)
-  setTimeout(()=>mode==='national'?national(party,scenario,base):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
+  setTimeout(()=>mode==='national'?national(party,scenario,base,boss):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
  }
 
  const lead=leaders[leader]
@@ -420,11 +423,11 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
  const candService=homeSeat?memberService[homeSeat]:undefined
  const cand=nominee?nominees[nominee]:undefined
  const memberCard={name:row.member,party:row.party,grade:'N',number:0,total:0,art:{src:imageOf(row.member).slice(3),pos:'50% 14%',credit:'Parliamentary portrait from the simulator member directory.'}}
- const nat=roles[party]
+ const nat=profileOf({party,leader:boss})
  const ticket:Face[]=mode==='national'?[{
-  id:nationalId(party),code:party==='ALP'?'ALP':'LIB',
-  person:served(nationalCards[party],party==='ALP'?leaderService.anthony_albanese:memberService.Hume),
-  service:party==='ALP'?leaderService.anthony_albanese:memberService.Hume,coalition:party==='COA',
+  id:boss?'leader:'+boss:nationalId(party),code:party==='ALP'?'ALP':'LIB',
+  person:boss?served(leaders[boss as Leader],leaderService[boss as Leader]):served(nationalCards[party],party==='ALP'?leaderService.anthony_albanese:memberService.Hume),
+  service:boss?leaderService[boss as Leader]:party==='ALP'?leaderService.anthony_albanese:memberService.Hume,coalition:party==='COA',
   badge:nat.office,caption:'National',traits:[nat.strength,nat.good,nat.liability,nat.bad]
  }]:ready&&cand&&nominee?[{
   id:(cand.grade==='V'?'vault:':'candidate:')+nominee,
@@ -502,9 +505,11 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
     </>:<>
      <p className="bd-kicker">Lead a Party to Government</p>
      <NationMap national pick={()=>{}}/>
-     <div className="bd-list">{(['ALP','COA'] as Party[]).map(id=><button key={id} className={canUse(album,nationalId(id))?"bd-ticket ready":"bd-ticket"} data-party={id} aria-selected={party===id} onClick={()=>{setParty(id);if(innerWidth<=980)go(1)}}>
+     <div className="bd-list">{(['ALP','COA'] as Party[]).map(id=><button key={id} className={canUse(album,nationalId(id))?"bd-ticket ready":"bd-ticket"} data-party={id} aria-selected={party===id&&!boss} onClick={()=>{setParty(id);setBoss(undefined);if(innerWidth<=980)go(1)}}>
       <img src={imageOf(roles[id].name)} alt=""/><span><b>{roles[id].name}</b><small>{id==='ALP'?'Labor':'Coalition'} · {tally[id]??0} seats now</small></span>
-      <Logo party={id==='ALP'?'ALP':'LIB'}/><em/><span className={canUse(album,nationalId(id))?'bd-ready':'bd-soon'}>{canUse(album,nationalId(id))?'Ready':'Locked'}</span></button>)}</div>
+      <Logo party={id==='ALP'?'ALP':'LIB'}/><em/><span className={canUse(album,nationalId(id))?'bd-ready':'bd-soon'}>{canUse(album,nationalId(id))?'Ready':'Locked'}</span></button>)}
+      {(Object.keys(challengers) as Challenger[]).filter(canLead).map(id=>{const c=challengers[id];return <button key={id} className="bd-ticket ready" data-party={c.side} aria-selected={boss===id} onClick={()=>{setParty(c.side);setBoss(id);if(innerWidth<=980)go(1)}}><img src={imageOf(c.name)} alt=""/><span><b>{c.name}</b><small>{c.party} · won an election for you</small></span><Logo party={c.side==='ALP'?'ALP':'LIB'}/><em/><span className="bd-ready">Ready</span></button>})}</div>
+     <button className="bd-challenge" onClick={()=>{const mine=(Object.keys(challengers) as Challenger[]).filter(id=>challengers[id].side===party),can=mine.filter(id=>canUse(album,'leader:'+id)||canUse(album,'candidate:'+id));challenge(mine.find(id=>roomSave(id))??can[0]??mine[0],scenario)}}><b>{(Object.keys(challengers) as Challenger[]).some(id=>challengers[id].side===party&&roomSave(id))?'Return to the Party Room':'Challenge for the Leadership'}</b><small>Someone else can lead {party==='ALP'?'Labor':'the Liberals'}, if they can win the party room first.</small></button>
     </>}
   </section>
 

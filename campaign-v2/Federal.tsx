@@ -14,6 +14,8 @@ import {DEAL_DAY} from './preferences'
 import {leaderGroups,strategyName} from './nationalPreferences'
 import {topSlices} from './VotePie'
 import {portraitOf} from './data'
+import {aboutOf,live,nameOf} from './partyRoomMods'
+import {award} from './partyRoomRecord'
 import {countdown,daily,dayName,DAYS,lateFrom,milestones,runLength,when} from './days'
 import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
@@ -34,7 +36,7 @@ import Atlas from './Atlas'
 import {nationalReport} from './milestones'
 import {FederalStops} from './FederalStops'
 import {useMemo,useState,useRef,useEffect,useLayoutEffect} from 'react'
-import {funds,leadership,profileOf,roles,type Leadership,type Profile,type Order} from './leadership'
+import {funds,leaderAt,leadership,profileOf,roles,type Leadership,type Profile,type Order} from './leadership'
 import {type Party} from './federalAI'
 import {betaScenarios,houseLine,houseSlices,seatTargets,scenarios,standardScenarios,type Scenario} from './house'
 import {baseCities,type BaseCity} from './states'
@@ -120,8 +122,10 @@ export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {hq,officeDue,ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips,asking,nights,talks}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
+ const {hq,officeDue,ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips,asking,nights,talks,promises}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
  const r=profileOf(save),face=faceOf(save),turn=orders.length+1
+ // Winning an election as someone who took the job lets you start as them from now on.
+ useEffect(()=>{if(save.leader&&orders.length===DAYS&&(result.government===party||talks?.plan?.g===(party==='ALP'?0:1)))award(['led:'+save.leader,'country'],save.seed,r.home)},[orders.length,result.government,talks?.plan])
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
  const [focus,zoom]=useState(0)
@@ -206,6 +210,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
    ...(ground&&(Object.keys(ground.teams).length||ground.story>=turn)?[{tag:'Yours',hot:true,line:[Object.keys(ground.teams).length&&'Teams in '+Object.keys(ground.teams).join(', '),ground.story>=turn&&'Story banked, +8 on a Media Diary today'].filter(Boolean).join(' · '),text:'A team stops one loss of Standing in its state, or carries half a visit’s gain to a second seat there.'}]:[]),
    {tag:'House',line:houseLine(result.tally,result.rows.length),text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'+(goal?' Your goal is '+goal.seats+' seats: '+goal.aim.toLowerCase().replace('coalition','Coalition')+'.':'')},
    {tag:'Closest',line:close.name+', '+result.names[close.winner]+' by '+close.margin.toFixed(2)+' points',title:close.name+' is the closest seat',text:result.names[close.winner]+' leads '+result.names[close.runner]+' by '+close.margin.toFixed(2)+' points after preferences.'},
+   ...promises.filter(t=>!t.done&&!t.missed).map(t=>({tag:'Promise',hot:t.by-turn<=2,line:t.name+': '+t.count+' of '+t.need+' by '+dayName(t.by),title:t.name,text:t.about+' You promised this to win the leadership.'})),
    ...diaryNews(turn)]:[]
   const sameState=result.rows.find(x=>x.name===tour?.origin)?.state===row.state
   const freeBase=!sameState&&baseFree&&row.state===baseState
@@ -223,6 +228,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+face.src} alt="" data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
      <dl className="traits"><dt className="good">{r.strength}</dt><dd>{mods(r.good)}</dd><dt className="bad">{r.liability}</dt><dd>{mods(r.bad)}</dd></dl>
+     {(!!promises.length||!!save.opening?.mods?.length)&&<section className="roomDebts"><h4>From the Party Room</h4>{promises.map(t=><p key={t.id} data-state={t.done?'kept':t.missed?'broken':'open'}><b>{t.name}</b> {t.done?'Kept on day '+t.done+'.':t.missed?'Broken. It cost you.':t.about+' '+t.count+' of '+t.need+', by '+dayName(t.by)+'.'}</p>)}{save.opening?.mods?.filter(m=>live(m,turn)).map(m=><p key={m.id}><b>{nameOf(m)}</b> {aboutOf(m)}</p>)}</section>}
      {printNews&&<p>{printNews}</p>}
      <details className="journal" open={reports.length>0}><summary>Campaign Journal · {reports.length}</summary>
       {reports.length?reports.map((item,i)=><button type="button" className="menuRow" key={i} onClick={()=>{close();review(i+1)}}>{daily?dayName(i+1):'Turn '+(i+1)} · {item.title}<small>{polls[i+1].tally[party]??0} seats{daily?'':' · '+item.date}</small></button>).reverse():<p>Your first turn will appear here.</p>}</details>
@@ -260,12 +266,12 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       <button type="button" className="zoomTo" aria-label={'Zoom to '+seat} onClick={()=>zoom(n=>n+1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM12.500 12.500L17 17M8.500 6v5M6 8.500h5"/></svg></button>
       <button type="button" disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'✓ In your plan':release?'Release pin and use':'Use this stop'}</button></div>}
     </div>
-    {officeDue||asking?<section className="deskOutcome" aria-hidden="true"/>:rival&&tour?<TourHand who={r} seed={save.seed} choice={{use:save.use,borrow:save.borrow,peek:save.peek}} choose={c=>record({...save,...c})} link={{slot:actionSlot,view,setView,act,report}} restorePlan={(stop,pin)=>{
+    {officeDue||asking?<section className="deskOutcome" aria-hidden="true"/>:rival&&tour?<TourHand lead={row=>leaderAt(save,turn,row)} seed={save.seed} choice={{use:save.use,borrow:save.borrow,peek:save.peek}} choose={c=>record({...save,...c})} link={{slot:actionSlot,view,setView,act,report}} restorePlan={(stop,pin)=>{
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
      <NationalNight party={party} leader={r.name} home={r.home} seed={save.seed} scenario={scenario} result={result} start={polls[0]} goal={goal} deal={save.ticket&&strategyName(save.ticket.deal)} verdict={save.review?'':seatVerdict(polls[0].tally[party],seats)} onCount={setCounting} talks={talks} offer={t=>{if(talks&&!talks.plan)record({...save,talks:[...(save.talks??[]),t]})}}
-      rewards={!save.review&&orders.length===DAYS&&<Rewards leaderId={nationalId(party)} id={['national',party,scenario,save.seed,...(save.leader?[save.leader]:[])].join('/')} won={result.government===party} goal={hit} label="Seat target"/>} actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base))}}>New Campaign</button>}/>}
+      rewards={!save.review&&orders.length===DAYS&&<Rewards leaderId={save.leader?'leader:'+save.leader:nationalId(party)} id={['national',party,scenario,save.seed,...(save.leader?[save.leader]:[])].join('/')} won={result.government===party} goal={hit} label="Seat target"/>} actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base,save.leader?{leader:save.leader}:{}))}}>New Campaign</button>}/>}
    </main>
    <Gallery national dialog={gallery}/>
   </div>
@@ -283,7 +289,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <div className="brief">
  <div className="agenda"><b>{issue.title} · {issue.focus||'Nationwide'}</b>
  <span>Rival · {rival.mode} in {rival.seat}</span></div>
- <TourHand who={r} restorePlan={(stop,pin)=>{
+ <TourHand lead={row=>leaderAt(save,turn,row)} restorePlan={(stop,pin)=>{
    redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
    if(stop)inspect(stop)
   }} target={spread} setTarget={setSpread} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}

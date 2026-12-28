@@ -15,23 +15,66 @@ export const roles:Record<'ALP'|'COA',Profile>={
 }
 
 // Sitting members who can win the job in the party room.
-export type Challenger='jim_chalmers'|'tanya_plibersek'|'richard_marles'|'tony_burke'|'andrew_hastie'
-export const challengers:Record<Challenger,Profile&{side:'ALP'|'COA'}>={
+/** What this challenger is like to follow, inside the party room only. */
+export type InRoom={good:string,bad:string,likes:string[],dislikes:string[],/** One free call each round. */free?:true,/** Networks start better known. */network?:true}
+export type Challenger='jim_chalmers'|'tanya_plibersek'|'richard_marles'|'tony_burke'|'chris_bowen'|'mark_butler'|'jason_clare'|'clare_oneil'|'anika_wells'|'andrew_hastie'|'tim_wilson'|'ted_obrien'|'dan_tehan'|'julian_leeser'
+export const challengers:Record<Challenger,Profile&{side:'ALP'|'COA',room:InRoom}>={
  jim_chalmers:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Jim Chalmers',home:'Rankin',
   strength:'Economic Credentials',good:'Successful town halls gain 35% more support.',
-  liability:'Treasury Responsibility',bad:'Ad blitzes carry 10 more risk points.',fx:{gainAt:{2:1.35},riskAt:{4:10}}},
+  liability:'Treasury Responsibility',bad:'Ad blitzes carry 10 more risk points.',fx:{gainAt:{2:1.35},riskAt:{4:10}},
+  room:{good:'Pragmatists trust him on the economy.',bad:'Ideologues want more than good management.',likes:['Pragmatist'],dislikes:['Ideologue']}},
  tanya_plibersek:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Tanya Plibersek',home:'Sydney',
   strength:'Broad Recognition',good:'Every successful visit adds half a point to your national pitch.',
-  liability:'Factional Expectations',bad:'Backfires cost 40% more support.',fx:{pitch:.5,loss:1.4}},
+  liability:'Factional Expectations',bad:'Backfires cost 40% more support.',fx:{pitch:.5,loss:1.4},
+  room:{good:'Elders warm to her, and voters already know her.',bad:'Operators expect a higher price.',likes:['Elder'],dislikes:['Operator']}},
  richard_marles:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Richard Marles',home:'Corio',
   strength:'Factional Organiser',good:'Successful volunteer drives gain 60% more support.',
-  liability:'Establishment Candidate',bad:'Revisiting a seat within three turns adds 20% backfire risk.',fx:{gainAt:{1:1.6},repeat:20}},
+  liability:'Establishment Candidate',bad:'Revisiting a seat within three turns adds 20% backfire risk.',fx:{gainAt:{1:1.6},repeat:20},
+  room:{good:'He knows the networks. You start with a better idea of where everyone stands.',bad:'Young guns see more of the same.',likes:[],dislikes:['Young Gun'],network:true}},
  tony_burke:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Tony Burke',home:'Watson',
   strength:'Parliamentary Operator',good:'Every visit carries 5 fewer risk points.',
-  liability:'Political Scrutiny',bad:'Backfires cost 50% more support.',fx:{risk:-5,loss:1.5}},
+  liability:'Political Scrutiny',bad:'Backfires cost 50% more support.',fx:{risk:-5,loss:1.5},
+  room:{good:'One call each round takes no time.',bad:'Mavericks don’t like being managed.',likes:[],dislikes:['Maverick'],free:true}},
  andrew_hastie:{side:'COA',party:'Coalition',office:'Opposition Leader',name:'Andrew Hastie',home:'Canning',
   strength:'SAS Captain',good:'Successful ad blitzes gain 30% more support.',
-  liability:'Parade-Ground Manner',bad:'Town halls carry 5 more risk points.',fx:{gainAt:{4:1.3},riskAt:{2:5}}}
+  liability:'Parade-Ground Manner',bad:'Town halls carry 5 more risk points.',fx:{gainAt:{4:1.3},riskAt:{2:5}},
+  room:{good:'Young guns and mavericks want a fresh start.',bad:'Cautious members see a risk.',likes:['Young Gun', 'Maverick'],dislikes:['Cautious']}},
+ chris_bowen:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Chris Bowen',home:'McMahon',
+  strength:'Policy Detail',good:'Town halls carry 6 fewer risk points.',
+  liability:'Remember 2019',bad:'Ad blitzes gain 25% less support.',fx:{riskAt:{2:-6},gainAt:{4:.75}},
+  room:{good:'Specialists respect the detail.',bad:'Opportunists doubt he can win.',likes:['Specialist'],dislikes:['Opportunist']}},
+ mark_butler:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Mark Butler',home:'Hindmarsh',
+  strength:'Medicare Defender',good:'Successful visits gain 12% more support.',
+  liability:'Little-Known Nationally',bad:'Every successful visit takes a quarter point off your national pitch.',fx:{gain:1.12,pitch:-.25},
+  room:{good:'Mediators see someone who can hold the room together.',bad:'Ambitious members want more spark.',likes:['Mediator'],dislikes:['Ambitious']}},
+ jason_clare:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Jason Clare',home:'Blaxland',
+  strength:'Natural Communicator',good:'Successful ad blitzes add 1 to your national pitch.',
+  liability:'Light on Detail',bad:'Town halls carry 4 more risk points.',fx:{pitchAt:{4:1},riskAt:{2:4}},
+  room:{good:'Survivors think he can sell the message.',bad:'Specialists want more substance.',likes:['Survivor'],dislikes:['Specialist']}},
+ clare_oneil:{side:'ALP',party:'Labor',office:'Prime Minister',name:"Clare O'Neil",home:'Hotham',
+  strength:'Next Generation',good:'Successful town halls add half a point to your national pitch.',
+  liability:'Housing Shortfall',bad:'Backfires cost 30% more support.',fx:{pitchAt:{2:.5},loss:1.3},
+  room:{good:'Young guns and ambitious members want renewal.',bad:'Elders think it’s too soon.',likes:['Young Gun','Ambitious'],dislikes:['Elder']}},
+ anika_wells:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Anika Wells',home:'Lilley',
+  strength:'Olympic Momentum',good:'Successful volunteer drives gain 55% more support.',
+  liability:'New to the Front Row',bad:'Ad blitzes carry 8 more risk points.',fx:{gainAt:{1:1.55},riskAt:{4:8}},
+  room:{good:'Young guns back one of their own.',bad:'Cautious members want experience.',likes:['Young Gun'],dislikes:['Cautious']}},
+ tim_wilson:{side:'COA',party:'Coalition',office:'Opposition Leader',name:'Tim Wilson',home:'Goldstein',
+  strength:'Won It Back',good:'Successful town halls gain 25% more support.',
+  liability:'City Liberal',bad:'Volunteer drives gain 25% less support.',fx:{gainAt:{2:1.25,1:.75}},
+  room:{good:'Survivors want to know how he won his seat back.',bad:'Ideologues call him too liberal.',likes:['Survivor'],dislikes:['Ideologue']}},
+ ted_obrien:{side:'COA',party:'Coalition',office:'Opposition Leader',name:"Ted O'Brien",home:'Fairfax',
+  strength:'On Message',good:'Every visit carries 4 fewer risk points.',
+  liability:'Nuclear Questions',bad:'Backfires cost 45% more support.',fx:{risk:-4,loss:1.45},
+  room:{good:'Pragmatists like a steady hand.',bad:'Survivors remember the 2025 campaign.',likes:['Pragmatist'],dislikes:['Survivor']}},
+ dan_tehan:{side:'COA',party:'Coalition',office:'Opposition Leader',name:'Dan Tehan',home:'Wannon',
+  strength:'Country Hours',good:'Successful volunteer drives gain 60% more support.',
+  liability:'Low Profile',bad:'Every successful visit takes a quarter point off your national pitch.',fx:{gainAt:{1:1.6},pitch:-.25},
+  room:{good:'Elders and mediators trust him.',bad:'Young guns want a bigger change.',likes:['Elder','Mediator'],dislikes:['Young Gun']}},
+ julian_leeser:{side:'COA',party:'Coalition',office:'Opposition Leader',name:'Julian Leeser',home:'Berowra',
+  strength:'Matter of Principle',good:'Backfires cost 40% less support.',
+  liability:'Quiet Campaigner',bad:'Ad blitzes gain 20% less support.',fx:{loss:.6,gainAt:{4:.8}},
+  room:{good:'Mavericks remember that he once quit the front bench on principle.',bad:'Operators want someone they can deal with.',likes:['Maverick'],dislikes:['Operator']}}
 }
 export const isChallenger=(id:unknown):id is Challenger=>typeof id==='string'&&Object.hasOwn(challengers,id)
 export const profileOf=({party,leader}:{party:'ALP'|'COA',leader?:Challenger}):Profile=>leader?challengers[leader]:roles[party]

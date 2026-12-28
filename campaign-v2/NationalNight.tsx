@@ -11,6 +11,7 @@ import {Mark} from './Mark'
 import {official,partyNames,seatParty} from './partyColours'
 import {loadSeat,seatFile} from './seatFiles'
 import {WikiStage} from './WikiStage'
+import {roles} from './nationalLeaders'
 import {moved,nightStory,talkStory,type Change} from './nationalNight'
 import {Talks} from './Talks'
 import type {Talk,Talks as TalkState} from './negotiation'
@@ -50,7 +51,7 @@ function Night({party,leader,home,seed,scenario,result,start,goal,deal,verdict,o
    <div className="aScore">{([[party,party==='ALP'?shown.a:shown.c,leader],[party==='ALP'?'COA':'ALP',party==='ALP'?shown.c:shown.a,'']] as const).map(([code,v,who])=><div key={code} className={'aRow'+(v===Math.max(shown.a,shown.c)&&shown.a!==shown.c?' lead':'')} style={{'--p':colour(code)} as CSSProperties}><i/><b>{names[code]??code}<small>{who||'Your rival'}</small></b><span/><span className="aPct">{v}</span></div>)}
     <div className="natBars" aria-hidden="true">{(['ALP','COA'] as const).map(c=><i key={c} style={{width:100*(c==='ALP'?shown.a:shown.c)/top+'%',background:colour(c)}}/>)}<u style={{left:100*76/top+'%'}}/></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}<button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setSettled(true)}}>Skip ›</button></div>}</div>
-  <WikiStage settled={settled} ready={!hung||!!plan} election={{plan,result,seed,scenario,side:party,leader,deal}}>
+  <WikiStage settled={settled} ready={!hung||!!plan} election={{plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}>
    <NightMap country me={party} seat={home} booths={booths} k={booths.length} rival={party==='ALP'?'COA':'ALP'} names={names} won={own.winner===party} nation={nation} pace={pace/speed} phase={settled?'settled':ready?'nation':'wait'} onReady={()=>setReady(true)} onHouse={setHouse} onNation={()=>setSettled(true)}/>
    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called</small><b>{(shown.a>=76?'Labor':'The Coalition')+' forms government'}</b></div>
   </WikiStage>

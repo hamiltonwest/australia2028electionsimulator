@@ -80,8 +80,8 @@ export function report(election,record){
  const pct=v=>v.toFixed(2)+'%'
  const change=(now,then)=>now===then?'unchanged from 2025':Math.abs(now-then)+(now>then?' more':' fewer')+' than in 2025'
  const lead='The 2028 Australian federal election was held on Saturday, 29 April 2028, to elect members of the 49th Parliament of Australia. All 150 seats in the House of Representatives and 40 of the 76 seats in the Senate were contested.'
- const incumbent='The incumbent Australian Labor Party, led by Prime Minister '+labor
- const opposition='the Liberal–National Coalition, led by '+coalition
+ const incumbent='The incumbent Australian Labor Party, led by Prime Minister '+labor+(election.took&&side==='ALP'?', who had replaced '+election.took+' in a leadership ballot':'')
+ const opposition='the Liberal–National Coalition, led by '+coalition+(election.took&&side==='COA'?', who had replaced '+election.took+' as Liberal leader'  :'')
  const govt=plan.g===0?'Labor':'The Coalition'
  const outcomeText=plan.minority?'The election resulted in a hung parliament. '+govt+' formed a minority government'+(plan.g===0?' for a third consecutive term.':', ending six years of Labor government.'):
   plan.g===0?incumbent+', was returned for a third consecutive term, defeating '+opposition+'.':

@@ -458,3 +458,5 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 .bd-ticket>img,.bd-pick button:enabled img,.bd-faces img{filter:grayscale(1)}
 .bd-ticket:not(.ready)>img{filter:grayscale(1) brightness(.65)}
 .bd-rules{margin:8px 2px 0;font-size:14px;line-height:1.35;color:#4a4132}
+
+.bd-challenge{display:block;width:100%;margin-top:14px;padding:12px 16px;border:1px solid #c9a24b;border-radius:10px;background:linear-gradient(#2d4d43,#1c322b);color:#fff;text-align:left;cursor:pointer;min-height:56px}.bd-challenge b{display:block;font-size:17px;color:#fff}.bd-challenge small{display:block;font-size:14px;color:#d5e2dc;text-transform:none;letter-spacing:0}.bd-challenge:hover{filter:brightness(1.15)}

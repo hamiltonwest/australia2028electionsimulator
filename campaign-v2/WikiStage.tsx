@@ -5,7 +5,7 @@ import './wikiStage.css'
 
 const Reader=lazy(()=>import('./WikiReader'))
 
-export type Election={/** Who governs after talks. Left out, the article works it out. */plan?:Plan,deal?:string,booth?:string,result:House,seed:number,scenario:string,side:string,member?:string,leader?:string}
+export type Election={/** The leader who lost the job in the party room. */took?:string,/** Who governs after talks. Left out, the article works it out. */plan?:Plan,deal?:string,booth?:string,result:House,seed:number,scenario:string,side:string,member?:string,leader?:string}
 
 export function WikiStage({children,settled,ready=true,election}:{children:ReactNode,settled:boolean,/** False while a government is still being formed. */ready?:boolean,election:Election}){
  const [reading,read]=useState(false),[opened,open]=useState(false),[wide,expand]=useState(false)

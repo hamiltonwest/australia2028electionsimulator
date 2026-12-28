@@ -42,3 +42,11 @@ test('Bad leaders and openings are refused, and the usual leaders are unchanged'
  const {leader,...usual}=base('jim_chalmers');assert.throws(()=>run({...usual,opening:{unity:50,support:50,power:40,swing:0}}))
  assert.equal(run(usual).tracks.unity,50);assert.equal(run(usual).result.local.name,'Grayndler')
 })
+test('Promises and what you carry in are settled once during the election',()=>{
+ const opening={unity:50,support:50,power:40,swing:1,fade:.6,mods:[{id:'debts'},{id:'divided'}],tasks:[{id:'state',kind:'state',state:'TAS',name:'x',about:'x',need:2,by:3}]}
+ const a=finish(base('jim_chalmers',{opening}),4),b=finish(base('jim_chalmers',{opening:{...opening,tasks:[],mods:[]}}),4)
+ assert.equal(a.promises.length,1);assert(a.promises[0].done||a.promises[0].missed===3);assert.notEqual(a.tracks.unity,b.tracks.unity)
+ assert.equal(a.pp.entries.filter(e=>e.source==='leadership').length,4)
+ const late=finish(base('jim_chalmers',{opening}),8),kept=finish(base('jim_chalmers',{opening:{...opening,fade:undefined}}),8);assert(kept.result.tpp>late.result.tpp)
+ assert.throws(()=>run(base('jim_chalmers',{opening:{...opening,mods:[{id:'nope'}]}})))
+})

@@ -1,76 +1,68 @@
 # The Party Room · leadership challenges
 
-Phase F of the beta. The owner’s brief of 28 December 2026 sets fifteen stages, PR0 to PR14. This page records what is built, what it measured and what is still open.
+Phase F of the beta. The owner’s brief of 28 December 2026 sets fifteen stages, PR0 to PR14. All are built. This page says what each one does, what it measured and what is still open.
 
-**Try it:** open [the test room](https://electionsimulator2028.au/campaign-build/?effects=1#partyroom). No menu links there yet.
+**Play it:** Lead a Party → Challenge for the Leadership. You need the challenger’s card, or use the practice room. The [test address](https://electionsimulator2028.au/campaign-build/?effects=1#partyroom) opens every challenger.
 
-| Stage | What | Status |
-| --- | --- | --- |
-| PR0 | Dates, membership and sources | Started. The room below is invented, so nothing real is claimed yet. The real roster is due before PR4 |
-| PR1 | Any eligible member can lead a national campaign | Built: Chalmers, Plibersek, Marles, Burke and Hastie |
-| PR2 | The numbers game, with invented colleagues | Built, on a plain screen |
-| PR3 | The desk in Parliament House | Next. Design drafts first |
-| PR4 | Linked portraits, risk and state views, the real roster | Open |
-| PR5 | Branching calls | Open |
-| PR6 | Promises, the ministry and forming it | Part built: jobs, double promises and what they cost |
-| PR7 | A leader who adapts | Part built: three strategies, limited knowledge and capital |
-| PR8 | News, research and events | Part built: three leaks and exposure |
-| PR9 | Ballot routes | Part built: ties, standing aside and defeat |
-| PR10 | What carries into the election | Part built: Unity, Confidence, Power and the vote. Promises don’t carry over yet |
-| PR11–14 | A year earlier, full roster, authentic rules, art and sound | Open |
+| Stage | What is in the beta |
+| --- | --- |
+| PR0 | Rosters, offices and listed factions as of December 2026, with sources below |
+| PR1 | Fourteen challengers: nine Labor, five Liberal. Each has a home seat, an election trait pair and a party room trait pair |
+| PR2 | The numbers game, and the practice room of 36 votes |
+| PR3 | The desk: phone, whiteboard, laptop, promises, newspaper, notes and rules. The light changes each round |
+| PR4 | 124 Labor and 50 Liberal votes, with photos, networks, faction, state, seat risk and ministry views |
+| PR5 | Six ways to argue. Colleagues who are nearly there say what they want; agree, promise less, ring back or refuse |
+| PR6 | 24 Labor or 19 Liberal jobs, double promises, displaced ministers, forming the ministry |
+| PR7 | Seven kinds of leader with limited capital and knowledge |
+| PR8 | 100 events, three leaks, polling, research, mobilising and mending fences |
+| PR9 | Ballot, tie, unopposed, standing aside, defeat and defending your own seat |
+| PR10 | Unity, Confidence, Power, vote, a honeymoon that fades, up to four benefits or liabilities, three portfolios and up to three promises to keep |
+| PR11 | April 2027: ten rounds, then four decisions in a year in office |
+| PR12 | Every challenger has a route. See the table |
+| PR13 | The parties’ real rules, as an option |
+| PR14 | Sound, four difficulties, eight seals, reduced motion, phones from 320 px |
 
 ## Real and invented
 
-- Every colleague, network and job offer in the test room is invented. Only Jim Chalmers and Anthony Albanese are real people, and the contest between them is fiction.
-- When real members join, their seat, party, office and election results must come from a source. Loyalties, moods, promises and votes stay invented, and the screen must say so.
-- The ballot is a simplified contest: most votes wins and a tie keeps the leader. It is not Labor’s real procedure. Real rules need their own research for each party and date (PR13).
+**Sourced** (Wikipedia, read December 2026: Second Albanese ministry, Taylor shadow ministry, Members of the Senate 2025–2028, Labor Left, Labor Right, National Right, Moderates, Centre Right): who sits, for which seat or state, which job they hold and which faction page lists them. People on no list, or on two, are Unaligned. Margins come from this game’s own forecast.
 
-## How the test room works
+**Invented:** nature, concerns, networks, moods, promises and votes. They follow fixed rules in `partyRoster.ts`. The setup screen says so. Real colleagues are described on the phone, never quoted.
 
-- 36 votes, so 19 wins. You and the leader each start with one. Three networks, six rounds, six time units a round and 30 Political Capital.
-- Before you start, choose a message, two policies and a style.
-- A call takes one time unit, or two for an organiser. There are six things you can say. A job, a policy or a campaign visit can go with it. If they say no, the offer is withdrawn.
-- An organiser brings up to three allies. The screen says how many **new** votes that is, so nobody counts twice.
-- There are twelve jobs. After six, each new one makes your word worth less. Promising one twice needs a tick, and both people may find out.
-- Exposure rises with calls, reports, meetings and leaks. The leader calls more colleagues as it rises. At 100 the ballot happens at the end of the round.
-- The leader acts only on reports and public facts, never on private intentions. A test checks this.
-- What you see is a belief. Calls and counts sharpen it, and it blurs again each round.
-- The result screen gives each reason for the change to Unity, Confidence, Power and the vote. The election then starts with those values, once.
+**Real rules**
+- Labor in government: three quarters of the caucus must petition, then caucus and party members have half the vote each. A leader can also resign or ask for a ballot. Source: Parliamentary Library quick guide on party leadership changes.
+- Liberal in opposition: a leader who has not won an election can be removed by a simple majority. The two-thirds rule of 2018 protects only a prime minister who won one.
+- How party members would vote is invented.
+- The caucus rules are an internal document. Check them again if either party changes its rules or government changes hands.
 
-## Who can lead
+## Measures
 
-`nationalLeaders.ts` holds one entry per leader: name, home seat, one strength, one weakness. The rules read their effects from it. Scripts played 40 campaigns each from Mid-Term Blues:
+Scripts, not people. 200 challenges for each cell, except 80 for Labor in Labor Recovers.
 
-| Leader | Average seats |
-| --- | --- |
-| Anthony Albanese | 71.5 |
-| Jim Chalmers | 70.4 |
-| Richard Marles | 70.6 |
-| Tony Burke | 72.0 |
-| Tanya Plibersek | 74.4, so her pitch bonus was then halved |
-| Angus Taylor | 56.8 |
-| Andrew Hastie | 55.5 |
+| How they play | Labor · Blues | Labor · Recovers | Labor · Rebirth | Liberal · Blues | Liberal · Recovers | Liberal · Rebirth |
+| --- | --- | --- | --- | --- | --- | --- |
+| Random play | 0% | 0% | 0% | 0% | 0% | 0% |
+| Factions alone | 42% | 18% | 65% | 37% | 41% | 7% |
+| Jobs alone | 10% | not rerun | 24% | 35% | 44% | 10% |
+| Marginal seats alone | 35% | 8% | 55% | 41% | 16% | 0% |
+| Unity message alone | 53% | 29% | 75% | 32% | 50% | 7% |
+| Leaks and pressure | 11% | not rerun | 31% | 9% | 2% | 1% |
+| Careful, mixed play | 81% | 53% | 93% | 71% | 79% | 34% |
 
-## First measure
+Careful play in Mid-Term Blues: Backbencher 100%, Minister 81%, Powerbroker 60%, Kingmaker 13%, April 2027 49%, real Labor rules 48%.
 
-Scripts, not people: 1,000 challenges each in Mid-Term Blues and 400 in the other two. The brief’s bands are for a standard scenario.
+Careful play by challenger: Plibersek 92%, Clare 94%, O’Neil 94%, Burke 90%, Bowen 90%, Chalmers 81%, Wells 76%, Marles 70%, Butler 63%. Tehan 82%, Hastie 68%, Wilson 50%, O’Brien 55%, Leeser 44%.
 
-| How they play | Brief | Mid-Term Blues | Labor Recovers | Coalition Rebirth |
-| --- | --- | --- | --- | --- |
-| Random legal play | 5–15% | 0% | 0% | 0% |
-| Factions alone | 25–40% | 20% | 7% | 23% |
-| Jobs alone | 25–45% | 17% | 3% | 21% |
-| Marginal seats alone | — | 38% | 2% | 43% |
-| Unity message alone | — | 17% | 1% | 20% |
-| Leaks and pressure | — | 68% | 6% | 75% |
-| Careful, mixed play | 70–85% | 83% | 33% | 88% |
+- The brief’s bands are 70–85% for highly optimised play, 25–40% for factions, 25–45% for jobs and 5–15% for random play.
+- Random play is still under the band at about 0%. Jobs alone can’t win a room of 124.
+- Kingmaker may be too hard, and Clare, O’Neil, Burke, Bowen and Plibersek a little easy.
+- Not tested: whether people understand why they won or lost, or whether it’s fun. That needs players.
 
-- Better polls make a challenge much harder, as the brief asks.
-- Leaks and pressure win the room often, but the new leader starts at about 31 Party Unity, against 53 for careful play. That is one Crew card a day instead of two.
-- Random play and single-idea play sit a little under the brief’s bands. The easier difficulty in PR14 is the place to help new players.
-- Careful play still hands out nine jobs. PR6 should make a crowded ministry cost more.
-- Not tested: whether people understand why they won or lost. That needs real players.
+## Still open
+
+- Third candidates as a full contest. One event covers it for now.
+- A separate Nationals room and Coalition bargaining, governing between elections, historical challenges and challengers from outside Parliament. The brief lists these as later expansions.
+- The 1,000-seed study across every scenario, including who wins both the room and the election.
 
 ## Files
 
-`partyRoom.ts` rules · `partyRoomFixture.ts` the invented room · `partyRoomPlayers.ts` scripts · `PartyRoom.tsx` and `partyRoom.css` plain screen · `nationalLeaders.ts` leaders · `party-room-balance.mjs [seeds] [scenario]` measures · `party-room-browser.py` plays it at three sizes.
+`partyRoom.ts` rules · `partyRoster.ts` rooms · `partyRoomEvents.ts` events · `partyRoomMods.ts` what carries over · `partyRoomRecord.ts` seals and unlocks · `partyRoomWords.ts` manner · `PartyRoom.tsx`, `PartyRoomArt.tsx`, `partyRoom.css` screen · `nationalLeaders.ts` leaders · `partyRoomFixture.ts` practice room · `partyRoomPlayers.ts`, `party-room-balance.mjs` scripts · `tools/party-margins.mjs` remakes `partyMargins.json` after a forecast change · `party-room-browser.py` plays it at six sizes.

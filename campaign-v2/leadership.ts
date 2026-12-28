@@ -24,6 +24,7 @@ import {answerBlock,answerOutcome,debate,debateOutcome,DEBATE,eventAt,eventDays,
 import {banksStory,closeDeck,dusk,newHQ,officeChanges,officeReceipts,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type Choice,type HQ} from './officeEffects.ts'
 import {officeDecision} from './dilemmas.ts'
 import {talks as hold,type Talk} from './negotiation.ts'
+import {dailyPower,mods,progress,taskPay,withMods,type Held,type Task} from './partyRoomMods.ts'
 
 import {roles,challengers,isChallenger,profileOf,type Challenger,type Profile} from './nationalLeaders.ts'
 export {roles,challengers,isChallenger,profileOf,type Challenger,type Profile}
@@ -34,7 +35,7 @@ export const actions=[
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
 /** What a new leader brings from the party room. It is applied once, before the first day. */
-export type Opening={/** The challenge it came from. */room?:number,unity:number,support:number,power:number,/** Points of primary vote for the leader's side. */swing:number,states?:Record<string,number>}
+export type Opening={/** The challenge it came from. */room?:number,unity:number,support:number,power:number,/** Points of primary vote for the leader's side. */swing:number,states?:Record<string,number>,/** Part of the swing that fades after the first week. */fade?:number,mods?:Held[],/** Promises made to win the room. */tasks?:Task[]}
 export type Leadership=Choice&{/** Phase F: someone other than the usual leader. */leader?:Challenger,/** Phase F: how they start after a leadership challenge. */opening?:Opening,/** Phase F: talks with the crossbench after a hung result, one entry a night. */talks?:Talk[],/** Phase E: your answers, one list for each event evening. A debate takes four. */answers?:number[][],/** Phase E is on. Needs the new rules. */events?:true,/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
 const weekOf=(turn:number)=>Math.floor((turn-1)/7)
@@ -63,9 +64,13 @@ export function terms(who:Party|Profile,desk:Desk,turn:number,order:Order,trip?:
  return {...option,repeat,gain,loss,standing,bonus,risk:Math.max(0,Math.max(3,option.risk+Number(repeat)*(fx.repeat??0)+(fx.riskAt?.[option.cost]??0)+(fx.risk??0)+(trip?.risk??0))-(trip?.office?.odds??0))}
 }
 
+/** The leader on a given day in a given seat, with whatever the party room left behind. */
+export const leaderAt=(save:Pick<Leadership,'party'|'leader'|'opening'>,turn:number,row?:{state:string,margin:number})=>withMods(profileOf(save),save.opening?.mods,turn,row)
+export const HONEYMOON=7
 function validOpening({opening:o,leader}:Leadership){
  return o===undefined||!!leader&&!!o&&[o.unity,o.support,o.power].every(n=>Number.isInteger(n)&&n>=1&&n<=100)&&Number.isFinite(o.swing)&&Math.abs(o.swing)<=3&&
-  Object.values(o.states??{}).every(n=>Number.isFinite(n)&&Math.abs(n)<=3)
+  Object.values(o.states??{}).every(n=>Number.isFinite(n)&&Math.abs(n)<=3)&&
+  (o.fade===undefined||Number.isFinite(o.fade)&&Math.abs(o.fade)<=3)&&(o.mods??[]).every(m=>Object.hasOwn(mods,m.id))&&(o.tasks??[]).length<=3&&(o.tasks??[]).every(t=>['state','seat','policy'].includes(t.kind)&&t.by>=1&&t.by<=DAYS&&t.need>=1)
 }
 /** The leader's traits that changed this visit, for the report. */
 function notes({fx,strength,liability}:Profile,cost:number,repeat:boolean,backfire:boolean){
@@ -81,8 +86,8 @@ function notes({fx,strength,liability}:Profile,cost:number,repeat:boolean,backfi
 }
 
 function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip?:Trip,pp?:Treasury,tracks=attributes('national'),stateStanding=0,fresh?:Fresh):Move{
- const {party,seed}=save,who=profileOf(save),fx=who.fx
- const target=poll.rows.find(r=>r.name===order.seat)
+ const {party,seed}=save 
+ const target=poll.rows.find(r=>r.name===order.seat),who=leaderAt(save,turn,target),fx=who.fx
  const {cost,risk:base,mode,gain,loss,repeat,standing,bonus}=terms(who,desk,turn,order,trip,pp?stateStanding:0)
  if(!target||cost>funds(desk))throw Error('Invalid campaign stop')
  const decision=order.play?.decision,second=order.play?.target
@@ -193,6 +198,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  let desk=openingDesk(),opponent=openingDesk()
  let previous:Card[]=[],carry:Carry=[]
  const pp=save.experiment?treasury(party,seed,!!save.office,start?.power):undefined
+ const visits:{seat:string,state:string,action:number,backfire:boolean}[]=[]
  let tracks=attributes('national',start?.unity,start?.support)
  let hearing:ReturnVisit|undefined,rivalHearing:ReturnVisit|undefined
  const effects:EffectReport[]=[]
@@ -304,6 +310,13 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
    }
    previous=trip.cards
   }
+  // Phase F: a promise made to win the room is kept or broken once, on the day it is settled.
+  visits.push({seat:player.seat,state:player.state,action:order.action,backfire:player.backfire})
+  for(const t of progress(start?.tasks,visits))if((t.done??t.missed)===turn){
+   const pay=taskPay(t,!!t.done);tracks=attributes('national',tracks.unity+pay.unity,tracks.support+pay.support)
+   if(t.done&&t.state)standing[t.state]=Math.min(3,(standing[t.state]??0)+1)
+  }
+  if(start?.fade&&turn===HONEYMOON)swing.national-=mine*start.fade
   // Phase E: tonight's question or debate. Each answer counts once, tonight, for both sides.
   if(save.events&&pp&&eventAt(turn)>=0&&turn<DAYS){
    const k=eventAt(turn),picks=save.answers?.[k]??[],scale=voteScale(turn),mine=party==='ALP'?1:-1
@@ -328,6 +341,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
    if(asking&&orders.length!==turn)throw Error('A question is still waiting')
   }
   if(pp&&turn<DAYS&&!open)openTurn(pp,turn+1,tracks)
+  if(pp&&turn<DAYS&&!open&&dailyPower(start?.mods))officePost(pp,turn+1,'leadership',Math.max(-pp.balance,dailyPower(start?.mods)))
   desk=player.next
   opponent=ai.next
   const {title,focus}=agenda[i]
@@ -344,5 +358,5 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const tour=rival&&!open?playerTour(save,seed,orders.length,result,party,rival.seat,previous,carry,pp?tracks:undefined,hearing,playerM5(orders.length+1),fresh):null
  if(save.talks!==undefined&&(!Array.isArray(save.talks)||!pp||orders.length<DAYS))throw Error('Talks before the count')
  const talks=pp&&orders.length===DAYS?hold(result.rows,seed,party,tracks.unity,save.talks):undefined
- return {talks,hq,/** Campaign HQ is open tonight, waiting for you. */officeDue:open&&!asking?hq!.office:undefined,/** Tonight's question or debate round, waiting for an answer. */asking,nights,ground,rivalGround,receipts,previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
+ return {talks,hq,/** Promises from the party room, and how they are going. */promises:progress(start?.tasks,visits),/** Campaign HQ is open tonight, waiting for you. */officeDue:open&&!asking?hq!.office:undefined,/** Tonight's question or debate round, waiting for an answer. */asking,nights,ground,rivalGround,receipts,previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

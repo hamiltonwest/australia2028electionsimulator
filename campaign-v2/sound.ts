@@ -43,11 +43,15 @@ function tone(freq:number,delay:number,duration:number,type:OscillatorType='tria
  }catch{}
 }
 
-export type Cue='pin'|'release'|'deal'|'card-0'|'card-1'|'card-2'|'combo'|'issue'|'repeat'|'candidate'|'leader'|'risk-ok'|'risk-bad'|'rival'|'poll-up'|'poll-down'|'milestone-good'|'milestone-bad'|'press'
+export type Cue='dial'|'ring'|'magnet'|'stamp'|'pin'|'release'|'deal'|'card-0'|'card-1'|'card-2'|'combo'|'issue'|'repeat'|'candidate'|'leader'|'risk-ok'|'risk-bad'|'rival'|'poll-up'|'poll-down'|'milestone-good'|'milestone-bad'|'press'
 
 export function playCue(cue:Cue,enabled:boolean):void{
  if(!enabled)return
  switch(cue){
+  case 'dial':for(let i=0;i<7;i++)tone(1500-(i%2)*260,i*.045,.02,'square',.006);break
+  case 'ring':for(let k=0;k<2;k++)for(let i=0;i<9;i++)tone(i%2?860:690,k*.55+i*.04,.045,'sine',.03);break
+  case 'magnet':tone(210,0,.05,'square',.02);tone(1240,.012,.03,'sine',.018);break
+  case 'stamp':tone(92,0,.12,'sine',.09);tone(180,.01,.05,'square',.014);break
   case 'pin':tone(980,0,.055,'sine',.026);tone(1310,.035,.065,'sine',.02);break
   case 'release':tone(494,0,.065,'sine',.024);break
   case 'deal':

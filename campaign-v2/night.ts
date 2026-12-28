@@ -123,7 +123,7 @@ export function achievementLog(storage:Storage|undefined,seed:number,seat:string
  const fresh=new Set<string>()
  ids.forEach(id=>{const had=store[id];if(!had||(had.seed===seed&&had.seat===seat)){fresh.add(id);if(!had)store[id]={seed,seat,when:new Date().toISOString().slice(0,10)}}})
  try{storage?.setItem(KEY,JSON.stringify(store))}catch{}
- return {fresh,owned:new Set(Object.keys(store))}
+ return {fresh,owned:new Set(Object.keys(store).filter(k=>!k.startsWith('room:')))}
 }
 
 /** "6:00 pm" to about "11:40 pm" across the count. */

@@ -38,8 +38,8 @@ import {pts} from './trail'
 import {playCue,soundPref} from './sound'
 
 export type DeskLink={slot:HTMLElement|null,view:number,setView:(n:number)=>void,act:RefObject<((j:number)=>void)|undefined>,report:(plan?:{projection:Projection,queued:boolean})=>void}
-type Props={/** The leader whose traits apply. */who:Profile,/** HQ2: this morning's office choices, kept in the save. */seed?:number,choice?:Choice,choose?:(c:Choice)=>void,link?:DeskLink,restorePlan:(venue:string|undefined,pin:number)=>void,pp?:Treasury,target?:string,setTarget:(seat?:string)=>void,tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
-export function TourHand({who,choice={},choose:decide=()=>{},seed=0,link,restorePlan,pp,target,setTarget,tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
+type Props={/** The leader today, with anything that applies in that seat. */lead:(row?:{state:string,margin:number})=>Profile,/** HQ2: this morning's office choices, kept in the save. */seed?:number,choice?:Choice,choose?:(c:Choice)=>void,link?:DeskLink,restorePlan:(venue:string|undefined,pin:number)=>void,pp?:Treasury,target?:string,setTarget:(seat?:string)=>void,tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
+export function TourHand({lead,choice={},choose:decide=()=>{},seed=0,link,restorePlan,pp,target,setTarget,tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
  const [pledge,promise]=useState(''),[cash,setCash]=useState(false),[flip,setFlip]=useState(false)
  const [decision,setDecision]=useState<Strategy>()
  const [undo,setUndo]=useState<()=>void>()
@@ -54,7 +54,7 @@ export function TourHand({who,choice={},choose:decide=()=>{},seed=0,link,restore
  const cards=selected.map((j,k)=>hand[k][j]).filter(Boolean)
  const trip=cards.length===3?itinerary(tour,poll,desk,cards as Pick3,decision):null
  const {plans,pace}=useHandMotion(link?0:Number(deal),!link&&trip?.pair.name?trip.cards:null)
- const chosen=trip?terms(who,desk,turn,{seat:trip.cards[0].name,action:trip.action,play:{decision,ids:[]}},trip,tour.standing?.[poll.rows.find(r=>r.name===trip.cards[0].name)!.state]??0):null
+ const chosen=trip?terms(lead(poll.rows.find(r=>r.name===trip.cards[0].name)),desk,turn,{seat:trip.cards[0].name,action:trip.action,play:{decision,ids:[]}},trip,tour.standing?.[poll.rows.find(r=>r.name===trip.cards[0].name)!.state]??0):null
  const hq=tour.hq,now=tour.fresh,home=venue?poll.rows.find(r=>r.name===venue)?.state??'':'',spendable=!!now?.ground.teams[home]&&!!secondSeat(poll,party,venue!,home),cashed=cash&&spendable
  const seatState=(name:string)=>poll.rows.find(r=>r.name===name)!.state
  const facts=(plan:Pick3,t:NonNullable<typeof trip>)=>({place:seatState(plan[0].name),national:true,turn,spent:t.spent,met:!!t.now?.covered,kept:stateHearing(turn,tour.hearing,plan[1],plan[0].name,seatState(plan[0].name),false).support===10})
@@ -94,7 +94,7 @@ export function TourHand({who,choice={},choose:decide=()=>{},seed=0,link,restore
  const deckView=hq&&tracks?deckAhead(hq,{turn,tracks:projected?[projected.success.after,projected.backfire.after]:[tracks],keep,cards:trip?.cards,due:tour.hearing?.due===turn+1&&!followup?.support,polls:voteDay(seed,turn+1)?.polls??0,flip:flipped}):undefined
  const swaps=trip?compare(hand,trip.cards,tour.stamina,last,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
-  const a=terms(who,desk,turn,{seat:plan[0].name,action:t.action},t,tour.standing?.[state(plan[0].name)]??0)
+  const who=lead(poll.rows.find(r=>r.name===plan[0].name)),a=terms(who,desk,turn,{seat:plan[0].name,action:t.action},t,tour.standing?.[state(plan[0].name)]??0)
   const stateResult=stateHearing(turn,tour.hearing,plan[1],plan[0].name,state(plan[0].name),accepted&&trip.cards[0]===plan[0]&&trip.cards[1]===plan[1])
   const blocked=decision==='hearing'&&!plan[1].original||decision==='cover'&&!t.canCover||
     decision==='digital'&&(funds(desk)<=a.cost||!blitzTargets(poll,plan[0].name).some(r=>r.name===target))||

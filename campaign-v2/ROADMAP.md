@@ -893,9 +893,9 @@ After a hung national result you can talk to the crossbench. It is in every nati
 - Talks don’t change campaign rewards.
 - `talks-browser.py` plays one through on `talks.fixture.json`. Remake that with `tools/talks-fixture.mjs` after changes to cards or rules.
 
-**The Party Room** has started: [stages, rules and measures](PARTY-ROOM.md). PR1 and PR2 are built, on a test page no menu links to. PR3, the desk, is next.
+**The Party Room** is in the beta: [stages, rules and measures](PARTY-ROOM.md). All fifteen stages of the brief are built. Winning an election as a challenger unlocks starting as them.
 
-**Left in Phase F:** the rest of the Party Room, cabinet promises, verified branches and collection features. Phase G follows: more leaders, electorates, start dates and polling baselines.
+**Left in Phase F:** cabinet promises in talks, verified branches and collection features. Phase G follows: more leaders, electorates, start dates and polling baselines.
 
 ## Leader traits
 
