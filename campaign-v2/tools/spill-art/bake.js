@@ -16,7 +16,7 @@ function cables(){
  return charge+plate+line(tall?'M54 1042C54 1130 30 1180 60 1300C74 1360 110 1390 140 1420':'M54 562C54 600 40 628 62 646C96 672 150 664 176 700',4)
 }
 /** What a ministerial office on the north side sees: the lake, the lights on the far shore, Black Mountain and its tower. */
-const VIEW=(()=>{
+const VIEW=window.VIEWX??(()=>{
  const lights=(y,xs,c='#f1d79a')=>xs.map((x,k)=>`<circle cx="${x}" cy="${y+k%3*2}" r="1.700" fill="${k%4?c:'#ffe9b8'}"/><path d="M${x} ${y+13}v${22+k%3*9}" stroke="${c}" stroke-width="2.200" opacity="${.16+k%3*.05}"/>`).join('')
  const gum=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-3 96C-1 60-10 40-2 12M0 44C8 30 14 22 22 14" stroke="#0a0f10" stroke-width="6" fill="none"/><ellipse cx="-14" cy="6" rx="30" ry="19"/><ellipse cx="18" cy="-4" rx="32" ry="20"/><ellipse cx="2" cy="-22" rx="27" ry="17"/><ellipse cx="36" cy="14" rx="20" ry="12"/></g>`
  return `<defs><linearGradient id="nsky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1622"/><stop offset=".62" stop-color="#25344a"/><stop offset="1" stop-color="#3a4557"/></linearGradient><linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33435a"/><stop offset="1" stop-color="#18222f"/></linearGradient></defs><rect width="620" height="430" fill="url(#nsky2)"/>
@@ -27,7 +27,7 @@ const VIEW=(()=>{
  <rect y="272" width="620" height="74" fill="url(#lake)"/>${lights(264,[14,34,52,79,98,121,150,171,196,224,259,281,318,352,390,428,470,511,560,600])}
  <path d="M0 340C80 330 200 344 320 334S540 330 620 340V430H0z" fill="#0c1314"/><g fill="#0a1011">${gum(16,318,1.100)}${gum(196,336,.900)}${gum(330,326,1.050)}${gum(520,330,1.200)}</g>`
 })()
-const RIGHT=(()=>{const r=SCENE.right.replace(/^<ellipse[^>]*>/,''),a=r.indexOf('<rect x="0" y="0" width="620"'),b=r.indexOf('<ellipse cx="202.1" cy="394.0"');if(a<0||b<a)throw Error('window');return r.slice(0,a)+VIEW+r.slice(b)})()
+const RIGHT=(()=>{const r=SCENE.right.replace(/^<ellipse[^>]*>/,''),a=r.indexOf('<rect x="0" y="0" width="620"'),b=r.indexOf('<ellipse cx="202.1" cy="394.0"');if(a<0||b<a)throw Error('window');const rest=r.slice(b),end=rest.indexOf('</svg>');return r.slice(0,a)+VIEW+(window.DRY?rest.slice(end):window.VIEWX?rest.slice(0,end).replace(/opacity="\.38"/g,'opacity=".2"').replace(/opacity="\.55"/g,'opacity=".34"')+rest.slice(end):rest)})()
 function room(){
  const L=tall?LAMP.tall:LAMP.wide,dy=tall?480:0,W=tall?900:1440,edge=622+dy
  $('#wallArt').innerHTML=`<defs>${SCENE.defs}<linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2425"/><stop offset="1" stop-color="#2b3532"/></linearGradient><radialGradient id="warm"><stop offset="0" stop-color="#ffd58a" stop-opacity=".78"/><stop offset=".35" stop-color="#e9b765" stop-opacity=".27"/><stop offset="1" stop-color="#d9a34e" stop-opacity="0"/></radialGradient><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5f86"/><stop offset=".62" stop-color="#e49a62"/><stop offset="1" stop-color="#5c4a44"/></linearGradient><filter id="w1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>
@@ -36,7 +36,7 @@ function room(){
   <g transform="translate(-1048 ${dy})"><rect x="1254" y="520" width="80" height="48" rx="4" opacity=".4"/><rect x="1252" y="517" width="80" height="48" rx="4" fill="#d9d6c6"/></g>
   <g opacity=".6" filter="url(#w1)" fill="#04080a">${tall?`<rect x="52" y="142" width="862" height="600"/><rect x="50" y="740" width="18" height="370"/><rect x="884" y="740" width="18" height="370"/>`:`<rect x="330" y="6" width="900" height="540"/><rect x="306" y="500" width="20" height="130"/><rect x="1222" y="500" width="20" height="130"/>`}</g>`
  // x0,x1 across, y0,y1 the footprint from back to front, h how tall it stands. Same places as in spill.css.
- const o=tall?[{x0:300,x1:860,y0:1226,y1:1372,h:225,o:.55},{x0:40,x1:462,y0:1590,y1:1700,h:90},{x0:94,x1:244,y0:1890,y1:1940,h:110,o:.45}]:[{x0:762,x1:1190,y0:780,y1:880,h:225,o:.55},{x0:40,x1:330,y0:800,y1:878,h:80},{x0:1262,x1:1372,y0:862,y1:888,h:115,o:.42}]
+ const o=tall?[{x0:300,x1:860,y0:1226,y1:1372,h:225,o:.55},...(window.SLIM?[]:[{x0:40,x1:462,y0:1590,y1:1700,h:90}])]:[{x0:762,x1:1190,y0:780,y1:880,h:225,o:.55},...(window.SLIM?[]:[{x0:40,x1:330,y0:800,y1:878,h:80}]),{x0:1262,x1:1372,y0:862,y1:888,h:115,o:.42}]
  $('#deskArt').innerHTML=`<defs>${[4,9,20,40].map((b,i)=>`<filter id="b${i}" x="-60%" y="-90%" width="220%" height="280%"><feGaussianBlur stdDeviation="${b}"/></filter>`).join('')}<radialGradient id="poolw"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".95"/><stop offset=".45" stop-color="#f0b860" stop-opacity=".5"/><stop offset="1" stop-color="#d99c48" stop-opacity="0"/></radialGradient><radialGradient id="cool"><stop offset="0" stop-color="#cfe9e2" stop-opacity=".34"/><stop offset="1" stop-color="#cfe9e2" stop-opacity="0"/></radialGradient></defs>
   <g transform="translate(0 ${dy})">${SCENE.desk}</g><rect x="-600" y="${edge+300}" width="2640" height="1200" fill="#2a180d"/><rect x="-600" y="${edge}" width="2640" height="1500" fill="#05080a" opacity=".2"/>
   <ellipse cx="${L.gx}" cy="${L.gy+46}" rx="${tall?640:760}" ry="${tall?420:210}" fill="url(#poolw)"/>
