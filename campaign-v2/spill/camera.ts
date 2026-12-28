@@ -59,7 +59,7 @@ export function createCamera(root:HTMLElement){
   moving?.forEach(a=>a.cancel());moving=undefined;const same=column!==undefined&&here===at;here=at;view=shot(at);if(cy!==undefined)view.cy=cy;if(cx!==undefined)view.cx=cx;place();delete root.dataset.settled
   for(const k of names)layers[k].style.translate=''
   if(snap||first||calm()){settle();return Promise.resolve()}
-  const n=40,ease=(t:number)=>t<.5?8*t**4:1-(-2*t+2)**4/2
+  const n=ms?70:40,ease=ms?(t:number)=>t*t*t*(t*(t*6-15)+10):(t:number)=>t<.5?8*t**4:1-(-2*t+2)**4/2
   const mine=moving=names.map((k,z)=>{const [a0,x0,y0]=from[z],[a1,x1,y1]=matrix(view!,k),frames:Keyframe[]=[];for(let i=0;i<=n;i++){const t=ease(i/n),q=a0*(a1/a0)**t,u=Math.abs(a1-a0)<1e-4*a0?t:(q-a0)/(a1-a0);frames.push({transform:css([q,x0+(x1-x0)*u,y0+(y1-y0)*u])})}return layers[k].animate(frames,{duration:ms??(same?620:at==='laptop'&&small()?780:950),easing:'linear'})})
   return Promise.all(mine.map(a=>a.finished)).then(()=>{if(moving===mine)settle()},()=>{})
  }

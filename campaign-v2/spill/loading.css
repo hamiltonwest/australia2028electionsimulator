@@ -1,11 +1,10 @@
 /* The loading board: the office whiteboard, seen close. The lamp is low on the left, so its shadow falls up and to the right. */
 .spill #sp-load{position:fixed;inset:0;z-index:80;overflow:hidden;cursor:default}
-.spill .sp-back_{position:absolute;inset:0;background:radial-gradient(ellipse 70% 75% at 12% 96%,#e9b95e40,#0000 70%),linear-gradient(#0b1110b8,#0b1110d0),var(--wall) 24% 40%/auto 135% #141a1a}
-.spill .sp-lb{--k:clamp(.45,calc(100vw/1160px),1.2);position:absolute;left:50%;top:48.5%;transform:translate(-50%,-50%);width:min(1120px,calc(100vw - 22px));border:clamp(7px,1.1vw,13px) solid;border-color:#a4a9a6 #7c817e #d3d6d3 #c6cac7;border-radius:9px;background:#f1f3ef;color:var(--ink);box-shadow:0 0 0 1px #4c504d,inset 0 0 0 1px #5c605d,26px -18px 60px 6px #000a,8px -6px 16px #0008}
-.spill .sp-lb .sp-face{box-shadow:inset 6px -6px 11px #1a221f4d,inset 1px -1px 2px #1a221f59}.spill .sp-lb .sp-face::after{display:none}
-.spill .sp-lb .sp-face::before{background:radial-gradient(ellipse 26% 7% at 30% 88%,#7a8a8226,#0000),radial-gradient(ellipse 30% 9% at 70% 16%,#7a8a821f,#0000),radial-gradient(ellipse 18% 5% at 84% 66%,#8d2f2a12,#0000)}
-.spill .sp-lb .sp-ball{top:14px;right:16px;z-index:2}.spill .sp-lb .sp-ball.sp-g{right:50px;top:18px;background:radial-gradient(circle at 35% 30%,#fff9,#0000 42%),#2f7d4f}
-.spill .sp-words{position:relative;z-index:1;padding:1.25em 1.6em 1.35em;font:400 min(max(20px,2.85vw),4.5vh,37px)/1.23 'Spill Marker','Spill Hand',cursive;transition:opacity .22s}.spill .sp-going .sp-words,.spill .sp-going .sp-lb .sp-ball{opacity:0;transition:opacity .22s}
+.spill .sp-lb{position:absolute;left:50%;top:46.500%;transform:translate(-50%,-50%);width:min(1080px,100vw);color:var(--ink)}
+/* While it loads, the board is bare but for the words. */
+.spill[data-blank] :is(#sp-face>*,#sp-pinned){opacity:0}.spill:has(#sp-load) #sp-face::before{opacity:0}
+.spill .sp-felt{position:absolute;left:0;top:0;z-index:3;border-radius:5px;background:linear-gradient(90deg,#fff3,#0000 14% 80%,#0004),linear-gradient(90deg,#d9d6c6 0 9%,#5a6da6 9% 91%,#39497c 91%);will-change:transform}
+.spill .sp-words{position:relative;z-index:1;padding:1.25em 1.6em 1.35em;font:400 min(max(20px,2.85vw),4.5vh,37px)/1.23 'Spill Marker','Spill Hand',cursive}
 .spill .sp-words p{opacity:0;clip-path:inset(-20% 100% -20% -5%)}.spill .sp-inked .sp-words p{opacity:1;clip-path:inset(-20% -6% -20% -5%);transition:clip-path 1s var(--ease),opacity .3s}
 .spill .sp-w1{padding-right:1.3em}.spill .sp-words .sp-w2{margin:.36em 0;color:var(--red);font-size:1.24em;line-height:1.1}.spill .sp-inked .sp-words .sp-w2{transition-delay:.55s}.spill .sp-inked .sp-words .sp-w3{transition-delay:1.05s}.spill .sp-words .sp-by{margin-top:.75em;font-size:.72em;color:var(--green)}.spill .sp-inked .sp-words .sp-by{transition-delay:1.4s}.spill .sp-by span{color:#4d5853}
 .spill .sp-w3 span{position:relative;white-space:nowrap;margin:0 .28em 0 .25em}.spill .sp-w3 svg{position:absolute;left:-.42em;top:-.36em;width:2.15em;height:1.9em;overflow:visible;fill:none;stroke:#a8382f;stroke-width:5;stroke-linecap:round}.spill .sp-w3 path{stroke-dasharray:1.05;stroke-dashoffset:1.05}.spill .sp-inked .sp-w3 path{stroke-dashoffset:0;transition:stroke-dashoffset .7s 1.9s ease-out}
@@ -14,10 +13,9 @@
 .spill .sp-state{position:absolute;right:0;font-size:.72em}.spill .sp-words button{position:relative;flex:none;min-height:46px;padding:0 1em;border:0;background:none;color:var(--green);font:400 .95em/1 'Spill Marker','Spill Hand',cursive;white-space:nowrap;clip-path:inset(-20% 110% -20% -10%);visibility:hidden}.spill .sp-words button.sp-yes{visibility:visible;clip-path:inset(-20% -10% -20% -10%);transition:clip-path .6s var(--ease)}
 /* The way in is written on the board too: the same green marker as the tally, with a ring drawn round it. */
 .spill .sp-words button svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round}.spill .sp-words button path{vector-effect:non-scaling-stroke;stroke-dasharray:1.05;stroke-dashoffset:1.05}.spill .sp-words button.sp-yes path{stroke-dashoffset:0;transition:stroke-dashoffset .7s .35s ease-out}.spill .sp-words button:hover path{fill:#1c6b431f}.spill .sp-words button:focus-visible{outline:0}.spill .sp-words button:focus-visible path{fill:#1c6b4326}
-.spill #sp-load .sp-tray{left:50%;right:auto;width:600px;top:calc(100% - 6px);transform:translateX(-50%) scale(var(--tk,1.24))}
-@media(max-width:1160px){.spill #sp-load .sp-tray{--tk:1}}@media(max-width:760px){.spill #sp-load .sp-tray{--tk:.52}.spill .sp-words{padding:1.95em 1em 1.3em}.spill .sp-lb .sp-ball{top:9px;transform:scale(.72)}.spill .sp-lb .sp-ball.sp-g{right:42px;top:11px}}
-@media(max-width:360px){.spill #sp-load .sp-tray{--tk:.42}.spill .sp-words{font-size:18px}}
-@media(max-width:760px){.spill .sp-w1{padding-right:0}}@media(max-height:520px){.spill .sp-w1{padding-right:3.6em}.spill .sp-words{padding:.8em 1.4em .9em;font-size:min(4.9vh,2.5vw)}.spill .sp-words footer{min-height:50px;padding-top:.3em;margin-top:.4em}.spill .sp-words .sp-by{margin-top:.4em;font-size:.82em}.spill .sp-state{font-size:.85em}.spill .sp-gates{flex-basis:260px}.spill #sp-load .sp-tray{--tk:.6}.spill .sp-lb{top:47%}}
+@media(max-width:760px){.spill .sp-words{padding:1.95em 1em 1.3em}}
+@media(max-width:360px){.spill .sp-words{font-size:18px}}
+@media(max-width:760px){.spill .sp-w1{padding-right:0}}@media(max-height:520px){.spill .sp-w1{padding-right:3.6em}.spill .sp-words{padding:.8em 1.4em .9em;font-size:min(4.9vh,2.5vw)}.spill .sp-words footer{min-height:50px;padding-top:.3em;margin-top:.4em}.spill .sp-words .sp-by{margin-top:.4em;font-size:.82em}.spill .sp-state{font-size:.85em}.spill .sp-gates{flex-basis:260px}}
 @media(prefers-reduced-motion:reduce){.spill #sp-load *{transition:none!important}}
 /* The bar and buttons wait until you've leaned back from the board. */
 .spill:has(#sp-load) #sp-hud{opacity:0;transition:none}
