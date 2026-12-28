@@ -9,7 +9,7 @@ code="""import {play} from './partyRoomPlayers.ts'
 const find=(want,scenario,who,more)=>{for(let k=1;k<400;k++){const p=play(k,scenario,who,{...more,pitch:{message:'marginals',policies:['health','housing'],style:'pragmatist',state:'QLD'}});if(p.room.over.kind===want){console.log(JSON.stringify(p.save));return}}throw Error('none')}
 find('won','blues','adaptive',{room:'ALP',who:'jim_chalmers'});find('won','blues','adaptive',{room:'ALP',who:'jim_chalmers',timing:'early'});find('won','blues','adaptive',{room:'LIB',who:'andrew_hastie'});find('lost','blues','marginal',{room:'ALP',who:'jim_chalmers'})"""
 won,early,liberal,lost=[json.loads(x) for x in subprocess.run(['node','--experimental-strip-types','--no-warnings','--input-type=module','-e',code],cwd=here,capture_output=True,text=True,check=True).stdout.strip().split('\n')]
-faults="""()=>{const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).pointerEvents!=='none'},live=e=>!e.closest('[inert]'),top=document.querySelector('#sp-load,#sp-talk,#sp-open,#sp-paper,.prSheet')
+faults="""()=>{const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).pointerEvents!=='none'},live=e=>!e.closest('[inert]'),top=document.querySelector('#sp-load,.sp-alert,#sp-talk,#sp-open,#sp-paper,.prSheet')
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
  // The room itself is a picture that zooms, so its own small print doesn't count. Everything laid over it does.
  const over=e=>!e.closest('#sp-stage')&&live(e)&&(!top||top.contains(e)||!e.closest('.spill'))
@@ -45,11 +45,14 @@ with sync_playwright() as w:
    p.locator('.sp-end').click();p.locator('#sp-talk').wait_for(state='detached');p.wait_for_timeout(500)
   def mail_send():
    if p.locator('#sp-mail .sp-answer').count():p.locator('#sp-mail .sp-bar button').first.click()
+   assert p.locator('#sp-mail .sp-quick button').count()>=2,'two options'
    p.locator('#sp-mail .sp-quick button').first.click();p.wait_for_timeout(100);clean('compose');p.locator('#sp-mail .sp-send').click();p.wait_for_timeout(200)
   def settle():
    """Deals with whatever has come up between rounds."""
    main=p.locator('.sp-acts .sp-main');name=main.inner_text()
    if 'End the' in name or 'Ballot' in name:return
+   # It can't be missed, and it can be put off.
+   if 'Phone' not in name:p.locator('.sp-alert').wait_for();clean('alert');shot('6alert');p.get_by_role('button',name='In a Minute').click();p.locator('.sp-alert').wait_for(state='detached')
    main.click();p.wait_for_timeout(500);clean(name);shot('6event')
    if 'Email' in name:at('laptop');mail_send();desk()
    elif p.locator('.prAsk').count():p.locator('.prAsk button:enabled').last.click()

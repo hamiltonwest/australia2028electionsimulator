@@ -33,11 +33,13 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
  const root=useRef<HTMLDivElement>(null),cam=useRef<Camera>(null),now=useRef(r);now.current=r
  const [tall,setTall]=useState(()=>innerHeight>innerWidth*1.05),[at,setAt]=useState<At>('desk'),[loading,load]=useState(true),[col,setCol]=useState<number>(),here=useRef<At>('desk'),[lean,setLean]=useState<React.CSSProperties&{full?:boolean}>(),[hint,tell]=useState(''),[hints,point]=useState(!r.news.length&&!draft)
  const [paper,setPaper]=useState(false),[chat,setChat]=useState<Chat>(),[sheet,setSheet]=useState<'tally'|'notes'|'rules'>(),[book,look]=useState<Section|false>(false),[asking,ask]=useState(false),[showing,show]=useState(false),[menu,setMenu]=useState(false),[sound,setSound]=useState(soundPref),[held,hold]=useState<string>()
- const [seen,see]=useState(r),[lit,light]=useState<string[]>([]),[lifted,lift]=useState(false),[digits,dialled]=useState(''),[lcd,put]=useState<[string,string]>(['','EXT 4007']),[down,press]=useState(''),busy=useRef(false),skip=useRef<()=>void>(undefined),[box,setBox]=useState<Box>(emptyBox),[night,fall]=useState<{n:number,left:number,out?:true}>(),day=dayOf(r)
+ const [seen,see]=useState(r),[lit,light]=useState<string[]>([]),[lifted,lift]=useState(false),[digits,dialled]=useState(''),[lcd,put]=useState<[string,string]>(['','EXT 4007']),[down,press]=useState(''),busy=useRef(false),skip=useRef<()=>void>(undefined),[box,setBox]=useState<Box>(emptyBox),[later,put_]=useState<string>(),[night,fall]=useState<{n:number,left:number,out?:true}>(),day=dayOf(r)
  const t=tally(r),goal=target(r),guess=estimate(r),l=last(r.cast.leader.name),me=r.cast.challenger,e=eventNow(r),full=Math.max(1,roundTime(r)),mails=useMemo(()=>mailsOf(r,history,polled,leaked),[r,history,polled,leaked])
  const base=minutesNow(r,full),[tick,step]=useState(0);useEffect(()=>{const k=setInterval(()=>step(n=>n+1),60000);return ()=>clearInterval(k)},[]);const time=base+tick
  const caller=e&&(e.who?r.cast.byId.get(e.who):undefined),spoken=!!e&&(e.via==='phone'||e.via==='door')&&(!!caller||e.kind==='leader'),ringing=!!e&&e.via==='phone'&&!chat,unread=inbox(box,mails,r.round,time).filter(m=>!box.read[m.id]).length
 
+ /** Everything anyone has written back, or is about to. */
+ const told=useRef(new Set<string>())
  const clockNow=useRef(time);clockNow.current=time
  const screenPeople=people(r),got=inbox(box,mails,r.round,time),known=useRef<Set<string>>(undefined),[toast,pop]=useState<Mail>()
  // New mail makes itself known, wherever you are in the office.
@@ -47,10 +49,14 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
  useLayoutEffect(()=>{const c=cam.current=createCamera(root.current!);const fit=()=>{setTall(innerHeight>innerWidth*1.05);requestAnimationFrame(()=>{c.perspective();void c.frame(here.current,true);if(here.current==='laptop')measure()})};c.perspective();void c.frame('desk',true);addEventListener('resize',fit);document.documentElement.classList.add('sp-locked');scrollTo(0,0);return ()=>{removeEventListener('resize',fit);document.documentElement.classList.remove('sp-locked');c.stop()}},[])
  useLayoutEffect(()=>{cam.current!.perspective();void cam.current!.frame(here.current,true)},[tall])
  /** Up close, the laptop's picture is swapped for the real thing at full size, so the text is never stretched. */
- const measure=()=>{const b=root.current!.querySelector('.sp-screen')!.getBoundingClientRect();setLean(small()?{full:true}:{left:b.left,top:b.top,width:b.width,height:b.height})}
+ const measure=()=>{const b=root.current!.querySelector('.sp-screen')!.getBoundingClientRect();if(small()){const top=innerHeight<520?46:52;setLean({full:true,'--t':Math.max(0,b.top-top)+'px','--b':Math.max(0,innerHeight-b.bottom)+'px'} as React.CSSProperties&{full:true});return}setLean({left:b.left,top:b.top,width:b.width,height:b.height})}
  async function go(v:At,quiet=false){
   if(here.current===v)return
-  setLean(undefined);hold(undefined);setMenu(false);setCol(undefined);cam.current!.column=undefined;here.current=v;root.current!.dataset.at=v;setAt(v);tell('');if(!quiet)noise.tap();if(v!=='desk')point(false)
+  const from=here.current;here.current=v
+  // On a phone the laptop's picture shrinks back into the laptop before you lean out.
+  const full_=from==='laptop'&&!calm()?root.current!.querySelector<HTMLElement>('#sp-mail.sp-full'):undefined
+  if(full_){const st=getComputedStyle(full_),shut=`inset(${st.getPropertyValue('--t')} 0 ${st.getPropertyValue('--b')} 0 round 5px)`;await full_.animate([{clipPath:'inset(0)',opacity:1},{clipPath:shut,opacity:1,offset:.75},{clipPath:shut,opacity:0}],{duration:330,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished.catch(()=>{})}
+  setLean(undefined);hold(undefined);setMenu(false);setCol(undefined);cam.current!.column=undefined;root.current!.dataset.at=v;setAt(v);tell('');if(!quiet)noise.tap();if(v!=='desk')point(false)
   if(v!=='phone'&&!chat){lift(false);put(['','EXT 4007']);dialled('')}
   await cam.current!.frame(v);if(v==='laptop'&&here.current==='laptop'){measure();if(!small())setBox(b=>{const m=inbox(b,mails,now.current.round,time)[0],id=b.open??m?.id;return b.app==='Mail'&&id&&!b.mode?{...b,open:id,read:{...b.read,[id]:true}}:b})}
  }
@@ -62,7 +68,7 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
  const far=at==='board'&&col===undefined&&!!cam.current?.far()
 
  // ——— Doing things ———
- const stop=()=>{if(!draft)return false;tell('Sign your speech first. It’s on the board.');setLean(undefined);if(here.current!=='desk')void go('desk',true);noise.paper();setPaper(true);return true}
+ const stop=()=>{if(!draft)return false;tell('Sign your speech first. It’s on the board.');if(here.current!=='desk')void go('desk',true);noise.paper();setPaper(true);return true}
  function act(a:Act):Done|undefined{
   if(stop())return
   const d=rule(a);if(typeof d==='string'){tell(d);return}
@@ -116,8 +122,11 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
   if(e.via==='phone'){busy.current=true;await go('phone',true);noise.clunk();lift(true);put(['CONNECTED','']);await wait(300);busy.current=false}else setLean(undefined)
   setChat({who:e.who,name:caller?.name??r.cast.leader.name,role:caller?roleOf(caller):r.cast.government?'Prime Minister':'Leader of the Opposition',face:caller?caller.face:r.cast.leader.id.replaceAll('_','-'),via:e.via as 'phone'|'door',event:{title:e.title,text:e.text,choices:e.choices}})
  }
- useEffect(()=>{if(!e||chat||draft||loading||night)return;if(e.via==='laptop'){noise.mail();return}if(e.via==='door'){noise.knock();return}if(e.via!=='phone')return;const k=setInterval(noise.bell,2600),f=setTimeout(noise.bell,900);return ()=>{clearInterval(k);clearTimeout(f)}},[e?.id,!!chat,draft,loading,!!night])
- useEffect(()=>{const k=(ev:KeyboardEvent)=>{if(document.querySelector('dialog[open],.prSheet,#sp-load,#sp-paper,#sp-talk,#sp-open')||(ev.target as HTMLElement).matches?.('input,select'))return;if(ev.key==='Escape'){if(menu)setMenu(false);else if(held)hold(undefined);else if(col!==undefined)closer();else if(here.current!=='desk'&&!busy.current)void go('desk')}else if(here.current==='phone'&&/^[0-9*#]$/.test(ev.key))punch(ev.key)};addEventListener('keydown',k);return ()=>removeEventListener('keydown',k)})
+ useEffect(()=>{if(!e||chat||draft||loading||night)return;if(e.via==='laptop'){noise.mail();return}if(e.via==='paper'){noise.paper();return}
+  // The bell goes until you pick up. Whoever's at the door knocks again, and then waits.
+  if(e.via==='door'){let n=0;const rap=()=>{noise.knock();if(!calm())root.current?.querySelector('#sp-stage')?.animate([{translate:'0 0'},{translate:'0 3px',offset:.08},{translate:'0 0',offset:.3},{translate:'0 3px',offset:.38},{translate:'0 0',offset:.6},{translate:'0 3px',offset:.68},{translate:'0 0'}],{duration:620});if(++n>4)clearInterval(k)},k=setInterval(rap,3600),f=setTimeout(rap,350);return ()=>{clearInterval(k);clearTimeout(f)}}
+  const k=setInterval(noise.bell,2600),f=setTimeout(noise.bell,900);return ()=>{clearInterval(k);clearTimeout(f)}},[e?.id,!!chat,draft,loading,!!night])
+ useEffect(()=>{const k=(ev:KeyboardEvent)=>{if(document.querySelector('dialog[open],.prSheet,.sp-alert,#sp-load,#sp-paper,#sp-talk,#sp-open')||(ev.target as HTMLElement).matches?.('input,select'))return;if(ev.key==='Escape'){if(menu)setMenu(false);else if(held)hold(undefined);else if(col!==undefined)closer();else if(here.current!=='desk'&&!busy.current)void go('desk')}else if(here.current==='phone'&&/^[0-9*#]$/.test(ev.key))punch(ev.key)};addEventListener('keydown',k);return ()=>removeEventListener('keydown',k)})
 
  // ——— Time ———
  /** Fade to black, let the leader move while it's dark, then come up on a new day. */
@@ -133,7 +142,7 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
  function send(m:Mail,o:Outgoing){
   if(o.act&&!act(o.act))return;noise.sent();const event=o.act?.type==='event',sub=(o.mode==='forward'?'Fwd: ':'Re: ')+m.sub.replace(/^Re: /,'')
   setBox(b=>({...b,mode:undefined,pick:undefined,fwd:undefined,...(event?{open:undefined,pane:'list' as const}:{}),sent:[...b.sent,{id:'s'+b.sent.length,re:event?undefined:m.id,how:o.mode,round:r.round,at:time,from:'me',to:o.name,sub,text:o.text,body:<><p>{o.text}</p><div className="sp-quote"><b>From:</b> {whoIs(screenPeople,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><br/>{m.text}</div></>}]}))
-  answers(m,o.mode,o.k,o.to).forEach(([from,s,text],i)=>setTimeout(()=>setBox(b=>({...b,extra:[...b.extra,{id:'b'+m.id+b.extra.length,round:now.current.round,at:clockNow.current,from,name:from===m.from?m.name:undefined,sub:s,text,body:<><p>{text}</p><div className="sp-quote"><b>From:</b> {me.name}<br/><b>Subject:</b> {sub}<br/><br/>{o.text}</div></>}]})),3200+i*2600))
+  answers(r,m,o.mode,o.k,o.text,o.to,told.current).forEach(([from,s,text],i)=>{told.current.add(text);setTimeout(()=>setBox(b=>({...b,extra:[...b.extra,{id:'b'+m.id+b.extra.length,round:now.current.round,at:clockNow.current,from,name:from===m.from?m.name:undefined,sub:s,text,body:<><p>{text}</p><div className="sp-quote"><b>From:</b> {me.name}<br/><b>Subject:</b> {sub}<br/><br/>{o.text}</div></>}]})),3200+i*2600)})
  }
  const colNames=['With Us','Maybes','With '+l]
  const screen={r,box,mails,now:time},open=(v:At)=>()=>{if(!busy.current)void go(v)}
@@ -150,13 +159,14 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
     <img id="sp-mugWrap" src={art('mug')} alt=""/></div>
    <div id="sp-night"/></div>
   {loading&&<Loading root={root} done={()=>load(false)} pictures={[...[tall?'wall-tall':'wall-wide',tall?'desk-tall':'desk-wide','mug',...(tall?[]:['view-'+light_])],...(r.cast.id==='test'?[]:['faces-'+r.cast.id.toLowerCase()])].map(art)}/>}
-  {lean&&<div id="sp-mail" className={'sp-on'+(lean.full?' sp-full':'')} style={lean.full?undefined:lean} inert={!!chat||paper||!!book}><Laptop {...screen} set={b=>{noise.tap();if(b.open===toast?.id)pop(undefined);setBox(x=>({...x,...b}))}} act={a=>void act(a)} call={id=>void dial(id)} send={send} speech={()=>{noise.tap();setPaper(true)}} toast={toast}/></div>}
+  {lean&&<div id="sp-mail" className={'sp-on'+(lean.full?' sp-full':'')} style={lean.full?{...lean,full:undefined} as React.CSSProperties:lean} inert={!!chat||paper||!!book}><Laptop {...screen} set={b=>{noise.tap();if(b.open===toast?.id)pop(undefined);setBox(x=>({...x,...b}))}} act={a=>void act(a)} call={id=>void dial(id)} send={send} speech={()=>{noise.tap();setPaper(true)}} toast={toast}/></div>}
   <div id="sp-hud" inert={!!chat||paper||!!book||loading||!!night}><div className="sp-bar_">{at==='desk'?<div className="sp-when"><b>{innerWidth<760?when(r).replace(/^(...)\w*day/,'$1'):when(r)}</b><small>Day {day.n} of {day.total}</small></div>:<button className="sp-back" onClick={()=>{if(col!==undefined)closer();else if(!busy.current||at==='board'){busy.current=false;void go('desk')}}}>{col===undefined?'‹ Desk':'‹ Board'}</button>}<dl><Stat n="Time" v={r.time}/><Stat n="Capital" v={r.capital}/><Stat n="Exposure" v={r.exposure}/><Stat n="Your Word" v={word(r)}/></dl><button className="sp-menu_" aria-expanded={menu} aria-label="Menu" onClick={()=>setMenu(!menu)}>☰</button></div>
    {menu&&<div className="sp-drop">{([['Your Speech',()=>{noise.tap();setPaper(true)}],['Your Notes',()=>setSheet('notes')],['Rules and Traits',()=>setSheet('rules')],['Sound '+(sound?'On':'Off'),()=>{saveSoundPref(!sound);setSound(!sound)}],['Save and Leave',leave]] as [string,()=>void][]).map(([n,f])=><button key={n} onClick={()=>{if(!n.startsWith('Sound'))setMenu(false);f()}}>{n}</button>)}</div>}
    {say&&<p id="sp-hint" key={say} role="status">{say}</p>}
    {col!==undefined&&<div className="sp-cols" role="group" aria-label="Columns">{colNames.map((n,k)=><button key={k} aria-pressed={k===col} onClick={()=>{if(k!==col)closer(k)}}>{n}</button>)}</div>}
-   {(at==='desk'||at==='board')&&col===undefined&&!draft&&<div className="sp-acts">{at==='board'?<button onClick={()=>setSheet('tally')}>Sort the Room</button>:<button onClick={()=>ask(true)} disabled={!!e}>Call the Ballot</button>}{e?<button className="sp-main" onClick={()=>void answer()}>{e.via==='phone'?'Answer the Phone':e.via==='door'?'Open the Door':e.via==='laptop'?'Read the Email':'Read the Paper'}</button>:<button className="sp-main" onClick={end}>{r.round===r.rounds?'To the Ballot':'End the '+(day.unit==='day'?'Day':'Month')}{r.time?<small>{r.time} time left</small>:null}</button>}</div>}
+   {(at==='desk'||at==='board')&&col===undefined&&!draft&&<div className="sp-acts">{at==='board'?<button onClick={()=>setSheet('tally')}>Sort the Room</button>:<button onClick={()=>ask(true)} disabled={!!e}>Call the Ballot</button>}{e?<button className="sp-main sp-due" onClick={()=>void answer()}>{e.via==='phone'?'Answer the Phone':e.via==='door'?'Open the Door':e.via==='laptop'?'Read the Email':'Read the Paper'}</button>:<button className="sp-main" onClick={end}>{r.round===r.rounds?'To the Ballot':'End the '+(day.unit==='day'?'Day':'Month')}{r.time?<small>{r.time} time left</small>:null}</button>}</div>}
    {draft&&at==='desk'&&<div className="sp-acts"><button className="sp-main" onClick={()=>setPaper(true)}>Read Your Speech</button></div>}</div>
+  {e&&e.via!=='phone'&&later!==e.id&&!chat&&!draft&&!loading&&!night&&!showing&&!paper&&!book&&!sheet&&!asking&&!busy.current&&!(at==='laptop'&&e.via==='laptop'&&box.open==='event')&&<Alert key={e.id} via={e.via} go={()=>void answer()} wait={()=>{noise.tap();put_(e.id)}}/>}
   {held&&at==='board'&&<Card r={r} id={held} note={notes[held]} jot={x=>jot(held,x)} close={()=>hold(undefined)} call={()=>void dial(held)} root={root}/>}
   {night&&<div className={'sp-title_'+(night.out?' sp-out_':'')} role="status"><b>Day {night.n}</b><span>{night.left>1?night.left+' days remain until the latest possible spill':night.left?'1 day remains until the latest possible spill':'The last day a spill is possible'}</span></div>}
   {paper&&<Speech r={r} signed={!draft} written={written} change={pitch} sign={()=>{sign();point(true)}} close={()=>setPaper(false)} from={()=>{const q=root.current!.querySelector('#sp-pin .sp-pg')?.getBoundingClientRect(),w=Math.min(660,innerWidth-50);return q?`translate(${q.left+q.width/2-innerWidth/2}px,${q.top+q.height/2-innerHeight/2}px) translate(-50%,-50%) rotate(-1.5deg) scale(${q.width/w})`:'translate(-50%,-50%) translateY(108vh) rotate(5deg) scale(.8)'}}/>}
@@ -169,6 +179,12 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
   {asking&&!e&&<Ask close={()=>ask(false)}><h2>Call the Ballot Now?</h2><p>{t.confirmed} confirmed, {t.leaning} leaning and {t.open} undecided. You’d expect about {guess} votes. You need {goal.votes}.</p><p>{guess>=goal.votes*1.06?'The numbers look good, but '+r.cast.members.filter(m=>unverified(r,m.id)&&!r.minds[m.id].said).length+' colleagues are unverified.':guess>=goal.votes?'This is very close. One or two changes of mind could decide it.':'On these numbers you’d lose.'}{r.seen.length?' '+l+' knows about '+r.seen.length+' of the people you’ve spoken to.':''}</p><div><button className="prMain" onClick={()=>act({type:'ballot'})}>Call It</button><button onClick={()=>ask(false)}>Keep Working</button><button onClick={()=>act({type:'withdraw'})}>Stand Aside</button></div></Ask>}
   {e&&showing&&<Ask key={e.id} kind={e.via}><small className="prVia">{{phone:'On the phone',paper:'In the news',laptop:'On your laptop',door:'At the door'}[e.via]}</small><h2>{e.title}</h2>{caller&&<Who m={caller} r={r}/>}<p>{e.text}</p><div>{e.choices.map((c,k)=><button key={k} onClick={()=>{show(false);act({type:'event',pick:k})}}>{c}</button>)}</div></Ask>}
  </div>
+}
+const calls={door:['There’s Someone at the Door','Open the Door','M6 20.500V3.500h12v17M4 20.500h16M14.600 12v1.200'],laptop:['An Email You Need to See','Read the Email','M3.500 5.500h17v13h-17zM4 6.500l8 6.500 8-6.500'],paper:['You’re in the Paper','Read the Paper','M4 5h13v13.500H6a2 2 0 0 1-2-2zM17 9h3v7.500a2 2 0 0 1-2 2h-1M7 8.500h7M7 12h3M7 15h3M12.500 12H14v3h-1.500z']} as const
+/** Something has come up. It stands in front of the desk until you answer it or say you'll get to it. A ringing phone needs no help. */
+function Alert({via,go,wait:later}:{via:keyof typeof calls,go:()=>void,wait:()=>void}){
+ const [title_,does,icon]=calls[via],main=useRef<HTMLButtonElement>(null);useEffect(()=>{main.current?.focus({preventScroll:true})},[])
+ return <div className={'sp-alert sp-via-'+via} role="alertdialog" aria-label={title_}><div className="sp-call_"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d={icon}/></svg></i><h2>{title_}</h2><button ref={main} className="sp-main_" onClick={go}>{does}</button><button onClick={later}>In a Minute</button></div></div>
 }
 const Spill=()=><>{['day','late','night','dawn'].map(h=><div key={h} className="sp-spill" data-of={h} aria-hidden="true"/>)}</>
 /** The window. A new light fades in over the last one, so the day never blinks. */

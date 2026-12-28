@@ -7,7 +7,7 @@ import {Face,Folder,last,Newspaper,risk,when} from '../partyRoomParts'
 import {clock,lines,people,polling,staff,type Mail,type Mode,type Person} from './mails'
 export const apps=['Mail','Jobs','Networks','Polling','Promises','Calendar','News'] as const
 export type App=typeof apps[number]
-export type Box={app:App,folder:'Inbox'|'Sent Items',open?:string,pane:'list'|'msg',/** What you're writing, and how far you've got. */mode?:Mode,pick?:number,fwd?:Person|'press',/** The attachment that's open. */file?:number,read:Record<string,true>,sent:Mail[],extra:Mail[]}
+export type Box={app:App,folder:'Inbox'|'Sent Items',open?:string,pane:'list'|'msg',/** What you're writing, and how far you've got. */mode?:Mode,pick?:number,fwd?:Person|'press',/** How many messages of each kind you'd written when you began this one. */turn?:number,/** The attachment that's open. */file?:number,read:Record<string,true>,sent:Mail[],extra:Mail[]}
 export const emptyBox:Box={app:'Mail',folder:'Inbox',pane:'list',read:{},sent:[],extra:[]}
 /** Newest first. When two arrive in the same minute, the one that came second is on top. */
 export const inbox=(box:Box,mails:Mail[],round:number,now:number)=>[...mails,...box.extra].filter(m=>m.round<round||m.round===round&&(m.at<=now||m.does==='event')).map((m,k)=>[m,k] as const).sort(([a,i],[b,j])=>b.round-a.round||b.at-a.at||j-i).map(x=>x[0])
@@ -45,23 +45,24 @@ function MailApp({r,box,set,send,speech,list,un,who}:{r:Room,box:Box,set:(b:Part
 /** Reply, reply to all and forward, as in any mail program. Pick a line, read it back, then send it. */
 function Respond({r,m,box,set,send,who}:{r:Room,m:Mail,box:Box,set:(b:Partial<Box>)=>void,send:(m:Mail,o:Outgoing)=>void,who:Record<Person,[string,string,string]>}){
  const event=m.does==='event'?eventNow(r):undefined,mode=box.mode,wide=!!m.to&&/^All|;/.test(m.to)&&!event
- const options:{text:string,act?:Act}[]=event?event.choices.map((text,k)=>({text,act:{type:'event',pick:k}})):m.does==='poll'?r.polled?[]:[{text:'Go ahead and test it.',act:{type:'poll'}}]:mode&&mode!=='forward'?lines(m,mode).map(text=>({text})):(m.replies??[]).map(text=>({text}))
+ const options:{text:string,act?:Act}[]=event?event.choices.map((text,k)=>({text,act:{type:'event',pick:k}})):m.does==='poll'?r.polled?[]:[{text:'Go ahead and test it.',act:{type:'poll'}},...lines(r,m,'reply',box.turn??0).map(text=>({text}))]:lines(r,m,mode??'reply',box.turn??0,box.fwd==='press').map(text=>({text}))
  const modes:Mode[]=[...(event||!m.auto&&(options.length||m.does==='poll')?['reply' as const]:[]),...(wide?['all' as const]:[]),...(event?[]:['forward' as const])]
- const past=box.sent.filter(x=>x.re===m.id).map(x=>x.how!),leaked=m.does==='leak'&&r.leaked.includes('polling'),done=(k:Mode)=>k==='reply'&&(past.includes('reply')||m.does==='poll'&&r.polled)||k==='all'&&past.includes('all')
+ const past=box.sent.filter(x=>x.re===m.id).map(x=>x.how!),leaked=m.does==='leak'&&r.leaked.includes('polling'),done=(k:Mode)=>k==='reply'&&(m.does==='poll'?r.polled:past.includes('reply'))||k==='all'&&past.includes('all')
  const said=[done('reply')&&'You replied to this message.',done('all')&&'You replied to everyone.',(past.includes('forward')||leaked)&&'You forwarded this message.'].filter(Boolean)
  const press=box.fwd==='press',leak:Act={type:'leak',kind:'polling'},pick=box.pick,act=mode==='forward'?press?leak:undefined:pick===undefined?undefined:options[pick]?.act,stop=act&&blocked(r,act),cost=act&&act.type!=='event'?price(r,act):''
- const text=mode==='forward'?box.fwd?press?'Thought you’d find this interesting. You didn’t get it from me.':'See below.':'':pick===undefined?'':options[pick]?.text??'',ready=!!text&&!stop
+ const text=pick===undefined||mode==='forward'&&!box.fwd?'':options[pick]?.text??'',ready=!!text&&!stop
  const to=mode==='forward'?box.fwd?press?'Gallery contact (personal)':who[box.fwd as Person][0]:'':mode==='all'?m.to!.startsWith('All')?m.to!:whoIs(who,m)[0]+'; '+who.mel[0]:whoIs(who,m)[0]
  const box_=useRef<HTMLDivElement>(null)
  // Keep Send in view. The small copy on the desk never scrolls.
  useEffect(()=>{const e=box_.current,a=e?.closest('article');if(!e||!a||!e.closest('#sp-mail'))return;const end=e.getBoundingClientRect().bottom-a.getBoundingClientRect().top+a.scrollTop+14-a.clientHeight;if(end>a.scrollTop)a.scrollTo({top:end,behavior:calm()?'auto':'smooth'})},[mode,pick,box.fwd])
  const role=mode==='forward'?box.fwd?press?'':who[box.fwd as Person][1]:'':mode==='all'?'':whoIs(who,m)[1]
- if(!mode)return <div className="sp-answer">{said.map(t=><p key={t as string} className="sp-done">{t}</p>)}<div className="sp-bar">{modes.filter(k=>!done(k)).map(k=><button key={k} onClick={()=>set({...clear,mode:k})}><Icon of={k}/>{labels[k]}</button>)}</div></div>
+ if(!mode)return <div className="sp-answer">{said.map(t=><p key={t as string} className="sp-done">{t}</p>)}<div className="sp-bar">{modes.filter(k=>!done(k)).map(k=><button key={k} onClick={()=>set({...clear,mode:k,turn:m.does==='poll'?past.length:box.sent.filter(x=>x.how===k&&(k!=='all'||x.to?.startsWith('All'))).length})}><Icon of={k}/>{labels[k]}</button>)}</div></div>
  return <div className="sp-write" ref={box_}>
   <div className="sp-to"><Icon of={mode}/><small>To</small>{to?<span className="sp-chip">{to}{role&&<small>{role}</small>}</span>:<i>Choose who to send it to</i>}</div>
   {text?<div className="sp-draft"><p key={text}>{text}</p><p className="sp-from">{r.cast.challenger.name}</p><div className="sp-quote"><b>From:</b> {whoIs(who,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><span>{m.text}</span></div></div>:null}
   {press&&<p className="sp-stop">This message is marked {m.mark}, and you were asked not to forward it. {leaks.polling.about}</p>}
-  {mode==='forward'?<div className="sp-quick">{staff(m).map(k=><button key={k} aria-pressed={box.fwd===k} onClick={()=>set({fwd:k})}>{who[k][0]}<small>{who[k][1]}</small></button>)}{m.does==='leak'&&!leaked&&<button aria-pressed={press} onClick={()=>set({fwd:'press'})}>Gallery contact<small>Personal, not on file</small></button>}</div>:<div className="sp-quick">{options.map((o,k)=><button key={o.text} aria-pressed={pick===k} onClick={()=>set({pick:k})}>{o.text}</button>)}</div>}
+  {mode==='forward'?<div className="sp-quick">{staff(m).map(k=><button key={k} aria-pressed={box.fwd===k} onClick={()=>set({fwd:k,pick:undefined})}>{who[k][0]}<small>{who[k][1]}</small></button>)}{m.does==='leak'&&!leaked&&<button aria-pressed={press} onClick={()=>set({fwd:'press',pick:undefined})}>Gallery contact<small>Personal, not on file</small></button>}</div>:null}
+  {(mode!=='forward'||box.fwd)&&<div className="sp-quick sp-lines" key={box.fwd}>{options.map((o,k)=><button key={o.text} aria-pressed={pick===k} onClick={()=>set({pick:k})}>{o.text}</button>)}</div>}
   <div className="sp-ship"><button className="sp-send" disabled={!ready} onClick={()=>send(m,{mode,k:pick??0,to:press?undefined:box.fwd as Person|undefined,name:to,text,act})}>Send</button>{(stop||cost)&&<small>{stop||cost}</small>}<button className="sp-bin" aria-label="Discard" onClick={()=>set(clear)}><Icon of="bin"/></button></div></div>
 }
 const price=(r:Room,a:Act)=>{const c=costOf(r,a);return [c.time&&c.time+' time',c.capital&&c.capital+' capital'].filter(Boolean).join(' · ')}

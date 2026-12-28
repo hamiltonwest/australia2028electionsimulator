@@ -6,10 +6,11 @@ import {challengers} from '../nationalLeaders'
 import {staffOf,suggested,writer} from './names'
 import {fits,letters} from './constituents'
 import {roll} from '../trail'
+import {aside,building,cover,daily,deal,loud,more,passing,press,winced,type Way} from './replies'
 import type {App} from './Laptop'
 export type Person='mel'|'dan'|'res'|'whip'|'kaz'|'sec'|'it'|'car'|'caf'|'con'|'dia'|'lib'|'clip'|'han'|'gar'|'lead'|'me'
 export type Mail={id:string,round:number,/** Minutes since midnight. */at:number,from:Person,/** Who wrote it, when it's one of your constituents. */name?:string,to?:string,sub:string,mark?:string,flag?:true,files?:[name:string,size:string,/** What opens: a page to read, a program, or your own speech. */opens?:ReactNode|{app:App}|'speech'][],body:ReactNode,text:string,
- replies?:string[],back?:Record<number,[string,string]>,/** Sent by a machine, so there is nobody to answer. */auto?:true,/** Buttons that do something in the contest. */does?:'poll'|'leak'|'event',re?:string,how?:Mode}
+ replies?:string[],back?:Record<number,[string,string]>,/** Every way there is to answer. Two of them are dealt into `replies`. */ways?:Way[],/** Sent by a machine, so there is nobody to answer. */auto?:true,/** Buttons that do something in the contest. */does?:'poll'|'leak'|'event',re?:string,how?:Mode}
 export const people=(r:Room):Record<Person,[string,string,string]>=>{const s=staffOf(r);return {mel:[s.mel.name,'Chief of Staff','#2f6f5b'],dan:[s.dan.name,'Press Secretary','#8a4b2a'],res:['Research Desk','Party Office','#3f4f80'],whip:[r.cast.room+' Secretary','Parliament House','#6a3d57'],kaz:[s.kaz.name,'Electorate Office','#7a6a22'],sec:['Building Security','Department of Parliamentary Services','#4c5257'],it:['ICT Service Desk','Parliament House','#4c5257'],car:['Transport Bookings','Department of Finance','#3e5b66'],caf:['Staff Dining Room','Parliament House','#6b5a45'],con:[s.con.sign+'. '+s.con.last,'Constituent','#5b5f8a'],dia:[s.dia.name,'Diary Secretary','#8a3f5c'],lib:['Parliamentary Library','Research Branch','#355c7d'],clip:['Media Monitoring','Parliament House','#54606b'],han:['Hansard Night Desk','Parliament House','#5a5a72'],gar:['Grounds and Gardens','Parliament House','#4f7a3a'],lead:['Diary Office',r.cast.government?'Office of the Prime Minister':'Office of the Leader of the Opposition','#3a4a5c'],me:[r.cast.challenger.name,'','#1c3b32']}}
 /** When each round starts, and how long it lasts. Calls and jobs use the day up. */
 const starts=[[8*60+40,200],[13*60+5,220],[17*60+40,150],[20*60+50,130],[7*60+35,190],[12*60+50,170]]
@@ -48,9 +49,9 @@ export function mailsOf(r:Room,history:Room[],polled?:Done_,leaked?:Done_):Mail[
   replies:['Thank you. This is for a speech.','How many people asked for this?'],back:{0:['Re: Your request: recent leadership ballots','Of course. That is what everyone has told us.'],1:['Re: Your request: recent leadership ballots','We can’t tell you that. We have run out of the printed ones.']}})
  history.slice(1).forEach((h,k)=>{
   const round=k+2,t=tally(h),was=tally(history[k]),list=r.news.filter(n=>n.round===round-1&&n.kind!=='you').slice(-6),up=t.confirmed-was.confirmed,sus=suggested(h)[0]
-  add({id:'mel'+round,round,at:startOf(round)-6,from:'mel',sub:when(h)+' – where we are',flag:round===r.round?true:undefined,mark:'OFFICIAL: Sensitive',text:t.confirmed+' confirmed. We need '+goal+'…',body:<>{P(first+',',<><b>{t.confirmed}</b> confirmed, {up>0?up+' more than last time':up<0?-up+' fewer than last time':'the same as last time'}. {t.leaning} leaning, {t.open} undecided, {t.rival} with {l}. We need {goal}.</>)}{!!list.length&&<><p>What I’ve heard:</p><ul>{list.map((n,i)=><li key={i}>{n.text}</li>)}</ul></>}{P(sus?'If you only make one call, make it '+sus.name+'.':'There’s nobody left worth ringing twice.',S.mel.sign)}</>,replies:['On it.','How are we really going?'],back:{0:['Re: '+when(h)+' – where we are','Good. Eat something first.'],1:['Re: '+when(h)+' – where we are',t.confirmed>=goal?'We have it on paper. Paper has let people down before. Keep ringing.':t.yours>=goal?'If everyone who’s leaning falls our way, we’re there. That’s a big if with a nice haircut.':t.yours>=goal*.7?'Close enough that I’ve stopped sleeping. Not close enough that you should.':'We’re short. It isn’t over, but I’d ring somebody who brings friends.']}})
+  add({id:'mel'+round,round,at:startOf(round)-6,from:'mel',sub:when(h)+' – where we are',flag:round===r.round?true:undefined,mark:'OFFICIAL: Sensitive',text:t.confirmed+' confirmed. We need '+goal+'…',body:<>{P(first+',',<><b>{t.confirmed}</b> confirmed, {up>0?up+' more than last time':up<0?-up+' fewer than last time':'the same as last time'}. {t.leaning} leaning, {t.open} undecided, {t.rival} with {l}. We need {goal}.</>)}{!!list.length&&<><p>What I’ve heard:</p><ul>{list.map((n,i)=><li key={i}>{n.text}</li>)}</ul></>}{P(sus?'If you only make one call, make it '+sus.name+'.':'There’s nobody left worth ringing twice.',S.mel.sign)}</>,ways:daily(t.confirmed>=goal?'We have it on paper. Paper has let people down before. Keep ringing.':t.yours>=goal?'If everyone who’s leaning falls our way, we’re there. That’s a big if with a nice haircut.':t.yours>=goal*.7?'Close enough that I’ve stopped sleeping. Not close enough that you should.':'We’re short. It isn’t over, but I’d ring somebody who brings friends.')})
   const [,sub,text]=quiet.find(q=>h.exposure<q[0])!
-  add({id:'dan'+round,round,at:startOf(round)-19,from:'dan',to:first+'; '+S.mel.name,sub,mark:'OFFICIAL',text,body:P(text,S.dan.sign),replies:['Say nothing.','What would you say?'],back:{0:['Re: '+sub,'Saying nothing at some length. '+S.dan.sign],1:['Re: '+sub,h.exposure<40?'That you’re focused on your job. It’s even true, in a way. '+S.dan.sign:h.exposure<80?'That there’s a lot of speculation about, and none of it is about the people who sent us here. '+S.dan.sign:'Something short, on your feet, before somebody else says it for you. '+S.dan.sign]}})
+  add({id:'dan'+round,round,at:startOf(round)-19,from:'dan',to:first+'; '+S.mel.name,sub,mark:'OFFICIAL',text,body:P(text,S.dan.sign),ways:press(h.exposure).map(([a,b])=>[a,b+' '+S.dan.sign])})
   if(round%6===3){add({id:'caf'+round,round,auto:true,at:startOf(round)+22,from:'caf',to:'All Building Occupants',sub:'Staff dining open until 9 pm',text:'Tonight’s special is lasagne…',body:P('Because of demand, the staff dining room will stay open until 9:00 pm tonight. Tonight’s special is lasagne.','We don’t know why everyone is still here either.')});add({id:'sec'+round,round,auto:true,at:startOf(round)+48,from:'sec',to:'All Building Occupants',sub:'After-hours movement, Ministerial Wing',mark:'OFFICIAL',text:'Officers have noted more people than usual…',body:P('Occupants are reminded to carry their pass after 6:00 pm. Officers have noted more people than usual in the corridors of the Ministerial Wing this evening.')})}
   const n=Math.round(h.exposure*2.3)+round*3,share=[.46,.27,.18,.09],prev=Math.round(history[k].exposure*2.3)+(round-1)*3
   add({id:'clip'+round,round,at:startOf(round)-31,from:'clip',auto:true,sub:'Mentions: '+n+(n>prev?' ▲':n<prev?' ▼':''),files:[['Clips.pdf','1.2 MB',<>{H('Clips, '+when(h))}{list.length?<ul>{list.slice(0,4).map((x,i)=><li key={i}>{x.text}</li>)}</ul>:P('No clips found that mention you. This page is mostly about a swan.')}</>]],text:'Your name was mentioned '+n+' times…',body:<><p>Your name was mentioned <b>{n}</b> times since the last report. It was {prev}.</p><table><tbody>{['Online','Radio','Television','Print'].map((w,i)=><tr key={w}><td>{w}</td><td>{Math.round(n*share[i])}</td></tr>)}</tbody></table><p>Tone: {h.exposure<40?'neutral':h.exposure<80?'curious':'excited'}.</p></>})
@@ -77,6 +78,11 @@ export function mailsOf(r:Room,history:Room[],polled?:Done_,leaked?:Done_):Mail[
  if(leaked)add({id:'mel_l',round:leaked[0],at:leaked[1],from:'mel',sub:'Is there something you want to tell me',text:'Because '+S.dan.first+' has just had a call…',body:P('Because '+S.dan.first+' has just had a call about numbers that only five people have.',S.mel.sign)})
  const e=r.event?.event.via==='laptop'&&eventNow(r)
  if(e)add({id:'event',round:r.round,at:startOf(r.round)-1,from:'mel',sub:e.title,flag:true,mark:'OFFICIAL: Sensitive',does:'event',text:e.text,body:P(e.text,'What do you want to do?',S.mel.sign)})
+ // Two ways to answer each, drawn by the seed. The daily notes work through their list, so a line doesn't come back until the rest have been used.
+ for(const m of out){
+  const extra=more[m.name?m.sub:m.id],sign=m.from==='kaz'?' '+S.kaz.sign:m.from==='dan'?' '+S.dan.sign:'',all=m.ways??[...(m.replies??[]).map((t,i):Way=>[t,m.back![i][1]]),...(extra??[]).map(([a,b]):Way=>[a,b+(m.replies?sign:'')])];if(!all.length)continue
+  const day=m.ways?(m.round-2)*2:0,list=deal(all,k=>roll(r.seed,'way-'+(m.ways?m.from:m.id+m.sub),k)),two=[0,1].map(k=>list[(day+k)%list.length]);m.replies=two.map(w=>w[0]);m.back=Object.fromEntries(two.map((w,k)=>[k,['Re: '+m.sub,w[1]]]))
+ }
  return out
 }
 
@@ -89,11 +95,26 @@ const passed:Partial<Record<Person,Record<string,string>>>={
  kaz:{post:'On my list. I’ll ring them tomorrow.',con:'He rings on Thursdays. We’re old friends.',whip:'No pastries?!',caf:'Lasagne! Bring me some.',clip:'Mum cuts them out.',mel:'I don’t think I was meant to get this one. Deleted.',res:'I don’t think I was meant to get this one. Deleted.','':'Printed for the file.'},
  dia:{post:'Shall I find them ten minutes?',lead:'You’re “at the dentist” until further notice.',caf:'I’ll get you a plate.',kaz:'Saturday’s locked in. Sneakers are under your desk.',mel:'Popped it in the diary as “correspondence”.','':'In the diary.'}}
 export type Mode='reply'|'all'|'forward'
-/** The lines you can answer with. */
-export const lines=(m:Mail,mode:Mode)=>mode==='all'&&m.to?.startsWith('All')?['Please take me off this list.','Could everyone stop replying to all?']:m.replies??[]
-/** What comes back, and from whom. */
-export function answers(m:Mail,mode:Mode,k:number,to?:Person):[Person,string,string][]{
- if(mode==='forward'){const l=to&&passed[to];return l?[[to!,'Re: Fwd: '+m.sub,l[m.id]??(m.id.startsWith('post')?l.post:undefined)??l[m.from]??l['']]]:[]}
- if(mode==='all'&&m.to?.startsWith('All'))return [['gar','Re: Re: '+m.sub,k?'I agree. Everyone should stop.':'Me too please. I work outside.'],['han','Re: Re: Re: '+m.sub,'PLEASE do not reply to all. (Sent to all.)'],['mel','You replied to all','Four thousand people.']]
- const b=m.back?.[k];return b?[[m.from,...b]]:[]
+const mix=(r:Room,key:string)=>(k:number)=>roll(r.seed,key,k),pair=(l:string[],n:number)=>[l[n*2%l.length],l[(n*2+1)%l.length]]
+const polls:Way[]=[['Not yet. Ask me again later.','Understood. The spreadsheet will be here.'],['Is it worth the money?','That depends on the answer.'],['Who else would see it?','Five people, and whoever they have lunch with.'],['How long would it take?','Under an hour. Longer if we like the number.']]
+const quietly=['Thought you’d find this interesting. You didn’t get it from me.','No name on this one, please.']
+/** Two lines to choose from. `n` is how many times you've written this kind of message before, so the next pair is always a new one. */
+export function lines(r:Room,m:Mail,mode:Mode,n:number,press?:boolean):string[]{
+ if(mode==='forward')return press?quietly:pair(deal(cover,mix(r,'cover')),n)
+ if(m.does==='poll')return [polls[n%polls.length][0]]
+ return mode==='all'&&m.to?.startsWith('All')?pair(deal(loud,mix(r,'loud')),n):m.replies??[]
+}
+/** What comes back, and from whom. `said` is everything anyone has already sent you, so nobody repeats themselves. */
+export function answers(r:Room,m:Mail,mode:Mode,k:number,text:string,to:Person|undefined,said:Set<string>):[Person,string,string][]{
+ const fresh=<T,>(l:T[],t:(x:T)=>string)=>l.find(x=>!said.has(t(x)))??l[said.size%l.length]
+ if(mode==='forward'){
+  const l=to&&passed[to];if(!l)return []
+  const own=[l[m.id],m.id.startsWith('post')?l.post:l[m.from]].filter(Boolean),pool=deal(passing[to as keyof typeof passing],mix(r,'passing-'+to));return [[to!,'Re: Fwd: '+m.sub,fresh([...own,...pool],x=>x)]]
+ }
+ if(mode==='all'&&m.to?.startsWith('All')){
+  const out:[Person,string,string][]=[],pool=deal(building,mix(r,'building')).filter(x=>x[0]!==m.from);for(const re of ['Re: Re: ','Re: Re: Re: ']){const x=fresh(pool.filter(x=>!out.some(o=>o[0]===x[0])),x=>x[1]);out.push([x[0],re+m.sub,x[1]])}
+  const w=fresh(deal(winced,mix(r,'winced')),x=>x[1]);return [...out,[w[0],'You replied to all',w[1]]]
+ }
+ if(m.does==='poll'){const p=polls.find(p=>p[0]===text);return p?[[m.from,'Re: '+m.sub,p[1]]]:[]}
+ const b=m.back?.[k],out:[Person,string,string][]=b?[[m.from,...b]]:[];if(mode==='all')out.push(['mel','Re: '+m.sub,fresh(deal(aside,mix(r,'aside')),x=>x)]);return out
 }

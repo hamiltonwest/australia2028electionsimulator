@@ -92,3 +92,5 @@ The contest is played from the member's own desk. `spill/Room.tsx` holds the roo
 - The speech starts blank. `written` in the save lists the gaps that have been filled, and it can't be signed until all five are. Each blank is spaces under one underline, so writing in it doesn't move the lines below.
 - What the chief of staff thinks goes on the one sticky note at the foot.
 - `spill/constituents.ts` holds the letters from the electorate. One arrives on the first day and two a day after that, drawn by the seed. Some only fit once the challenge is in the news, once it's declared, or on the last day. A letter that has arrived never changes.
+- `spill/replies.ts` holds what you can write back and what comes of it. Two lines are always offered. The seed deals them, and `told` in `Room.tsx` stops anyone sending the same answer twice until they run out.
+- A knock, an email or a story in the paper stands in front of the desk (`Alert`) until it's answered or put off. A ringing phone doesn't, because it's obvious enough.
