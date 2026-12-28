@@ -5,10 +5,11 @@
 import {colleagues as invented,networks as inventedNetworks,posts as inventedPosts,type Colleague as Base,type Network,type Policy,type Post as BasePost,type Tendency} from './partyRoomFixture.ts'
 import {challengers,roles,type Challenger} from './nationalLeaders.ts'
 import margins from './partyMargins.json' with {type:'json'}
+import {envoys,jobs,practice,since,type Tier} from './partyJobs.ts'
 export type {Network,Policy,Tendency}
 export type RoomId='test'|'ALP'|'LIB'
 export type Colleague=Omit<Base,'faction'>&{faction:string,seat?:string,/** The job they hold, as written on the list of posts. */holds?:string,job:string,face?:string}
-export type Post=BasePost&{holder?:string,/** The challenger has it now. */yours?:true}
+export type Post=BasePost&{holder?:string,/** The challenger has it now. */yours?:true,tier?:Tier,area?:Policy[],house?:'house'|'senate',likes?:Tendency[]}
 export type Principal={id:string,name:string,state:string,faction:string}
 export type Cast={id:RoomId,party:'ALP'|'COA',room:string,challenger:Principal&{leader:Challenger},leader:Principal,members:Colleague[],byId:Map<string,Colleague>,networks:Network[],posts:Post[],factions:string[],government:boolean,voters:number,majority:number}
 
@@ -58,13 +59,18 @@ function nature(name:string,post:number,margin?:number):[Tendency,Tendency,Tende
  return [first,second,third]
 }
 type Factions=string[]
-function build(id:'ALP'|'LIB',rows:Row[],who:Challenger,scenario:string,factions:Factions):Cast{
+/** The room as it is now: who has come and gone, and the job each of them really has. */
+function today(id:'ALP'|'LIB',rows:Row[]):Row[]{
+ const {gone,came,rank}=since[id],first=new Map<string,typeof jobs.ALP[number]>();for(const j of jobs[id])if(!first.has(j.holder))first.set(j.holder,j)
+ return [...rows.filter(r=>!gone.includes(r[0])),...came.map(([n,s,f]):Row=>[n,S,s,f,0,'Backbencher'])].map(([n,w,s,f,post,job]):Row=>{const j=first.get(n);return [n,w,s,f,rank[n]??post,j&&(post<5||rank[n])?j.name.replace(/^Shadow (?!Assistant|Treasurer|Attorney)/,''):envoys[n]??job]})
+}
+function build(id:'ALP'|'LIB',rows:Row[],who:Challenger,scenario:string,factions:Factions,real:boolean):Cast{
  const me=challengers[who],leaderName=roles[id==='ALP'?'ALP':'COA'].name,near=(margins as Record<string,Record<string,number>>)[scenario]??(margins as Record<string,Record<string,number>>).blues
  const principal=(n:string):Principal=>{const r=rows.find(r=>r[0]===n)!;return {id:idOf(n),name:n,state:r[2],faction:r[3]}}
  const members:Colleague[]=rows.filter(r=>r[0]!==me.name&&r[0]!==leaderName).map(([name,where,state,faction,post,job,holds])=>{
   const seat=where===S?undefined:where,margin=seat?near[seat]:undefined
   return {id:idOf(name),name:name.replace('Anne Maree','Anne').replace('Luke John','Luke').replaceAll("'",'’'),state,seat,faction,margin,post,job,holds,face:(where===S?'sen-':'')+name.replace('Anne Maree','Anne').replace('Luke John','Luke').toLowerCase().replaceAll("'",'').replaceAll(' ','-'),
-   traits:nature(name,post,margin),policy:portfolio.find(([x])=>x.test(job))?.[1]??pickFrom(policies,name+'p'),wants:post>=9?9:post>=5?post+1:post>=2?post+2:1+fixed(name+'w')%3}
+   traits:nature(name,post,margin),policy:(real?jobs[id].find(j=>j.holder===name&&j.area)?.area?.[0]:undefined)??portfolio.find(([x])=>x.test(job))?.[1]??pickFrom(policies,name+'p'),wants:post>=9?9:post>=5?post+1:post>=2?post+2:1+fixed(name+'w')%3}
  })
  // A network is a state and a faction. Small ones join up. Its organiser is whoever holds the most senior job.
  const groups=new Map<string,Colleague[]>(),small:Colleague[]=[]
@@ -78,19 +84,20 @@ function build(id:'ALP'|'LIB',rows:Row[],who:Challenger,scenario:string,factions
   const rest=sorted.slice(1).sort((a,b)=>Math.abs(a.post-2)-Math.abs(b.post-2)||fixed(a.id+boss.id)-fixed(b.id+boss.id)),allies=id==='ALP'?4:3
   boss.network=nid;boss.link='organiser';rest.forEach((m,i)=>{m.network=nid;m.link=i<allies?'ally':'associate'})
  }
- const posts:Post[]=[...lists[id].map(p=>{const [name,value]=values[p],h=rows.find(r=>r[6]===p)??rows.find(r=>r[4]>=5&&r[5].includes(name));return {id:p,name:(id==='LIB'&&p!=='deputy'?'Shadow ':'')+name,value,holder:h&&h[0]!==me.name&&h[0]!==leaderName?idOf(h[0]):undefined,...(h&&h[0]===me.name?{yours:true as const}:{})}}),
+ const posts:Post[]=real?jobs[id].map(({holder:h,...j})=>({...j,...(h===me.name?{yours:true as const}:{holder:h===leaderName?undefined:idOf(h)})})):[...lists[id].map(p=>{const [name,value]=values[p],h=rows.find(r=>r[6]===p)??rows.find(r=>r[4]>=5&&r[5].includes(name));return {id:p,name:(id==='LIB'&&p!=='deputy'?'Shadow ':'')+name,value,holder:h&&h[0]!==me.name&&h[0]!==leaderName?idOf(h[0]):undefined,...(h&&h[0]===me.name?{yours:true as const}:{})}}),
   ...Array.from({length:id==='ALP'?6:4},(_,k)=>({id:'outer'+(k+1),name:id==='ALP'?'Outer Ministry':'Outer Shadow Ministry',value:3})),...Array.from({length:id==='ALP'?6:4},(_,k)=>({id:'assistant'+(k+1),name:id==='ALP'?'Assistant Ministry':'Shadow Assistant',value:2}))]
  const voters=rows.length
  return {id,party:id==='ALP'?'ALP':'COA',room:id==='ALP'?'Labor Caucus':'Liberal Party Room',challenger:{...principal(me.name),leader:who},leader:principal(leaderName),members,byId:new Map(members.map(m=>[m.id,m])),networks,posts,factions,government:id==='ALP',voters,majority:Math.floor(voters/2)+1}
 }
-function testRoom():Cast{
+function testRoom(real:boolean):Cast{
  const members=invented.map(m=>({...m,job:m.post>=5?'Cabinet minister':m.post>=3?'Outer minister':m.post>=2?'Assistant minister':'Backbencher'}))
- return {id:'test',party:'ALP',room:'Test Room',challenger:{id:'jim_chalmers',name:'Jim Chalmers',state:'QLD',faction:'Right',leader:'jim_chalmers'},leader:{id:'anthony_albanese',name:'Anthony Albanese',state:'NSW',faction:'Left'},members,byId:new Map(members.map(m=>[m.id,m as Colleague])),networks:inventedNetworks,posts:inventedPosts,factions:['Right','Left','Unaligned'],government:true,voters:members.length+2,majority:Math.floor((members.length+2)/2)+1}
+ return {id:'test',party:'ALP',room:'Test Room',challenger:{id:'jim_chalmers',name:'Jim Chalmers',state:'QLD',faction:'Right',leader:'jim_chalmers'},leader:{id:'anthony_albanese',name:'Anthony Albanese',state:'NSW',faction:'Left'},members,byId:new Map(members.map(m=>[m.id,m as Colleague])),networks:inventedNetworks,posts:real?inventedPosts.map(p=>{const {holder,...x}=practice[p.id]??{};return {...p,...x,tier:x.tier??'cabinet' as const,...(holder?{holder:members.find(m=>m.name===holder)!.id}:{})}}):inventedPosts,factions:['Right','Left','Unaligned'],government:true,voters:members.length+2,majority:Math.floor((members.length+2)/2)+1}
 }
 const cache=new Map<string,Cast>()
-export function castOf(room:RoomId,who:Challenger,scenario:string):Cast{
- const key=room+who+scenario,old=cache.get(key);if(old)return old
- const c=room==='test'?testRoom():room==='ALP'?build('ALP',alp,who,scenario,[R,L,U]):build('LIB',lib,who,scenario,[C,M,K,U])
+/** `real` is false for contests begun before the real jobs came in. They keep the room they started with. */
+export function castOf(room:RoomId,who:Challenger,scenario:string,real=true):Cast{
+ const key=room+who+scenario+real,old=cache.get(key);if(old)return old
+ const c=room==='test'?testRoom(real):room==='ALP'?build('ALP',real?today('ALP',alp):alp,who,scenario,[R,L,U],real):build('LIB',real?today('LIB',lib):lib,who,scenario,[C,M,K,U],real)
  cache.set(key,c);return c
 }
 export const roomOf=(who:Challenger):RoomId=>challengers[who].side==='ALP'?'ALP':'LIB'

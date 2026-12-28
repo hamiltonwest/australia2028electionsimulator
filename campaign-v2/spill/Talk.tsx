@@ -1,6 +1,6 @@
 // The conversation. The office falls away, and it's you and them. What happens is described, never quoted.
 import {useEffect,useRef,useState} from 'react'
-import {blocked,costOf,demandText,gainOf,lines,pledges,PLEDGES,postOf,preview,unverified,type Act,type Line,type Offer,type Reply,type Room} from '../partyRoom'
+import {blocked,canHold,costOf,demandText,gainOf,lines,pledges,PLEDGES,postOf,preview,suits,unverified,worth,type Act,type Line,type Offer,type Reply,type Room} from '../partyRoom'
 import {agreeing,dayOf,factors,last,risk,title} from '../partyRoomParts'
 import type {Colleague} from '../partyRoster'
 import {calm,small,wait} from './camera'
@@ -49,18 +49,27 @@ function useOffer(r:Room,m?:Colleague){
  const list:Offer[]=[...Object.entries(jobs).filter(([id,p])=>p&&free(id)).map(([id,post])=>({kind:'post' as const,post,for:id})),...(policy?[{kind:'policy' as const}]:[]),...(visit?[{kind:'campaign' as const}]:[])]
  const taken=(p:string)=>r.given.find((g):g is Extract<typeof g,{kind:'post'}>=>g.kind==='post'&&g.post===p&&!g.broken),clash=list.filter(o=>o.kind==='post'&&taken(o.post)) as Extract<Offer,{kind:'post'}>[]
  const allies=m?.link==='organiser'?r.cast.members.filter(c=>c.network===m.network&&c.link==='ally'&&free(c.id)&&!r.minds[c.id].said):[]
- const job=(c:Colleague)=><Jobs key={c.id} label={c.id===m!.id?'A job for them':'A job for '+c.name} value={jobs[c.id]??''} pick={v=>{setJobs({...jobs,[c.id]:v});sure(false)}} items={r.cast.posts.map(p=>({id:p.id,name:p.name,good:!taken(p.id)&&c.holds!==p.id&&p.value>=c.wants,note:taken(p.id)?'Already promised to '+last(r.cast.byId.get(taken(p.id)!.for)!.name):c.holds===p.id?'The job they have now':p.holder&&p.holder!==c.id?'Held by '+r.cast.byId.get(p.holder)!.name:'Open'}))}/>
+ const job=(c:Colleague)=><Jobs key={c.id} label={c.id===m!.id?'A job for them':'A job for '+c.name} value={jobs[c.id]??''} pick={v=>{setJobs({...jobs,[c.id]:v});sure(false)}} items={jobsFor(r,c,p=>taken(p)?.for)}/>
  const form=m&&<>{free(m.id)&&job(m)}{allies.map(job)}<label className="sp-tick"><input type="checkbox" checked={policy} disabled={pledges(r)+Number(visit)>=PLEDGES&&!policy} onChange={e=>setPolicy(e.target.checked)}/><span>Protect their work on {m.policy}</span></label>{m.margin!==undefined&&<label className="sp-tick"><input type="checkbox" checked={visit} disabled={pledges(r)+Number(policy)>=PLEDGES&&!visit} onChange={e=>setVisit(e.target.checked)}/><span>Campaign in {m.seat??'their seat'}</span></label>}
   {!!clash.length&&<div className="sp-clash"><p>{clash.map(o=>postOf(r,o.post).name+' is already promised to '+r.cast.byId.get(taken(o.post)!.for)!.name+'.').join(' ')} If they find out, both will turn on you and your word will suffer. If you win, Unity falls by 6.</p><label className="sp-tick"><input type="checkbox" checked={twice} onChange={e=>sure(e.target.checked)}/><span>Promise it twice anyway</span></label></div>}<p>If they say no, the offer is withdrawn.</p></>
  return {form,count:list.length,part:list.length?{offer:list,...(clash.length&&twice?{double:true as const}:{})}:{},clear(){setJobs({});setPolicy(false);setVisit(false);sure(false)}}
 }
+type Item={id:string,name:string,note:string,/** How they'd see it. */good:string,group:string}
+const tiers={cabinet:'Cabinet',outer:'Outer Ministry',assistant:'Assistants',parliament:'Parliament'}
+/** Every job this person could do and wouldn't be insulted by, the ones that suit them first. */
+function jobsFor(r:Room,c:Colleague,taken:(id:string)=>string|undefined):Item[]{
+ const old=r.era!==3,own=(p:Room['cast']['posts'][number])=>p.holder===c.id||c.holds===p.id,list=r.cast.posts.filter(p=>old||canHold(p,c)&&(own(p)||worth(p,c)>=c.post)).map(p=>{
+  const to=taken(p.id),h=p.holder?r.cast.byId.get(p.holder):undefined,fit=suits(p,c),enough=!to&&!own(p)&&worth(p,c)>=c.wants,mine=h&&!!r.minds[h.id].said
+  return {id:p.id,name:p.name,fit,good:enough&&(fit||old)?'Wants this':'',note:to?'Already promised to '+r.cast.byId.get(to)!.name:own(p)?'The job they have now':h?h.name+' has it'+(mine?', and is with you':''):p.yours?'Yours now, so it will be free':'Open',group:old?'':fit?'Suits '+last(c.name):!r.cast.government&&p.tier==='cabinet'?'Shadow Cabinet':!r.cast.government&&p.tier==='outer'?'Outer Shadow Ministry':tiers[p.tier??'cabinet']}})
+ return old?list:[...list.filter(i=>i.fit),...list.filter(i=>!i.fit)]
+}
 /** The jobs on offer, as a menu on the phone's own display. */
-function Jobs({label,value,items,pick}:{label:string,value:string,items:{id:string,name:string,note:string,/** It's what they want. */good:boolean}[],pick:(id:string)=>void}){
+function Jobs({label,value,items,pick}:{label:string,value:string,items:Item[],pick:(id:string)=>void}){
  const [on,open]=useState(false),box=useRef<HTMLDivElement>(null),now=items.find(i=>i.id===value),choose=(id:string)=>{noise.tap();pick(id);open(false);box.current?.querySelector('button')?.focus({preventScroll:true})}
  useEffect(()=>{if(!on)return;const e=box.current!;e.querySelector<HTMLElement>('[aria-selected=true]')?.scrollIntoView({block:'nearest'});const y=e.getBoundingClientRect(),t=e.parentElement!,b=t.getBoundingClientRect();if(y.bottom>b.bottom)t.scrollTo({top:t.scrollTop+Math.min(y.bottom-b.bottom+12,y.top-b.top-12),behavior:calm()?'auto':'smooth'})
   const k=(ev:KeyboardEvent)=>{const l=[...e.querySelectorAll<HTMLElement>('[role=option]')],i=l.indexOf(document.activeElement as HTMLElement);if(ev.key==='Escape'){ev.stopPropagation();open(false)}else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();l[(i+(ev.key==='ArrowDown'?1:l.length-1)+l.length)%l.length]?.focus()}};addEventListener('keydown',k,true);return ()=>removeEventListener('keydown',k,true)},[on])
  return <div className={'sp-jobs'+(on?' sp-open_':'')} ref={box}><span>{label}</span><button type="button" aria-haspopup="listbox" aria-expanded={on} aria-label={label+': '+(now?.name??'No offer')} onClick={()=>{noise.tap();open(!on)}}><b>{now?.name??'No offer'}</b><i aria-hidden="true"/></button>
-  {on&&<div role="listbox" aria-label={label}><button type="button" role="option" aria-selected={!value} onClick={()=>choose('')}><b>No offer</b></button>{items.map(i=><button type="button" role="option" key={i.id} data-job={i.id} aria-selected={i.id===value} onClick={()=>choose(i.id)}><b>{i.name}</b>{i.good&&<em>Wants this</em>}<small>{i.note}</small></button>)}</div>}</div>
+  {on&&<div role="listbox" aria-label={label}><button type="button" role="option" aria-selected={!value} onClick={()=>choose('')}><b>No offer</b></button>{items.map((i,k)=><div key={i.id} role="presentation">{i.group&&items[k-1]?.group!==i.group&&<p className="sp-tier" aria-hidden="true">{i.group}</p>}<button type="button" role="option" data-job={i.id} aria-selected={i.id===value} onClick={()=>choose(i.id)}><b>{i.name}</b>{i.good&&<em>{i.good}</em>}<small>{i.note}</small></button></div>)}</div>}</div>
 }
 export const roleOf=(m:Colleague)=>(m.job==='Backbencher'?'':title(m.job)+' · ')+risk(m)
 export const shortRole=(m:Colleague)=>m.job==='Backbencher'?m.seat?'Member for '+m.seat:'Senator for '+m.state:title(m.job)+' · '+(m.seat??'Senator, '+m.state)

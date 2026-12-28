@@ -93,3 +93,5 @@
 @media(max-width:360px){.doors .dr-go button{font-size:15.500px;padding:0 6px}.doors .wb-cards b{font-size:15.500px!important}}
 @media(max-height:520px){.doors .dr-bar{height:46px}.doors .dr-go{bottom:4px}.doors .dr-toast{font-family:var(--sans)!important;bottom:56px;padding:4px 14px}.doors .dr-set{top:4px}}
 @media(prefers-reduced-motion:reduce){.doors *{animation:none!important;transition:none!important}}
+
+.doors .wb-rest{margin:14px 0 0!important;text-align:center;font:700 20px/1.3 'Spill Hand',cursive!important;color:#3d4a45!important}

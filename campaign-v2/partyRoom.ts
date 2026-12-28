@@ -1,7 +1,7 @@
 // Phase F: the leadership challenge. Everything is rebuilt from the list of actions, so a reload can't change a result.
 // Private loyalties, promises and votes are invented by the simulation. They describe nobody's real position.
 import {challengers,type Challenger} from './nationalLeaders.ts'
-import {castOf,type Cast,type Colleague,type Policy,type RoomId,type Tendency} from './partyRoster.ts'
+import {castOf,type Cast,type Colleague,type Policy,type Post,type RoomId,type Tendency} from './partyRoster.ts'
 import {events,type Effect,type RoomEvent} from './partyRoomEvents.ts'
 import {roll} from './trail.ts'
 import type {Scenario} from './house.ts'
@@ -63,7 +63,7 @@ export type Reply='agree'|'half'|'later'|'refuse'
 export type Act={type:'call',to:string,say:Line,offer?:Offer[],/** You know a job in this offer is already promised. */double?:true}|{type:'reply',how:Reply}|
  {type:'meeting',faction:string}|{type:'poll'}|{type:'count'}|{type:'research',network:string}|{type:'mobilise',network:string}|{type:'reconcile',network:string}|{type:'leak',kind:Leak}|{type:'announce'}|{type:'event',pick:number}|
  {type:'round'}|{type:'ballot'}|{type:'withdraw'}|{type:'ministry',keep:boolean,/** Portfolios that shape the campaign. */focus:string[],/** Who gets a job promised twice. */give?:Record<string,string>}|{type:'year',pick:number}|{/** The first thing you say to the cameras after you win. */type:'words',pick:number}
-export type RoomSave={/** 2: balanced on the real spills. Contests begun earlier keep the rules they started with. */era?:2,seed:number,scenario:Scenario,room?:RoomId,who?:Challenger,timing?:Timing,level?:Level,rules?:Rules,pitch:Pitch,/** The speech isn’t signed yet, so the pitch can still change. */draft?:true,/** Which blanks in the speech have been written in. */written?:string[],acts:Act[]}
+export type RoomSave={/** 2: balanced on the real spills. 3: the real jobs and who holds them. Contests begun earlier keep the rules they started with. */era?:2|3,seed:number,scenario:Scenario,room?:RoomId,who?:Challenger,timing?:Timing,level?:Level,rules?:Rules,pitch:Pitch,/** The speech isn’t signed yet, so the pitch can still change. */draft?:true,/** Which blanks in the speech have been written in. */written?:string[],acts:Act[]}
 
 export type Given=Offer&{to:string,round:number,broken?:true}
 export type Mind={/** Movement since the start in how they see you. */warm:number,shown:boolean,heard:boolean,push:number,counter:number,said?:'yes',wavered?:true,used:Line[],/** They will join once you have this many. */when?:number,/** They expect a call back this round. */callback?:number,
@@ -75,7 +75,7 @@ export const rivals={
 export type RivalStyle=keyof typeof rivals
 export type Talk={who:string,demand:Demand}
 export type Pending={event:RoomEvent,who?:string}
-export type Room={era?:2,/** The leader's own people. Set when the contest opens, from public facts. */core:string[],cast:Cast,seed:number,scenario:Scenario,timing:Timing,level:Level,rules:Rules,pitch:Pitch,rounds:number,round:number,time:number,capital:number,exposure:number,credibility:number,polled:boolean,leaked:Leak[],announced:boolean,freeCall:boolean,
+export type Room={era?:2|3,/** The leader's own people. Set when the contest opens, from public facts. */core:string[],cast:Cast,seed:number,scenario:Scenario,timing:Timing,level:Level,rules:Rules,pitch:Pitch,rounds:number,round:number,time:number,capital:number,exposure:number,credibility:number,polled:boolean,leaked:Leak[],announced:boolean,freeCall:boolean,
  minds:Record<string,Mind>,given:Given[],endorsed:string[],against:string[],/** The leader knows these colleagues are listening to you. */seen:string[],rivalStyle:RivalStyle,rivalCapital:number,unity:number,respect:number,
  talk?:Talk,event?:Pending,past:string[],mobilised:string[],calmed:string[],momentum:number,news:News[],over?:Outcome,ministry?:{keep:boolean,focus:string[],give:Record<string,string>},year:number[],/** Your first words as leader. */words?:number}
 export type Outcome={kind:'won'|'lost'|'withdrew',yes:number,no:number,why:string,/** How it was settled, step by step. */steps:{name:string,text:string}[],unopposed?:true}
@@ -88,6 +88,12 @@ const has=(m:Colleague,t:Tendency)=>m.traits.includes(t)
 /** Primary tendencies count in full and the secondary one counts half. */
 const lean=(m:Colleague,list:readonly string[])=>m.traits.reduce((n,t,k)=>n+(list.includes(t)?k<2?1:.5:0),0)
 export const postOf=(r:Room,id:string)=>r.cast.posts.find(p=>p.id===id)!
+/** Senators can't be Speaker, and members can't lead the Senate. */
+export const canHold=(p:Post,m:Colleague)=>!p.house||p.house===(m.seat?'house':'senate')
+/** It's their field, or it's their sort of job. */
+export const suits=(p:Post,m:Colleague)=>!!p.area?.includes(m.policy)||!!p.likes?.some(t=>m.traits.includes(t))
+/** What a job is worth to this person. One that suits them counts for a step more. */
+export const worth=(p:Post,m:Colleague)=>p.value+(suits(p,m)?1:0)
 export const COMMIT=21,ENDORSE=18,PLEDGES=4
 /** Beyond this many jobs, each new one costs credibility. */
 export const freeJobs=(r:Room)=>r.cast.id==='ALP'?12:r.cast.id==='LIB'?8:6
@@ -98,6 +104,8 @@ export const balance={
  core:.34,hold:25,
  start:{ALP:{blues:3.3,rebirth:2.6,recovers:3.3},LIB:{blues:3.6,recovers:1.9,rebirth:6.6},test:{blues:0,rebirth:0,recovers:0}} as Record<string,Record<string,number>>,
  level:{ALP:{backbencher:-2.6,minister:0,powerbroker:1.1,kingmaker:3.1},LIB:{backbencher:-4.3,minister:0,powerbroker:1.3,kingmaker:4.2},test:{backbencher:0,minister:0,powerbroker:0,kingmaker:0}} as Record<string,Record<string,number>>,
+ /** With the real jobs, and 49 in the Liberal room. */
+ start3:{LIB:{blues:2.1,recovers:.6,rebirth:4}} as Record<string,Record<string,number>>,edge3:{andrew_hastie:.8,tim_wilson:-.9,ted_obrien:-.3,mark_butler:1.3} as Partial<Record<Challenger,number>>,
  /** Small nudges so that no challenger is hopeless and none is a sure thing. */
  edge:{tanya_plibersek:2.2,mark_butler:4.3,anika_wells:1.6,tim_wilson:2.6,julian_leeser:1.4,ted_obrien:.3,tony_burke:-.6,jason_clare:-1.2,clare_oneil:-.9,richard_marles:-.5,jim_chalmers:.4} as Partial<Record<Challenger,number>>
 }
@@ -113,14 +121,14 @@ export function reasons(r:Room,m:Colleague){
  const [lo,hi]=cast.id==='test'?[-26,6]:cast.id==='ALP'?[-20,9.5]:[-17,11]
  const relation=clamp(spread(seed,'relation-'+m.id,lo,hi)+level.base+(cast.id==='ALP'&&r.scenario==='recovers'?4:0)-(r.timing==='early'?3:0)-lean(m,['Loyalist'])*6+(m.state===me.state?6:0)+lean(m,mine.likes)*5-lean(m,mine.dislikes)*4+x.warm,-25,25)
  const same=(m.faction===me.faction?8:m.faction==='Unaligned'?0:-8)-(m.faction===cast.leader.faction?5:0)
- const faction=clamp((same<0&&pitch.style==='consensus'&&r.era!==2?same*.85:same)-(m.post>=6?6:0),-20,20)
+ const faction=clamp((same<0&&pitch.style==='consensus'&&r.era===undefined?same*.85:same)-(m.post>=6?6:0),-20,20)
  const threat=m.margin===undefined?0:m.margin<0?25:m.margin<2?19:m.margin<6?10:m.margin<10?-2:-10,mood_=mood(r)
  const seats=clamp(threat*(threat>0?mood_*(x.shown?1.15:.45):1)*(has(m,'Survivor')?1.15:1),-20,25)
  const message=messages[pitch.message],fit=lean(m,message.likes)*9-lean(m,message.dislikes)*8+(pitch.policies.includes(m.policy)?5:-1)+(pitch.state===m.state?5:0)
  const case_=clamp(fit*(x.heard?1.2:.3)*(pitch.style==='pragmatist'?.85:pitch.style==='conviction'?1.25:1),-15,15)
  let promises=0
  for(const g of r.given)if(!g.broken){
-  if(g.kind==='post'&&g.for===m.id){const v=postOf(r,g.post).value;promises+=v>=m.wants?19:g.post===m.holds?15:v>m.post?19*v/m.wants*.7:3}
+  if(g.kind==='post'&&g.for===m.id){const p=postOf(r,g.post),v=worth(p,m);promises+=(v>=m.wants?19:g.post===m.holds||r.era===3&&p.holder===m.id?15:v>m.post?19*v/m.wants*.7:3)+(suits(p,m)?5:0)}
   else if(g.kind==='post'&&g.to===m.id)promises+=6
   else if(g.to===m.id)promises+=g.kind==='policy'?(has(m,'Specialist')||has(m,'Ideologue')?18:9):(m.margin??20)<6?16:4
  }
@@ -133,7 +141,7 @@ export function reasons(r:Room,m:Colleague){
  }
  const momentum=clamp((r.momentum-.55)*22*(has(m,'Opportunist')?1.6:has(m,'Pragmatist')?1.2:1)+x.push,-15,15)
  const trust=clamp((r.credibility-50)*.4,-20,20)
- const now=r.era===2?balance.start[cast.id][r.scenario]+balance.level[cast.id][r.level]+(cast.id==='test'?0:balance.edge[me.leader]??0)-(r.core.includes(m.id)?balance.hold:0):0
+ const now=r.era!==undefined?(r.era===3&&balance.start3[cast.id]||balance.start[cast.id])[r.scenario]+(r.era===3?balance.edge3[me.leader]??0:0)+balance.level[cast.id][r.level]+(cast.id==='test'?0:balance.edge[me.leader]??0)-(r.core.includes(m.id)?balance.hold:0):0
  return {standing:now,relation,faction,seats,case:case_,promises,backing:clamp(backing,-20,20),momentum,counter:x.counter,trust,private:spread(seed,'private-'+m.id,-8,8)}
 }
 /** What they actually intend. The screen must never show this number. */
@@ -205,6 +213,7 @@ export function blocked(r:Room,a:Act):string{
    if(o.kind==='post'){
     const p=r.cast.posts.find(p=>p.id===o.post),to=r.cast.byId.get(o.for)
     if(!p||!to||o.for!==m.id&&(m.link!=='organiser'||to.network!==m.network))return 'That job can’t be offered here.'
+    if(!canHold(p,to))return to.name+' sits in the '+(p.house==='house'?'Senate':'House')+'.'
     if(seen.has(o.post)||seen.has('for-'+o.for))return 'Offer each job once.'
     if(r.given.some(g=>g.kind==='post'&&g.for===o.for&&!g.broken))return to.name+' already has a promise.'
     if(!a.double&&r.given.some(g=>g.kind==='post'&&g.post===o.post&&!g.broken))return p.name+' is already promised.'
@@ -221,8 +230,8 @@ export function blocked(r:Room,a:Act):string{
 
 const rivalStyles=Object.keys(rivals) as RivalStyle[]
 export function open(s:Omit<RoomSave,'acts'>):Room{
- const {seed,scenario,pitch,era,who='jim_chalmers',timing='now',level='minister',rules='campaign'}=s,cast=castOf(s.room??'test',who,scenario),mine=challengers[who].room
- const r:Room={...(era?{era}:{}),core:era===2?coreOf(seed,cast):[],cast,seed,scenario,timing,level,rules,pitch,rounds:timings[timing].rounds,round:1,time:0,capital:CAPITAL,exposure:5,credibility:50,polled:false,leaked:[],announced:false,freeCall:!!mine.free,minds:{},given:[],endorsed:[],against:[],seen:[],
+ const {seed,scenario,pitch,era,who='jim_chalmers',timing='now',level='minister',rules='campaign'}=s,cast=castOf(s.room??'test',who,scenario,era===3),mine=challengers[who].room
+ const r:Room={...(era?{era}:{}),core:era?coreOf(seed,cast):[],cast,seed,scenario,timing,level,rules,pitch,rounds:timings[timing].rounds,round:1,time:0,capital:CAPITAL,exposure:5,credibility:50,polled:false,leaked:[],announced:false,freeCall:!!mine.free,minds:{},given:[],endorsed:[],against:[],seen:[],
   rivalStyle:rivalStyles[Math.floor(roll(seed,'rival-style',0)*rivalStyles.length)],rivalCapital:Math.round((cast.id==='ALP'?120:cast.id==='LIB'?70:45)*levels[level].capital*(timing==='early'?1.5:1)),unity:0,respect:0,past:[],mobilised:[],calmed:[],momentum:0,news:[],year:[]}
  r.time=roundTime(r)
  for(const m of cast.members)r.minds[m.id]={warm:0,shown:false,heard:false,push:0,counter:0,used:[],est:0,err:30}
@@ -262,7 +271,7 @@ const holdsOut=(r:Room,a:Colleague)=>r.minds[a.id].counter<=-20||r.minds[a.id].w
 
 /** What someone who is nearly there would ask for. It follows from who they are, so it can be learned. */
 export function demandOf(r:Room,m:Colleague):Demand{
- const job=capacity(r).filter(p=>p.value>=m.wants&&p.value>m.post).sort((a,b)=>a.value-b.value)[0],full=pledges(r)>=PLEDGES
+ const taken=(p:Post)=>Number(!!p.holder&&!!r.minds[p.holder]?.said),job=capacity(r).filter(p=>canHold(p,m)&&p.holder!==m.id&&worth(p,m)>=m.wants&&p.value>m.post).sort((a,b)=>Number(suits(b,m))-Number(suits(a,m))||taken(a)-taken(b)||a.value-b.value)[0],full=pledges(r)>=PLEDGES
  if(has(m,'Cautious')&&!has(m,'Ambitious'))return {kind:'numbers',need:Math.round(r.cast.majority*.8)}
  if((has(m,'Loyalist')||has(m,'Elder')||has(m,'Mediator'))&&roll(r.seed,'respect-'+m.id,0)<.7)return {kind:'respect'}
  if((m.margin??20)<4&&!full&&!has(m,'Ambitious'))return {kind:'campaign'}
@@ -423,7 +432,7 @@ function ballot(r:Room){
   steps.push({name:'Petition',text:yes+' of '+voters+' signed. A sitting Labor prime minister can only be challenged if '+need+' do.'})
   if(yes<need){
    // The rule protects a prime minister who wants to stay. One who has clearly lost the room may choose to go.
-   if(r.era===2?yes>=majority&&r.exposure>=25&&roll(r.seed,'stand-down',0)<.7:yes>=Math.ceil(voters*.6)&&r.exposure>=40&&roll(r.seed,'stand-down',0)<.35)steps.push({name:'The Leader Resigns',text:l+' has lost the room and asks for a ballot, which the rules also allow.'})
+   if(r.era!==undefined?yes>=majority&&r.exposure>=25&&roll(r.seed,'stand-down',0)<.7:yes>=Math.ceil(voters*.6)&&r.exposure>=40&&roll(r.seed,'stand-down',0)<.35)steps.push({name:'The Leader Resigns',text:l+' has lost the room and asks for a ballot, which the rules also allow.'})
    else{end('lost',(need-yes)+' signatures short. '+l+' stays.');return}
   }
   // Members get half the say. They tend to like a sitting leader, and like a quiet, credible change better than a brawl.
@@ -433,9 +442,9 @@ function ballot(r:Room){
  }
  if(id==='LIB')steps.push({name:'Spill Motion',text:yes>=majority?'The motion to declare the leadership vacant is carried.':'The motion to declare the leadership vacant fails.'})
  if(yes<majority){steps.push({name:id==='LIB'?'Result':'Leadership Ballot',text:yes===no?'A tie, so the leader stays.':l+' survives.'});end('lost',yes===no?'A tie. The leader stays.':(majority-yes)+(majority-yes===1?' vote':' votes')+' short.');return}
- if(r.era===2?r.exposure>=40&&yes/voters>=.6&&roll(r.seed,'aside',0)<.25:r.exposure>=55&&yes/voters>=.7){steps.push({name:'Leadership Ballot',text:l+' sees the numbers and stands aside before the count.'});end('won',l+' stood aside. You had '+yes+' of '+voters+' votes.',yes,no,true);return}
+ if(r.era!==undefined?r.exposure>=40&&yes/voters>=.6&&roll(r.seed,'aside',0)<.25:r.exposure>=55&&yes/voters>=.7){steps.push({name:'Leadership Ballot',text:l+' sees the numbers and stands aside before the count.'});end('won',l+' stood aside. You had '+yes+' of '+voters+' votes.',yes,no,true);return}
  steps.push({name:'Leadership Ballot',text:you+' is elected leader.'})
- end('won',yes===majority?'By the barest majority.':yes/voters>=(r.era===2?.65:.75)?'An overwhelming mandate.':'A clear result.')
+ end('won',yes===majority?'By the barest majority.':yes/voters>=(r.era!==undefined?.65:.75)?'An overwhelming mandate.':'A clear result.')
 }
 export function act(r:Room,a:Act){
  const no=blocked(r,a);if(no)throw Error(no)
@@ -547,7 +556,7 @@ export type Task={id:string,kind:'state'|'seat'|'policy',name:string,about:strin
 export function settle(r:Room){
  const o=r.over;if(o?.kind!=='won')throw Error('No new leader')
  const {cast}=r,share=o.yes/cast.voters,out:Change[]=[],l=cast.leader.name.split(' ').at(-1)!,early=r.timing==='early',give=r.ministry?.give??{},keep=r.ministry?.keep
- const [huge,strong,clear]=r.era===2?[.65,.6,.54]:[.75,.65,.55]
+ const [huge,strong,clear]=r.era!==undefined?[.65,.6,.54]:[.75,.65,.55]
  out.push(o.unopposed?{why:'Elected unopposed',unity:15,power:5}:share>=huge?{why:'An overwhelming ballot',unity:12,power:5}:share>=strong?{why:'A strong ballot',unity:7,power:5}:share>=clear?{why:'A clear ballot',unity:2}:{why:'A narrow ballot',unity:-7,power:-5})
  const held=r.given.filter(g=>!g.broken),jobs=held.filter((g):g is Extract<Given,{kind:'post'}>=>g.kind==='post')
  const factions=new Set(jobs.map(g=>cast.byId.get(g.for)!.faction)),major=cast.factions.filter(f=>f!=='Unaligned'&&f!=='Centre Right')

@@ -1,6 +1,6 @@
 // Scripted players for the party room. They see only what a person sees. Used by the tests and the balance tool, not by the game.
-import {act,blocked,capacity,contested,estimate,freeJobs,gainOf,jobsGiven,open,pledges,PLEDGES,postOf,preview,tally,target,yearOf,type Act,type Line,type Offer,type Pitch,type Room,type RoomSave} from './partyRoom.ts'
-import type {Colleague} from './partyRoster.ts'
+import {act,blocked,canHold,suits,worth,capacity,contested,estimate,freeJobs,gainOf,jobsGiven,open,pledges,PLEDGES,postOf,preview,tally,target,yearOf,type Act,type Line,type Offer,type Pitch,type Room,type RoomSave} from './partyRoom.ts'
+import type {Colleague,Post} from './partyRoster.ts'
 import {roll} from './trail.ts'
 import type {Scenario} from './house.ts'
 
@@ -16,12 +16,13 @@ export const pitches:Record<Player,Pitch>={
  adaptive:{message:'marginals',policies:['health','housing'],style:'pragmatist'}
 }
 const talk:Line[]=['seats','case','personal','momentum','pressure']
+const theirs=(r:Room,p:Post)=>!p.holder?0:r.minds[p.holder]?.said?2:1
 /** The cheapest free job that meets what they want. */
 function job(r:Room,m:Colleague,taken:Set<string>=new Set(),min=m.wants){
- return capacity(r).filter(p=>!taken.has(p.id)&&p.value>=min&&p.value>m.post).sort((a,b)=>Number(!!a.holder)-Number(!!b.holder)||a.value-b.value)[0]
+ return capacity(r).filter(p=>!taken.has(p.id)&&canHold(p,m)&&p.holder!==m.id&&worth(p,m)>=min&&p.value>m.post).sort((a,b)=>Number(suits(b,m))-Number(suits(a,m))||theirs(r,a)-theirs(r,b)||a.value-b.value)[0]
 }
 function deal(r:Room,m:Colleague,extra=0):Offer[]|undefined{
- const taken=new Set<string>(),own=m.holds&&capacity(r).find(p=>p.id===m.holds),p=own||job(r,m,taken)||job(r,m,taken,m.wants-1);if(!p)return
+ const taken=new Set<string>(),own=(r.era===3||m.holds)&&capacity(r).find(p=>r.era===3?p.holder===m.id:p.id===m.holds),p=own||job(r,m,taken)||job(r,m,taken,m.wants-1);if(!p)return
  const out:Offer[]=[{kind:'post',post:p.id,for:m.id}];taken.add(p.id)
  for(const a of r.cast.members.filter(c=>c.network===m.network&&c.link==='ally').slice(0,extra)){const q=job(r,a,taken);if(q){out.push({kind:'post',post:q.id,for:a.id});taken.add(q.id)}}
  return out
@@ -93,7 +94,7 @@ export function turn(r:Room,who:Player,k:number):Act{
  return best[0]&&best[0].score>.1?best[0].a:end
 }
 export function play(seed:number,scenario:Scenario,who:Player,more:Partial<RoomSave>={},through=false){
- const save:RoomSave={era:2,seed,scenario,pitch:pitches[who],...more,acts:[]},r=open(save)
+ const save:RoomSave={era:3,seed,scenario,pitch:pitches[who],...more,acts:[]},r=open(save)
  for(let k=0;k<400;k++){
   if(r.over&&(!through||r.over.kind!=='won'||r.ministry&&(r.timing!=='early'||r.year.length>=4)))break
   // Careful players go early once they're clearly ahead.

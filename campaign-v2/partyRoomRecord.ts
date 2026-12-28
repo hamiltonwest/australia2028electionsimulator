@@ -17,7 +17,7 @@ export const owned=(id:string)=>!!read()['room:'+id]
 export const canLead=(id:Challenger)=>owned('led:'+id)
 export function earned(r:Room,behindAtThree:boolean){
  if(r.over?.kind!=='won'||r.cast.id==='test')return []
- const out=['spill'];if(behindAtThree)out.push('comeback');if(r.over.yes/r.cast.voters>=(r.era===2?2/3:.75))out.push('mandate');if(!r.leaked.length)out.push('quiet');if(!jobsGiven(r))out.push('clean');if(r.cast.challenger.faction!==r.cast.leader.faction)out.push('outsider');if(r.rules==='authentic')out.push('authentic')
+ const out=['spill'];if(behindAtThree)out.push('comeback');if(r.over.yes/r.cast.voters>=(r.era!==undefined?2/3:.75))out.push('mandate');if(!r.leaked.length)out.push('quiet');if(!jobsGiven(r))out.push('clean');if(r.cast.challenger.faction!==r.cast.leader.faction)out.push('outsider');if(r.rules==='authentic')out.push('authentic')
  return out
 }
 export const trailing=(r:Room)=>{const t=tally(r);return t.yours<t.rival}

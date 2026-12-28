@@ -13,12 +13,12 @@ const labor={room:'ALP',who:'jim_chalmers'},liberal={room:'LIB',who:'andrew_hast
 const clear=r=>{r.event=undefined;r.talk=undefined}
 test('The rooms hold who they should, once each',()=>{
  for(const who of Object.keys(challengers)){
-  const c=castOf(roomOf(who),who,'blues');assert.equal(c.voters,c.id==='ALP'?124:50);assert.equal(c.members.length,c.voters-2);assert.equal(c.byId.size,c.members.length)
-  assert(!c.byId.has(c.challenger.id)&&!c.byId.has(c.leader.id));assert(c.members.every(m=>m.network&&m.face&&existsSync('../assets/img/members/'+m.face+'.jpg')||m.name==='Wendy Askew'))
+  const c=castOf(roomOf(who),who,'blues');assert.equal(c.voters,c.id==='ALP'?124:49);assert.equal(c.members.length,c.voters-2);assert.equal(c.byId.size,c.members.length)
+  assert(!c.byId.has(c.challenger.id)&&!c.byId.has(c.leader.id));assert(c.members.every(m=>m.network&&m.face&&existsSync('../assets/img/members/'+m.face+'.jpg')||m.name==='Sarah Courtney'))
   for(const n of c.networks){assert.equal(c.byId.get(n.organiser).link,'organiser');assert(c.members.filter(m=>m.network===n.id&&m.link==='organiser').length===1)}
   assert(c.members.filter(m=>m.seat).every(m=>Number.isFinite(m.margin)))
  }
- assert.equal(castOf('ALP','jim_chalmers','blues').majority,63);assert.equal(castOf('LIB','andrew_hastie','blues').majority,26)
+ assert.equal(castOf('ALP','jim_chalmers','blues').majority,63);assert.equal(castOf('LIB','andrew_hastie','blues').majority,25)
  assert(!castOf('LIB','andrew_hastie','blues').members.some(m=>/Littleproud|Canavan|Boyce/.test(m.name)),'Nationals have their own room')
 })
 test('Everyone is counted once and a replay gives the same result',()=>{
@@ -66,7 +66,9 @@ test('There are 100 events, every choice does something legal, and names are fil
 })
 test('Better polls protect a leader, on both sides',()=>{
  const wins=(s,more)=>Array.from({length:14},(_,k)=>play(k*13+1,s,'adaptive',more).room.over.kind==='won').filter(Boolean).length
- assert(wins('blues',labor)>wins('recovers',labor));assert(wins('recovers',liberal)>=wins('rebirth',liberal))
+ assert(wins('blues',labor)>wins('recovers',labor));
+ // Every Liberal challenger, because fourteen contests with one of them can fall either way by luck.
+ const all=s=>['andrew_hastie','tim_wilson','dan_tehan','ted_obrien','julian_leeser'].reduce((n,who)=>n+wins(s,{room:'LIB',who}),0),bad=all('recovers'),good=all('rebirth');assert(bad>good,bad+' and '+good)
 })
 test('The leader acts on reports, not on private loyalties',()=>{
  const r=fresh(labor,8);r.seen=r.cast.members.slice(0,9).map(m=>m.id)
@@ -128,4 +130,18 @@ test('New contests follow the real spills, and old saves keep their old rules',(
  const ends=[labor,liberal].flatMap(more=>Array.from({length:24},(_,k)=>play(k*31+5,'blues','adaptive',more).room)),won=ends.filter(r=>r.over.kind==='won')
  assert(won.length>=12&&won.length<=36,'wins '+won.length);assert(won.filter(r=>r.over.unopposed).length<=5)
  const shares=won.map(r=>r.over.yes/r.cast.voters).sort((a,b)=>a-b);assert(shares[shares.length>>1]<.66,'middle '+shares[shares.length>>1])
+})
+test('Every job is a real one, held by somebody in the room, and only offered to somebody who can do it',async()=>{
+ const {jobs}=await import('./partyJobs.ts'),{canHold,suits,worth,act,blocked}=await import('./partyRoom.ts')
+ for(const [room,who] of [['ALP','jim_chalmers'],['LIB','andrew_hastie'],['ALP','tony_burke'],['LIB','tim_wilson']]){
+  const c=castOf(room,who,'blues');assert.equal(new Set(c.posts.map(p=>p.id)).size,c.posts.length);assert.equal(new Set(c.posts.map(p=>p.name)).size,c.posts.length)
+  for(const p of c.posts){assert(p.yours||c.byId.has(p.holder),p.name);assert(!/^(Outer|Assistant Ministry|Shadow Assistant$)/.test(p.name),p.name);if(p.holder&&p.house)assert(canHold(p,c.byId.get(p.holder)),p.name)}
+  assert(!c.members.some(m=>/^(Assistant minister|Special envoy|Outer shadow ministry|Shadow assistant minister)$/.test(m.job)))
+ }
+ const r=open({era:3,seed:4,scenario:'blues',room:'ALP',who:'jim_chalmers',pitch:{message:'marginals',policies:['health','housing'],style:'pragmatist'}}),post=id=>r.cast.posts.find(p=>p.id===id),khalil=r.cast.byId.get('peter_khalil'),wong=r.cast.byId.get('penny_wong')
+ assert(suits(post('defindustry'),khalil)&&worth(post('defindustry'),khalil)===6&&!suits(post('early'),khalil))
+ assert(!canHold(post('speaker'),wong)&&canHold(post('president'),wong)&&!canHold(post('senate'),khalil))
+ assert.match(blocked(r,{type:'call',to:'penny_wong',say:'case',offer:[{kind:'post',post:'speaker',for:'penny_wong'}]}),/sits in the Senate/)
+ // Contests already begun keep the room and the jobs they started with.
+ const old=castOf('LIB','andrew_hastie','blues',false);assert.equal(old.voters,50);assert(old.posts.some(p=>p.id==='outer1')&&old.members.some(m=>m.name==='Jonathon Duniam'))
 })
