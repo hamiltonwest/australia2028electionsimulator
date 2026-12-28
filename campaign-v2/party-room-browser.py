@@ -13,8 +13,8 @@ faults="""()=>{const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
  // The room itself is a picture that zooms, so its own small print doesn't count. Everything laid over it does.
  const over=e=>!e.closest('#sp-stage')&&live(e)&&(!top||top.contains(e)||!e.closest('.spill'))
- for(const e of document.querySelectorAll('.proom button,.proom select,.proom summary,.spill button,.spill select'))if(seen(e)&&over(e)&&e.getBoundingClientRect().height<(e.matches('.sp-gap,.sp-cols3 nav button,.sp-ap')?(innerWidth<760&&e.matches('.sp-ap')?43.5:22):43.5))out.push('small '+e.textContent.slice(0,30)+' '+e.getBoundingClientRect().height)
- for(const e of document.querySelectorAll('.proom *,.spill *'))if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&seen(e)&&over(e)&&!e.closest('svg,.sp-leaf')&&parseFloat(getComputedStyle(e).fontSize)<12)out.push('tiny '+e.textContent.slice(0,30))
+ for(const e of document.querySelectorAll('.nom button,.proom button,.proom select,.proom summary,.spill button,.spill select'))if(seen(e)&&over(e)&&e.getBoundingClientRect().height<(e.matches('.sp-gap,.sp-cols3 nav button,.sp-ap')?(innerWidth<760&&e.matches('.sp-ap')?43.5:22):43.5))out.push('small '+e.textContent.slice(0,30)+' '+e.getBoundingClientRect().height)
+ for(const e of document.querySelectorAll('.nom *,.proom *,.spill *'))if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&seen(e)&&over(e)&&!e.closest('svg,.sp-leaf')&&parseFloat(getComputedStyle(e).fontSize)<12)out.push('tiny '+e.textContent.slice(0,30))
  for(const e of document.querySelectorAll('.sp-bar_ :is(dd,button,b),.sp-acts button,#sp-hint,#sp-line,#sp-picks,.sp-head h2,.sp-keys_ button,.sp-find_ *,.sp-turns button,.sp-tabs_ button,.sp-half,.sp-card_'))if(seen(e)&&live(e)){const b=e.getBoundingClientRect();if(b.left<-1||b.right>innerWidth+1||b.bottom>innerHeight+1||b.top<-1)out.push('off screen '+e.className+' '+e.textContent.slice(0,20))}
  return out.slice(0,6)}"""
 with sync_playwright() as w:
@@ -54,16 +54,21 @@ with sync_playwright() as w:
    if 'Email' in name:at('laptop');mail_send();desk()
    elif p.locator('.prAsk').count():p.locator('.prAsk button:enabled').last.click()
    else:p.locator('#sp-picks button:enabled').first.click();p.wait_for_timeout(200);hang();desk()
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#partyroom');p.locator('.prSetup').wait_for();clean('setup');shot('0setup')
-  assert p.locator('.prWho button').count()==14
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#partyroom');p.locator('.prSetup').wait_for();clean('setup');shot('0blank')
+  assert p.locator('.prWho button').count()==9 and p.locator('.nomGo .prMain').is_disabled()
+  p.get_by_role('button',name='Liberal').click();p.wait_for_timeout(120);assert p.locator('.prWho button').count()==5;clean('liberal form');p.get_by_role('button',name='Labor').click()
+  for k in range(4):p.locator('.nomFields>div>button').nth(k).click();p.wait_for_timeout(80);clean('form menu');p.keyboard.press('Escape')
   p.get_by_role('button',name='Tanya Plibersek').click();assert 'Tanya Plibersek needs 63 of 124' in p.locator('.prMe').inner_text().replace('\n',' ')
-  p.get_by_role('button',name='Jim Chalmers').click();p.get_by_role('button',name='Start the Challenge').click();p.locator('#sp-stage').wait_for();seat(True);at('desk');clean('desk');shot('1desk')
+  p.get_by_role('button',name='Jim Chalmers').click();clean('form');shot('0setup');p.get_by_role('button',name='Start the Challenge').click();p.locator('#sp-stage').wait_for();seat(True);at('desk');clean('desk');shot('1desk')
   # Everyone is on the board, whole and inside it.
   assert p.locator('.sp-mag').count()==124
   assert p.evaluate("()=>{const f=document.querySelector('#sp-face').getBoundingClientRect();return [...document.querySelectorAll('.sp-mag')].every(e=>{const b=e.getBoundingClientRect();return b.left>=f.left-3&&b.right<=f.right+3&&b.bottom<=f.bottom+3&&Math.abs(b.height/b.width-4/3)<.09})}"),(width,'photos')
   # Nothing happens until the speech is signed.
   p.locator('#sp-phone .sp-hit').click();at('phone');p.locator('.sp-dividers button',has_text='Ring Next').click();p.wait_for_timeout(200);p.locator('#sp-open [data-who]').first.click();p.locator('#sp-doc').wait_for();p.wait_for_timeout(200);clean('speech');shot('2speech');p.keyboard.press('Escape');p.locator('#sp-doc').wait_for(state='detached');desk()
   p.locator('#sp-pinhit').click();p.locator('[data-gap=state]').click();clean('menu');p.locator('.sp-menu button',has_text='Queensland').click();p.locator('[data-gap=why]').click();p.locator('.sp-menu button',has_text='Suits').nth(1).click()
+  p.locator('.sp-sign').click();assert '3 blanks left' in p.locator('.sp-sticky').inner_text();shot('2half')
+  for g in ('one','two','tone'):p.locator(f'[data-gap={g}]').click();p.locator('.sp-menu button').nth(1).click()
+  assert not p.locator('.sp-empty').count();clean('written');shot('2written')
   p.locator('.sp-sign').click();p.locator('#sp-doc').wait_for(state='detached');assert not p.locator('#sp-pinned').count();at('desk');p.get_by_role('button',name='Menu').click();p.locator('.sp-drop button',has_text='Your Speech').click();p.locator('#sp-doc').wait_for();assert 'Queensland' in p.locator('#sp-doc').inner_text() and not p.locator('#sp-doc [data-gap]').count();p.get_by_role('button',name='Put It Down').click();p.locator('#sp-doc').wait_for(state='detached');at('desk');shot('3signed')
   # The book: open it, turn a page, search, and ring from it.
   p.locator('#sp-book .sp-hit').click();p.locator('#sp-open').wait_for();p.wait_for_timeout(250);clean('book');shot('4book');first=p.locator('.sp-half').last.inner_text();p.locator('.sp-turns button').last.click();p.wait_for_timeout(300);assert p.locator('.sp-half').last.inner_text()!=first

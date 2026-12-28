@@ -11,7 +11,7 @@ import {noise,keys} from './noise'
 import {staffOf,byExt,extOf,reaction} from './names'
 import {answers,clock,mailsOf,minutesNow,people,type Mail} from './mails'
 import {emptyBox,inbox,Laptop,type Box,type Outgoing} from './Laptop'
-import {Page,Speech} from './Speech'
+import {Page,Speech,type Gap} from './Speech'
 import {roleOf,Talk,type Chat,type Heard} from './Talk'
 import {Book,Cover,sections,type Section} from './Book'
 import {Grille,Handset,KeyShades,LaptopKeys,PhoneBody,Tray} from './Devices'
@@ -24,11 +24,12 @@ import './call.css'
 import './laptop.css'
 import './devices.css'
 import './loading.css'
+import './speech.css'
 const art=(n:string)=>'../assets/img/spill/'+n+'.webp',letters=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ']
 export type Done={after:State,news:State['news']}
-type Props={r:State,/** The room as it stood when each round began. */history:State[],polled?:number,leaked?:number,draft:boolean,pitch:(p:Pitch)=>void,sign:()=>void,/** Does it, or says why not. */act:(a:Act)=>Done|string,notes:Record<string,string>,jot:(id:string,t?:string)=>void,leave:()=>void}
+type Props={r:State,/** The room as it stood when each round began. */history:State[],polled?:number,leaked?:number,draft:boolean,written?:string[],pitch:(p:Pitch,g:Gap)=>void,sign:()=>void,/** Does it, or says why not. */act:(a:Act)=>Done|string,notes:Record<string,string>,jot:(id:string,t?:string)=>void,leave:()=>void}
 
-export function Room({r,history,polled,leaked,draft,pitch,sign,act:rule,notes,jot,leave}:Props){
+export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,notes,jot,leave}:Props){
  const root=useRef<HTMLDivElement>(null),cam=useRef<Camera>(null),now=useRef(r);now.current=r
  const [tall,setTall]=useState(()=>innerHeight>innerWidth*1.05),[at,setAt]=useState<At>('desk'),[loading,load]=useState(true),[col,setCol]=useState<number>(),here=useRef<At>('desk'),[lean,setLean]=useState<React.CSSProperties&{full?:boolean}>(),[hint,tell]=useState(''),[hints,point]=useState(!r.news.length&&!draft)
  const [paper,setPaper]=useState(false),[chat,setChat]=useState<Chat>(),[sheet,setSheet]=useState<'tally'|'notes'|'rules'>(),[book,look]=useState<Section|false>(false),[asking,ask]=useState(false),[showing,show]=useState(false),[menu,setMenu]=useState(false),[sound,setSound]=useState(soundPref),[held,hold]=useState<string>()
@@ -140,7 +141,7 @@ export function Room({r,history,polled,leaked,draft,pitch,sign,act:rule,notes,jo
    <div className="sp-layer" id="sp-wall"><div className="sp-pic" id="sp-wallPic" style={{backgroundImage:`url(${art(tall?'wall-tall':'wall-wide')})`}}/>{!tall&&<><Spill/><View light={light_}/></>}<Clock to={time} division={r.round%2===0}/>
     <section id="sp-board"><i className="sp-post sp-l"/><i className="sp-post sp-r"/><div className="sp-frame"><div className="sp-face" id="sp-face"><Whiteboard r={seen} tall={tall} pinned={draft} lit={lit} far={far?closer:undefined} live={at==='board'&&!far} pick={id=>{if(at==='board'&&!far){noise.tap();hold(held===id?undefined:id)}}}/></div></div><Tray/>
      <button className="sp-hit" onClick={open('board')} aria-label={'Whiteboard. '+t.confirmed+' confirmed, '+t.leaning+' leaning, '+t.open+' undecided, '+t.rival+' with '+l+'. '+goal.votes+' needed.'}><span>The numbers</span></button>
-     {draft&&<Pinned r={r} tall={tall} open={()=>{noise.tap();setPaper(true)}}/>}</section></div>
+     {draft&&<Pinned r={r} tall={tall} written={written} open={()=>{noise.tap();setPaper(true)}}/>}</section></div>
    <div className="sp-layer" id="sp-desk"><div className="sp-pic" id="sp-deskPic" style={{backgroundImage:`url(${art(tall?'desk-tall':'desk-wide')})`}}/>{!tall&&<Spill/>}
     <section id="sp-laptop"><div className="sp-lid"><div className="sp-cam"/><div className="sp-screen"><div className="sp-os" id="sp-os" inert aria-hidden="true"><Laptop {...screen}/></div></div></div><i className="sp-hinge sp-l"/><i className="sp-hinge sp-r"/><div className="sp-base"><div className="sp-deck"><div className="sp-keys"><LaptopKeys/></div><div className="sp-pad"/></div></div><button className="sp-hit" onClick={open('laptop')}><span>Laptop{unread?<em id="sp-unread">{unread}</em>:null}</span></button></section>
     <section id="sp-phone" className={(lifted?'sp-lifted ':'')+(ringing&&spoken?'sp-ringing':'')}><div className="sp-wedge"/><div className="sp-tilt"><div className="sp-set"><PhoneBody/><div className="sp-cradle"/><Grille/><KeyShades/><div className="sp-lcd"><small>{ringing&&spoken?'INCOMING':lcd[1]}</small><b>{ringing&&spoken?(caller?.name??r.cast.leader.name).toUpperCase():lcd[0]}</b></div><div className="sp-pads">{[...keys].map((k,i)=><button key={k} data-k={k} tabIndex={at==='phone'?0:-1} className={down===k?'sp-down':''} onClick={()=>punch(k)}>{k}{letters[i]&&<small aria-hidden="true">{letters[i]}</small>}</button>)}</div><div className="sp-fast"><em id="sp-ringLamp"/><button tabIndex={at==='phone'?0:-1} onClick={()=>ringing&&spoken?void answer():tell('Dial four digits, or use the book.')}>Call</button><button tabIndex={at==='phone'?0:-1} onClick={wipe}>Clear</button></div></div><Cord up={lifted}/><Handset tall={tall}/></div><button className="sp-hit" onClick={()=>ringing&&spoken?void answer():open('phone')()}><span>{ringing&&spoken?'Answer':'Phone'}</span></button></section>
@@ -157,7 +158,7 @@ export function Room({r,history,polled,leaked,draft,pitch,sign,act:rule,notes,jo
    {draft&&at==='desk'&&<div className="sp-acts"><button className="sp-main" onClick={()=>setPaper(true)}>Read Your Speech</button></div>}</div>
   {held&&at==='board'&&<Card r={r} id={held} note={notes[held]} jot={x=>jot(held,x)} close={()=>hold(undefined)} call={()=>void dial(held)} root={root}/>}
   {night&&<div className={'sp-title_'+(night.out?' sp-out_':'')} role="status"><b>Day {night.n}</b><span>{night.left>1?night.left+' days remain until the latest possible spill':night.left?'1 day remains until the latest possible spill':'The last day a spill is possible'}</span></div>}
-  {paper&&<Speech r={r} signed={!draft} change={pitch} sign={()=>{sign();point(true)}} close={()=>setPaper(false)} from={()=>{const q=root.current!.querySelector('#sp-pin .sp-pg')?.getBoundingClientRect(),w=Math.min(800,innerWidth-24);return q?`translate(${q.left+q.width/2-innerWidth/2}px,${q.top+q.height/2-innerHeight/2}px) translate(-50%,-50%) rotate(-1.5deg) scale(${q.width/w})`:'translate(-50%,-50%) translateY(108vh) rotate(5deg) scale(.8)'}}/>}
+  {paper&&<Speech r={r} signed={!draft} written={written} change={pitch} sign={()=>{sign();point(true)}} close={()=>setPaper(false)} from={()=>{const q=root.current!.querySelector('#sp-pin .sp-pg')?.getBoundingClientRect(),w=Math.min(800,innerWidth-24);return q?`translate(${q.left+q.width/2-innerWidth/2}px,${q.top+q.height/2-innerHeight/2}px) translate(-50%,-50%) rotate(-1.5deg) scale(${q.width/w})`:'translate(-50%,-50%) translateY(108vh) rotate(5deg) scale(.8)'}}/>}
   {book&&<Book r={r} start={book} notes={notes} close={()=>look(false)} call={id=>void dial(id)} from={()=>root.current!.querySelector('#sp-book .sp-cover_')!.getBoundingClientRect()}/>}
   {chat&&<Talk key={chat.name+(chat.event?.title??'')} r={r} chat={chat} act={converse} close={()=>void hangUp()}/>}
   {sheet&&<div className="proom sp-sheet"><Sheet title={{tally:'Sort the Room',notes:'Your Notes',rules:'Rules and Traits'}[sheet]} close={()=>setSheet(undefined)}>
@@ -205,9 +206,9 @@ const Whiteboard=memo(({r,tall,pinned,lit,far,live,pick}:{r:State,tall:boolean,p
   {[...place.keys()].sort().map(print)}{far&&lay.columns.map((c,i)=><button key={'c'+i} className="sp-colhit" style={{left:c.x-10,width:c.w+20}} aria-label={'Look closer at '+['With Us','Maybes','With '+l][i]} onClick={()=>far(i)}/>)}</>
 })
 /** The speech while it's still a draft: held up by the same magnets as the photos, with marker around it and flags down the side. */
-function Pinned({r,tall,open}:{r:State,tall:boolean,open:()=>void}){
+function Pinned({r,tall,written,open}:{r:State,tall:boolean,written?:string[],open:()=>void}){
  const t=tally(r),lay=layBoard([t.confirmed+t.leaning,t.open,t.rival],tall?826:878,tall?578:518,true),x=lay.gap!.x+11
- return <div id="sp-pinned" style={{left:x}}><svg viewBox="0 0 230 420" aria-hidden="true"><path d="M30 96C10 130 0 330 22 372C60 398 176 396 206 372C226 330 224 134 206 98C170 74 70 74 24 104" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" opacity=".82"/><path d="M112 50c14 6 20 14 16 32m-9-9l9 10 8-11" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity=".82"/></svg><p>Read this first!</p><div id="sp-pin"><i className="sp-tab sp-a"/><i className="sp-tab sp-b"/><i className="sp-tab sp-c">Sign here</i><div className="sp-pg"><u>IN CONFIDENCE</u><Page r={r} signed={false}/></div><i className="sp-curl"/><i className="sp-ball sp-l"/><i className="sp-ball sp-r"/></div><button id="sp-pinhit" aria-label="Your speech. Read it and sign it." onClick={open}/></div>
+ return <div id="sp-pinned" style={{left:x}}><svg viewBox="0 0 230 420" aria-hidden="true"><path d="M30 96C10 130 0 330 22 372C60 398 176 396 206 372C226 330 224 134 206 98C170 74 70 74 24 104" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" opacity=".82"/><path d="M112 50c14 6 20 14 16 32m-9-9l9 10 8-11" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity=".82"/></svg><p>Read this first!</p><div id="sp-pin"><i className="sp-tab sp-a"/><i className="sp-tab sp-b"/><i className="sp-tab sp-c">Sign here</i><div className="sp-pg"><u>IN CONFIDENCE</u><Page r={r} signed={false} written={written}/></div><i className="sp-curl"/><i className="sp-ball sp-l"/><i className="sp-ball sp-r"/></div><button id="sp-pinhit" aria-label="Your speech. Read it and sign it." onClick={open}/></div>
 }
 /** What you know about one person, next to their photo. */
 function Card({r,id,note,jot,close,call,root}:{r:State,id:string,note?:string,jot:(t?:string)=>void,close:()=>void,call:()=>void,root:React.RefObject<HTMLDivElement|null>}){

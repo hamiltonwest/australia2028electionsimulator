@@ -1,15 +1,15 @@
 // Phase F: the leadership challenge. A desk in Parliament House, with every rule in partyRoom.ts.
-import {useEffect,useMemo,useRef,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import {portraitOf} from './data'
-import {betaScenarios,scenarios,type Scenario} from './house'
+import type {Scenario} from './house'
 import type {Leadership} from './leadership'
-import {challengers,roles,type Challenger} from './nationalLeaders'
+import {challengers,type Challenger} from './nationalLeaders'
 import {aboutOf,mods,nameOf} from './partyRoomMods'
-import {castOf,roomOf} from './partyRoster'
-import {blocked,contested,focuses,levels,mood,run,settle,tally,target,timings,valid,yearOf,type Act,type Level,type Room as State,type RoomSave,type Rules,type Timing} from './partyRoom'
-import {award,canLead,earned,owned,seals,trailing} from './partyRoomRecord'
+import {blocked,contested,focuses,run,settle,tally,target,valid,yearOf,type Act,type Room as State,type RoomSave} from './partyRoom'
+import {award,earned,owned,seals,trailing} from './partyRoomRecord'
 import {get,last,lastKey,put,signed,slot,useNotes} from './partyRoomParts'
 import {playCue,soundPref,type Cue} from './sound'
+import {Nomination} from './Nomination'
 import {Room,type Done} from './spill/Room'
 import './desk.css'
 import './partyRoom.css'
@@ -24,27 +24,7 @@ export function PartyRoom({leave,begin,start,can,defend}:Props){
  const [save,set]=useState<RoomSave|undefined>(()=>load(start?.who??get(lastKey)??'jim_chalmers'))
  const keep=(s:RoomSave)=>{set(s);put(slot(nameOfSave(s)),JSON.stringify(s));put(lastKey,nameOfSave(s))}
  const again=()=>{if(save)put(slot(nameOfSave(save)));set(undefined);scrollTo(0,0)}
- return save?<Contest key={save.seed+nameOfSave(save)} save={save} keep={keep} again={again} leave={leave} begin={begin} defend={defend}/>:<Setup from={start} can={can} start={keep} leave={leave}/>
-}
-
-function Choose<T extends string>({name,legend,value,set,items}:{name:string,legend:string,value:T,set:(v:T)=>void,items:[T,string,string?][]}){
- return <fieldset><legend>{legend}</legend>{items.map(([k,n,about])=><label key={k}><input type="radio" name={name} checked={value===k} onChange={()=>set(k)}/><span><b>{n}</b>{about&&<small>{about}</small>}</span></label>)}</fieldset>
-}
-function Setup({from,can,start,leave}:{from:Props['start'],can:Props['can'],start:(s:RoomSave)=>void,leave:()=>void}){
- const [practice,setPractice]=useState(false),[who,setWho]=useState<Challenger>(from?.who??'jim_chalmers'),[scenario,setScenario]=useState<Scenario>(from?.scenario??'blues'),[timing,setTiming]=useState<Timing>('now'),[level,setLevel]=useState<Level>('minister'),[rules,setRules]=useState<Rules>('campaign')
- const room=practice?'test' as const:roomOf(who),me=challengers[who],cast=useMemo(()=>castOf(room,who,scenario),[room,who,scenario]),all=(Object.keys(challengers) as Challenger[]),hard=mood({scenario,cast,timing})
- const real=cast.id==='ALP'?'A sitting Labor prime minister can only be challenged if three quarters of the caucus sign a petition. Party members then get half the vote.':'A Liberal opposition leader who hasn’t won an election can be removed by a simple majority: a spill motion, then a ballot.'
- return <div role="main" className="proom prSetup"><div className="prTop"><button type="button" onClick={leave}>‹ Back</button><div><h1>Challenge for the Leadership</h1><p>Win over your colleagues, choose your moment and call a ballot. If you win, you lead the party into the election.</p></div></div>
-  <form onSubmit={e=>{e.preventDefault();start({seed:crypto.getRandomValues(new Uint32Array(1))[0],scenario,room,who:practice?'jim_chalmers':who,timing,level,rules:practice?'campaign':rules,pitch:{message:'marginals',policies:['health','housing'],style:'pragmatist'},draft:true,acts:[]});scrollTo(0,0)}}>
-   <fieldset className="prWho"><legend>Who’s Challenging?</legend>{(['ALP','COA'] as const).map(side=><div key={side}><h3>{side==='ALP'?'Labor':'Liberal'} · against {roles[side].name}</h3><div>{all.filter(id=>challengers[id].side===side).map(id=>{const open=!can||can(id);return <button type="button" key={id} aria-pressed={!practice&&who===id} disabled={!open} onClick={()=>{setWho(id);setPractice(false)}}><img src={'../'+portraitOf(challengers[id].name).src} alt=""/><b>{challengers[id].name}</b><small>{!open?'Card needed':load(id)?'Challenge in progress':canLead(id)?'Has won an election':challengers[id].home}</small></button>})}</div></div>)}
-    <div className="prMe">{practice?<p><b>Practice Room.</b> Jim Chalmers against 34 invented colleagues. You need 19 of 36 votes. Good for a first try.</p>:<p><b>{me.name}</b> needs {rules==='authentic'&&cast.id==='ALP'?Math.ceil(cast.voters*.75):cast.majority} of {cast.voters} votes in the {cast.room}. {me.room.good} {me.room.bad}</p>}<label className="prCheck"><input type="checkbox" checked={practice} onChange={e=>setPractice(e.target.checked)}/><span>Play the small practice room instead</span></label></div></fieldset>
-   <Choose name="when" legend="When Will You Strike?" value={timing} set={setTiming} items={(Object.keys(timings) as Timing[]).map(k=>[k,timings[k].name,timings[k].about])}/>
-   <Choose name="scenario" legend="Starting Conditions" value={scenario} set={setScenario} items={betaScenarios.map(k=>{const n=mood({scenario:k,cast,timing});return [k,scenarios[k].title,n>=.75?'Your party is in trouble. Colleagues are worried.':'Your party is doing well. Change is hard to argue for.']})}/>
-   <Choose name="level" legend="Difficulty" value={level} set={setLevel} items={(Object.keys(levels) as Level[]).map(k=>[k,levels[k].name,levels[k].about])}/>
-   {!practice&&<Choose name="rules" legend="Rules" value={rules} set={setRules} items={[['campaign','Campaign Rules','Most votes wins. A tie keeps the leader.'],['authentic','The Party’s Real Rules',real]]}/>}
-   <div className="prGo"><button type="submit" className="prMain" disabled={!practice&&!!can&&!can(who)}>Start the Challenge</button><p>{hard<.75?'This will be hard. Good polls protect a leader.':'Allow 10 to 20 minutes.'}{' Your message, policies and style go in your speech, which is waiting in your office.'}</p></div>
-   <p className="prFine">Who sits, for which seat, and what job they hold are real as of December 2026. Everything they think, say, promise and vote here is invented.</p>
-  </form></div>
+ return save?<Contest key={save.seed+nameOfSave(save)} save={save} keep={keep} again={again} leave={leave} begin={begin} defend={defend}/>:<Nomination from={start} can={can} saved={load} start={keep} leave={leave}/>
 }
 
 /** The contest itself: the rules decide, spill/Room.tsx shows it from your desk, and the count ends it. */
@@ -61,7 +41,7 @@ function Contest({save,keep,again,leave,begin,defend}:{save:RoomSave,keep:(s:Roo
   keep(next);return {after,news:after.news.slice(r.news.length)}
  }
  if(r.over)return counting?<Ballot r={r} done={()=>count(false)} cue={cue}/>:<After r={r} act={a=>void act(a)} again={again} leave={leave} begin={begin} defend={defend}/>
- return <Room r={r} history={history} polled={during(a=>a.type==='poll')} leaked={during(a=>a.type==='leak'&&a.kind==='polling')} draft={!!save.draft} pitch={pitch=>keep({...save,pitch})} sign={()=>{const {draft:_,...signed}=save;keep(signed)}} act={act} notes={notes} jot={jot} leave={leave}/>
+ return <Room r={r} history={history} polled={during(a=>a.type==='poll')} leaked={during(a=>a.type==='leak'&&a.kind==='polling')} draft={!!save.draft} written={save.written} pitch={(pitch,g)=>keep({...save,pitch,written:[...new Set([...save.written??[],g])]})} sign={()=>{const {draft:_,written:__,...signed}=save;keep(signed)}} act={act} notes={notes} jot={jot} leave={leave}/>
 }
 
 /** The count, quick at first and slower near the majority. The result is already settled. */

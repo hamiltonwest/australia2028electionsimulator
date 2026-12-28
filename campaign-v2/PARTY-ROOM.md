@@ -85,3 +85,9 @@ The contest is played from the member's own desk. `spill/Room.tsx` holds the roo
 - On a small screen the board has two distances: all of it, then one column (`camera.column`). `snug` in `camera.ts` brings tall screens in close. The clock is left out when there's no room above the board.
 - Mail: `mails.tsx` holds what arrives, what you can answer and what comes back. `staffOf` in `names.ts` gives the invented staff new names in every challenge, from its seed. Offices and services keep theirs.
 - The page hangs the tall desk picture 120 units higher than `tools/spill-art/bake.js` draws it. The wall is drawn to match.
+
+## The nomination form and the speech
+
+- `Nomination.tsx` starts a challenge: a form in a manila folder, with a tab for each party. Nobody is chosen until the player writes a 1. A challenge that isn't finished can be continued from here.
+- The speech starts blank. `written` in the save lists the gaps that have been filled, and it can't be signed until all five are. Each blank is spaces under one underline, so writing in it doesn't move the lines below.
+- What the chief of staff thinks goes on the one sticky note at the foot.
