@@ -106,3 +106,5 @@ The contest is played from the member's own desk. `spill/Room.tsx` holds the roo
 - `photos.ts`: which photo each person uses.
 
 Your first words after a win are a rule (`firstWords` in `partyRoom.ts`, act `words`). They are optional, so older saves still work.
+
+Wide screens show more of the office: shelves, a year planner, trays, a pen pot, a photo, folders, and a radio and cactus on the sill. `tools/spill-art/office.py` makes them for `bake.html`. They are scenery. The board hangs on the wall there and stands on posts on tall screens.

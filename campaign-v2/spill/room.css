@@ -43,6 +43,9 @@ html.sp-locked,html.sp-locked body{overflow:hidden;background:#141a1a}
 .spill .sp-post{position:absolute;top:-8px;width:16px;height:760px;background:linear-gradient(90deg,#5e6260,#c5c9c6 40%,#7e8380);border-radius:8px}
 .spill .sp-post.sp-l{left:-22px}
 .spill .sp-post.sp-r{right:-22px}
+/* On a wide screen the board hangs on the wall, on two clips. On a tall one it stands behind the desk. */
+.spill:not(.sp-tall) .sp-post{top:-7px;width:52px;height:16px;border-radius:3px;background:linear-gradient(#dfe3e0,#8b908d 45%,#5e6260);box-shadow:3px -3px 5px #0007}.spill:not(.sp-tall) .sp-post.sp-l{left:120px}.spill:not(.sp-tall) .sp-post.sp-r{right:120px}
+.spill .sp-props{position:absolute;left:-420px;top:480px;width:2280px;height:420px;pointer-events:none;max-width:none;max-height:none;object-fit:fill}.spill .sp-sill{max-height:none;position:absolute;left:1200px;top:270px;width:340px;height:190px;pointer-events:none;max-width:none;object-fit:fill}
 .spill .sp-face{position:absolute;inset:0;overflow:hidden;color:var(--ink);font:500 26px/1.05 'Spill Marker','Spill Hand',cursive;background:radial-gradient(ellipse 70% 80% at 0% 100%,#ffdf9ecc,#ffe9b855 45%,#0000 75%),linear-gradient(80deg,#0000 55%,#22302c33),linear-gradient(116deg,#0000 30%,#ffffffb0 38%,#fff0 47%,#ffffff80 52%,#0000 60%),linear-gradient(#eef1ec,#dfe4dd)}
 .spill .sp-face::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 200px 40px at 30% 88%,#7a8a8222,#0000),radial-gradient(ellipse 260px 60px at 64% 24%,#7a8a821c,#0000);pointer-events:none}
 @keyframes sp-write{0%{clip-path:inset(0 100% 0 0);transform:rotate(-4deg)}100%{clip-path:inset(0 -10% 0 0);transform:none}}
