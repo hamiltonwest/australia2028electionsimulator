@@ -91,3 +91,4 @@ The contest is played from the member's own desk. `spill/Room.tsx` holds the roo
 - `Nomination.tsx` starts a challenge: a form in a manila folder, with a tab for each party. Nobody is chosen until the player writes a 1. A challenge that isn't finished can be continued from here.
 - The speech starts blank. `written` in the save lists the gaps that have been filled, and it can't be signed until all five are. Each blank is spaces under one underline, so writing in it doesn't move the lines below.
 - What the chief of staff thinks goes on the one sticky note at the foot.
+- `spill/constituents.ts` holds the letters from the electorate. One arrives on the first day and two a day after that, drawn by the seed. Some only fit once the challenge is in the news, once it's declared, or on the last day. A letter that has arrived never changes.

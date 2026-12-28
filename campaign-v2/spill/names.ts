@@ -26,9 +26,12 @@ const maybe=['They hear you out.','They ask you to say one part again.','They do
 /** A line for how they took it, ahead of what the rules say happened. */
 export const reaction=(key:string,kind:'yes'|'no'|'maybe')=>{const l={yes,no,maybe}[kind];return l[hash(key)%l.length]}
 
+/** Someone who writes in. Different people in every challenge. */
+export function writer(r:Room,n:number){const deal=(l:string[],k:string)=>l.map(x=>[x,roll(r.seed,'writer-'+k+x,0)] as const).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),f=deal(writers,'first'),l=deal(lasts.filter(x=>!r.cast.members.some(m=>m.name.endsWith(' '+x))),'last');return f[n%f.length]+' '+l[n%l.length]}
 /** The people around you are invented, and different in every challenge. The seed picks them, so a saved challenge keeps its staff. */
 const firsts=['Mel','Dan','Josie','Priya','Tom','Aisha','Callum','Mei','Lachie','Rosa','Sanjay','Beth','Marcus','Yasmin','Declan','Hannah','Omar','Freya','Nikos','Tess','Arjun','Claudia','Jarrah','Linh','Gus','Imogen','Kofi','Paige','Stavros','Zoe','Hamish','Leila','Vince','Alana','Ravi','Georgie']
 const lasts=['Sato','Fiore','Lam','Whitby','Papadakis','Okafor','Marchetti','Nand','Hargrave','Petrovic','Quill','Abadi','Sorensen','Tully','Vu','Kowalski','Bassett','Ferreira','Rahman','Lindqvist','Oduya','Pascoe','Zammit','Novak','Bui','Castellano','Drummond','Iyer','Tamani','Wexler']
+const writers=['Val','Noel','Shirl','Dimitri','Anh','Colleen','Merv','Fatima','Trevor','Suzy','Raj','Bev','Kelvin','Ngaire','Tony','Maree','Hassan','Glenda','Pat','Lorraine','Milos','Dot','Phuong','Warren','Jacinta','Keith','Amara','Robbo','Sheila','Ivan']
 export type Aide={first:string,last:string,name:string,/** How they sign off. */sign:string}
 export function staffOf(r:Room):Record<'mel'|'dan'|'kaz'|'dia'|'con'|'nan',Aide>{
  const real=new Set([...r.cast.members.map(m=>m.name),r.cast.leader.name,r.cast.challenger.name].flatMap(n=>n.split(' '))),pool=(l:string[],k:string)=>l.filter(n=>!real.has(n)).map(n=>[n,roll(r.seed,'staff-'+k+n,0)] as const).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),f=pool(firsts,'first'),l=pool(lasts,'last')
