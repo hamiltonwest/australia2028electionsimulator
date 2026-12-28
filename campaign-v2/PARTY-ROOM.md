@@ -71,7 +71,8 @@ Careful play by challenger: Plibersek 92%, Clare 94%, O’Neil 94%, Burke 90%, B
 The contest is played from the member's own desk. `spill/Room.tsx` holds the room and decides nothing: every action goes through `partyRoom.ts`.
 - **Speech** (`Speech.tsx`): starts pinned to the board. Its gaps set the message, two policies, a state and the style. Nothing can be done until it is signed (`draft` in the save).
 - **Board** (`board.ts`): everyone in the room, as 3 by 4 prints, sized to fit. A photo slides when someone moves.
-- **Phone, book and call** (`names.ts`, `Book.tsx`, `Talk.tsx`): everyone has a four-digit extension. The book opens from its tabs and turns pages; organisers have boxed ads. The call is laid out like a phone's call screen. Replies are described, never quoted: many colleagues are real people.
+- **Phone, book and call** (`names.ts`, `Book.tsx`, `Talk.tsx`): everyone has a four-digit extension. The book opens from its tabs and turns pages; organisers have boxed ads. The call is made of the desk phone's own parts: a green display with their photo, and cream keys. Replies are described, never quoted: many colleagues are real people.
 - **Laptop** (`Laptop.tsx`, `mails.tsx`): mail written from what has really happened, plus the office's programs. Polling can be ordered, and leaked, by email.
 - **Camera** (`camera.ts`): one eye and one vanishing point. The laptop is redrawn at full size once the camera stops.
+- **Window**: the real view north down the land axis, in four lights that follow the rounds (`tools/spill-art/window-view.py`).
 - **Art**: `assets/img/spill/`, made by `tools/spill-art/`. Businesses in the book are made up, and the cover drawing is our own.

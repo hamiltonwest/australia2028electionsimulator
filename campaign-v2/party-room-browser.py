@@ -64,7 +64,7 @@ with sync_playwright() as w:
   p.locator('#sp-phone .sp-hit').click();at('phone');clean('phone');shot('5phone')
   pads=p.evaluate("()=>Math.min(...[...document.querySelectorAll('.sp-pads button')].map(e=>e.getBoundingClientRect().height))");assert pads>(43.5 if width>=390 and height>500 else 24),(width,'pads',pads)
   for k in ext:p.locator(f'.sp-pads [data-k="{k}"]').click()
-  p.locator('#sp-talk.sp-on').wait_for();assert 'Matt Keogh' in p.locator('.sp-head').inner_text();p.wait_for_timeout(300);clean('call');shot('7call')
+  p.locator('#sp-talk.sp-on').wait_for();assert 'matt keogh' in p.locator('.sp-head').inner_text().lower();p.wait_for_timeout(300);clean('call');shot('7call')
   p.get_by_role('button',name='Contact').click();clean('contact');p.get_by_role('button',name='Contact').click();p.locator('.sp-deal').click();p.get_by_label('A job for them').select_option('housing');clean('offer');shot('8offer');p.locator('.sp-deal').click()
   p.locator('#sp-picks button',has_text='Let me tell you').click();p.wait_for_timeout(300);clean('after call');shot('9after');hang()
   desk() if p.locator('.sp-back').count() else None

@@ -18,6 +18,7 @@ import portraits from './portraits.json' with {type:'json'}
 import '../desk.css'
 import '../partyRoom.css'
 import './room.css'
+import './call.css'
 import './laptop.css'
 const art=(n:string)=>'../assets/img/spill/'+n+'.webp',letters=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ']
 export type Done={after:State,news:State['news']}
@@ -111,7 +112,7 @@ export function Room({r,history,polled,leaked,draft,pitch,sign,act:rule,notes,jo
  const screen={r,box,mails,now:time},open=(v:At)=>()=>{if(!busy.current)void go(v)}
  return <div ref={root} role="main" className={'spill'+(tall?' sp-tall':'')+(hints?' sp-hints':'')+(chat?' sp-oncall':'')+(draft?' sp-unread':'')+(paper?' sp-held':'')} data-at={at} data-light={light_} onPointerDown={()=>skip.current?.()}>
   <div id="sp-stage" aria-label="Your office in Parliament House" inert={!!chat||paper||!!book}>
-   <div className="sp-layer" id="sp-wall"><div className="sp-pic" id="sp-wallPic" style={{backgroundImage:`url(${art(tall?'wall-tall':'wall-wide')})`}}/><div id="sp-dusk"/><Clock to={time} division={r.round%2===0}/>
+   <div className="sp-layer" id="sp-wall"><div className="sp-pic" id="sp-wallPic" style={{backgroundImage:`url(${art(tall?'wall-tall':'wall-wide')})`}}/>{!tall&&<View light={light_}/>}<Clock to={time} division={r.round%2===0}/>
     <section id="sp-board"><i className="sp-post sp-l"/><i className="sp-post sp-r"/><div className="sp-frame"><div className="sp-face" id="sp-face"><Whiteboard r={seen} tall={tall} pinned={draft} lit={lit} live={at==='board'} root={root} pick={id=>{if(at==='board'){noise.tap();hold(held===id?undefined:id)}}}/></div></div><div className="sp-tray"><i style={{'--c':'#1c6b43'} as React.CSSProperties}/><i style={{'--c':'#23262a'} as React.CSSProperties}/><i style={{'--c':'#8d2f2a'} as React.CSSProperties}/><b/></div>
      <button className="sp-hit" onClick={open('board')} aria-label={'Whiteboard. '+t.confirmed+' confirmed, '+t.leaning+' leaning, '+t.open+' undecided, '+t.rival+' with '+l+'. '+goal.votes+' needed.'}><span>The numbers</span></button>
      {draft&&<Pinned r={r} tall={tall} open={()=>{noise.tap();setPaper(true)}}/>}</section></div>
@@ -140,6 +141,8 @@ export function Room({r,history,polled,leaked,draft,pitch,sign,act:rule,notes,jo
   {e&&showing&&<Ask key={e.id} kind={e.via}><small className="prVia">{{phone:'On the phone',paper:'In the news',laptop:'On your laptop',door:'At the door'}[e.via]}</small><h2>{e.title}</h2>{caller&&<Who m={caller} r={r}/>}<p>{e.text}</p><div>{e.choices.map((c,k)=><button key={k} onClick={()=>{show(false);act({type:'event',pick:k})}}>{c}</button>)}</div></Ask>}
  </div>
 }
+/** The window. A new light fades in over the last one, so the day never blinks. */
+function View({light}:{light:string}){const [seen,see]=useState([light]);useEffect(()=>{see(l=>l.at(-1)===light?l:[l.at(-1)!,light])},[light]);return <>{seen.map((l,k)=><div key={l} className="sp-view" style={{backgroundImage:`url(${art('view-'+l)})`,zIndex:k?0:undefined}}/>)}</>}
 const Stat=({n,v}:{n:string,v:string|number})=><div><dt>{n}</dt><dd>{v}</dd></div>
 
 /** The clock runs. When a call or a round takes time, the hands wind on to where they should be. */
