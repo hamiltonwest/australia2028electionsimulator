@@ -34,7 +34,7 @@ export const challengers:Record<Challenger,Profile&{side:'ALP'|'COA',room:InRoom
  tony_burke:{side:'ALP',party:'Labor',office:'Prime Minister',name:'Tony Burke',home:'Watson',
   strength:'Parliamentary Operator',good:'Every visit carries 5 fewer risk points.',
   liability:'Political Scrutiny',bad:'Backfires cost 50% more support.',fx:{risk:-5,loss:1.5},
-  room:{good:'One call each round takes no time.',bad:'Mavericks don’t like being managed.',likes:[],dislikes:['Maverick'],free:true}},
+  room:{good:'One call each turn takes no time.',bad:'Mavericks don’t like being managed.',likes:[],dislikes:['Maverick'],free:true}},
  andrew_hastie:{side:'COA',party:'Coalition',office:'Opposition Leader',name:'Andrew Hastie',home:'Canning',
   strength:'SAS Captain',good:'Successful ad blitzes gain 30% more support.',
   liability:'Parade-Ground Manner',bad:'Town halls carry 5 more risk points.',fx:{gainAt:{4:1.3},riskAt:{2:5}},
