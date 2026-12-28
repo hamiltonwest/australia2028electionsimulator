@@ -24,7 +24,7 @@ The owner has asked for changes to be pushed as they are finished, and for the b
 cd campaign-v2
 npm ci                 # Node 22.18 or newer
 npm run check          # only what your change can affect (add -- --all for everything)
-npm test               # every test, about 5 minutes
+npm test               # every test, about 6 minutes
 npx tsc --noEmit -p .
 npm run build          # writes ../campaign-build, commit it too
 
@@ -44,7 +44,7 @@ python3 desk-browser.py 4917             # thorough: seven full campaigns, sever
 python3 tools/play-seats.py Cook Ryan    # plays to election night and saves pictures. Add "phone" for phone size
 ```
 
-**Which checks to run.** Use `npm run check` before each push. It follows imports, so styles only build, wording runs only its own test, and party room work skips the election's. Save `npm run check -- --all` (every test, six screen sizes) for changes to saves, election rules or shared files, or for the end of a stage. For a new picture or a line of text, build it, look at it and push.
+**Which checks to run.** Use `npm run check` before each push. It follows imports, so styles only build, wording runs only its own test, and party room work skips the election's. Card and rule changes play a few campaigns instead of dozens, with every rule still checked on every move. Pack, store and card screens each get their own short browser check. While making a run of changes, push each one on the quick check and do one full run at the end. Save `npm run check -- --all` (every campaign, six screen sizes) for changes to saves or election rules, or for the end of a stage. For a new picture or a line of text, build it, look at it and push.
 
 Run browser checks one at a time. They time out when the computer is busy.
 
