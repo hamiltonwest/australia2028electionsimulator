@@ -3,7 +3,7 @@ import {useEffect,useRef,type ReactNode} from 'react'
 import {calm} from './camera'
 import {blocked,costOf,eventNow,leaks,type Act,type Room} from '../partyRoom'
 import {when} from '../partyRoomParts'
-import {clock,lines,people,staff,type Mail,type Mode,type Person} from './mails'
+import {bare,clock,hasIt,lines,people,staff,type Mail,type Mode,type Person} from './mails'
 import {address,Fav,Site,sites} from './sites/index'
 export const apps=['Mail','Jobs','Networks','Polling','Promises','Calendar','News'] as const
 export type App=typeof apps[number]
@@ -54,7 +54,7 @@ function Respond({r,m,box,set,send,who}:{r:Room,m:Mail,box:Box,set:(b:Partial<Bo
  const event=m.does==='event'?eventNow(r):undefined,mode=box.mode,wide=!!m.to&&/^All|;/.test(m.to)&&!event
  const options:{text:string,act?:Act}[]=event?event.choices.map((text,k)=>({text,act:{type:'event',pick:k}})):m.does==='poll'?r.polled?[]:[{text:'Go ahead and test it.',act:{type:'poll'}},...lines(r,m,'reply',box.turn??0).map(text=>({text}))]:lines(r,m,mode??'reply',box.turn??0,box.fwd==='press').map(text=>({text}))
  const modes:Mode[]=[...(event||!m.auto&&(options.length||m.does==='poll')?['reply' as const]:[]),...(wide?['all' as const]:[]),...(event?[]:['forward' as const])]
- const past=box.sent.filter(x=>x.re===m.id).map(x=>x.how!),leaked=m.does==='leak'&&r.leaked.includes('polling'),done=(k:Mode)=>k==='reply'&&(m.does==='poll'?r.polled:past.includes('reply'))||k==='all'&&past.includes('all')
+ const past=box.sent.filter(x=>x.re===m.id).map(x=>x.how!),leaked=m.does==='leak'&&r.leaked.includes('polling'),done=(k:Mode)=>k==='reply'&&(m.does==='poll'?r.polled:past.includes('reply'))||k==='all'&&past.includes('all')||k==='forward'&&staff(m).every(p=>hasIt(r,box.sent,m,p))&&(m.does!=='leak'||leaked)
  const said=[done('reply')&&'You replied to this message.',done('all')&&'You replied to everyone.',(past.includes('forward')||leaked)&&'You forwarded this message.'].filter(Boolean)
  const press=box.fwd==='press',leak:Act={type:'leak',kind:'polling'},pick=box.pick,act=mode==='forward'?press?leak:undefined:pick===undefined?undefined:options[pick]?.act,stop=act&&blocked(r,act),cost=act&&act.type!=='event'?price(r,act):''
  const text=pick===undefined||mode==='forward'&&!box.fwd?'':options[pick]?.text??'',ready=!!text&&!stop
@@ -68,8 +68,8 @@ function Respond({r,m,box,set,send,who}:{r:Room,m:Mail,box:Box,set:(b:Partial<Bo
  return <div className="sp-write" ref={box_}>
   <div className="sp-ship"><button className="sp-send" disabled={!ready} onClick={()=>send(m,{mode,k:pick??0,to:press?undefined:box.fwd as Person|undefined,name:to,text,act})}><Icon of="send"/>Send</button>{(stop||cost)&&<small>{stop||cost}</small>}<button className="sp-bin" aria-label="Discard" onClick={()=>set(clear)}><Icon of="bin"/></button></div>
   <div className="sp-to"><small>To</small>{chosen_?<span className="sp-chip">{to}{role&&<small>{role}</small>}{mode==='forward'&&<button aria-label="Choose someone else" onClick={()=>set({fwd:undefined,pick:undefined})}>×</button>}</span>:<i>Choose who to send it to</i>}</div>
-  {!chosen_&&<div className="sp-people" role="group" aria-label="People">{staff(m).map(k=><button key={k} onClick={()=>set({fwd:k,pick:undefined})}><Dot of={who[k]}/><b>{who[k][0]}</b><small>{who[k][1]}</small></button>)}{m.does==='leak'&&!leaked&&<button className="sp-odd" onClick={()=>set({fwd:'press',pick:undefined})}><Dot of={['Gallery Contact','','#8a2f2a']}/><b>Gallery contact</b><small>Personal, not on file</small></button>}</div>}
-  {chosen_&&<><div className="sp-to sp-subj"><small>Subject</small><span>{(mode==='forward'?'Fwd: ':'Re: ')+m.sub.replace(/^(Re|Fwd): /,'')}</span></div>
+  {!chosen_&&<div className="sp-people" role="group" aria-label="People">{staff(m).map(k=>{const has=hasIt(r,box.sent,m,k);return <button key={k} disabled={!!has} onClick={()=>set({fwd:k,pick:undefined})}><Dot of={who[k]}/><b>{who[k][0]}</b><small>{who[k][1]}</small>{has&&<em>{has}</em>}</button>})}{m.does==='leak'&&<button className="sp-odd" disabled={leaked} onClick={()=>set({fwd:'press',pick:undefined})}><Dot of={['Gallery Contact','','#8a2f2a']}/><b>Gallery contact</b><small>Personal, not on file</small>{leaked&&<em>Already sent</em>}</button>}</div>}
+  {chosen_&&<><div className="sp-to sp-subj"><small>Subject</small><span>{(mode==='forward'?'Fwd: ':'Re: ')+bare(m.sub)}</span></div>
   {press&&<p className="sp-stop">This message is marked {m.mark}, and you were asked not to forward it. {leaks.polling.about}</p>}
   <div className="sp-quick sp-lines" key={box.fwd}>{options.map((o,k)=><button key={o.text} aria-pressed={pick===k} onClick={()=>set({pick:k})}>{o.text}</button>)}</div>
   <div className="sp-draft">{text?<><p key={text}>{text}</p><p className="sp-from">{r.cast.challenger.name}</p></>:<p className="sp-empty_">Choose what to say</p>}<div className="sp-quote"><b>From:</b> {whoIs(who,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><span>{m.text}</span></div></div></>}</div>

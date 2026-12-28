@@ -9,7 +9,7 @@ import {calm,createCamera,small,wait,type At,type Camera} from './camera'
 import {layBoard,shade} from './board'
 import {noise,keys} from './noise'
 import {staffOf,byExt,extOf,reaction} from './names'
-import {answers,clock,mailsOf,minutesNow,people,type Mail} from './mails'
+import {answers,bare,clock,mailsOf,minutesNow,people,type Mail} from './mails'
 import {emptyBox,inbox,Laptop,whoIs,type Box,type Outgoing} from './Laptop'
 import {Page,Speech,type Gap} from './Speech'
 import {roleOf,Talk,type Chat,type Heard} from './Talk'
@@ -143,8 +143,8 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
  const say=draft&&col===undefined&&at!=='laptop'?staffOf(r).mel.first+(small()?' has pinned up your speech.':' has pinned your speech to the board. Read it, change it, sign it.'):hint||(at==='board'?far?'Tap a column to look closer.':'Tap a face. Black frames are organisers.':at==='phone'?'Dial an extension, or look someone up in the book.':at==='laptop'?'':e?{phone:'The phone is ringing.',door:'There’s someone at the door.',laptop:'There’s an email you need to see.',paper:'You’re in the paper.'}[e.via]:!r.time?'You’re out of time. End the '+day.unit+'.':r.round===1&&r.time===full?'Try the phone. Organisers bring their friends with them.':small()?'':r.time+' time left '+day.now+'.')
  /** Sends what you wrote. Whatever comes back arrives a little later, one at a time. */
  function send(m:Mail,o:Outgoing){
-  if(o.act&&!act(o.act))return;noise.sent();const event=o.act?.type==='event',sub=(o.mode==='forward'?'Fwd: ':'Re: ')+m.sub.replace(/^Re: /,'')
-  setBox(b=>({...b,mode:undefined,pick:undefined,fwd:undefined,...(event?{open:undefined,pane:'list' as const}:{}),sent:[...b.sent,{id:'s'+b.sent.length,re:event?undefined:m.id,how:o.mode,round:r.round,at:time,from:'me',to:o.name,sub,text:o.text,body:<><p>{o.text}</p><div className="sp-quote"><b>From:</b> {whoIs(screenPeople,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><br/>{m.text}</div></>}]}))
+  if(o.act&&!act(o.act))return;noise.sent();const event=o.act?.type==='event',sub=(o.mode==='forward'?'Fwd: ':'Re: ')+bare(m.sub)
+  setBox(b=>({...b,mode:undefined,pick:undefined,fwd:undefined,...(event?{open:undefined,pane:'list' as const}:{}),sent:[...b.sent,{id:'s'+b.sent.length,re:event?undefined:m.id,how:o.mode,sentTo:o.mode==='forward'?o.to??'press':undefined,round:r.round,at:time,from:'me',to:o.name,sub,text:o.text,body:<><p>{o.text}</p><div className="sp-quote"><b>From:</b> {whoIs(screenPeople,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><br/>{m.text}</div></>}]}))
   answers(r,m,o.mode,o.k,o.text,o.to,told.current).forEach(([from,s,text],i)=>{told.current.add(text);setTimeout(()=>setBox(b=>({...b,extra:[...b.extra,{id:'b'+m.id+b.extra.length,round:now.current.round,at:clockNow.current,from,name:from===m.from?m.name:undefined,sub:s,text,body:<><p>{text}</p><div className="sp-quote"><b>From:</b> {me.name}<br/><b>Subject:</b> {sub}<br/><br/>{o.text}</div></>}]})),3200+i*2600)})
  }
  const colNames=['With Us','Maybes','With '+l]

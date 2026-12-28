@@ -6,11 +6,12 @@ import {challengers} from '../nationalLeaders'
 import {staffOf,suggested,writer} from './names'
 import {fits,letters} from './constituents'
 import {roll} from '../trail'
-import {aside,building,cover,daily,deal,loud,more,passing,press,winced,type Way} from './replies'
+import {aside,building,cover,daily,deal,loud,more,press,winced,type Way} from './replies'
 import type {App} from './Laptop'
+import {reactions} from './passed'
 export type Person='mel'|'dan'|'res'|'whip'|'kaz'|'sec'|'it'|'car'|'caf'|'con'|'dia'|'lib'|'clip'|'han'|'gar'|'lead'|'me'
 export type Mail={id:string,round:number,/** Minutes since midnight. */at:number,from:Person,/** Who wrote it, when it's one of your constituents. */name?:string,to?:string,sub:string,mark?:string,flag?:true,files?:[name:string,size:string,/** What opens: a page to read, a program, or your own speech. */opens?:ReactNode|{app:App}|'speech'][],body:ReactNode,text:string,
- replies?:string[],back?:Record<number,[string,string]>,/** Every way there is to answer. Two of them are dealt into `replies`. */ways?:Way[],/** Sent by a machine, so there is nobody to answer. */auto?:true,/** Buttons that do something in the contest. */does?:'poll'|'leak'|'event',re?:string,how?:Mode}
+ replies?:string[],back?:Record<number,[string,string]>,/** Every way there is to answer. Two of them are dealt into `replies`. */ways?:Way[],/** Sent by a machine, so there is nobody to answer. */auto?:true,/** Buttons that do something in the contest. */does?:'poll'|'leak'|'event',re?:string,how?:Mode,/** Who you forwarded it to. */sentTo?:Person|'press'}
 export const people=(r:Room):Record<Person,[string,string,string]>=>{const s=staffOf(r);return {mel:[s.mel.name,'Chief of Staff','#2f6f5b'],dan:[s.dan.name,'Press Secretary','#8a4b2a'],res:['Research Desk','Party Office','#3f4f80'],whip:[r.cast.room+' Secretary','Parliament House','#6a3d57'],kaz:[s.kaz.name,'Electorate Office','#7a6a22'],sec:['Building Security','Department of Parliamentary Services','#4c5257'],it:['ICT Service Desk','Parliament House','#4c5257'],car:['Transport Bookings','Department of Finance','#3e5b66'],caf:['Staff Dining Room','Parliament House','#6b5a45'],con:[s.con.sign+'. '+s.con.last,'Constituent','#5b5f8a'],dia:[s.dia.name,'Diary Secretary','#8a3f5c'],lib:['Parliamentary Library','Research Branch','#355c7d'],clip:['Media Monitoring','Parliament House','#54606b'],han:['Hansard Night Desk','Parliament House','#5a5a72'],gar:['Grounds and Gardens','Parliament House','#4f7a3a'],lead:['Diary Office',r.cast.government?'Office of the Prime Minister':'Office of the Leader of the Opposition','#3a4a5c'],me:[r.cast.challenger.name,'','#1c3b32']}}
 /** When each round starts, and how long it lasts. Calls and jobs use the day up. */
 const starts=[[8*60+40,200],[13*60+5,220],[17*60+40,150],[20*60+50,130],[7*60+35,190],[12*60+50,170]]
@@ -86,14 +87,13 @@ export function mailsOf(r:Room,history:Room[],polled?:Done_,leaked?:Done_):Mail[
  return out
 }
 
+const aides=['mel','dan','kaz','dia'] as const,isAide=(p:Person):p is typeof aides[number]=>(aides as readonly string[]).includes(p)
+/** A subject without the Re: and Fwd: that pile up in front of it. */
+export const bare=(s:string)=>s.replace(/^((Re|Fwd): )+/,'')
 /** Someone on your staff you can send a message on to. */
-export const staff=(m:Mail)=>(['mel','dan','kaz','dia'] as const).filter(k=>k!==m.from)
-/** What each of them says to a message you pass on. */
-const passed:Partial<Record<Person,Record<string,string>>>={
- mel:{it2:'I’ve been down and got it. Please stop pressing print.',lib:'Everyone’s asked for that. Look who won by one.',post:'Lovely. Now ring somebody with a vote in the party room.',con:'I’ll ring the council myself. I now care about this overpass.',lead:'Don’t answer that until I’m in the room.',clip:'I’ve seen it. Stop reading about yourself.',sec:'I’ll get the list back. Say nothing about the marker.',whip:'It’s item 4 we care about.',dan:'That’s just how the press office talks.',kaz:'The electorate office is right, you know.',res:'That’s a numbered copy. Print it, lock it up and delete this.','':'Seen.'},
- dan:{it2:'Which printer. WHICH PRINTER.',lib:'I could dine out on that table.',post:'Can we get that one on camera? Nicely.',con:'That’s the best thing in your inbox. I’d put it on radio.',lead:'No agenda means there’s an agenda.',clip:'That’s before the evening news.',mel:'I got that an hour ago.',res:'I haven’t seen this. I’m not seeing it now.','':'Is this for them or for me?'},
- kaz:{post:'On my list. I’ll ring them tomorrow.',con:'He rings on Thursdays. We’re old friends.',whip:'No pastries?!',caf:'Lasagne! Bring me some.',clip:'Mum cuts them out.',mel:'I don’t think I was meant to get this one. Deleted.',res:'I don’t think I was meant to get this one. Deleted.','':'Printed for the file.'},
- dia:{post:'Shall I find them ten minutes?',lead:'You’re “at the dentist” until further notice.',caf:'I’ll get you a plate.',kaz:'Saturday’s locked in. Sneakers are under your desk.',mel:'Popped it in the diary as “correspondence”.','':'In the diary.'}}
+export const staff=(m:Mail)=>aides.filter(k=>k!==m.from)
+/** Why somebody doesn't need this email: you've sent it to them, or they were on it already. */
+export const hasIt=(r:Room,sent:Mail[],m:Mail,to:Person|'press')=>sent.some(x=>x.re===m.id&&x.sentTo===to)||to==='press'&&r.leaked.includes('polling')?'Already sent':to!=='press'&&(m.to?.includes(people(r)[to][0])||sent.some(x=>x.re===m.id&&x.how==='all'&&x.to?.includes(people(r)[to][0])))?'Already has it':''
 export type Mode='reply'|'all'|'forward'
 const mix=(r:Room,key:string)=>(k:number)=>roll(r.seed,key,k),pair=(l:string[],n:number)=>[l[n*2%l.length],l[(n*2+1)%l.length]]
 const polls:Way[]=[['Not yet. Ask me again later.','Understood. The spreadsheet will be here.'],['Is it worth the money?','That depends on the answer.'],['Who else would see it?','Five people, and whoever they have lunch with.'],['How long would it take?','Under an hour. Longer if we like the number.']]
@@ -108,8 +108,8 @@ export function lines(r:Room,m:Mail,mode:Mode,n:number,press?:boolean):string[]{
 export function answers(r:Room,m:Mail,mode:Mode,k:number,text:string,to:Person|undefined,said:Set<string>):[Person,string,string][]{
  const fresh=<T,>(l:T[],t:(x:T)=>string)=>l.find(x=>!said.has(t(x)))??l[said.size%l.length]
  if(mode==='forward'){
-  const l=to&&passed[to];if(!l)return []
-  const own=[l[m.id],m.id.startsWith('post')?l.post:l[m.from]].filter(Boolean),pool=deal(passing[to as keyof typeof passing],mix(r,'passing-'+to));return [[to!,'Re: Fwd: '+m.sub,fresh([...own,...pool],x=>x)]]
+if(!to||!isAide(to))return []
+  const {own,pool}=reactions(m,to);return [[to,'Re: '+bare(m.sub),fresh([...own,...deal(pool,mix(r,'passing-'+to))],x=>x)]]
  }
  if(mode==='all'&&m.to?.startsWith('All')){
   const out:[Person,string,string][]=[],pool=deal(building,mix(r,'building')).filter(x=>x[0]!==m.from);for(const re of ['Re: Re: ','Re: Re: Re: ']){const x=fresh(pool.filter(x=>!out.some(o=>o[0]===x[0])),x=>x[1]);out.push([x[0],re+m.sub,x[1]])}
