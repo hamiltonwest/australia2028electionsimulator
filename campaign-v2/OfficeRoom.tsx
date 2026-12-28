@@ -19,9 +19,9 @@ export function useLayout(){
  return at
 }
 const Raw=({html,at}:{html:string,at?:string})=><g transform={at} dangerouslySetInnerHTML={{__html:html}}/>
-const Pin=({x,y}:{x:number,y:number})=><><circle cx={x+1} cy={y+2.5} r="5" opacity=".35"/><circle cx={x} cy={y} r="5" fill="#8b8c80"/><circle cx={x-1.5} cy={y-1.5} r="1.6" fill="#fff" opacity=".8"/></>
+const Pin=({x,y}:{x:number,y:number})=><><circle cx={x-2.5} cy={y+2.5} r="5" opacity=".35"/><circle cx={x} cy={y} r="5" fill="#8b8c80"/><circle cx={x-1.5} cy={y-1.5} r="1.6" fill="#fff" opacity=".8"/></>
 /** A sheet of paper pinned square to the wall. */
-const Hung=({x,y,w,h,children}:{x:number,y:number,w:number,h:number,children?:ReactNode})=><g transform={`translate(${x} ${y})`}><rect x="4" y="7" width={w} height={h} opacity=".45" filter="url(#or-soft2)"/><rect width={w} height={h} fill="#efe6cb"/><svg x="6" y="6" width={w-12} height={h-12}>{children}</svg><Pin x={w/2} y={5}/></g>
+const Hung=({x,y,w,h,children}:{x:number,y:number,w:number,h:number,children?:ReactNode})=><g transform={`translate(${x} ${y})`}><rect x="-6" y="5" width={w} height={h} opacity=".34" filter="url(#or-soft3)"/><rect x="-1" y="2" width={w} height={h} opacity=".4" filter="url(#or-soft2)"/><rect width={w} height={h} fill="#e3dabf"/><svg x="6" y="6" width={w-12} height={h-12}>{children}</svg><Pin x={w/2} y={5}/></g>
 
 const Back=memo(function Back({at:{w,h,u,x,y,sw,sh},wall,open}:{at:Layout,wall?:Wall,open:()=>void}){
  const left=x-50*u,right=x+sw+48*u,foot=y+sh+70*u,mid=x+sw/2,drop=Math.max(0,foot-752*u)
@@ -32,10 +32,10 @@ const Back=memo(function Back({at:{w,h,u,x,y,sw,sh},wall,open}:{at:Layout,wall?:
  return <svg className="roomBack" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><defs dangerouslySetInnerHTML={{__html:scene.defs+'<linearGradient id="or-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20292a"/><stop offset="1" stop-color="#2b3331"/></linearGradient>'}}/>
   <rect width={w} height={h} fill="url(#or-wall)"/><ellipse cx={mid} cy={390*u} rx={820*u} ry={480*u} fill="url(#or-scr)" opacity=".55"/>
   <Raw html={scene.right} at={R}/>
-  <g transform={L} className="roomWall" onClick={wall?open:undefined}>{wall?<><Hung x={6} y={34} w={208} h={294}><Sheet wall={wall}/></Hung><Hung x={36} y={372} w={147} h={208}><Graph wall={wall}/></Hung></>:<><Hung x={6} y={34} w={208} h={294}/><Hung x={36} y={372} w={147} h={208}/></>}</g>
+  <rect width={left+20*u} height={640*u} fill="#060a0b" opacity=".3"/><g transform={L} className="roomWall" onClick={wall?open:undefined}>{wall?<><Hung x={6} y={34} w={208} h={294}><Sheet wall={wall}/></Hung><Hung x={36} y={372} w={147} h={208}><Graph wall={wall}/></Hung></>:<><Hung x={6} y={34} w={208} h={294}/><Hung x={36} y={372} w={147} h={208}/></>}</g>
   <Raw html={scene.desk} at={C}/><Raw html={scene.glow} at={R}/><Raw html={scene.lamp} at={R}/>
   <Raw html={scene.cables} at={F}/>
-  <g transform={F}><ellipse cx="720" cy="794" rx="400" ry="18" opacity=".7" filter="url(#or-soft)"/><ellipse cx="720" cy="782" rx="262" ry="17" fill="#1b1c1a"/><ellipse cx="720" cy="777" rx="262" ry="16" fill="#3a3b37"/><path d="M560 740H880L908 778H532z" fill="#2a2b28"/></g>
+  <g transform={F}><ellipse cx="672" cy="798" rx="400" ry="20" opacity=".62" filter="url(#or-soft)"/><ellipse cx="706" cy="787" rx="268" ry="14" opacity=".7" filter="url(#or-soft3)"/><ellipse cx="720" cy="782" rx="262" ry="17" fill="#1b1c1a"/><ellipse cx="720" cy="777" rx="262" ry="16" fill="#3a3b37"/><path d="M560 740H880L908 778H532z" fill="#2a2b28"/></g>
   <path d={path} fill="url(#or-case)" stroke="#161715" strokeWidth="2"/><path d={path} fill="url(#or-side)"/><path d={`M${left+38*u} ${t+4*u}H${right-38*u}`} stroke="#a4a698" strokeWidth={2.5*u} opacity=".8"/><path d={`M${right-2*u} ${t+60*u}L${right+1*u} ${foot-60*u}`} stroke="#e8b96a" strokeWidth={3*u} opacity=".55"/>
   {inset(24,28,'url(#or-well)')}{inset(15,22,'#11120f')}{inset(8,18,'#050605')}
   <g transform={`translate(${mid-720*u} ${foot-752*u}) scale(${u})`}>
@@ -52,7 +52,7 @@ const Front=memo(function Front({w,h,u,x,y,sw,sh}:Layout){
 const PhoneBack=memo(function PhoneBack({w,h,x,y,sw,sh}:Layout){
  const s=Math.max(w/390,h/844),r=w<360?30:46
  return <svg className="roomBack" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><defs dangerouslySetInnerHTML={{__html:scene.defs}}/><Raw html={scene.phone} at={`translate(${w-390*s} 0) scale(${s})`}/>
-  <rect x={x-7} y={y+6} width={sw+14} height={sh+12} rx={r} opacity=".6" filter="url(#or-soft)"/>
+  <rect x={x-19} y={y+8} width={sw+14} height={sh+12} rx={r} opacity=".5" filter="url(#or-soft)"/><rect x={x-11} y={y+1} width={sw+14} height={sh+12} rx={r} opacity=".65" filter="url(#or-soft3)"/>
   {[[0,124,30],[0,178,54],[0,246,54],[1,192,84]].map(([side,top,tall])=><rect key={side+'-'+top} x={side?x+sw+3:x-10} y={y+top} width="7" height={tall} rx="3" fill="#8b8d86"/>)}
   <rect x={x-7} y={y-7} width={sw+14} height={sh+14} rx={r} fill="#232321" stroke="#8b8d86" strokeWidth="2"/></svg>
 })

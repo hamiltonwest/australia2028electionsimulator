@@ -1117,3 +1117,6 @@ The owner chose draft C, “Stat line”: the same frame, size and pictures, wit
 - **Numbers** run in the order people were first elected, then by surname: C–001 to C–150 for candidates (federal Parliament), and L–001 to L–116 for leaders and Vault Legends together (any Australian parliament).
 - Years count to the 2028 election. Data comes from `tools/careers.py`, which names its sources. Run it, then `collection/generate.mjs`, when someone’s job changes.
 - `cardfaces-browser.py` opens all 266 cards and fails if any words are cut on either side.
+
+
+**Light in the drawn rooms:** the brass lamp is the only real light. Work every shadow out from its bulb (`BULB`, `FOOT` and `cast()` in `tools/office-scene.py`), falling away from it and softer with distance. In the shop it stands behind and to the right of the monitor, so the monitor shades the left of the desk and the mug is lit from behind. A screen adds a faint cool edge, never a second set of shadows.
