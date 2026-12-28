@@ -8,7 +8,7 @@ import margins from './partyMargins.json' with {type:'json'}
 export type {Network,Policy,Tendency}
 export type RoomId='test'|'ALP'|'LIB'
 export type Colleague=Omit<Base,'faction'>&{faction:string,seat?:string,/** The job they hold, as written on the list of posts. */holds?:string,job:string,face?:string}
-export type Post=BasePost&{holder?:string}
+export type Post=BasePost&{holder?:string,/** The challenger has it now. */yours?:true}
 export type Principal={id:string,name:string,state:string,faction:string}
 export type Cast={id:RoomId,party:'ALP'|'COA',room:string,challenger:Principal&{leader:Challenger},leader:Principal,members:Colleague[],byId:Map<string,Colleague>,networks:Network[],posts:Post[],factions:string[],government:boolean,voters:number,majority:number}
 
@@ -78,7 +78,7 @@ function build(id:'ALP'|'LIB',rows:Row[],who:Challenger,scenario:string,factions
   const rest=sorted.slice(1).sort((a,b)=>Math.abs(a.post-2)-Math.abs(b.post-2)||fixed(a.id+boss.id)-fixed(b.id+boss.id)),allies=id==='ALP'?4:3
   boss.network=nid;boss.link='organiser';rest.forEach((m,i)=>{m.network=nid;m.link=i<allies?'ally':'associate'})
  }
- const posts:Post[]=[...lists[id].map(p=>{const [name,value]=values[p],h=rows.find(r=>r[6]===p)??rows.find(r=>r[4]>=5&&r[5].includes(name));return {id:p,name:(id==='LIB'&&p!=='deputy'?'Shadow ':'')+name,value,holder:h&&h[0]!==me.name&&h[0]!==leaderName?idOf(h[0]):undefined}}),
+ const posts:Post[]=[...lists[id].map(p=>{const [name,value]=values[p],h=rows.find(r=>r[6]===p)??rows.find(r=>r[4]>=5&&r[5].includes(name));return {id:p,name:(id==='LIB'&&p!=='deputy'?'Shadow ':'')+name,value,holder:h&&h[0]!==me.name&&h[0]!==leaderName?idOf(h[0]):undefined,...(h&&h[0]===me.name?{yours:true as const}:{})}}),
   ...Array.from({length:id==='ALP'?6:4},(_,k)=>({id:'outer'+(k+1),name:id==='ALP'?'Outer Ministry':'Outer Shadow Ministry',value:3})),...Array.from({length:id==='ALP'?6:4},(_,k)=>({id:'assistant'+(k+1),name:id==='ALP'?'Assistant Ministry':'Shadow Assistant',value:2}))]
  const voters=rows.length
  return {id,party:id==='ALP'?'ALP':'COA',room:id==='ALP'?'Labor Caucus':'Liberal Party Room',challenger:{...principal(me.name),leader:who},leader:principal(leaderName),members,byId:new Map(members.map(m=>[m.id,m])),networks,posts,factions,government:id==='ALP',voters,majority:Math.floor(voters/2)+1}

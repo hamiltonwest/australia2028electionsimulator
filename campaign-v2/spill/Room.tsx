@@ -148,7 +148,7 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
   answers(r,m,o.mode,o.k,o.text,o.to,told.current).forEach(([from,s,text],i)=>{told.current.add(text);setTimeout(()=>setBox(b=>({...b,extra:[...b.extra,{id:'b'+m.id+b.extra.length,round:now.current.round,at:clockNow.current,from,name:from===m.from?m.name:undefined,sub:s,text,body:<><p>{text}</p><div className="sp-quote"><b>From:</b> {me.name}<br/><b>Subject:</b> {sub}<br/><br/>{o.text}</div></>}]})),3200+i*2600)})
  }
  const colNames=['With Us','Maybes','With '+l]
- const screen={r,box,mails,now:time},open=(v:At)=>()=>{if(!busy.current)void go(v)}
+ const screen={r,history,box,mails,now:time},open=(v:At)=>()=>{if(!busy.current)void go(v)}
  return <div ref={root} role="main" className={'spill'+(tall?' sp-tall':'')+(hints?' sp-hints':'')+(chat?' sp-oncall':'')+(draft?' sp-unread':'')+(paper?' sp-held':'')} data-at={at} data-light={light_} data-blank={loading?'':undefined} onPointerDown={()=>skip.current?.()}>
   <div id="sp-stage" aria-label="Your office in Parliament House" inert={!!chat||paper||!!book||loading||!!night}>
    <div className="sp-layer" id="sp-wall"><div className="sp-pic" id="sp-wallPic" style={{backgroundImage:`url(${art(tall?'wall-tall':'wall-wide')})`}}/>{!tall&&<><Spill/><View light={light_}/><img className="sp-sill" src={art('sill')} alt=""/></>}<Clock to={time} division={r.round%2===0}/>

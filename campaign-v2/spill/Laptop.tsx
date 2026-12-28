@@ -4,25 +4,30 @@ import {calm} from './camera'
 import {blocked,costOf,eventNow,leaks,type Act,type Room} from '../partyRoom'
 import {when} from '../partyRoomParts'
 import {clock,lines,people,staff,type Mail,type Mode,type Person} from './mails'
-import {Fav,Site,sites} from './Sites'
+import {address,Fav,Site,sites} from './sites/index'
 export const apps=['Mail','Jobs','Networks','Polling','Promises','Calendar','News'] as const
 export type App=typeof apps[number]
-export type Box={app:App,folder:'Inbox'|'Sent Items',open?:string,pane:'list'|'msg',/** What you're writing, and how far you've got. */mode?:Mode,pick?:number,fwd?:Person|'press',/** How many messages of each kind you'd written when you began this one. */turn?:number,/** The attachment that's open. */file?:number,read:Record<string,true>,sent:Mail[],extra:Mail[]}
+export type Box={app:App,/** The pages you've opened in each tab, and which one you're on. */tabs?:Partial<Record<App,{list:string[],i:number}>>,folder:'Inbox'|'Sent Items',open?:string,pane:'list'|'msg',/** What you're writing, and how far you've got. */mode?:Mode,pick?:number,fwd?:Person|'press',/** How many messages of each kind you'd written when you began this one. */turn?:number,/** The attachment that's open. */file?:number,read:Record<string,true>,sent:Mail[],extra:Mail[]}
 export const emptyBox:Box={app:'Mail',folder:'Inbox',pane:'list',read:{},sent:[],extra:[]}
 /** Newest first. When two arrive in the same minute, the one that came second is on top. */
 export const inbox=(box:Box,mails:Mail[],round:number,now:number)=>[...mails,...box.extra].filter(m=>m.round<round||m.round===round&&(m.at<=now||m.does==='event')).map((m,k)=>[m,k] as const).sort(([a,i],[b,j])=>b.round-a.round||b.at-a.at||j-i).map(x=>x[0])
-type Props={r:Room,box:Box,mails:Mail[],now:number,set?:(b:Partial<Box>)=>void,act?:(a:Act)=>void,call?:(id:string)=>void,send?:(m:Mail,o:Outgoing)=>void,speech?:()=>void,/** Just arrived. */toast?:Mail}
+type Props={r:Room,history?:Room[],box:Box,mails:Mail[],now:number,set?:(b:Partial<Box>)=>void,act?:(a:Act)=>void,call?:(id:string)=>void,send?:(m:Mail,o:Outgoing)=>void,speech?:()=>void,/** Just arrived. */toast?:Mail}
 export type Outgoing={mode:Mode,k:number,to?:Person,name:string,text:string,act?:Act}
 const none=()=>{}
-export function Laptop({r,box,mails,now,set=none,act=none,call=none,send=none,speech=none,toast}:Props){
+export function Laptop({r,history=[r],box,mails,now,set=none,act=none,call=none,send=none,speech=none,toast}:Props){
  const list=box.folder==='Inbox'?inbox(box,mails,r.round,now):[...box.sent].reverse(),un=inbox(box,mails,r.round,now).filter(m=>!box.read[m.id]).length,who=people(r),me=r.cast.challenger.name
  const badge=(a:App)=>a==='Mail'?un:a==='Promises'?r.given.length:0,title=(a:App)=>a==='Mail'?box.folder:sites[a].tab
+ const tab=box.tabs?.[box.app]??{list:[''],i:0},page=tab.list[tab.i],page_=useRef<HTMLDivElement>(null)
+ const visit=(a:App,p:string)=>{const t=box.tabs?.[a]??{list:[''],i:0};set({app:a,...(t.list[t.i]===p?{}:{tabs:{...box.tabs,[a]:{list:[...t.list.slice(0,t.i+1),p],i:t.i+1}}})})},step=(d:number)=>set({tabs:{...box.tabs,[box.app]:{...tab,i:Math.max(0,Math.min(tab.list.length-1,tab.i+d))}}})
+ // A new page starts at the top.
+ useEffect(()=>{const e=page_.current;if(!e)return;e.parentElement!.scrollTop=0;if(!calm())e.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})},[box.app,page])
  return <div className="sp-win" data-pane={box.pane} data-app={box.app}><div className="sp-tabs__" role="navigation" aria-label="Browser tabs">{apps.map(a=><button key={a} className="sp-ap" aria-label={title(a)+(badge(a)?', '+badge(a):'')} aria-current={box.app===a?'page':undefined} onClick={()=>set({app:a})}><Fav of={a}/><span>{title(a)}{badge(a)?a==='Mail'?' ('+un+')':<u> ({badge(a)})</u>:''}</span>{!!badge(a)&&<b aria-hidden="true">{badge(a)}</b>}</button>)}<span className="sp-ctl" aria-hidden="true"><i/><i/><i className="sp-x"/></span></div>
-  <div className="sp-url" aria-hidden="true"><svg viewBox="0 0 72 20"><path d="M12 4l-6 6 6 6M6 10h11M34 4l6 6-6 6M40 10H29M66 7a6 6 0 1 0 .8 4.500M66.500 3v4.500H62"/></svg><p><svg viewBox="0 0 16 16"><path d="M4 7.500h8v5.500H4zM5.500 7.500v-2a2.500 2.500 0 0 1 5 0v2"/></svg>{sites[box.app].at}</p></div>
-  {box.app==='Mail'?<MailApp {...{r,box,set,send,speech,list,un,who}}/>:<div className="sp-app" key={box.app}><Site {...{r,act,call,now,app:box.app}}/></div>}
+  <div className="sp-url"><div className="sp-nv"><button aria-label="Back" disabled={!tab.i} onClick={()=>step(-1)}><Nav d="M14 5l-7 7 7 7M7.500 12H20"/></button><button aria-label="Forward" disabled={tab.i>=tab.list.length-1} onClick={()=>step(1)}><Nav d="M10 5l7 7-7 7M16.500 12H4"/></button></div><p><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7.500h8v5.500H4zM5.500 7.500v-2a2.500 2.500 0 0 1 5 0v2"/></svg><span>{address(box.app,page)}</span></p><i key={box.app+page} className="sp-ld" aria-hidden="true"/></div>
+  {box.app==='Mail'?<MailApp {...{r,box,set,send,speech,list,un,who}}/>:<div className="sp-app" key={box.app}><div className="sp-page" ref={page_}><Site {...{r,history,act,call,now,app:box.app,at:page,go:p=>visit(box.app,p),open:(a,p)=>p===undefined?set({app:a}):visit(a,p)}}/></div></div>}
   {toast&&<button key={toast.id} className="sp-toast" onClick={()=>set({app:'Mail',folder:'Inbox',open:toast.id,pane:'msg',...clear,read:{...box.read,[toast.id]:true}})}><Avatar who={who} m={toast}/><span><b>{whoIs(who,toast)[0]}</b><span>{toast.sub}</span><small>{toast.text}</small></span></button>}
   <div className="sp-task" aria-hidden="true"><span className="sp-st"/><time>{clock(now)}<br/>{when(r).split(' ')[0]}</time></div></div>
 }
+const Nav=({d}:{d:string})=><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d}/></svg>
 const clear={mode:undefined,pick:undefined,fwd:undefined,file:undefined}
 const inks=['#5b5f8a','#7a4a5e','#4a6b4f','#8a5a2f','#3f6a75','#6d5185']
 /** Constituents sign with their own names. Everyone else is on the list. */
