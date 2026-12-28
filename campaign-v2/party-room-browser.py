@@ -95,7 +95,7 @@ with sync_playwright() as w:
   if p.locator('.sp-colhit').count():
    for k in (0,2):p.locator('.sp-colhit').nth(k).click() if not p.locator('.sp-cols').count() else p.locator('.sp-cols button').nth(k).click();p.wait_for_timeout(150);clean('column')
    assert p.locator('.sp-cols button').nth(2).get_attribute('aria-pressed')=='true';p.locator('.sp-back').click();p.locator('.sp-colhit').nth(1).click();p.wait_for_timeout(200);shot('Bcolumn')
-  assert p.evaluate("()=>[...document.querySelectorAll('button.sp-mag')].every(e=>e.getBoundingClientRect().height>(innerWidth<380?38:43))"),(width,'photos too small to tap')
+  assert p.evaluate("()=>[...document.querySelectorAll('button.sp-mag')].every(e=>e.getBoundingClientRect().height>(43))"),(width,'photos too small to tap')
   p.evaluate("()=>[...document.querySelectorAll('button.sp-mag')].find(e=>{const b=e.getBoundingClientRect();return b.left>30&&b.top>150&&b.right<innerWidth-10&&b.bottom<innerHeight-60}).click()");p.locator('.sp-card_').wait_for();clean('card');shot('Ccard');p.locator('.sp-card_ button',has_text='Close').click()
   if p.locator('.sp-cols').count():p.locator('.sp-back').click()
   p.get_by_role('button',name='Sort the Room').click()

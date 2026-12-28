@@ -46,7 +46,7 @@ export function createCamera(root:HTMLElement){
   const bw=r[2]-r[0],bh=r[3]-r[1],v:View={cx:(r[0]+r[2])/2,cy:(r[1]+r[3])/2,s:Math.min(w*(w<700||at==='phone'?.97:.92)/bw,(h-14)/bh),on:at==='board'?'wall':'desk',home}
   // One column of the board, wide enough to tap the photos. If it runs off the bottom, drag it.
   const c=at==='board'&&column!==undefined?root.querySelector<HTMLElement>(`h3[data-col="${column}"]`):undefined
-  if(c){const x0=r[0]+11+c.offsetLeft-(w<380?6:14),cw=c.offsetWidth+(w<380?8:26),y0=r[1]+11+c.offsetTop-12,y1=r[1]+11+Number(c.dataset.end)+22,s=Math.min(w/cw,Math.max((h-16)/(y1-y0),50/Number(c.dataset.pw))),m=(h-16)/2/s;v.s=s;v.cx=x0+cw/2;v.pan={x:[v.cx,v.cx],y:y1-y0<=2*m?[y0+m,y0+m]:[y0+m,y1-m]};v.cy=v.pan.y[0]}
+  if(c){const x0=r[0]+11+c.offsetLeft-(w<440?6:14),cw=c.offsetWidth+(w<440?8:26),y0=r[1]+11+c.offsetTop-12,y1=r[1]+11+Number(c.dataset.end)+22,pw=Number(c.dataset.pw),s=Math.max(33.5/pw,Math.min(w/cw,Math.max((h-16)/(y1-y0),50/pw))),half=w/2/s,m=(h-16)/2/s;v.s=s;v.cx=x0+cw/2;v.pan={x:cw<=2*half+1?[v.cx,v.cx]:[x0+half,x0+cw-half],y:y1-y0<=2*m?[y0+m,y0+m]:[y0+m,y1-m]};v.cx=v.pan.x[0];v.cy=v.pan.y[0]}
   return v
  }
  const matrix=(v:View,k:'wall'|'desk'):Triple=>{const i=insets(),mid=i.top+(innerHeight-i.top-i.bottom)/2,{cx,cy,s,home,on}=v,d=depth[on][k],q=home.s*(s/home.s)**d,f=on===k?1:d,low=on==='desk'&&s>home.s*2&&!small()&&cy<700&&!tall()?i.bottom/2-8:0;return [q,innerWidth/2-q*(home.cx+(cx-home.cx)*f),(root.dataset.at==='laptop'?small()?innerHeight/2:mid+low:mid)-q*(home.cy+(cy-home.cy)*f)]}
@@ -54,9 +54,9 @@ export function createCamera(root:HTMLElement){
  /** Once the camera stops, everything is drawn again at full sharpness and the background drops out of focus. */
  const settle=()=>{moving=undefined;root.dataset.settled=''}
  /** Zoom evenly: size changes by the same ratio each frame, and the point you're heading for stays in line. */
- function frame(at:At,snap=false,cy?:number):Promise<void>{
+ function frame(at:At,snap=false,cy?:number,cx?:number):Promise<void>{
   const from=names.map(k=>{const m=new DOMMatrix(getComputedStyle(layers[k]).transform);return [m.a,m.e,m.f] as Triple}),first=!view
-  moving?.forEach(a=>a.cancel());moving=undefined;const same=column!==undefined&&here===at;here=at;view=shot(at);if(cy!==undefined)view.cy=cy;place();delete root.dataset.settled
+  moving?.forEach(a=>a.cancel());moving=undefined;const same=column!==undefined&&here===at;here=at;view=shot(at);if(cy!==undefined)view.cy=cy;if(cx!==undefined)view.cx=cx;place();delete root.dataset.settled
   for(const k of names)layers[k].style.translate=''
   if(snap||first||calm()){settle();return Promise.resolve()}
   const n=40,ease=(t:number)=>t<.5?8*t**4:1-(-2*t+2)**4/2
@@ -71,7 +71,7 @@ export function createCamera(root:HTMLElement){
   if(e.pointerType!=='mouse'||root.dataset.at!=='desk'||calm())return
   const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;layers.wall.style.translate=`${-x*7}px ${-y*4}px`;layers.desk.style.translate=`${-x*18}px ${-y*9}px`
  }
- const up=()=>{if(drag?.on){const {dx=0,dy=0}=drag,far=Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.3;if(far)swipe?.(dx<0?1:-1);else if(view?.pan&&Math.abs(dx)>2){const y=view.cy;void frame('board',false,y)};const stop=(e:Event)=>{e.stopPropagation();e.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),60)}drag=undefined}
+ const up=()=>{if(drag?.on){const {dx=0,dy=0}=drag;if(view?.pan){const [a,b]=view.pan.x,x=Math.max(a,Math.min(b,view.cx)),past=(view.cx-x)*view.s;/* Past the edge of this column is the next one. */if(Math.abs(past)>56&&Math.abs(dx)>Math.abs(dy)*1.3)swipe?.(past>0?1:-1);else if(Math.abs(past)>2)void frame('board',false,view.cy,x)}const stop=(e:Event)=>{e.stopPropagation();e.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),60)}drag=undefined}
  addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)
  return {frame,perspective,/** The whole board is in view, but its photos are too small to tap. */far:()=>!!view&&column===undefined&&view.s*Number(root.querySelector<HTMLElement>('h3[data-pw]')?.dataset.pw??99)<34,set column(c:number|undefined){column=c},set swipe(f:((d:1|-1)=>void)|undefined){swipe=f},stop(){removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);moving?.forEach(a=>a.cancel())}}
 }
