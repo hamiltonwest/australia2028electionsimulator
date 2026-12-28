@@ -63,7 +63,7 @@ export type Reply='agree'|'half'|'later'|'refuse'
 export type Act={type:'call',to:string,say:Line,offer?:Offer[],/** You know a job in this offer is already promised. */double?:true}|{type:'reply',how:Reply}|
  {type:'meeting',faction:string}|{type:'poll'}|{type:'count'}|{type:'research',network:string}|{type:'mobilise',network:string}|{type:'reconcile',network:string}|{type:'leak',kind:Leak}|{type:'announce'}|{type:'event',pick:number}|
  {type:'round'}|{type:'ballot'}|{type:'withdraw'}|{type:'ministry',keep:boolean,/** Portfolios that shape the campaign. */focus:string[],/** Who gets a job promised twice. */give?:Record<string,string>}|{type:'year',pick:number}|{/** The first thing you say to the cameras after you win. */type:'words',pick:number}
-export type RoomSave={/** 2: balanced on the real spills. 3: the real jobs and who holds them. Contests begun earlier keep the rules they started with. */era?:2|3,seed:number,scenario:Scenario,room?:RoomId,who?:Challenger,timing?:Timing,level?:Level,rules?:Rules,pitch:Pitch,/** The speech isn’t signed yet, so the pitch can still change. */draft?:true,/** Which blanks in the speech have been written in. */written?:string[],acts:Act[]}
+export type RoomSave={/** 2: balanced on the real spills. 3: the real jobs and who holds them. 4: the Opposition's Senate whip as well. Contests begun earlier keep the rules they started with. */era?:2|3|4,seed:number,scenario:Scenario,room?:RoomId,who?:Challenger,timing?:Timing,level?:Level,rules?:Rules,pitch:Pitch,/** The speech isn’t signed yet, so the pitch can still change. */draft?:true,/** Which blanks in the speech have been written in. */written?:string[],acts:Act[]}
 
 export type Given=Offer&{to:string,round:number,broken?:true}
 export type Mind={/** Movement since the start in how they see you. */warm:number,shown:boolean,heard:boolean,push:number,counter:number,said?:'yes',wavered?:true,used:Line[],/** They will join once you have this many. */when?:number,/** They expect a call back this round. */callback?:number,
@@ -75,7 +75,7 @@ export const rivals={
 export type RivalStyle=keyof typeof rivals
 export type Talk={who:string,demand:Demand}
 export type Pending={event:RoomEvent,who?:string}
-export type Room={era?:2|3,/** The leader's own people. Set when the contest opens, from public facts. */core:string[],cast:Cast,seed:number,scenario:Scenario,timing:Timing,level:Level,rules:Rules,pitch:Pitch,rounds:number,round:number,time:number,capital:number,exposure:number,credibility:number,polled:boolean,leaked:Leak[],announced:boolean,freeCall:boolean,
+export type Room={era?:2|3|4,/** The leader's own people. Set when the contest opens, from public facts. */core:string[],cast:Cast,seed:number,scenario:Scenario,timing:Timing,level:Level,rules:Rules,pitch:Pitch,rounds:number,round:number,time:number,capital:number,exposure:number,credibility:number,polled:boolean,leaked:Leak[],announced:boolean,freeCall:boolean,
  minds:Record<string,Mind>,given:Given[],endorsed:string[],against:string[],/** The leader knows these colleagues are listening to you. */seen:string[],rivalStyle:RivalStyle,rivalCapital:number,unity:number,respect:number,
  talk?:Talk,event?:Pending,past:string[],mobilised:string[],calmed:string[],momentum:number,news:News[],over?:Outcome,ministry?:{keep:boolean,focus:string[],give:Record<string,string>},year:number[],/** Your first words as leader. */words?:number}
 export type Outcome={kind:'won'|'lost'|'withdrew',yes:number,no:number,why:string,/** How it was settled, step by step. */steps:{name:string,text:string}[],unopposed?:true}
@@ -128,7 +128,7 @@ export function reasons(r:Room,m:Colleague){
  const case_=clamp(fit*(x.heard?1.2:.3)*(pitch.style==='pragmatist'?.85:pitch.style==='conviction'?1.25:1),-15,15)
  let promises=0
  for(const g of r.given)if(!g.broken){
-  if(g.kind==='post'&&g.for===m.id){const p=postOf(r,g.post),v=worth(p,m);promises+=(v>=m.wants?19:g.post===m.holds||r.era===3&&p.holder===m.id?15:v>m.post?19*v/m.wants*.7:3)+(suits(p,m)?5:0)}
+  if(g.kind==='post'&&g.for===m.id){const p=postOf(r,g.post),v=worth(p,m);promises+=(v>=m.wants?19:g.post===m.holds||(r.era??0)>=3&&p.holder===m.id?15:v>m.post?19*v/m.wants*.7:3)+(suits(p,m)?5:0)}
   else if(g.kind==='post'&&g.to===m.id)promises+=6
   else if(g.to===m.id)promises+=g.kind==='policy'?(has(m,'Specialist')||has(m,'Ideologue')?18:9):(m.margin??20)<6?16:4
  }
@@ -141,7 +141,7 @@ export function reasons(r:Room,m:Colleague){
  }
  const momentum=clamp((r.momentum-.55)*22*(has(m,'Opportunist')?1.6:has(m,'Pragmatist')?1.2:1)+x.push,-15,15)
  const trust=clamp((r.credibility-50)*.4,-20,20)
- const now=r.era!==undefined?(r.era===3&&balance.start3[cast.id]||balance.start[cast.id])[r.scenario]+(r.era===3?balance.edge3[me.leader]??0:0)+balance.level[cast.id][r.level]+(cast.id==='test'?0:balance.edge[me.leader]??0)-(r.core.includes(m.id)?balance.hold:0):0
+ const now=r.era!==undefined?((r.era??0)>=3&&balance.start3[cast.id]||balance.start[cast.id])[r.scenario]+((r.era??0)>=3?balance.edge3[me.leader]??0:0)+balance.level[cast.id][r.level]+(cast.id==='test'?0:balance.edge[me.leader]??0)-(r.core.includes(m.id)?balance.hold:0):0
  return {standing:now,relation,faction,seats,case:case_,promises,backing:clamp(backing,-20,20),momentum,counter:x.counter,trust,private:spread(seed,'private-'+m.id,-8,8)}
 }
 /** What they actually intend. The screen must never show this number. */
@@ -230,7 +230,7 @@ export function blocked(r:Room,a:Act):string{
 
 const rivalStyles=Object.keys(rivals) as RivalStyle[]
 export function open(s:Omit<RoomSave,'acts'>):Room{
- const {seed,scenario,pitch,era,who='jim_chalmers',timing='now',level='minister',rules='campaign'}=s,cast=castOf(s.room??'test',who,scenario,era===3),mine=challengers[who].room
+ const {seed,scenario,pitch,era,who='jim_chalmers',timing='now',level='minister',rules='campaign'}=s,cast=castOf(s.room??'test',who,scenario,(era??0)>=3,era!==3),mine=challengers[who].room
  const r:Room={...(era?{era}:{}),core:era?coreOf(seed,cast):[],cast,seed,scenario,timing,level,rules,pitch,rounds:timings[timing].rounds,round:1,time:0,capital:CAPITAL,exposure:5,credibility:50,polled:false,leaked:[],announced:false,freeCall:!!mine.free,minds:{},given:[],endorsed:[],against:[],seen:[],
   rivalStyle:rivalStyles[Math.floor(roll(seed,'rival-style',0)*rivalStyles.length)],rivalCapital:Math.round((cast.id==='ALP'?120:cast.id==='LIB'?70:45)*levels[level].capital*(timing==='early'?1.5:1)),unity:0,respect:0,past:[],mobilised:[],calmed:[],momentum:0,news:[],year:[]}
  r.time=roundTime(r)

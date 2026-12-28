@@ -22,7 +22,7 @@ function job(r:Room,m:Colleague,taken:Set<string>=new Set(),min=m.wants){
  return capacity(r).filter(p=>!taken.has(p.id)&&canHold(p,m)&&p.holder!==m.id&&worth(p,m)>=min&&p.value>m.post).sort((a,b)=>Number(suits(b,m))-Number(suits(a,m))||theirs(r,a)-theirs(r,b)||a.value-b.value)[0]
 }
 function deal(r:Room,m:Colleague,extra=0):Offer[]|undefined{
- const taken=new Set<string>(),own=(r.era===3||m.holds)&&capacity(r).find(p=>r.era===3?p.holder===m.id:p.id===m.holds),p=own||job(r,m,taken)||job(r,m,taken,m.wants-1);if(!p)return
+ const taken=new Set<string>(),own=((r.era??0)>=3||m.holds)&&capacity(r).find(p=>(r.era??0)>=3?p.holder===m.id:p.id===m.holds),p=own||job(r,m,taken)||job(r,m,taken,m.wants-1);if(!p)return
  const out:Offer[]=[{kind:'post',post:p.id,for:m.id}];taken.add(p.id)
  for(const a of r.cast.members.filter(c=>c.network===m.network&&c.link==='ally').slice(0,extra)){const q=job(r,a,taken);if(q){out.push({kind:'post',post:q.id,for:a.id});taken.add(q.id)}}
  return out
@@ -94,7 +94,7 @@ export function turn(r:Room,who:Player,k:number):Act{
  return best[0]&&best[0].score>.1?best[0].a:end
 }
 export function play(seed:number,scenario:Scenario,who:Player,more:Partial<RoomSave>={},through=false){
- const save:RoomSave={era:3,seed,scenario,pitch:pitches[who],...more,acts:[]},r=open(save)
+ const save:RoomSave={era:4,seed,scenario,pitch:pitches[who],...more,acts:[]},r=open(save)
  for(let k=0;k<400;k++){
   if(r.over&&(!through||r.over.kind!=='won'||r.ministry&&(r.timing!=='early'||r.year.length>=4)))break
   // Careful players go early once they're clearly ahead.

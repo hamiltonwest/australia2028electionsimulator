@@ -64,7 +64,7 @@ function today(id:'ALP'|'LIB',rows:Row[]):Row[]{
  const {gone,came,rank}=since[id],first=new Map<string,typeof jobs.ALP[number]>();for(const j of jobs[id])if(!first.has(j.holder))first.set(j.holder,j)
  return [...rows.filter(r=>!gone.includes(r[0])),...came.map(([n,s,f]):Row=>[n,S,s,f,0,'Backbencher'])].map(([n,w,s,f,post,job]):Row=>{const j=first.get(n);return [n,w,s,f,rank[n]??post,j&&(post<5||rank[n])?j.name.replace(/^Shadow (?!Assistant|Treasurer|Attorney)/,''):envoys[n]??job]})
 }
-function build(id:'ALP'|'LIB',rows:Row[],who:Challenger,scenario:string,factions:Factions,real:boolean):Cast{
+function build(id:'ALP'|'LIB',rows:Row[],who:Challenger,scenario:string,factions:Factions,real:boolean,late:boolean):Cast{
  const me=challengers[who],leaderName=roles[id==='ALP'?'ALP':'COA'].name,near=(margins as Record<string,Record<string,number>>)[scenario]??(margins as Record<string,Record<string,number>>).blues
  const principal=(n:string):Principal=>{const r=rows.find(r=>r[0]===n)!;return {id:idOf(n),name:n,state:r[2],faction:r[3]}}
  const members:Colleague[]=rows.filter(r=>r[0]!==me.name&&r[0]!==leaderName).map(([name,where,state,faction,post,job,holds])=>{
@@ -84,7 +84,7 @@ function build(id:'ALP'|'LIB',rows:Row[],who:Challenger,scenario:string,factions
   const rest=sorted.slice(1).sort((a,b)=>Math.abs(a.post-2)-Math.abs(b.post-2)||fixed(a.id+boss.id)-fixed(b.id+boss.id)),allies=id==='ALP'?4:3
   boss.network=nid;boss.link='organiser';rest.forEach((m,i)=>{m.network=nid;m.link=i<allies?'ally':'associate'})
  }
- const posts:Post[]=real?jobs[id].map(({holder:h,...j})=>({...j,...(h===me.name?{yours:true as const}:{holder:h===leaderName?undefined:idOf(h)})})):[...lists[id].map(p=>{const [name,value]=values[p],h=rows.find(r=>r[6]===p)??rows.find(r=>r[4]>=5&&r[5].includes(name));return {id:p,name:(id==='LIB'&&p!=='deputy'?'Shadow ':'')+name,value,holder:h&&h[0]!==me.name&&h[0]!==leaderName?idOf(h[0]):undefined,...(h&&h[0]===me.name?{yours:true as const}:{})}}),
+ const posts:Post[]=real?jobs[id].filter(j=>!j.late||late).map(({holder:h,late:_,...j})=>({...j,...(h===me.name?{yours:true as const}:{holder:h===leaderName?undefined:idOf(h)})})):[...lists[id].map(p=>{const [name,value]=values[p],h=rows.find(r=>r[6]===p)??rows.find(r=>r[4]>=5&&r[5].includes(name));return {id:p,name:(id==='LIB'&&p!=='deputy'?'Shadow ':'')+name,value,holder:h&&h[0]!==me.name&&h[0]!==leaderName?idOf(h[0]):undefined,...(h&&h[0]===me.name?{yours:true as const}:{})}}),
   ...Array.from({length:id==='ALP'?6:4},(_,k)=>({id:'outer'+(k+1),name:id==='ALP'?'Outer Ministry':'Outer Shadow Ministry',value:3})),...Array.from({length:id==='ALP'?6:4},(_,k)=>({id:'assistant'+(k+1),name:id==='ALP'?'Assistant Ministry':'Shadow Assistant',value:2}))]
  const voters=rows.length
  return {id,party:id==='ALP'?'ALP':'COA',room:id==='ALP'?'Labor Caucus':'Liberal Party Room',challenger:{...principal(me.name),leader:who},leader:principal(leaderName),members,byId:new Map(members.map(m=>[m.id,m])),networks,posts,factions,government:id==='ALP',voters,majority:Math.floor(voters/2)+1}
@@ -95,9 +95,9 @@ function testRoom(real:boolean):Cast{
 }
 const cache=new Map<string,Cast>()
 /** `real` is false for contests begun before the real jobs came in. They keep the room they started with. */
-export function castOf(room:RoomId,who:Challenger,scenario:string,real=true):Cast{
- const key=room+who+scenario+real,old=cache.get(key);if(old)return old
- const c=room==='test'?testRoom(real):room==='ALP'?build('ALP',real?today('ALP',alp):alp,who,scenario,[R,L,U],real):build('LIB',real?today('LIB',lib):lib,who,scenario,[C,M,K,U],real)
+export function castOf(room:RoomId,who:Challenger,scenario:string,real=true,late=true):Cast{
+ const key=room+who+scenario+real+late,old=cache.get(key);if(old)return old
+ const c=room==='test'?testRoom(real):room==='ALP'?build('ALP',real?today('ALP',alp):alp,who,scenario,[R,L,U],real,late):build('LIB',real?today('LIB',lib):lib,who,scenario,[C,M,K,U],real,late)
  cache.set(key,c);return c
 }
 export const roomOf=(who:Challenger):RoomId=>challengers[who].side==='ALP'?'ALP':'LIB'

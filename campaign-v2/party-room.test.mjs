@@ -142,6 +142,8 @@ test('Every job is a real one, held by somebody in the room, and only offered to
  assert(suits(post('defindustry'),khalil)&&worth(post('defindustry'),khalil)===6&&!suits(post('early'),khalil))
  assert(!canHold(post('speaker'),wong)&&canHold(post('president'),wong)&&!canHold(post('senate'),khalil))
  assert.match(blocked(r,{type:'call',to:'penny_wong',say:'case',offer:[{kind:'post',post:'speaker',for:'penny_wong'}]}),/sits in the Senate/)
+ // The Senate whip came later, so a contest begun before that doesn't have the job.
+ const now=castOf('LIB','andrew_hastie','blues');assert.equal(now.posts.find(p=>p.id==='whips').holder,'maria_kovacic');assert.equal(castOf('LIB','andrew_hastie','blues',true,false).posts.length,now.posts.length-1)
  // Contests already begun keep the room and the jobs they started with.
  const old=castOf('LIB','andrew_hastie','blues',false);assert.equal(old.voters,50);assert(old.posts.some(p=>p.id==='outer1')&&old.members.some(m=>m.name==='Jonathon Duniam'))
 })

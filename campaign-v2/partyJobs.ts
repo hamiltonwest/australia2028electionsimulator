@@ -1,10 +1,10 @@
 // The real jobs a new leader could hand out, who holds each one now, and what sort of colleague would want it.
 // SOURCED, 29 December 2026: Wikipedia (Second Albanese ministry; Shadow ministry of Angus Taylor, after the 22 December reshuffle), SBS News, aph.gov.au and directory.gov.au.
-// Jobs the Nationals hold aren't the Liberal leader's to give, so they aren't here. Nor is the Opposition's whip in the Senate: Wendy Askew has left, and no source names who followed.
+// Jobs the Nationals hold aren't the Liberal leader's to give, so they aren't here.
 // INVENTED: what each job is worth in the contest, and which natures it suits.
 import type {Policy,Tendency} from './partyRoomFixture.ts'
 export type Tier='cabinet'|'outer'|'assistant'|'parliament'
-export type Job={id:string,name:string,value:number,tier:Tier,holder:string,/** The work it touches. */area?:Policy[],/** Only somebody in this chamber can do it. */house?:'house'|'senate',/** Natures it suits, whatever their field. */likes?:Tendency[]}
+export type Job={id:string,name:string,value:number,tier:Tier,holder:string,/** The work it touches. */area?:Policy[],/** Only somebody in this chamber can do it. */house?:'house'|'senate',/** Natures it suits, whatever their field. */likes?:Tendency[],/** Added after the first list. Contests begun with that list go on without it. */late?:true}
 const j=(tier:Tier)=>(id:string,name:string,value:number,holder:string,area?:Policy[]):Job=>({id,name,value,tier,holder,...(area?{area}:{})}),cab=j('cabinet'),out=j('outer'),ass=j('assistant')
 const parl=(id:string,name:string,value:number,holder:string,house:'house'|'senate',likes:Tendency[]):Job=>({id,name,value,tier:'parliament',holder,house,likes})
 const chair:Tendency[]=['Elder','Mediator'],floor:Tendency[]=['Operator','Kingmaker'],whip:Tendency[]=['Operator','Loyalist']
@@ -28,7 +28,7 @@ export const jobs:Record<'ALP'|'LIB',Job[]>={
   ass('a_employment','Shadow Assistant, Employment and Women',2,'Maria Kovacic',['economy']),ass('a_environment','Shadow Assistant, Environment',2,'Zoe McKenzie',['climate']),ass('a_health','Shadow Assistant, Health and Mental Health',2,'Kerrynne Liddle',['health']),ass('a_housing','Shadow Assistant, Housing',2,'Cameron Caldwell',['housing']),ass('a_energy','Shadow Assistant, Energy Security',2,'Garth Hamilton',['energy']),ass('a_citizenship','Shadow Assistant, Citizenship and Multicultural Affairs',2,'Dave Sharma',['migration']),
   ass('a_defence','Shadow Assistant, Defence Infrastructure',2,'Jessica Collins',['defence']),ass('a_infrastructure','Shadow Assistant, Infrastructure',2,'Ben Small'),ass('a_finance','Shadow Assistant, Finance and Cyber Security',2,'Simon Kennedy',['economy','defence']),ass('a_exports','Shadow Assistant, Export Markets',2,'Rick Wilson',['economy']),ass('a_living','Shadow Assistant, Cost of Living',2,'Dean Smith',['economy']),
   parl('senate','Leader of the Opposition in the Senate',8,'Michaelia Cash','senate',floor),parl('house','Deputy Leader in the House',7,'Andrew Hastie','house',floor),parl('housebiz','Manager of Opposition Business',7,'Dan Tehan','house',floor),parl('senate2','Deputy Leader in the Senate',6,'Anne Ruston','senate',floor),parl('senatebiz','Manager of Opposition Business in the Senate',5,'James Paterson','senate',floor),
-  parl('dpresident','Deputy President of the Senate',4,'Slade Brockman','senate',chair),parl('whip','Chief Opposition Whip',3,'Cameron Caldwell','house',whip)
+  parl('dpresident','Deputy President of the Senate',4,'Slade Brockman','senate',chair),parl('whip','Chief Opposition Whip',3,'Cameron Caldwell','house',whip),{...parl('whips','Chief Opposition Whip in the Senate',3,'Maria Kovacic','senate',whip),late:true}
  ]
 }
 /** People whose place has changed since the first list of the rooms was made. What a job is worth to its holder comes first. */

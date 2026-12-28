@@ -58,7 +58,7 @@ type Item={id:string,name:string,note:string,/** How they'd see it. */good:strin
 const tiers={cabinet:'Cabinet',outer:'Outer Ministry',assistant:'Assistants',parliament:'Parliament'}
 /** Every job this person could do and wouldn't be insulted by, the ones that suit them first. */
 function jobsFor(r:Room,c:Colleague,taken:(id:string)=>string|undefined):Item[]{
- const old=r.era!==3,own=(p:Room['cast']['posts'][number])=>p.holder===c.id||c.holds===p.id,list=r.cast.posts.filter(p=>old||canHold(p,c)&&(own(p)||worth(p,c)>=c.post)).map(p=>{
+ const old=(r.era??0)<3,own=(p:Room['cast']['posts'][number])=>p.holder===c.id||c.holds===p.id,list=r.cast.posts.filter(p=>old||canHold(p,c)&&(own(p)||worth(p,c)>=c.post)).map(p=>{
   const to=taken(p.id),h=p.holder?r.cast.byId.get(p.holder):undefined,fit=suits(p,c),enough=!to&&!own(p)&&worth(p,c)>=c.wants,mine=h&&!!r.minds[h.id].said
   return {id:p.id,name:p.name,fit,good:enough&&(fit||old)?'Wants this':'',note:to?'Already promised to '+r.cast.byId.get(to)!.name:own(p)?'The job they have now':h?h.name+' has it'+(mine?', and is with you':''):p.yours?'Yours now, so it will be free':'Open',group:old?'':fit?'Suits '+last(c.name):!r.cast.government&&p.tier==='cabinet'?'Shadow Cabinet':!r.cast.government&&p.tier==='outer'?'Outer Shadow Ministry':tiers[p.tier??'cabinet']}})
  return old?list:[...list.filter(i=>i.fit),...list.filter(i=>!i.fit)]
