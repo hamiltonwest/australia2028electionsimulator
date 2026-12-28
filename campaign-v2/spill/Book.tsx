@@ -31,7 +31,7 @@ const ads:[icon:string,name:string,line:string,ink:string,inverse?:true][]=[
 const ROW=44,HEAD=36,BOX=94,AD=104
 const where=(m:Colleague)=>m.seat??'Senator, '+m.state
 export function Book({r,start,notes,call,close,from}:{r:Room,start:Section,notes:Record<string,string>,call:(id:string)=>void,close:()=>void,from:()=>DOMRect}){
- const [size,fit]=useState(()=>measure()),[section,choose]=useState<Section>(start),[query,find]=useState(''),[page,turnTo]=useState(0),[up,rise]=useState(false),[leaf,flip]=useState<{front:Sheet|'cover'|'blank',back:Sheet|'blank',left?:Sheet,right?:Sheet}>(),el=useRef<HTMLDivElement>(null),body=useRef<HTMLDivElement>(null),busy=useRef(true),q=query.trim().toLowerCase()
+ const [size,fit]=useState(()=>measure()),[section,choose]=useState<Section>(start),[query,find]=useState(''),[page,turnTo]=useState(0),[up,rise]=useState(false),[leaf,flip]=useState<{front:Sheet|'cover'|'blank',back:Sheet|'blank',left?:Sheet,right?:Sheet,/** On a phone: the page that lies beside this one, mostly off the screen. */prev?:Sheet|'blank'}>(),el=useRef<HTMLDivElement>(null),body=useRef<HTMLDivElement>(null),pages=useRef<HTMLDivElement>(null),busy=useRef(true),q=query.trim().toLowerCase()
  const {w,h,two}=size,x=(m:Colleague)=>r.minds[m.id]
  const sheets=useMemo(()=>{
   const all=r.cast.members,by=[...all].sort((a,b)=>last(a.name).localeCompare(last(b.name))||a.name.localeCompare(b.name)),abc=section==='A to Z'||!!q
@@ -43,17 +43,19 @@ export function Book({r,start,notes,call,close,from}:{r:Room,start:Section,notes
   if(two&&out.length%2)out.push({guide:'Notes',letter:'',cols:[[],[]],ad:out.length%ads.length});return out
  },[r,section,q,h,w,two])
  const step=two?2:1,left=sheets[page],right=two?sheets[page+1]:undefined
- /** Turns one leaf over the spine. */
- const run=async(node:HTMLElement,a:number,b:number,ms:number)=>{const ease='cubic-bezier(.45,.05,.25,1)';node.querySelectorAll('.sp-dim').forEach(d=>d.animate([{opacity:0},{opacity:.34,offset:.5},{opacity:0}],{duration:ms}));await node.animate([{transform:`rotateY(${a}deg)`},{transform:`rotateY(${b}deg)`}],{duration:calm()?1:ms,easing:ease,fill:'forwards'}).finished.catch(()=>{})}
+ /** Turns one leaf over the spine. It throws a shadow on whatever it's lifting off, then on whatever it's coming down on. With one page in view, the book slides across so you can watch the leaf land. */
+ const run=async(node:HTMLElement,a:number,b:number,ms:number)=>{const ease='cubic-bezier(.42,.08,.28,1)',on=b<a,still=calm(),cast=(side:string,dark:boolean)=>{const n=pages.current?.querySelector(':scope>.sp-half.'+side+'>.sp-cast');if(n&&!still)n.animate(dark?[{opacity:0},{opacity:0,offset:.45},{opacity:.42,offset:.72},{opacity:0}]:[{opacity:.42},{opacity:.3,offset:.3},{opacity:0,offset:.55},{opacity:0}],{duration:ms,easing:ease})}
+  cast('sp-rt',!on);cast('sp-lt',on);if(!two&&!still)pages.current?.animate([{transform:'none'},{transform:`translateX(${Math.round(Math.min(innerWidth*.4,w*.46))}px)`,offset:.46},{transform:'none'}],{duration:ms*1.12,easing:'cubic-bezier(.4,0,.3,1)'})
+node.querySelectorAll('.sp-dim').forEach(d=>d.animate([{opacity:0},{opacity:.34,offset:.5},{opacity:0}],{duration:ms}));await node.animate([{transform:`rotateY(${a}deg)`},{transform:`rotateY(${b}deg)`}],{duration:calm()?1:ms,easing:ease,fill:'forwards'}).finished.catch(()=>{})}
  const pending=useRef<{a:number,b:number,ms:number,then:()=>void}>(undefined)
  useLayoutEffect(()=>{const p=pending.current;if(!leaf||!p||!el.current)return;pending.current=undefined;void run(el.current,p.a,p.b,p.ms).then(p.then)},[leaf])
  const settle=(to:number)=>()=>{turnTo(to);flip(undefined);busy.current=false}
  const turn=(d:1|-1)=>{const to=page+d*step;if(busy.current||to<0||to>=sheets.length)return;busy.current=true;noise.paper()
-  const a=sheets[page],b=sheets[page+1],c=sheets[to],e=sheets[to+1];pending.current=d>0?{a:0,b:-180,ms:620,then:settle(to)}:{a:-180,b:0,ms:620,then:settle(to)}
-  flip(two?d>0?{left:a,right:e,front:b,back:c}:{left:c,right:b,front:e,back:a}:d>0?{left:c,front:a,back:'blank'}:{left:a,front:c,back:'blank'})}
+  const a=sheets[page],b=sheets[page+1],c=sheets[to],e=sheets[to+1];pending.current=d>0?{a:0,b:-180,ms:two?760:880,then:settle(to)}:{a:-180,b:0,ms:two?760:880,then:settle(to)}
+  flip(two?d>0?{left:a,right:e,front:b,back:c}:{left:c,right:b,front:e,back:a}:d>0?{left:c,front:a,back:a,prev:sheets[page-1]??'blank'}:{left:a,front:c,back:c,prev:sheets[page-2]??'blank'})}
  // Another section is somewhere else in the book, so a few pages go by.
  const open=async(s:Section)=>{if(s===section&&!q||busy.current)return;busy.current=true;noise.paper();const a=sheets[page],b=sheets[page+1],d=sections.indexOf(s)>sections.indexOf(section)
-  find('');choose(s);turnTo(0);pending.current=d?{a:0,b:-180,ms:520,then:settle(0)}:{a:-180,b:0,ms:520,then:settle(0)};flip(two?d?{left:a,front:b,back:'blank'}:{right:b,front:'cover',back:a}:d?{front:a,back:'blank'}:{left:a,front:'blank',back:'blank'})}
+  find('');choose(s);turnTo(0);pending.current=d?{a:0,b:-180,ms:640,then:settle(0)}:{a:-180,b:0,ms:640,then:settle(0)};flip(two?d?{left:a,front:b,back:'blank'}:{right:b,front:'cover',back:a}:d?{front:a,back:a,prev:sheets[page-1]??'blank'}:{left:a,front:'blank',back:'blank',prev:'blank'})}
  /** Where the closed book lies on the desk, seen from the open one's place in the middle of the screen. */
  const desk=()=>{const b=from(),k=b.width/w;return `translate(${b.left+b.width/2-innerWidth/2-(two?k*w/2:0)}px,${b.top+b.height/2-body.current!.offsetTop-h/2}px) scale(${k}) rotateX(${b.height>b.width?0:62}deg)`}
  useEffect(()=>{const f=()=>{fit(measure());turnTo(0)};addEventListener('resize',f);return ()=>removeEventListener('resize',f)},[])
@@ -69,9 +71,9 @@ export function Book({r,start,notes,call,close,from}:{r:Room,start:Section,notes
   <div className="sp-find_"><input type="search" value={query} placeholder="Name, seat, state or faction" aria-label="Search by name, seat, state or faction" onChange={e=>{find(e.target.value);turnTo(0)}}/><button onClick={()=>void leave()}>Close</button></div>
   <div className={"sp-spread"+(w<330?" sp-one":"")} ref={body} style={{width:two?w*2:w,height:h}} onPointerDown={e=>swipe.current=e.clientX} onPointerUp={e=>{const d=e.clientX-swipe.current;if(Math.abs(d)>50)turn(d<0?1:-1)}}>
    <div className="sp-tabs_" role="group" aria-label="Sections">{sections.map(s=><button key={s} aria-pressed={!q&&section===s} onClick={()=>void open(s)}>{s}</button>)}</div>
-   {two?<><div className="sp-half sp-lt" style={{width:w,left:0,visibility:cover?'hidden':undefined}}>{sheet(L)}</div><div className="sp-half sp-rt" style={{width:w,left:w}}>{sheet(R)}</div></>:<div className="sp-half sp-rt" style={{width:w,left:0}}>{sheet(L)}</div>}
+   <div className="sp-pages" ref={pages}>{two?<><div className="sp-half sp-lt" style={{width:w,left:0,visibility:cover?'hidden':undefined}}>{sheet(L)}<i className="sp-cast"/></div><div className="sp-half sp-rt" style={{width:w,left:w}}>{sheet(R)}<i className="sp-cast"/></div></>:<><div className="sp-half sp-lt" style={{width:w,left:-w,visibility:cover?'hidden':undefined}} aria-hidden="true" inert>{sheet(leaf?leaf.prev??'blank':sheets[page-1]??'blank')}<i className="sp-cast"/></div><div className="sp-half sp-rt" style={{width:w,left:0}}>{sheet(L)}<i className="sp-cast"/></div></>}
    {leaf&&<div className="sp-leaf" ref={el} style={{width:w,left:two?w:0}} aria-hidden="true" inert><div>{sheet(leaf.front)}<i className="sp-dim"/></div><div>{sheet(leaf.back)}<i className="sp-dim"/></div></div>}
-   {cover&&<div className="sp-leaf" ref={lead} style={{width:w,left:two?w:0,transform:cover==='off'?'rotateY(-180deg)':undefined}} aria-hidden="true" inert><div><Cover/><i className="sp-dim"/></div><div>{sheet(two?left:'blank')}<i className="sp-dim"/></div></div>}
+   {cover&&<div className="sp-leaf" ref={lead} style={{width:w,left:two?w:0,transform:cover==='off'?'rotateY(-180deg)':undefined}} aria-hidden="true" inert><div><Cover/><i className="sp-dim"/></div><div>{sheet(two?left:'blank')}<i className="sp-dim"/></div></div>}</div>
    <div className="sp-turns"><button disabled={page===0} onClick={()=>turn(-1)}>‹ Back</button><span>{two?`${page+1}–${Math.min(sheets.length,page+2)}`:page+1} of {sheets.length}</span><button disabled={page+step>=sheets.length} onClick={()=>turn(1)}>Next ›</button></div></div></div>
 }
 /** Two pages side by side where they fit, and one at a time on a phone. */

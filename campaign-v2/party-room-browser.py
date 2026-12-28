@@ -89,7 +89,11 @@ with sync_playwright() as w:
   for a in ['Jobs','Networks','Polling','Promises','Calendar','News','Mail']:p.locator('#sp-mail .sp-ap',has_text=a).click();p.wait_for_timeout(60);clean(a);shot('A'+a) if a in('Jobs','Promises','News') else None
   p.locator('#sp-mail .sp-row',has_text='Track').click();mail_send();assert 'You replied' in p.locator('#sp-mail article').inner_text()
   if p.locator('#sp-mail.sp-full .sp-bk').count():p.locator('#sp-mail .sp-bk').click()
-  assert p.locator('#sp-mail .sp-row',has_text='NUMBERED COPY').count();p.wait_for_timeout(100);desk()
+  assert p.locator('#sp-mail .sp-row',has_text='NUMBERED COPY').count();
+  # Newest first: the polling just ordered is on top, and the clock only goes down from there.
+  assert 'NUMBERED COPY' in p.locator('#sp-mail .sp-row').first.inner_text(),p.locator('#sp-mail .sp-row').first.inner_text()
+  mins=p.evaluate("()=>[...document.querySelectorAll('#sp-mail .sp-row time')].map(e=>{const [h,m,x]=e.textContent.match(/(\\d+):(\\d+) (am|pm)/).slice(1);return (h%12+(x==='pm'?12:0))*60+ +m})");assert mins==sorted(mins,reverse=True),mins
+  p.wait_for_timeout(100);desk()
   # The board, close up.
   p.locator('#sp-board .sp-hit').click();at('board');clean('board');shot('Bboard')
   if p.locator('.sp-colhit').count():

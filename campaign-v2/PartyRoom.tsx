@@ -5,10 +5,11 @@ import type {Scenario} from './house'
 import type {Leadership} from './leadership'
 import {challengers,type Challenger} from './nationalLeaders'
 import {aboutOf,mods,nameOf} from './partyRoomMods'
-import {blocked,contested,focuses,run,settle,tally,target,valid,yearOf,type Act,type Room as State,type RoomSave} from './partyRoom'
+import {blocked,contested,focuses,roundTime,run,settle,tally,target,valid,yearOf,type Act,type Room as State,type RoomSave} from './partyRoom'
 import {award,earned,owned,seals,trailing} from './partyRoomRecord'
 import {get,last,lastKey,put,signed,slot,useNotes} from './partyRoomParts'
 import {playCue,soundPref,type Cue} from './sound'
+import {minutesNow} from './spill/mails'
 import {Nomination} from './Nomination'
 import {Room,type Done} from './spill/Room'
 import './desk.css'
@@ -30,7 +31,7 @@ export function PartyRoom({leave,begin,start,can,defend}:Props){
 /** The contest itself: the rules decide, spill/Room.tsx shows it from your desk, and the count ends it. */
 function Contest({save,keep,again,leave,begin,defend}:{save:RoomSave,keep:(s:RoomSave)=>void,again:()=>void,leave:()=>void,begin:(h:Handover)=>void,defend?:(seat:string)=>void}){
  const r=useMemo(()=>run(save),[save]),me=r.cast.challenger,[counting,count]=useState(false),[notes,jot]=useNotes(nameOfSave(save)),cue=(c:Cue)=>playCue(c,soundPref()),rounds=save.acts.filter(a=>a.type==='round').length
- const history=useMemo(()=>[0,...save.acts.flatMap((a,i)=>a.type==='round'?[i+1]:[])].map(n=>run({...save,acts:save.acts.slice(0,n)})),[rounds,save.pitch,save.seed]),during=(f:(a:Act)=>boolean)=>{const i=save.acts.findIndex(f);return i<0?undefined:save.acts.slice(0,i).filter(a=>a.type==='round').length+1}
+ const history=useMemo(()=>[0,...save.acts.flatMap((a,i)=>a.type==='round'?[i+1]:[])].map(n=>run({...save,acts:save.acts.slice(0,n)})),[rounds,save.pitch,save.seed]),during=(f:(a:Act)=>boolean):[number,number]|undefined=>{const i=save.acts.findIndex(f);if(i<0)return;const after=run({...save,acts:save.acts.slice(0,i+1)});return [after.round,minutesNow(after,Math.max(1,roundTime(after)))]}
  const act=(a:Act):Done|string=>{
   const no=blocked(r,a);if(no)return no
   const next={...save,acts:[...save.acts,a]},after=run(next)

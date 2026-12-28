@@ -131,3 +131,5 @@
 .spill #sp-mail.sp-full .sp-toast{left:12px;right:12px;width:auto;bottom:62px}.spill #sp-mail.sp-full .sp-draft{font-size:16px}.spill #sp-mail.sp-full .sp-answer .sp-bar button{flex:1 0 auto;justify-content:center;font-size:16px}.spill #sp-mail.sp-full .sp-prev section{padding:26px 22px}
 .spill .sp-tx table{max-width:100%}
 .spill .sp-toast small,.spill .sp-hd small,.spill .sp-file small,.spill .sp-to small{font-weight:400!important}.spill #sp-mail.sp-full .sp-win[data-pane=list] .sp-row[aria-current=true]{background:none}
+.spill .sp-win .sp-quick button small{display:block;font-size:13px;line-height:1.25;font-weight:400;color:#50575a}.spill .sp-win .sp-chip small{margin-left:8px;font-size:13px;color:#50575a}.spill .sp-to .sp-chip{white-space:normal}
+.spill .sp-win .sp-write .sp-quick button small{margin-left:0}

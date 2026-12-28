@@ -27,7 +27,7 @@ import './loading.css'
 import './speech.css'
 const art=(n:string)=>'../assets/img/spill/'+n+'.webp',letters=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ']
 export type Done={after:State,news:State['news']}
-type Props={r:State,/** The room as it stood when each round began. */history:State[],polled?:number,leaked?:number,draft:boolean,written?:string[],pitch:(p:Pitch,g:Gap)=>void,sign:()=>void,/** Does it, or says why not. */act:(a:Act)=>Done|string,notes:Record<string,string>,jot:(id:string,t?:string)=>void,leave:()=>void}
+type Props={r:State,/** The room as it stood when each round began. */history:State[],polled?:[number,number],leaked?:[number,number],draft:boolean,written?:string[],pitch:(p:Pitch,g:Gap)=>void,sign:()=>void,/** Does it, or says why not. */act:(a:Act)=>Done|string,notes:Record<string,string>,jot:(id:string,t?:string)=>void,leave:()=>void}
 
 export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,notes,jot,leave}:Props){
  const root=useRef<HTMLDivElement>(null),cam=useRef<Camera>(null),now=useRef(r);now.current=r
@@ -38,6 +38,7 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
  const base=minutesNow(r,full),[tick,step]=useState(0);useEffect(()=>{const k=setInterval(()=>step(n=>n+1),60000);return ()=>clearInterval(k)},[]);const time=base+tick
  const caller=e&&(e.who?r.cast.byId.get(e.who):undefined),spoken=!!e&&(e.via==='phone'||e.via==='door')&&(!!caller||e.kind==='leader'),ringing=!!e&&e.via==='phone'&&!chat,unread=inbox(box,mails,r.round,time).filter(m=>!box.read[m.id]).length
 
+ const clockNow=useRef(time);clockNow.current=time
  const screenPeople=people(r),got=inbox(box,mails,r.round,time),known=useRef<Set<string>>(undefined),[toast,pop]=useState<Mail>()
  // New mail makes itself known, wherever you are in the office.
  useEffect(()=>{const fresh=known.current?got.filter(m=>!known.current!.has(m.id)):[];known.current=new Set(got.map(m=>m.id));if(!fresh.length)return;if(fresh[0].does!=='event')noise.mail();pop(fresh[0]);const k=setTimeout(()=>pop(undefined),5200);return ()=>clearTimeout(k)},[got.length,r.round])
@@ -132,7 +133,7 @@ export function Room({r,history,polled,leaked,draft,written,pitch,sign,act:rule,
  function send(m:Mail,o:Outgoing){
   if(o.act&&!act(o.act))return;noise.sent();const event=o.act?.type==='event',sub=(o.mode==='forward'?'Fwd: ':'Re: ')+m.sub.replace(/^Re: /,'')
   setBox(b=>({...b,mode:undefined,pick:undefined,fwd:undefined,...(event?{open:undefined,pane:'list' as const}:{}),sent:[...b.sent,{id:'s'+b.sent.length,re:event?undefined:m.id,how:o.mode,round:r.round,at:time,from:'me',to:o.name,sub,text:o.text,body:<><p>{o.text}</p><div className="sp-quote"><b>From:</b> {whoIs(screenPeople,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><br/>{m.text}</div></>}]}))
-  answers(m,o.mode,o.k,o.to).forEach(([from,s,text],i)=>setTimeout(()=>setBox(b=>({...b,extra:[...b.extra,{id:'b'+m.id+b.extra.length,round:now.current.round,at:minutesNow(now.current,Math.max(1,roundTime(now.current))),from,name:from===m.from?m.name:undefined,sub:s,text,body:<><p>{text}</p><div className="sp-quote"><b>From:</b> {me.name}<br/><b>Subject:</b> {sub}<br/><br/>{o.text}</div></>}]})),3200+i*2600))
+  answers(m,o.mode,o.k,o.to).forEach(([from,s,text],i)=>setTimeout(()=>setBox(b=>({...b,extra:[...b.extra,{id:'b'+m.id+b.extra.length,round:now.current.round,at:clockNow.current,from,name:from===m.from?m.name:undefined,sub:s,text,body:<><p>{text}</p><div className="sp-quote"><b>From:</b> {me.name}<br/><b>Subject:</b> {sub}<br/><br/>{o.text}</div></>}]})),3200+i*2600))
  }
  const colNames=['With Us','Maybes','With '+l]
  const screen={r,box,mails,now:time},open=(v:At)=>()=>{if(!busy.current)void go(v)}

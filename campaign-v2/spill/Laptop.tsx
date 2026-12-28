@@ -9,7 +9,8 @@ export const apps=['Mail','Jobs','Networks','Polling','Promises','Calendar','New
 export type App=typeof apps[number]
 export type Box={app:App,folder:'Inbox'|'Sent Items',open?:string,pane:'list'|'msg',/** What you're writing, and how far you've got. */mode?:Mode,pick?:number,fwd?:Person|'press',/** The attachment that's open. */file?:number,read:Record<string,true>,sent:Mail[],extra:Mail[]}
 export const emptyBox:Box={app:'Mail',folder:'Inbox',pane:'list',read:{},sent:[],extra:[]}
-export const inbox=(box:Box,mails:Mail[],round:number,now:number)=>[...mails,...box.extra].filter(m=>m.round<round||m.round===round&&(m.at<=now||m.does==='event')).sort((a,b)=>b.round-a.round||b.at-a.at)
+/** Newest first. When two arrive in the same minute, the one that came second is on top. */
+export const inbox=(box:Box,mails:Mail[],round:number,now:number)=>[...mails,...box.extra].filter(m=>m.round<round||m.round===round&&(m.at<=now||m.does==='event')).map((m,k)=>[m,k] as const).sort(([a,i],[b,j])=>b.round-a.round||b.at-a.at||j-i).map(x=>x[0])
 type Props={r:Room,box:Box,mails:Mail[],now:number,set?:(b:Partial<Box>)=>void,act?:(a:Act)=>void,call?:(id:string)=>void,send?:(m:Mail,o:Outgoing)=>void,speech?:()=>void,/** Just arrived. */toast?:Mail}
 export type Outgoing={mode:Mode,k:number,to?:Person,name:string,text:string,act?:Act}
 const none=()=>{}
@@ -54,12 +55,13 @@ function Respond({r,m,box,set,send,who}:{r:Room,m:Mail,box:Box,set:(b:Partial<Bo
  const box_=useRef<HTMLDivElement>(null)
  // Keep Send in view. The small copy on the desk never scrolls.
  useEffect(()=>{const e=box_.current,a=e?.closest('article');if(!e||!a||!e.closest('#sp-mail'))return;const end=e.getBoundingClientRect().bottom-a.getBoundingClientRect().top+a.scrollTop+14-a.clientHeight;if(end>a.scrollTop)a.scrollTo({top:end,behavior:calm()?'auto':'smooth'})},[mode,pick,box.fwd])
+ const role=mode==='forward'?box.fwd?press?'':who[box.fwd as Person][1]:'':mode==='all'?'':whoIs(who,m)[1]
  if(!mode)return <div className="sp-answer">{said.map(t=><p key={t as string} className="sp-done">{t}</p>)}<div className="sp-bar">{modes.filter(k=>!done(k)).map(k=><button key={k} onClick={()=>set({...clear,mode:k})}><Icon of={k}/>{labels[k]}</button>)}</div></div>
  return <div className="sp-write" ref={box_}>
-  <div className="sp-to"><Icon of={mode}/><small>To</small>{to?<span className="sp-chip">{to}</span>:<i>Choose who to send it to</i>}</div>
+  <div className="sp-to"><Icon of={mode}/><small>To</small>{to?<span className="sp-chip">{to}{role&&<small>{role}</small>}</span>:<i>Choose who to send it to</i>}</div>
   {text?<div className="sp-draft"><p key={text}>{text}</p><p className="sp-from">{r.cast.challenger.name}</p><div className="sp-quote"><b>From:</b> {whoIs(who,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><span>{m.text}</span></div></div>:null}
   {press&&<p className="sp-stop">This message is marked {m.mark}, and you were asked not to forward it. {leaks.polling.about}</p>}
-  {mode==='forward'?<div className="sp-quick">{staff(m).map(k=><button key={k} aria-pressed={box.fwd===k} onClick={()=>set({fwd:k})}>{who[k][0]}</button>)}{m.does==='leak'&&!leaked&&<button aria-pressed={press} onClick={()=>set({fwd:'press'})}>Gallery contact (personal)</button>}</div>:<div className="sp-quick">{options.map((o,k)=><button key={o.text} aria-pressed={pick===k} onClick={()=>set({pick:k})}>{o.text}</button>)}</div>}
+  {mode==='forward'?<div className="sp-quick">{staff(m).map(k=><button key={k} aria-pressed={box.fwd===k} onClick={()=>set({fwd:k})}>{who[k][0]}<small>{who[k][1]}</small></button>)}{m.does==='leak'&&!leaked&&<button aria-pressed={press} onClick={()=>set({fwd:'press'})}>Gallery contact<small>Personal, not on file</small></button>}</div>:<div className="sp-quick">{options.map((o,k)=><button key={o.text} aria-pressed={pick===k} onClick={()=>set({pick:k})}>{o.text}</button>)}</div>}
   <div className="sp-ship"><button className="sp-send" disabled={!ready} onClick={()=>send(m,{mode,k:pick??0,to:press?undefined:box.fwd as Person|undefined,name:to,text,act})}>Send</button>{(stop||cost)&&<small>{stop||cost}</small>}<button className="sp-bin" aria-label="Discard" onClick={()=>set(clear)}><Icon of="bin"/></button></div></div>
 }
 const price=(r:Room,a:Act)=>{const c=costOf(r,a);return [c.time&&c.time+' time',c.capital&&c.capital+' capital'].filter(Boolean).join(' · ')}
