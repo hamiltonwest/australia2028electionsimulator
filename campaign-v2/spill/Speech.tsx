@@ -6,6 +6,7 @@ import type {Policy} from '../partyRoster'
 import {calm,wait} from './camera'
 import {noise} from './noise'
 import {staffOf} from './names'
+import {SignFlag} from './Devices'
 const why:Record<Message,[string,string]>={
  marginals:['we are on course to lose, and everyone in this room knows it','Marginals will love this. Safe seats will ask what the panic is about.'],
  economy:['people can’t see how we’re making their lives cheaper','Then have a number ready. They’ll ask for one.'],
@@ -71,7 +72,7 @@ export function Speech({r,signed,written=[],change:pick,sign:done,close:shut,fro
   <p className="sp-in">Nobody in this room came to Canberra to manage a decline. In our first hundred days we will {gap('one')} and {gap('two')}. Not after another review.</p>
   <p className="sp-in">And we’ll start by turning up. I’ll begin the campaign in {gap('state')}, and I’ll keep going back.</p>
   <p className="sp-in">I have nothing but respect for {last(r.cast.leader.name)}. This isn’t personal.</p><p>{gap('tone')}</p>
-  <div className="sp-foot"><div className="sp-sticky" role="status" key={said}><p>{said}</p><p>{mel.first}</p></div>{signed&&!inked?<button className="sp-go" onClick={leave}>Put It Down</button>:<button className={'sp-go sp-sign'+(inked?' sp-done':'')+(count?' sp-wait':'')} aria-label={count?'Sign here. '+count+' blanks left':'Sign here'} onClick={write}><i>{name}</i><b>Sign here</b><small>{r.cast.challenger.name}</small></button>}</div>
+  <div className="sp-foot"><div className="sp-sticky" role="status" key={said}><p>{said}</p><p>{mel.first}</p></div>{signed&&!inked?<button className="sp-go" onClick={leave}>Put It Down</button>:<button className={'sp-go sp-sign'+(inked?' sp-done':'')+(count?' sp-wait':'')} aria-label={count?'Sign here. '+count+' blanks left':'Sign here'} onClick={write}><i>{name}</i><SignFlag/><small>{r.cast.challenger.name}</small></button>}</div>
   {menu&&<div className="sp-menu" style={{left:menu.x,top:menu.y}}>{items(r,menu.g).map(([k,t,about_])=><button key={k} aria-pressed={has(menu.g)&&text(r.pitch,menu.g)===t} onClick={()=>{pick(change(r.pitch,menu.g,k),menu.g);ask(menu.g);open(undefined);noise.pen()}}>{t}<small>{about_}</small></button>)}</div>}
  </article></div>
 }

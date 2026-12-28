@@ -14,7 +14,7 @@ import {emptyBox,inbox,Laptop,type Box,type Outgoing} from './Laptop'
 import {Page,Speech,type Gap} from './Speech'
 import {roleOf,Talk,type Chat,type Heard} from './Talk'
 import {Book,Cover,sections,type Section} from './Book'
-import {Grille,Handset,KeyShades,LaptopKeys,PhoneBody,Tray} from './Devices'
+import {Grille,Handset,KeyShades,LaptopKeys,PhoneBody,SignFlag,Tray} from './Devices'
 import {Loading} from './Loading'
 import portraits from './portraits.json' with {type:'json'}
 import '../desk.css'
@@ -208,7 +208,7 @@ const Whiteboard=memo(({r,tall,pinned,lit,far,live,pick}:{r:State,tall:boolean,p
 /** The speech while it's still a draft: held up by the same magnets as the photos, with marker around it and flags down the side. */
 function Pinned({r,tall,written,open}:{r:State,tall:boolean,written?:string[],open:()=>void}){
  const t=tally(r),lay=layBoard([t.confirmed+t.leaning,t.open,t.rival],tall?826:878,tall?578:518,true),x=lay.gap!.x+11
- return <div id="sp-pinned" style={{left:x}}><svg viewBox="0 0 230 420" aria-hidden="true"><path d="M30 96C10 130 0 330 22 372C60 398 176 396 206 372C226 330 224 134 206 98C170 74 70 74 24 104" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" opacity=".82"/><path d="M112 50c14 6 20 14 16 32m-9-9l9 10 8-11" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity=".82"/></svg><p>Read this first!</p><div id="sp-pin"><i className="sp-tab sp-a"/><i className="sp-tab sp-b"/><i className="sp-tab sp-c">Sign here</i><div className="sp-pg"><u>IN CONFIDENCE</u><Page r={r} signed={false} written={written}/></div><i className="sp-curl"/><i className="sp-ball sp-l"/><i className="sp-ball sp-r"/></div><button id="sp-pinhit" aria-label="Your speech. Read it and sign it." onClick={open}/></div>
+ return <div id="sp-pinned" style={{left:x}}><svg viewBox="0 0 230 420" aria-hidden="true"><path d="M30 96C10 130 0 330 22 372C60 398 176 396 206 372C226 330 224 134 206 98C170 74 70 74 24 104" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" opacity=".82"/><path d="M112 50c14 6 20 14 16 32m-9-9l9 10 8-11" fill="none" stroke="#8d2f2a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity=".82"/></svg><p>Read this first!</p><div id="sp-pin"><i className="sp-tab sp-a"/><i className="sp-tab sp-b"/><i className="sp-tab sp-c"><SignFlag side/></i><div className="sp-pg"><u>IN CONFIDENCE</u><Page r={r} signed={false} written={written}/></div><i className="sp-curl"/><i className="sp-ball sp-l"/><i className="sp-ball sp-r"/></div><button id="sp-pinhit" aria-label="Your speech. Read it and sign it." onClick={open}/></div>
 }
 /** What you know about one person, next to their photo. */
 function Card({r,id,note,jot,close,call,root}:{r:State,id:string,note?:string,jot:(t?:string)=>void,close:()=>void,call:()=>void,root:React.RefObject<HTMLDivElement|null>}){
