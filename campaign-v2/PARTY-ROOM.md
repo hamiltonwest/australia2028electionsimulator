@@ -94,3 +94,15 @@ The contest is played from the member's own desk. `spill/Room.tsx` holds the roo
 - `spill/constituents.ts` holds the letters from the electorate. One arrives on the first day and two a day after that, drawn by the seed. Some only fit once the challenge is in the news, once it's declared, or on the last day. A letter that has arrived never changes.
 - `spill/replies.ts` holds what you can write back and what comes of it. Two lines are always offered. The seed deals them, and `told` in `Room.tsx` stops anyone sending the same answer twice until they run out.
 - A knock, an email or a story in the paper stands in front of the desk (`Alert`) until it's answered or put off. A ringing phone doesn't, because it's obvious enough.
+
+## After the ballot is called
+
+`ballot/` holds everything from the count to the handover.
+
+- `Hall.tsx`: outside the caucus room. One drawn scene (`tools/spill-art/corridor.py`, using `solid.py` for the solids) with the news, the clock and the sign laid on it as live text. The numbers on air are leaks and can be out until the doors open.
+- `chat.ts`: the office group chat. Staff are invented. Colleagues are never quoted.
+- `Paper.tsx`: the front page the next morning, 1100 by 1560 units. Any part can be read up close.
+- `After.tsx`: the order of the screens, the ministry on the whiteboard, the year in office, the handover and a loss.
+- `photos.ts`: which photo each person uses.
+
+Your first words after a win are a rule (`firstWords` in `partyRoom.ts`, act `words`). They are optional, so older saves still work.

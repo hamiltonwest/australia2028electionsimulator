@@ -13,8 +13,8 @@ faults="""()=>{const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
  // The room itself is a picture that zooms, so its own small print doesn't count. Everything laid over it does.
  const over=e=>!e.closest('#sp-stage')&&live(e)&&(!top||top.contains(e)||!e.closest('.spill'))
- for(const e of document.querySelectorAll('.nom button,.proom button,.proom select,.proom summary,.spill button,.spill select'))if(seen(e)&&over(e)&&e.getBoundingClientRect().height<(e.matches('.sp-gap,.sp-cols3 nav button,.sp-ap')?(innerWidth<760&&e.matches('.sp-ap')?43.5:22):43.5))out.push('small '+e.textContent.slice(0,30)+' '+e.getBoundingClientRect().height)
- for(const e of document.querySelectorAll('.nom *,.proom *,.spill *'))if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&seen(e)&&over(e)&&!e.closest('svg,.sp-leaf')&&parseFloat(getComputedStyle(e).fontSize)<12)out.push('tiny '+e.textContent.slice(0,30))
+ for(const e of document.querySelectorAll('.nom button,.doors button,.proom button,.proom select,.proom summary,.spill button,.spill select'))if(seen(e)&&over(e)&&e.getBoundingClientRect().height<(e.matches('.sp-gap,.sp-cols3 nav button,.sp-ap')?(innerWidth<760&&e.matches('.sp-ap')?43.5:22):43.5))out.push('small '+e.textContent.slice(0,30)+' '+e.getBoundingClientRect().height)
+ for(const e of document.querySelectorAll('.nom *,.doors *,.proom *,.spill *'))if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&seen(e)&&over(e)&&!e.closest('svg,.sp-leaf,.dr-scene,.fp')&&parseFloat(getComputedStyle(e).fontSize)<12)out.push('tiny '+e.textContent.slice(0,30))
  for(const e of document.querySelectorAll('.sp-bar_ :is(dd,button,b),.sp-acts button,#sp-hint,#sp-line,#sp-picks,.sp-head h2,.sp-keys_ button,.sp-find_ *,.sp-turns button,.sp-tabs_ button,.sp-half,.sp-card_'))if(seen(e)&&live(e)){const b=e.getBoundingClientRect();if(b.left<-1||b.right>innerWidth+1||b.bottom>innerHeight+1||b.top<-1)out.push('off screen '+e.className+' '+e.textContent.slice(0,20))}
  return out.slice(0,6)}"""
 with sync_playwright() as w:
@@ -48,6 +48,11 @@ with sync_playwright() as w:
    if p.locator('#sp-mail .sp-people').count():p.locator('#sp-mail .sp-people button').first.click()
    assert p.locator('#sp-mail .sp-quick button').count()>=2,'two options'
    p.locator('#sp-mail .sp-quick button').first.click();p.wait_for_timeout(100);clean('compose');p.locator('#sp-mail .sp-send').click();p.wait_for_timeout(200)
+  def paper():
+   """The front page: nothing overlaps, and every part can be read up close."""
+   p.locator('.fp').wait_for();p.wait_for_timeout(200);clean('paper');shot('9paper')
+   gaps=p.evaluate("()=>{const o=e=>document.querySelector(e),f=o('.fp-foot').offsetTop-o('.fp-low').offsetTop,h=o('.fp h1');return [f-o('.fp-cols').offsetTop-o('.fp-cols').offsetHeight,f-o('.fp-side').offsetTop-o('.fp-side').scrollHeight,222-h.scrollHeight,h.clientWidth+1-h.scrollWidth,o('.fp-cost').clientWidth+1-o('.fp-cost').scrollWidth]}");assert min(gaps)>=0,(width,'paper',gaps)
+   for k in range(3):p.locator('.fp-hit').nth(k).click();p.wait_for_timeout(80);clean('paper close');p.get_by_role('button',name='Whole Page').click();p.wait_for_timeout(60)
   def settle():
    """Deals with whatever has come up between rounds."""
    main=p.locator('.sp-acts .sp-main');name=main.inner_text()
@@ -115,12 +120,16 @@ with sync_playwright() as w:
   p.locator('.sp-acts .sp-main').click();p.locator('.sp-title_').wait_for();assert 'Day 2' in p.locator('.sp-title_').inner_text() and '4 days remain' in p.locator('.sp-title_').inner_text();shot('Dnight');p.locator('.sp-title_').wait_for(state='detached');clean('round 2');assert '2 of 6' in p.locator('.sp-when').inner_text();settle();shot('Dround')
   p.get_by_role('button',name='Call the Ballot').click();clean('ask');p.get_by_role('button',name='Keep Working').click()
   # The count, then the result.
-  p.get_by_role('button',name='Call the Ballot').click();p.get_by_role('button',name='Call It').click();p.locator('.prCounting').get_by_role('button',name='Continue').wait_for();clean('count');shot('8count')
-  p.get_by_role('button',name='Continue').click();p.get_by_role('heading',name='Albanese Holds On').wait_for();clean('lost');shot('9lost')
+  p.get_by_role('button',name='Call the Ballot').click();p.get_by_role('button',name='Call It').click();p.locator('.dr-hall').wait_for();p.wait_for_timeout(300);clean('hall');shot('8hall')
+  p.get_by_role('button',name='Check Your Phone').click();p.locator('.dr-row').first.wait_for();p.wait_for_timeout(700);clean('office chat');shot('8phone')
+  p.get_by_role('button',name='Put It Away').click();p.wait_for_timeout(150);clean('screen');assert p.evaluate("()=>{const b=document.querySelector('.tv').getBoundingClientRect(),q=document.querySelector('.dr-go').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=44&&b.bottom<=q.top}"),(width,'screen cut off');shot('8count')
+  p.get_by_role('button',name='Speed Up').click();p.get_by_role('button',name='Read the Paper').wait_for();clean('doors open');shot('8open');p.get_by_role('button',name='Read the Paper').click();paper();assert 'holds on' in p.locator('.fp h1').inner_text().lower()
+  p.get_by_role('button',name='What Went Wrong').click();p.get_by_role('heading',name='Albanese Holds On').wait_for();clean('lost');shot('9lost')
   assert p.get_by_role('button',name='Defend Rankin Instead').count()
   prefix=p.evaluate("()=>Object.keys(localStorage).find(k=>k.includes('party_room_2_')).split('party_room_2_')[0]")
   for save,who in ([(won,'jim_chalmers'),(early,'jim_chalmers'),(liberal,'andrew_hastie')] if width in (1440,390) else [(won,'jim_chalmers')]):
    p.evaluate("([k,l,s,w])=>{localStorage.setItem(k+w,JSON.stringify(s));localStorage.setItem(l,w)}",[prefix+'party_room_2_',prefix+'party_room_last',save,who]);p.reload()
+   p.locator('.dr-say button').first.wait_for();p.wait_for_timeout(200);clean('first words');shot('9words');p.locator('.dr-say button').nth(1).click();paper();p.get_by_role('button',name='Turn to Page 3').click()
    p.get_by_role('heading',name='Form Your').wait_for();clean('ministry');shot('A'+who+'ministry')
    p.locator('.prFocus input').nth(0).check();p.locator('.prFocus input').nth(6).check();p.get_by_role('button',name='Announce the').click()
    if save.get('timing')=='early':

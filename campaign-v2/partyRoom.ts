@@ -62,7 +62,7 @@ export type Demand={kind:'post',post:string}|{kind:'policy'}|{kind:'campaign'}|{
 export type Reply='agree'|'half'|'later'|'refuse'
 export type Act={type:'call',to:string,say:Line,offer?:Offer[],/** You know a job in this offer is already promised. */double?:true}|{type:'reply',how:Reply}|
  {type:'meeting',faction:string}|{type:'poll'}|{type:'count'}|{type:'research',network:string}|{type:'mobilise',network:string}|{type:'reconcile',network:string}|{type:'leak',kind:Leak}|{type:'announce'}|{type:'event',pick:number}|
- {type:'round'}|{type:'ballot'}|{type:'withdraw'}|{type:'ministry',keep:boolean,/** Portfolios that shape the campaign. */focus:string[],/** Who gets a job promised twice. */give?:Record<string,string>}|{type:'year',pick:number}
+ {type:'round'}|{type:'ballot'}|{type:'withdraw'}|{type:'ministry',keep:boolean,/** Portfolios that shape the campaign. */focus:string[],/** Who gets a job promised twice. */give?:Record<string,string>}|{type:'year',pick:number}|{/** The first thing you say to the cameras after you win. */type:'words',pick:number}
 export type RoomSave={seed:number,scenario:Scenario,room?:RoomId,who?:Challenger,timing?:Timing,level?:Level,rules?:Rules,pitch:Pitch,/** The speech isn’t signed yet, so the pitch can still change. */draft?:true,/** Which blanks in the speech have been written in. */written?:string[],acts:Act[]}
 
 export type Given=Offer&{to:string,round:number,broken?:true}
@@ -77,7 +77,7 @@ export type Talk={who:string,demand:Demand}
 export type Pending={event:RoomEvent,who?:string}
 export type Room={cast:Cast,seed:number,scenario:Scenario,timing:Timing,level:Level,rules:Rules,pitch:Pitch,rounds:number,round:number,time:number,capital:number,exposure:number,credibility:number,polled:boolean,leaked:Leak[],announced:boolean,freeCall:boolean,
  minds:Record<string,Mind>,given:Given[],endorsed:string[],against:string[],/** The leader knows these colleagues are listening to you. */seen:string[],rivalStyle:RivalStyle,rivalCapital:number,unity:number,respect:number,
- talk?:Talk,event?:Pending,past:string[],mobilised:string[],calmed:string[],momentum:number,news:News[],over?:Outcome,ministry?:{keep:boolean,focus:string[],give:Record<string,string>},year:number[]}
+ talk?:Talk,event?:Pending,past:string[],mobilised:string[],calmed:string[],momentum:number,news:News[],over?:Outcome,ministry?:{keep:boolean,focus:string[],give:Record<string,string>},year:number[],/** Your first words as leader. */words?:number}
 export type Outcome={kind:'won'|'lost'|'withdrew',yes:number,no:number,why:string,/** How it was settled, step by step. */steps:{name:string,text:string}[],unopposed?:true}
 
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n))
@@ -161,6 +161,7 @@ export function costOf(r:Room,a:Act):{time:number,capital:number}{
 /** Why an action can't be taken. Empty when it can. */
 export function blocked(r:Room,a:Act):string{
  if(a.type==='ministry')return r.over?.kind!=='won'||r.ministry?'No ministry to form.':a.focus.length>3||new Set(a.focus).size!==a.focus.length||a.focus.some(f=>!focuses[f])?'Choose up to three.':''
+ if(a.type==='words')return r.over?.kind!=='won'||r.words!==undefined||r.ministry?'Not now.':firstWords(r)[a.pick]?'':'Unknown choice.'
  if(a.type==='year')return r.timing!=='early'||!r.ministry||r.year.length>=yearOf(r).length?'Not now.':yearOf(r)[r.year.length].choices[a.pick]?'':'Unknown choice.'
  if(r.over)return 'The contest is over.'
  if(a.type==='event')return !r.event?'Nothing to answer.':r.event.event.choices[a.pick]?'':'Unknown choice.'
@@ -457,6 +458,7 @@ export function act(r:Room,a:Act){
  else if(a.type==='ballot')ballot(r)
  else if(a.type==='ministry')r.ministry={keep:a.keep,focus:a.focus,give:a.give??{}}
  else if(a.type==='year')r.year.push(a.pick)
+ else if(a.type==='words')r.words=a.pick
  else{
   clashes(r);rival(r);pulse(r);arrivals(r)
   // The room keeps moving, so old information gets less certain.
@@ -520,6 +522,11 @@ export function yearOf(r:Room):YearEvent[]{
   {when:'The Run to April',title:'How Will You Win?',text:'The campaign plan is due.',choices:[
    {label:'Defend what we hold',about:'Fewer risks and a tidy party.',fx:{unity:5,swing:.1}},{label:'Go after new ground',about:'Bigger crowds and longer odds.',fx:{support:5,swing:.4,unity:-3}},{label:'Rebuild the party machine',about:'More of everything except headlines.',fx:{power:12,support:-2}}]}]
 }
+/** What you can say first, with the doors still open behind you. Small, and none of them is best for everyone. */
+export function firstWords(r:Room):YearEvent['choices']{
+ const l=r.cast.leader.name.split(' ').at(-1)!,p=r.pitch.policies[0]
+ return [{label:'Thank '+l+' First',about:'Your side wanted something louder.',fx:{unity:3,support:-1}},{label:'Talk About '+p[0].toUpperCase()+p.slice(1),about:'Voters hear it. '+l+'’s friends hear what you left out.',fx:{support:3,unity:-1}},{label:'Say You’ll Get to Work',about:'Safe. Nobody will quote it.',fx:{unity:1,support:1}}]
+}
 const sums=(list:Change[],k:'unity'|'support'|'power'|'swing')=>list.reduce((n,c)=>n+(c[k]??0),0)
 export type Task={id:string,kind:'state'|'seat'|'policy',name:string,about:string,state?:string,seat?:string,policy?:string,need:number,by:number}
 /** What the ballot does to the election campaign, one reason a line. */
@@ -547,6 +554,7 @@ export function settle(r:Room){
  if(mood(r)>=.75)out.push({why:'Replacing an unpopular leader',support:4,swing:.7})
  else out.push({why:'Voters weren’t asking for a change',support:-4,swing:-.4})
  if(r.announced)out.push({why:'You made your case in public',support:4})
+ if(r.words!==undefined){const w=firstWords(r)[r.words];out.push({why:'Your first words: '+w.label,...w.fx})}
  const mods:{id:string,state?:string}[]=[],year:Change[]=[]
  if(early){
   // Most of the excitement has gone by the time people vote.
