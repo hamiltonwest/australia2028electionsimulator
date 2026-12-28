@@ -27,11 +27,12 @@ export const styles={
 }
 export type Style=keyof typeof styles
 export type Pitch={message:Message,policies:[Policy,Policy],style:Style,/** A state to look after. It becomes a campaign promise. */state?:string}
+/** Three to choose from. `backbencher` is no longer offered, and is here for contests that began with it. */
 export const levels={
  backbencher:{name:'Backbencher',about:'More time, clearer numbers and a quieter leader.',time:2,base:4,err:.6,hit:.7,capital:.6},
- minister:{name:'Minister',about:'The standard contest.',time:0,base:0,err:1,hit:1,capital:1},
- powerbroker:{name:'Powerbroker',about:'Murkier numbers and stronger counteroffers.',time:0,base:-1,err:1.35,hit:1.2,capital:1.4},
- kingmaker:{name:'Kingmaker',about:'A leader who learns, and colleagues who want more.',time:0,base:-3,err:1.35,hit:1.35,capital:2}
+ minister:{name:'Easy',about:'Clear numbers. It’s still a hard fight.',time:0,base:0,err:1,hit:1,capital:1},
+ powerbroker:{name:'Medium',about:'Murkier numbers and stronger counteroffers.',time:0,base:-1,err:1.35,hit:1.2,capital:1.4},
+ kingmaker:{name:'Hard',about:'A leader who learns, and colleagues who want more.',time:0,base:-3,err:1.35,hit:1.35,capital:2}
 }
 export type Level=keyof typeof levels
 export const timings={

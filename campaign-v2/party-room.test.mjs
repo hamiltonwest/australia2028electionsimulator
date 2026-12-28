@@ -14,7 +14,7 @@ const clear=r=>{r.event=undefined;r.talk=undefined}
 test('The rooms hold who they should, once each',()=>{
  for(const who of Object.keys(challengers)){
   const c=castOf(roomOf(who),who,'blues');assert.equal(c.voters,c.id==='ALP'?124:49);assert.equal(c.members.length,c.voters-2);assert.equal(c.byId.size,c.members.length)
-  assert(!c.byId.has(c.challenger.id)&&!c.byId.has(c.leader.id));assert(c.members.every(m=>m.network&&m.face&&existsSync('../assets/img/members/'+m.face+'.jpg')||m.name==='Sarah Courtney'))
+  assert(!c.byId.has(c.challenger.id)&&!c.byId.has(c.leader.id));assert(c.members.every(m=>m.network&&m.face&&existsSync('../assets/img/members/'+m.face+'.jpg')))
   for(const n of c.networks){assert.equal(c.byId.get(n.organiser).link,'organiser');assert(c.members.filter(m=>m.network===n.id&&m.link==='organiser').length===1)}
   assert(c.members.filter(m=>m.seat).every(m=>Number.isFinite(m.margin)))
  }

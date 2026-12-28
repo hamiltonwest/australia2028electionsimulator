@@ -83,6 +83,10 @@ What it says, and what the game does with it:
 
 Contests begun before this keep the old rules (`era` in the save).
 
+## Difficulty
+
+Easy, Medium and Hard (`minister`, `powerbroker` and `kingmaker` in the code). Backbencher, which scripts won 80 to 90% of the time, is gone, though a contest begun on it can be finished. Where these notes say Minister, Powerbroker or Kingmaker, read Easy, Medium or Hard.
+
 ## Jobs
 
 Every job is a real one with the person who holds it now (`partyJobs.ts`, sourced and dated 29 December 2026): 52 for Labor and 41 for the Liberals, across cabinet, outer ministry, assistants and Parliament (Speaker, President, Senate leaders, Leader of the House, Manager of Opposition Business, whips).
@@ -91,7 +95,7 @@ Every job is a real one with the person who holds it now (`partyJobs.ts`, source
 - **Chambers**: senators can’t be Speaker, and members can’t lead the Senate.
 - **Somebody has it**: promise a job and its holder may hear about it. Taking one from a supporter can cost you a vote.
 - **Not here**: jobs the Nationals hold and special envoys.
-- **The Liberal room is now 49**, and 25 wins. Duniam and Askew have retired (Sarah Courtney and Chris Gatenby follow them) and Leah Blyth has joined One Nation. There’s no official photo of Sarah Courtney yet, so she shows as initials.
+- **The Liberal room is now 49**, and 25 wins. Duniam and Askew have retired (Sarah Courtney and Chris Gatenby follow them) and Leah Blyth has joined One Nation. Sarah Courtney’s photo is the Liberal Party’s, on the backdrop the other senators have.
 - Contests begun before this keep their old room and jobs (`era` in the save).
 
 Scripts again, careful play on Minister: Labor 53% in Blues and 66% in Rebirth (108 each). Liberal 55% in Blues, 67% in Recovers and 33% in Rebirth (150 each; on a second set of 70 the last two were 61% and 53%, so take these as rough). Measured before the last small nudges: Liberal Powerbroker 37%, Kingmaker 28%, Backbencher 90%. The table below is from before the real jobs.
