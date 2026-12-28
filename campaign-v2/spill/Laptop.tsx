@@ -27,6 +27,7 @@ const inks=['#5b5f8a','#7a4a5e','#4a6b4f','#8a5a2f','#3f6a75','#6d5185']
 /** Constituents sign with their own names. Everyone else is on the list. */
 const whoIs=(who:Record<Person,[string,string,string]>,m:Mail):[string,string,string]=>m.name?[m.name,'Constituent',inks[m.name.length%inks.length]]:who[m.from]
 export {whoIs}
+const Dot=({of:[name,,ink]}:{of:[string,string,string]})=><span className="sp-av" style={{background:ink}} aria-hidden="true">{name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>
 const Avatar=({who,m,big}:{who:Record<Person,[string,string,string]>,m:Mail,big?:true})=><span className={'sp-av'+(big?' sp-big':'')} style={{background:whoIs(who,m)[2]}} aria-hidden="true">{whoIs(who,m)[0].split(' ').map(w=>w[0]).slice(0,2).join('')}</span>
 const arrows={reply:'M10 6.500L4.500 12l5.500 5.500M5 12h8.500a6 6 0 0 1 6 6v.8',all:'M13 6.500L7.500 12l5.500 5.500M8 12h6.500a5.500 5.500 0 0 1 5.500 5.500v1.300M8 6.500L2.500 12 8 17.500',forward:'M14 6.500l5.500 5.500-5.500 5.500M19 12h-8.500a6 6 0 0 0-6 6v.8',bin:'M5 7.500h14M10 4.500h4M7 7.500l.8 11.500h8.400L17 7.500M10.500 11v5M13.500 11v5',send:'M4 5l16 7-16 7 2.500-7zM6.500 12H13'}
 const Icon=({of:k}:{of:keyof typeof arrows})=><svg className="sp-i" viewBox="0 0 24 24" aria-hidden="true"><path d={arrows[k]}/></svg>
@@ -54,16 +55,18 @@ function Respond({r,m,box,set,send,who}:{r:Room,m:Mail,box:Box,set:(b:Partial<Bo
  const to=mode==='forward'?box.fwd?press?'Gallery contact (personal)':who[box.fwd as Person][0]:'':mode==='all'?m.to!.startsWith('All')?m.to!:whoIs(who,m)[0]+'; '+who.mel[0]:whoIs(who,m)[0]
  const box_=useRef<HTMLDivElement>(null)
  // Keep Send in view. The small copy on the desk never scrolls.
- useEffect(()=>{const e=box_.current,a=e?.closest('article');if(!e||!a||!e.closest('#sp-mail'))return;const end=e.getBoundingClientRect().bottom-a.getBoundingClientRect().top+a.scrollTop+14-a.clientHeight;if(end>a.scrollTop)a.scrollTo({top:end,behavior:calm()?'auto':'smooth'})},[mode,pick,box.fwd])
+ useEffect(()=>{const e=box_.current,a=e?.closest('article');if(!e||!a||!e.closest('#sp-mail'))return;const y=a.scrollTop-a.getBoundingClientRect().top,b=e.getBoundingClientRect(),end=Math.min(b.bottom+y+14-a.clientHeight,b.top+y-10);if(end>a.scrollTop)a.scrollTo({top:end,behavior:calm()?'auto':'smooth'})},[mode,pick,box.fwd])
  const role=mode==='forward'?box.fwd?press?'':who[box.fwd as Person][1]:'':mode==='all'?'':whoIs(who,m)[1]
  if(!mode)return <div className="sp-answer">{said.map(t=><p key={t as string} className="sp-done">{t}</p>)}<div className="sp-bar">{modes.filter(k=>!done(k)).map(k=><button key={k} onClick={()=>set({...clear,mode:k,turn:m.does==='poll'?past.length:box.sent.filter(x=>x.how===k&&(k!=='all'||x.to?.startsWith('All'))).length})}><Icon of={k}/>{labels[k]}</button>)}</div></div>
+ const chosen_=!!to
  return <div className="sp-write" ref={box_}>
-  <div className="sp-to"><Icon of={mode}/><small>To</small>{to?<span className="sp-chip">{to}{role&&<small>{role}</small>}</span>:<i>Choose who to send it to</i>}</div>
-  {text?<div className="sp-draft"><p key={text}>{text}</p><p className="sp-from">{r.cast.challenger.name}</p><div className="sp-quote"><b>From:</b> {whoIs(who,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><span>{m.text}</span></div></div>:null}
+  <div className="sp-ship"><button className="sp-send" disabled={!ready} onClick={()=>send(m,{mode,k:pick??0,to:press?undefined:box.fwd as Person|undefined,name:to,text,act})}><Icon of="send"/>Send</button>{(stop||cost)&&<small>{stop||cost}</small>}<button className="sp-bin" aria-label="Discard" onClick={()=>set(clear)}><Icon of="bin"/></button></div>
+  <div className="sp-to"><small>To</small>{chosen_?<span className="sp-chip">{to}{role&&<small>{role}</small>}{mode==='forward'&&<button aria-label="Choose someone else" onClick={()=>set({fwd:undefined,pick:undefined})}>×</button>}</span>:<i>Choose who to send it to</i>}</div>
+  {!chosen_&&<div className="sp-people" role="group" aria-label="People">{staff(m).map(k=><button key={k} onClick={()=>set({fwd:k,pick:undefined})}><Dot of={who[k]}/><b>{who[k][0]}</b><small>{who[k][1]}</small></button>)}{m.does==='leak'&&!leaked&&<button className="sp-odd" onClick={()=>set({fwd:'press',pick:undefined})}><Dot of={['Gallery Contact','','#8a2f2a']}/><b>Gallery contact</b><small>Personal, not on file</small></button>}</div>}
+  {chosen_&&<><div className="sp-to sp-subj"><small>Subject</small><span>{(mode==='forward'?'Fwd: ':'Re: ')+m.sub.replace(/^(Re|Fwd): /,'')}</span></div>
   {press&&<p className="sp-stop">This message is marked {m.mark}, and you were asked not to forward it. {leaks.polling.about}</p>}
-  {mode==='forward'?<div className="sp-quick">{staff(m).map(k=><button key={k} aria-pressed={box.fwd===k} onClick={()=>set({fwd:k,pick:undefined})}>{who[k][0]}<small>{who[k][1]}</small></button>)}{m.does==='leak'&&!leaked&&<button aria-pressed={press} onClick={()=>set({fwd:'press',pick:undefined})}>Gallery contact<small>Personal, not on file</small></button>}</div>:null}
-  {(mode!=='forward'||box.fwd)&&<div className="sp-quick sp-lines" key={box.fwd}>{options.map((o,k)=><button key={o.text} aria-pressed={pick===k} onClick={()=>set({pick:k})}>{o.text}</button>)}</div>}
-  <div className="sp-ship"><button className="sp-send" disabled={!ready} onClick={()=>send(m,{mode,k:pick??0,to:press?undefined:box.fwd as Person|undefined,name:to,text,act})}>Send</button>{(stop||cost)&&<small>{stop||cost}</small>}<button className="sp-bin" aria-label="Discard" onClick={()=>set(clear)}><Icon of="bin"/></button></div></div>
+  <div className="sp-quick sp-lines" key={box.fwd}>{options.map((o,k)=><button key={o.text} aria-pressed={pick===k} onClick={()=>set({pick:k})}>{o.text}</button>)}</div>
+  <div className="sp-draft">{text?<><p key={text}>{text}</p><p className="sp-from">{r.cast.challenger.name}</p></>:<p className="sp-empty_">Choose what to say</p>}<div className="sp-quote"><b>From:</b> {whoIs(who,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><span>{m.text}</span></div></div></>}</div>
 }
 const price=(r:Room,a:Act)=>{const c=costOf(r,a);return [c.time&&c.time+' time',c.capital&&c.capital+' capital'].filter(Boolean).join(' · ')}
 function App({r,app,act,call}:{r:Room,app:App,act:(a:Act)=>void,call:(id:string)=>void}){

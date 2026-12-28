@@ -45,6 +45,7 @@ with sync_playwright() as w:
    p.locator('.sp-end').click();p.locator('#sp-talk').wait_for(state='detached');p.wait_for_timeout(500)
   def mail_send():
    if p.locator('#sp-mail .sp-answer').count():p.locator('#sp-mail .sp-bar button').first.click()
+   if p.locator('#sp-mail .sp-people').count():p.locator('#sp-mail .sp-people button').first.click()
    assert p.locator('#sp-mail .sp-quick button').count()>=2,'two options'
    p.locator('#sp-mail .sp-quick button').first.click();p.wait_for_timeout(100);clean('compose');p.locator('#sp-mail .sp-send').click();p.wait_for_timeout(200)
   def settle():
@@ -82,7 +83,7 @@ with sync_playwright() as w:
   pads=p.evaluate("()=>Math.min(...[...document.querySelectorAll('.sp-pads button')].map(e=>e.getBoundingClientRect().height))");assert pads>(43.5 if width>=390 and height>500 else 24),(width,'pads',pads)
   for k in ext:p.locator(f'.sp-pads [data-k="{k}"]').click()
   p.locator('#sp-talk.sp-on').wait_for();assert 'matt keogh' in p.locator('.sp-head').inner_text().lower();p.wait_for_timeout(300);clean('call');shot('7call')
-  p.get_by_role('button',name='Contact').click();clean('contact');p.get_by_role('button',name='Contact').click();p.locator('.sp-deal').click();p.get_by_label('A job for them').select_option('housing');clean('offer');shot('8offer');p.locator('.sp-deal').click()
+  p.get_by_role('button',name='Contact').click();clean('contact');p.get_by_role('button',name='Contact').click();p.locator('.sp-deal').click();p.get_by_role('button',name='A job for them').click();clean('jobs');shot('8jobs');p.locator('[data-job=housing]').click();assert 'Housing' in p.locator('.sp-jobs>button').first.inner_text();clean('offer');shot('8offer');p.locator('.sp-deal').click()
   p.locator('#sp-picks button',has_text='Let me tell you').click();p.wait_for_timeout(300);clean('after call');shot('9after');hang()
   desk() if p.locator('.sp-back').count() else None
   bar=lambda:p.locator('.sp-bar_ dl').inner_text()
