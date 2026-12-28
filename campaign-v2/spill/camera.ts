@@ -54,15 +54,17 @@ export function createCamera(root:HTMLElement){
  /** Once the camera stops, everything is drawn again at full sharpness and the background drops out of focus. */
  const settle=()=>{moving=undefined;root.dataset.settled=''}
  /** Zoom evenly: size changes by the same ratio each frame, and the point you're heading for stays in line. */
- function frame(at:At,snap=false,cy?:number,cx?:number):Promise<void>{
+ function frame(at:At,snap=false,cy?:number,cx?:number,ms?:number):Promise<void>{
   const from=names.map(k=>{const m=new DOMMatrix(getComputedStyle(layers[k]).transform);return [m.a,m.e,m.f] as Triple}),first=!view
   moving?.forEach(a=>a.cancel());moving=undefined;const same=column!==undefined&&here===at;here=at;view=shot(at);if(cy!==undefined)view.cy=cy;if(cx!==undefined)view.cx=cx;place();delete root.dataset.settled
   for(const k of names)layers[k].style.translate=''
   if(snap||first||calm()){settle();return Promise.resolve()}
   const n=40,ease=(t:number)=>t<.5?8*t**4:1-(-2*t+2)**4/2
-  const mine=moving=names.map((k,z)=>{const [a0,x0,y0]=from[z],[a1,x1,y1]=matrix(view!,k),frames:Keyframe[]=[];for(let i=0;i<=n;i++){const t=ease(i/n),q=a0*(a1/a0)**t,u=Math.abs(a1-a0)<1e-4*a0?t:(q-a0)/(a1-a0);frames.push({transform:css([q,x0+(x1-x0)*u,y0+(y1-y0)*u])})}return layers[k].animate(frames,{duration:same?620:at==='laptop'&&small()?780:950,easing:'linear'})})
+  const mine=moving=names.map((k,z)=>{const [a0,x0,y0]=from[z],[a1,x1,y1]=matrix(view!,k),frames:Keyframe[]=[];for(let i=0;i<=n;i++){const t=ease(i/n),q=a0*(a1/a0)**t,u=Math.abs(a1-a0)<1e-4*a0?t:(q-a0)/(a1-a0);frames.push({transform:css([q,x0+(x1-x0)*u,y0+(y1-y0)*u])})}return layers[k].animate(frames,{duration:ms??(same?620:at==='laptop'&&small()?780:950),easing:'linear'})})
   return Promise.all(mine.map(a=>a.finished)).then(()=>{if(moving===mine)settle()},()=>{})
  }
+ /** Right up against the board, so close that nothing on the desk is in the way. This is where you come in from the loading screen. */
+ function close(){const b=$('board'),v=shot('desk'),w=b.offsetWidth,h=b.offsetHeight;view={...v,cx:b.offsetLeft+w/2,cy:b.offsetTop+h/2,s:Math.max(innerWidth/w,innerHeight/h)*1.06,on:'wall'};here=undefined;place();settle()}
  // Dragging the board on a small screen, and a slight sway while you sit there.
  let drag:{x:number,y:number,cx:number,cy:number,on:boolean,dx?:number,dy?:number}|undefined
  const down=(e:PointerEvent)=>{if(view?.pan&&(e.target as HTMLElement).closest('#sp-stage'))drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy,on:false}}
@@ -73,6 +75,6 @@ export function createCamera(root:HTMLElement){
  }
  const up=()=>{if(drag?.on){const {dx=0,dy=0}=drag;if(view?.pan){const [a,b]=view.pan.x,x=Math.max(a,Math.min(b,view.cx)),past=(view.cx-x)*view.s;/* Past the edge of this column is the next one. */if(Math.abs(past)>56&&Math.abs(dx)>Math.abs(dy)*1.3)swipe?.(past>0?1:-1);else if(Math.abs(past)>2)void frame('board',false,view.cy,x)}const stop=(e:Event)=>{e.stopPropagation();e.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),60)}drag=undefined}
  addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)
- return {frame,perspective,/** The whole board is in view, but its photos are too small to tap. */far:()=>!!view&&column===undefined&&view.s*Number(root.querySelector<HTMLElement>('h3[data-pw]')?.dataset.pw??99)<34,set column(c:number|undefined){column=c},set swipe(f:((d:1|-1)=>void)|undefined){swipe=f},stop(){removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);moving?.forEach(a=>a.cancel())}}
+ return {frame,close,perspective,/** The whole board is in view, but its photos are too small to tap. */far:()=>!!view&&column===undefined&&view.s*Number(root.querySelector<HTMLElement>('h3[data-pw]')?.dataset.pw??99)<34,set column(c:number|undefined){column=c},set swipe(f:((d:1|-1)=>void)|undefined){swipe=f},stop(){removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);moving?.forEach(a=>a.cancel())}}
 }
 export type Camera=ReturnType<typeof createCamera>

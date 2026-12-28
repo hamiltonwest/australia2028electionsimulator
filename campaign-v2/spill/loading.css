@@ -19,3 +19,5 @@
 @media(max-width:360px){.spill #sp-load .sp-tray{--tk:.42}.spill .sp-words{font-size:18px}}
 @media(max-width:760px){.spill .sp-w1{padding-right:0}}@media(max-height:520px){.spill .sp-w1{padding-right:3.6em}.spill .sp-words{padding:.8em 1.4em .9em;font-size:min(4.9vh,2.5vw)}.spill .sp-words footer{min-height:50px;padding-top:.3em;margin-top:.4em}.spill .sp-words .sp-by{margin-top:.4em;font-size:.82em}.spill .sp-state{font-size:.85em}.spill .sp-gates{flex-basis:260px}.spill #sp-load .sp-tray{--tk:.6}.spill .sp-lb{top:47%}}
 @media(prefers-reduced-motion:reduce){.spill #sp-load *{transition:none!important}}
+/* The bar and buttons wait until you've leaned back from the board. */
+.spill:has(#sp-load) #sp-hud{opacity:0;transition:none}

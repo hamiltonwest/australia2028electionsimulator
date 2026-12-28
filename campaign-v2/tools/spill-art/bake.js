@@ -2,9 +2,10 @@ const $=s=>document.querySelector(s);let tall=location.hash==='#tall';
 const LAMP={wide:{x:208,y:455,gx:208,gy:706,h:235},tall:{x:208,y:938,gx:208,gy:1186,h:235}}
 const hull=p=>{p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),half=q=>{const h=[];for(const x of q){while(h.length>1&&c(h.at(-2),h.at(-1),x)<=0)h.pop();h.push(x)}h.pop();return h};return [...half(p),...half([...p].reverse())]}
 /** Shadow of a box on the desk: its base, plus its top pushed away from the lamp. Softer the further it reaches. */
-function cast(L,{x0,x1,y0,y1,h,o=.6}){
- const k=Math.min(2.4,h/Math.max(30,L.h-h)),base=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],top=base.map(([x,y])=>[x+(x-L.gx)*k,y+(y-L.gy)*k]),far=Math.hypot(top[1][0]-x1,top[2][1]-y1),pts=q=>hull(q).map(p=>p.map(n=>Math.round(n)).join()).join(' ')
- return `<polygon points="${pts([...base,...top.map(([x,y],i)=>[base[i][0]+(x-base[i][0])*.45,base[i][1]+(y-base[i][1])*.45])])}" fill="#0a0503" opacity="${o}" filter="url(#b${far>120?2:1})"/><polygon points="${pts([...base,...top])}" fill="#0a0503" opacity="${o*.55}" filter="url(#b${far>120?3:2})"/><polygon points="${pts(base)}" fill="#050201" opacity=".7" filter="url(#b0)"/>`
+function cast(L,{x0,x1,y0,y1,h,o=.6,b0=x0,b1=x1}){
+ // b0 and b1 are the back corners: things on the desk are narrower at the back, and so is the dark patch under them.
+ const k=Math.min(2.4,h/Math.max(30,L.h-h)),base=[[b0,y0],[b1,y0],[x1,y1],[x0,y1]],top=base.map(([x,y])=>[x+(x-L.gx)*k,y+(y-L.gy)*k]),far=Math.hypot(top[1][0]-x1,top[2][1]-y1),pts=q=>hull(q).map(p=>p.map(n=>Math.round(n)).join()).join(' ')
+ return `<polygon points="${pts([...base,...top.map(([x,y],i)=>[base[i][0]+(x-base[i][0])*.45,base[i][1]+(y-base[i][1])*.45])])}" fill="#0a0503" opacity="${o}" filter="url(#b${far>120?2:1})"/><polygon points="${pts([...base,...top])}" fill="#0a0503" opacity="${o*.55}" filter="url(#b${far>120?3:2})"/><polygon points="${pts(base)}" fill="#050201" opacity=".62" filter="url(#b1)"/>`
 }
 const LAMPART=SCENE.lamp.replace(/<path d=\"M1272 552C1272 590[^>]*>/g,'').replace(/<g transform=\"translate\(-5 7\)[\s\S]*?<\/g>/,'')
 /** Every cable has two ends. Lamp to the left socket, laptop charger to the right one, phone line to the wall plate. */
@@ -38,9 +39,9 @@ function room(){
   <g transform="translate(-1048 ${dy-UP})"><rect x="1254" y="520" width="80" height="48" rx="4" opacity=".4"/><rect x="1252" y="517" width="80" height="48" rx="4" fill="#d9d6c6"/></g>
   <g opacity=".6" filter="url(#w1)" fill="#04080a">${tall?`<rect x="52" y="142" width="862" height="600"/><rect x="50" y="740" width="18" height="370"/><rect x="884" y="740" width="18" height="370"/>`:`<rect x="330" y="6" width="900" height="540"/><rect x="306" y="500" width="20" height="130"/><rect x="1222" y="500" width="20" height="130"/>`}</g>`
  // x0,x1 across, y0,y1 the footprint from back to front, h how tall it stands. Same places as in spill.css.
- const o=tall?[{x0:300,x1:860,y0:1226,y1:1372,h:225,o:.55},...(window.SLIM?[]:[{x0:26,x1:466,y0:1600,y1:1708,h:118}])]:[{x0:762,x1:1190,y0:780,y1:880,h:225,o:.55},...(window.SLIM?[]:[{x0:22,x1:314,y0:812,y1:887,h:96}]),{x0:1262,x1:1372,y0:862,y1:888,h:115,o:.42}]
+ const o=tall?[{x0:296,x1:862,b0:322,b1:786,y0:1240,y1:1366,h:225,o:.55},...(window.SLIM?[]:[{x0:26,x1:466,y0:1600,y1:1708,h:118}])]:[{x0:764,x1:1196,b0:776,b1:1108,y0:792,y1:882,h:225,o:.55},...(window.SLIM?[]:[{x0:22,x1:314,y0:812,y1:887,h:96}]),{x0:1262,x1:1372,y0:862,y1:888,h:115,o:.42}]
  $('#deskArt').innerHTML=`<defs>${[4,9,20,40].map((b,i)=>`<filter id="b${i}" x="-60%" y="-90%" width="220%" height="280%"><feGaussianBlur stdDeviation="${b}"/></filter>`).join('')}<radialGradient id="poolw"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".95"/><stop offset=".45" stop-color="#f0b860" stop-opacity=".5"/><stop offset="1" stop-color="#d99c48" stop-opacity="0"/></radialGradient><radialGradient id="cool"><stop offset="0" stop-color="#cfe9e2" stop-opacity=".34"/><stop offset="1" stop-color="#cfe9e2" stop-opacity="0"/></radialGradient></defs>
-  <g transform="translate(0 ${dy})">${SCENE.desk}</g><rect x="-600" y="${edge+300}" width="2640" height="1200" fill="#2a180d"/><rect x="-600" y="${edge}" width="2640" height="1500" fill="#05080a" opacity=".2"/>
+  <g transform="translate(0 ${dy})">${SCENE.desk}</g><rect x="-600" y="${edge+300}" width="2640" height="1200" fill="#2a180d"/><linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a180d" stop-opacity="0"/><stop offset="1" stop-color="#2a180d"/></linearGradient><rect x="-600" y="${edge+90}" width="2640" height="212" fill="url(#near)"/><rect x="-600" y="${edge}" width="2640" height="1500" fill="#05080a" opacity=".2"/>
   <ellipse cx="${L.gx}" cy="${L.gy+46}" rx="${tall?640:760}" ry="${tall?420:210}" fill="url(#poolw)"/>
   <polygon points="${tall?'300,1186 330,1184 900,1240 900,1290':'290,712 318,706 1060,690 1060,712'}" fill="#0a0503" opacity=".28" filter="url(#b2)"/>
   ${o.map(x=>cast(L,x)).join('')}<ellipse cx="${tall?570:990}" cy="${tall?1330:880}" rx="250" ry="${tall?70:40}" fill="url(#cool)"/>

@@ -24,7 +24,7 @@ export function Loading({pictures,root,done}:{pictures:string[],root:React.RefOb
   const b=board.current!,to=root.current?.querySelector('#sp-board .sp-frame')?.getBoundingClientRect(),tray=b.querySelector<HTMLElement>('.sp-tray')!,unit=(root.current?.querySelector<HTMLElement>('#sp-board')?.offsetWidth)??900
   if(!to||calm()){done();return}
   const from=b.getBoundingClientRect(),k=to.width/unit,o={duration:900,delay:170,easing:'cubic-bezier(.5,0,.15,1)',fill:'both' as const},at=(r:DOMRect)=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}),old=getComputedStyle(b)
-  const all=[b.animate([{...at(from),transform:'none',borderWidth:old.borderTopWidth},{...at(to),transform:'none',borderWidth:11*k+'px'}],o),tray.animate([{},{transform:`translateX(-50%) scale(${k})`}],o),back.current!.animate([{opacity:1},{opacity:0}],{...o,duration:760}),b.animate([{opacity:1},{opacity:0}],{duration:260,delay:960,fill:'both',easing:'ease-out'})]
+  const all=[b.animate([{...at(from),transform:'none',borderWidth:old.borderTopWidth},{...at(to),transform:'none',borderWidth:11*k+'px'}],o),tray.animate([{},{transform:`translateX(-50%) scale(${k})`}],o),back.current!.animate([{opacity:1},{opacity:0}],{...o,duration:760}),b.animate([{opacity:1},{opacity:0}],{duration:320,delay:900,fill:'both',easing:'ease-out'})]
   await Promise.all(all.map(a=>a.finished)).catch(()=>{});done()
  }
  useLayoutEffect(()=>{const k=(e:KeyboardEvent)=>{if(e.key==='Escape'||e.key==='Enter'&&e.target!==button.current){if(ready)void enter();else hurry(true)}};addEventListener('keydown',k);return ()=>removeEventListener('keydown',k)})
