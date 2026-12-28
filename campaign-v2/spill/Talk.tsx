@@ -1,7 +1,7 @@
 // The conversation. The office falls away, and it's you and them. What happens is described, never quoted.
 import {useEffect,useRef,useState} from 'react'
 import {blocked,costOf,demandText,gainOf,lines,pledges,PLEDGES,postOf,preview,unverified,type Act,type Line,type Offer,type Reply,type Room} from '../partyRoom'
-import {agreeing,factors,last,risk,title} from '../partyRoomParts'
+import {agreeing,dayOf,factors,last,risk,title} from '../partyRoomParts'
 import type {Colleague} from '../partyRoster'
 import {calm,small,wait} from './camera'
 import {noise} from './noise'
@@ -21,7 +21,7 @@ export function Talk({r,chat,act,close}:{r:Room,chat:Chat,act:(a:Act)=>Heard,clo
  const choose=async(p:Pick)=>{if(chosen||p.off)return;noise.tap();pickOne(p.k);await wait(240);p.go();pickOne(undefined)}
  const list:Pick[]=[]
  if(chat.event&&!done)chat.event.choices.forEach((c,k)=>list.push({k:'e'+k,name:c,go:()=>{say({type:'event',pick:k});finish(true)}}))
- else if(r.talk&&r.talk.who===chat.who)for(const [how,name,about] of [['agree','Agree',agreeing(r)],['half','Say you’ll do your best','Costs nothing. It may not be enough.'],['later','Ask to ring back','Free call next round.'],['refuse','Say no','They’ll respect it, and stay where they are.']] as [Reply,string,string][]){const no=blocked(r,{type:'reply',how});if(!(how==='half'&&no))list.push({k:how,name,about:no||about,off:!!no,go:()=>say({type:'reply',how})})}
+ else if(r.talk&&r.talk.who===chat.who)for(const [how,name,about] of [['agree','Agree',agreeing(r)],['half','Say you’ll do your best','Costs nothing. It may not be enough.'],['later','Ask to ring back','A free call '+dayOf(r).next+'.'],['refuse','Say no','They’ll respect it, and stay where they are.']] as [Reply,string,string][]){const no=blocked(r,{type:'reply',how});if(!(how==='half'&&no))list.push({k:how,name,about:no||about,off:!!no,go:()=>say({type:'reply',how})})}
  else{
   if(m&&x&&chat.via==='phone'&&!r.event)for(const k of (Object.keys(lines) as Line[]).filter(k=>!x.said||x.wavered&&k!=='sound')){
    const a:Act={type:'call',to:m.id,say:k,...(k==='sound'?{}:offers.part)},no=blocked(r,a);if(x.used.includes(k)&&(k==='sound'||!offers.count))continue

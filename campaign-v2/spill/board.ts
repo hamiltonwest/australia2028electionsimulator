@@ -19,4 +19,4 @@ export function layBoard(counts:number[],W:number,H:number,pinned:boolean):Layou
  throw Error('The board is too small')
 }
 /** Photos catch the light from the lamp below them, so their shadows fall up and away. */
-export function shade(x:number,y:number,tall:boolean,far=6){const l=tall?{x:182,y:766}:{x:-92,y:429},a=Math.atan2(y-l.y,x-l.x);return {'--sx':(Math.cos(a)*far).toFixed(1)+'px','--sy':(Math.sin(a)*far).toFixed(1)+'px'}}
+export function shade(x:number,y:number,tall:boolean,far=6){const l=tall?{x:182,y:646}:{x:-92,y:429},a=Math.atan2(y-l.y,x-l.x);return {'--sx':(Math.cos(a)*far).toFixed(1)+'px','--sy':(Math.sin(a)*far).toFixed(1)+'px'}}

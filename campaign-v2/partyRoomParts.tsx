@@ -16,8 +16,11 @@ export const signed=(n:number|undefined,d=0)=>n?(n>0?'+':'−')+Math.abs(n).toFi
 export const slot=(who:string)=>trialPrefix+'party_room_2_'+who,lastKey=trialPrefix+'party_room_last'
 export const get=(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},put=(k:string,v?:string)=>{try{if(v===undefined)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}}
 export const risk=(m:Colleague)=>m.margin===undefined?'Senator for '+m.state:(m.seat?m.seat+', ':'')+m.state+' · '+(m.margin<0?'on course to lose by '+Math.abs(m.margin).toFixed(1):m.margin.toFixed(1)+' point margin')
-export const days=['Monday morning','Monday afternoon','Monday evening','Monday night','Tuesday morning','Tuesday afternoon'],months=['May','June','July','August','September','October','November','February','March','April']
+export const days=['Thursday morning','Friday afternoon','Saturday evening','Sunday night','Monday morning','Tuesday afternoon'],months=['May','June','July','August','September','October','November','February','March','April']
 export const when=(r:State)=>r.timing==='early'?months[r.round-1]:days[r.round-1]
+/** Where you are in the calendar. The short contest runs six days, from Thursday to the meeting on Tuesday. The long one runs from 1 May 2027 to 1 April 2028. */
+const starts=[0,31,61,92,123,153,184,276,305,336]
+export const dayOf=(r:State)=>{const long=r.timing==='early',n=(long?starts[r.round-1]:r.round-1)+1,total=long?337:r.rounds;return {n,total,left:total-n,unit:long?'month':'day',next:long?'next month':'tomorrow',now:long?'this month':'today'}}
 export function useNotes(who:string){
  const key=slot(who)+'_notes',[notes,set]=useState<Record<string,string>>(()=>{try{return JSON.parse(get(key)??'{}')}catch{return {}}})
  return [notes,(id:string,text?:string)=>set(n=>{const next={...n};if(text===undefined)delete next[id];else next[id]=text;put(key,JSON.stringify(next));return next})] as const
@@ -67,7 +70,7 @@ export function Newspaper({r}:{r:State}){
 }
 export function Notes({r,notes,jot,call}:{r:State,notes:Record<string,string>,jot:(id:string,t?:string)=>void,call:(id:string)=>void}){
  const m=(id:string)=>r.cast.byId.get(id)!,todo=r.cast.members.filter(m=>r.minds[m.id].callback||r.minds[m.id].wavered&&!r.minds[m.id].said||r.minds[m.id].when!==undefined&&!r.minds[m.id].said)
- return <div className="prNotebook"><h3>To Do</h3>{todo.map(c=><p key={c.id}><button onClick={()=>call(c.id)}>{c.name}</button> {r.minds[c.id].callback?'is waiting for your call'+(r.minds[c.id].callback!>r.round?' next round':', free this round'):r.minds[c.id].wavered?'is having second thoughts':'joins once you have '+r.minds[c.id].when+' confirmed'}.</p>)}{!todo.length&&<p>Nothing to follow up.</p>}<h3>Your Notes</h3>{Object.keys(notes).filter(m).map(id=><p key={id}><button onClick={()=>call(id)}>{m(id).name}</button> {notes[id]} <button aria-label={'Remove note on '+m(id).name} onClick={()=>jot(id)}>Remove</button></p>)}{!Object.keys(notes).length&&<p>Add a note to anyone from the phone. Only you see it, and it changes nothing.</p>}</div>
+ return <div className="prNotebook"><h3>To Do</h3>{todo.map(c=><p key={c.id}><button onClick={()=>call(c.id)}>{c.name}</button> {r.minds[c.id].callback?'is waiting for your call'+(r.minds[c.id].callback!>r.round?' '+dayOf(r).next:', free '+dayOf(r).now):r.minds[c.id].wavered?'is having second thoughts':'joins once you have '+r.minds[c.id].when+' confirmed'}.</p>)}{!todo.length&&<p>Nothing to follow up.</p>}<h3>Your Notes</h3>{Object.keys(notes).filter(m).map(id=><p key={id}><button onClick={()=>call(id)}>{m(id).name}</button> {notes[id]} <button aria-label={'Remove note on '+m(id).name} onClick={()=>jot(id)}>Remove</button></p>)}{!Object.keys(notes).length&&<p>Add a note to anyone from the phone. Only you see it, and it changes nothing.</p>}</div>
 }
 
 export const gainText=(r:State,m:Colleague)=>{const n=gainOf(r,m).length;return n>1?'Up to '+n+' votes':'One vote'}

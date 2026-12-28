@@ -5,6 +5,7 @@ import {last,states} from '../partyRoomParts'
 import type {Policy} from '../partyRoster'
 import {calm,wait} from './camera'
 import {noise} from './noise'
+import {staffOf} from './names'
 const why:Record<Message,[string,string]>={
  marginals:['we are on course to lose, and everyone in this room knows it','Marginals will love this. Safe seats will ask what the panic is about.'],
  economy:['people can’t see how we’re making their lives cheaper','Then have a number ready. They’ll ask for one.'],
@@ -45,11 +46,13 @@ export function Speech({r,signed,change:pick,sign,close:shut,from}:{r:Room,signe
  const write=async()=>{if(inked)return;ink(true);noise.pen();await wait(800);sign();leave()}
  useEffect(()=>{const k=(e:KeyboardEvent)=>{if(e.key==='Escape'){if(menu)open(undefined);else leave()}};addEventListener('keydown',k);return ()=>removeEventListener('keydown',k)})
  useEffect(()=>{if(menu)box.current?.querySelector<HTMLElement>('.sp-menu')?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})},[menu])
- const gap=(g:Gap)=>signed?<b className="sp-gap sp-set">{text(r.pitch,g)}</b>:<button className="sp-gap" data-gap={g} aria-expanded={menu?.g===g} onClick={e=>{const d=box.current!,q=d.getBoundingClientRect(),b=e.currentTarget.getBoundingClientRect();noise.tap();open(menu?.g===g?undefined:{g,x:Math.max(8,Math.min(q.width-440,b.left-q.left)),y:b.bottom-q.top+d.scrollTop+6})}}>{text(r.pitch,g)}</button>
+ const show=(g:Gap,e:HTMLElement)=>{const d=box.current!,q=d.getBoundingClientRect(),b=e.getBoundingClientRect();noise.tap();open(menu?.g===g?undefined:{g,x:Math.max(8,Math.min(q.width-440,b.left-q.left)),y:b.bottom-q.top+d.scrollTop+6})}
+ // A gap runs on with the sentence, like handwriting, so it wraps where the words do.
+ const gap=(g:Gap)=>signed?<b className="sp-gap sp-fixed">{text(r.pitch,g)}</b>:<span role="button" tabIndex={0} className="sp-gap" data-gap={g} aria-expanded={menu?.g===g} onClick={e=>show(g,e.currentTarget)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(g,e.currentTarget)}}}>{text(r.pitch,g)}</span>
  const note=(s:string)=><p className="sp-margin">{s}</p>
  return <div id="sp-paper" className={up?'sp-up':''} role="dialog" aria-modal="true" aria-label="Your speech"><div className="sp-shade" onClick={leave}/><article id="sp-doc" ref={box} tabIndex={-1} style={{'--from':start} as React.CSSProperties}>
   <div className="sp-top"><span>Office of {r.cast.challenger.name}<br/>Parliament House, Canberra</span><i>IN CONFIDENCE</i></div>
-  <p className="sp-memo">To: {name}<br/>From: Mel<br/>Re: What you’ll say to the {r.cast.room}</p><p className="sp-memo">{signed?'Signed and printed. Forty copies, numbered.':'Draft below. Change anything in blue pen. It decides who picks up the phone, and whatever you promise in here you’ll have to do in the campaign.'}</p>
+  <p className="sp-memo">To: {name}<br/>From: {staffOf(r).mel.first}<br/>Re: What you’ll say to the {r.cast.room}</p><p className="sp-memo">{signed?'Signed and printed. Forty copies, numbered.':'Draft below. Change anything in blue pen. It decides who picks up the phone, and whatever you promise in here you’ll have to do in the campaign.'}</p>
   <h1>Remarks to the {r.cast.room}</h1><p>Colleagues.</p><p>I didn’t want to be standing here. I’m here because {gap('why')}.</p>{note(why[r.pitch.message][1])}
   <p>Nobody in this room came to Canberra to manage a decline. In our first hundred days we will {gap('one')} and {gap('two')}. Not after another review.</p>
   <p>And we’ll start by turning up. I’ll begin the campaign in {gap('state')}, and I’ll keep going back.</p>{r.pitch.state&&note('Then it goes in the diary. Don’t make me cancel it.')}

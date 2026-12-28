@@ -35,8 +35,8 @@ export const levels={
 }
 export type Level=keyof typeof levels
 export const timings={
- now:{name:'April 2028',about:'Weeks before the election. Six rounds. Threatened members are listening.',rounds:6},
- early:{name:'April 2027',about:'A year out. Ten rounds. Harder to justify, and you must govern for a year if you win.',rounds:10}
+ now:{name:'April 2028',about:'Weeks before the election. Six days. Threatened members are listening.',rounds:6},
+ early:{name:'April 2027',about:'A year out. Ten months. Harder to justify, and you must govern for a year if you win.',rounds:10}
 }
 export type Timing=keyof typeof timings
 export type Rules='campaign'|'authentic'
@@ -264,7 +264,7 @@ export const demandText=(r:Room,t:Talk)=>{
 }
 function answer(r:Room,how:Reply){
  const {who,demand:d}=r.talk!,m=r.cast.byId.get(who)!,x=r.minds[who];r.talk=undefined
- if(how==='later'){x.callback=r.round+1;x.warm-=1;say(r,'you','You’ll ring '+m.name+' back next round. That call is free.',who);look(r,m,7,'later');return}
+ if(how==='later'){x.callback=r.round+1;x.warm-=1;say(r,'you','You’ll ring '+m.name+' back '+(r.timing==='early'?'next month':'tomorrow')+'. That call is free.',who);look(r,m,7,'later');return}
  if(how==='refuse'){x.warm-=4;trust(r,1);say(r,'you','You said no. '+m.name+' thanked you for being straight.',who);look(r,m,7,'refuse');return}
  if(how==='half'){x.warm+=5;look(r,m,7,'half');if(intent(r,m)>=COMMIT-6)join(r,m);else say(r,'you',m.name+' heard “I’ll do my best” and wants more than that.',who);return}
  if(d.kind==='post')r.given.push({kind:'post',post:d.post,for:who,to:who,round:r.round})

@@ -2,6 +2,7 @@
 import {gainOf,type Room} from '../partyRoom'
 import type {Colleague} from '../partyRoster'
 import {hearing} from '../partyRoomWords'
+import {roll} from '../trail'
 /** Everyone has their own four digits. */
 export const extOf=(r:Room,id:string)=>String(4100+(r.cast.members.findIndex(m=>m.id===id)*37)%900)
 export const byExt=(r:Room,ext:string)=>r.cast.members.find(m=>extOf(r,m.id)===ext)
@@ -24,3 +25,14 @@ const no=['There’s a silence, and it isn’t the good kind.','The voice at the
 const maybe=['They hear you out.','They ask you to say one part again.','They don’t say yes. They don’t hang up either.','You hear them writing something down.']
 /** A line for how they took it, ahead of what the rules say happened. */
 export const reaction=(key:string,kind:'yes'|'no'|'maybe')=>{const l={yes,no,maybe}[kind];return l[hash(key)%l.length]}
+
+/** The people around you are invented, and different in every challenge. The seed picks them, so a saved challenge keeps its staff. */
+const firsts=['Mel','Dan','Josie','Priya','Tom','Aisha','Callum','Mei','Lachie','Rosa','Sanjay','Beth','Marcus','Yasmin','Declan','Hannah','Omar','Freya','Nikos','Tess','Arjun','Claudia','Jarrah','Linh','Gus','Imogen','Kofi','Paige','Stavros','Zoe','Hamish','Leila','Vince','Alana','Ravi','Georgie']
+const lasts=['Sato','Fiore','Lam','Whitby','Papadakis','Okafor','Marchetti','Nand','Hargrave','Petrovic','Quill','Abadi','Sorensen','Tully','Vu','Kowalski','Bassett','Ferreira','Rahman','Lindqvist','Oduya','Pascoe','Zammit','Novak','Bui','Castellano','Drummond','Iyer','Tamani','Wexler']
+export type Aide={first:string,last:string,name:string,/** How they sign off. */sign:string}
+export function staffOf(r:Room):Record<'mel'|'dan'|'kaz'|'dia'|'con'|'nan',Aide>{
+ const real=new Set([...r.cast.members.map(m=>m.name),r.cast.leader.name,r.cast.challenger.name].flatMap(n=>n.split(' '))),pool=(l:string[],k:string)=>l.filter(n=>!real.has(n)).map(n=>[n,roll(r.seed,'staff-'+k+n,0)] as const).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),f=pool(firsts,'first'),l=pool(lasts,'last')
+ // No two of them share an initial, because that's how they sign.
+ const own=f.filter((n,i)=>f.findIndex(x=>x[0]===n[0])===i)
+ return Object.fromEntries((['mel','dan','kaz','dia','con','nan'] as const).map((k,i)=>[k,{first:own[i],last:l[i],name:own[i]+' '+l[i],sign:own[i][0]}])) as Record<'mel'|'dan'|'kaz'|'dia'|'con'|'nan',Aide>
+}

@@ -8,6 +8,6 @@ export const keys='123456789*0#'
 export const noise={
  key(k:string){const i=keys.indexOf(k);tone([697,770,852,941][i/3|0],0,.13,.04);tone([1209,1336,1477][i%3],0,.13,.04)},
  clunk(){hiss(0,.07,.5,420);tone(120,0,.07,.09,'triangle')},ring(){for(const d of [0,.55]){tone(400,d,.38,.035);tone(450,d,.38,.035)}},bell(){for(let i=0;i<14;i++)tone(i%2?1180:940,i*.045,.05,.03)},dead(){for(let i=0;i<3;i++)tone(425,i*.42,.22,.04)},
- paper(){hiss(0,.28,.22,2600)},magnet(){hiss(0,.03,.6,1900);tone(190,0,.05,.09,'triangle')},pen(){hiss(0,.13,.14,3600);hiss(.17,.2,.14,3300)},tap(){hiss(0,.03,.25,1500)},mail(){tone(1320,0,.12,.03);tone(990,.1,.2,.03)},knock(){for(const d of [0,.2,.4])hiss(d,.06,.8,260)},
+ paper(){hiss(0,.28,.22,2600)},magnet(){hiss(0,.03,.6,1900);tone(190,0,.05,.09,'triangle')},pen(){hiss(0,.13,.14,3600);hiss(.17,.2,.14,3300)},tap(){hiss(0,.03,.25,1500)},mail(){tone(1320,0,.12,.03);tone(990,.1,.2,.03)},sent(){hiss(0,.32,.12,1700);tone(740,.05,.12,.02);tone(1110,.14,.16,.02)},knock(){for(const d of [0,.2,.4])hiss(d,.06,.8,260)},
  good(){tone(392,0,.5,.03);tone(523,.12,.6,.025)},bad(){tone(196,0,.5,.03)}
 }

@@ -76,3 +76,12 @@ The contest is played from the member's own desk. `spill/Room.tsx` holds the roo
 - **Camera** (`camera.ts`): one eye and one vanishing point. The laptop is redrawn at full size once the camera stops.
 - **Window**: the real view north down the land axis, in four lights that follow the rounds (`tools/spill-art/window-view.py`).
 - **Art**: `assets/img/spill/`, made by `tools/spill-art/`. Businesses in the book are made up, and the cover drawing is our own.
+
+## Loading, days, columns and mail
+
+- `spill/Loading.tsx`: the loading board. It has the same frame, tray and light as the board in the office, and settles onto it when the player taps Take Your Seat. The quote is Malcolm Turnbull in *Nemesis* (ABC, 2024).
+- `spill/Devices.tsx` and `devices.css`: everything on the desk with depth. `camera.ts` works out `--lx`, `--ly` and `--hx` for each object from where the lamp stands, and no shadow or highlight on the desk uses anything else.
+- A turn is a day (six, Thursday to Tuesday) or a month in the long contest. `dayOf` in `partyRoomParts.tsx` counts them. Between turns the screen fades to black.
+- On a small screen the board has two distances: all of it, then one column (`camera.column`). `snug` in `camera.ts` brings tall screens in close. The clock is left out when there's no room above the board.
+- Mail: `mails.tsx` holds what arrives, what you can answer and what comes back. `staffOf` in `names.ts` gives the invented staff new names in every challenge, from its seed. Offices and services keep theirs.
+- The page hangs the tall desk picture 120 units higher than `tools/spill-art/bake.js` draws it. The wall is drawn to match.
