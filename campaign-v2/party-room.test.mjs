@@ -90,7 +90,7 @@ test('Difficulty changes how the leader behaves and what you can see',()=>{
 })
 test('Several routes can win the caucus, random play can’t, and no organiser is compulsory',()=>{
  const wins=Object.fromEntries(players.map(p=>[p,Array.from({length:24},(_,k)=>play(k*17+3,'blues',p,labor).room.over.kind==='won').filter(Boolean).length]))
- assert(wins.random<=3);assert(wins.adaptive>=12);assert(Object.entries(wins).filter(([p,n])=>!['random','adaptive'].includes(p)&&n>=2).length>=3,JSON.stringify(wins))
+ assert(wins.random<=3);assert(wins.adaptive>=6&&wins.adaptive<=18,'adaptive '+wins.adaptive);assert(Object.entries(wins).filter(([p,n])=>!['random','adaptive'].includes(p)&&n>=2).length>=3,JSON.stringify(wins))
  assert(Array.from({length:60},(_,k)=>play(k,'blues','marginal',{room:'test'}).room).some(r=>r.over.kind==='won'&&!r.endorsed.length))
 })
 test('What the ballot costs is explained line by line, stays in range and gives no impossible promise',()=>{
@@ -119,4 +119,13 @@ test('What you carry in applies only where and while it should',()=>{
  assert.equal(withMods(me,[{id:'fresh'}],5,q).fx.gain,1.15);assert.equal(withMods(me,[{id:'fresh'}],6,q),me)
  assert.equal(withMods(me,[{id:'saviour'}],9,n).fx.gain,1.15);assert.equal(withMods(me,[{id:'saviour'}],9,q),me)
  assert(sideOf(fresh(),'nina_sorrell'))
+})
+test('New contests follow the real spills, and old saves keep their old rules',()=>{
+ for(const more of [labor,liberal]){
+  const r=fresh({...more,era:2});assert.equal(r.core.length,Math.round(r.cast.members.length*.34));assert(!fresh(more).core.length)
+  const old=fresh(more),m=r.cast.byId.get(r.core[0]);assert(intent(r,m)<intent(old,m))
+ }
+ const ends=[labor,liberal].flatMap(more=>Array.from({length:24},(_,k)=>play(k*31+5,'blues','adaptive',more).room)),won=ends.filter(r=>r.over.kind==='won')
+ assert(won.length>=12&&won.length<=36,'wins '+won.length);assert(won.filter(r=>r.over.unopposed).length<=5)
+ const shares=won.map(r=>r.over.yes/r.cast.voters).sort((a,b)=>a-b);assert(shares[shares.length>>1]<.66,'middle '+shares[shares.length>>1])
 })

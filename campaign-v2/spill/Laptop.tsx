@@ -1,10 +1,10 @@
 // The laptop: mail, and the programs your office runs the numbers with. Drawn small on the desk and at full size when you lean in.
 import {useEffect,useRef,type ReactNode} from 'react'
 import {calm} from './camera'
-import {scenarios} from '../house'
-import {blocked,costOf,eventNow,gainOf,jobsGiven,leaks,mood,sideOf,type Act,type Room} from '../partyRoom'
-import {Face,Folder,last,Newspaper,risk,when} from '../partyRoomParts'
-import {clock,lines,people,polling,staff,type Mail,type Mode,type Person} from './mails'
+import {blocked,costOf,eventNow,leaks,type Act,type Room} from '../partyRoom'
+import {when} from '../partyRoomParts'
+import {clock,lines,people,staff,type Mail,type Mode,type Person} from './mails'
+import {Fav,Site,sites} from './Sites'
 export const apps=['Mail','Jobs','Networks','Polling','Promises','Calendar','News'] as const
 export type App=typeof apps[number]
 export type Box={app:App,folder:'Inbox'|'Sent Items',open?:string,pane:'list'|'msg',/** What you're writing, and how far you've got. */mode?:Mode,pick?:number,fwd?:Person|'press',/** How many messages of each kind you'd written when you began this one. */turn?:number,/** The attachment that's open. */file?:number,read:Record<string,true>,sent:Mail[],extra:Mail[]}
@@ -16,11 +16,12 @@ export type Outgoing={mode:Mode,k:number,to?:Person,name:string,text:string,act?
 const none=()=>{}
 export function Laptop({r,box,mails,now,set=none,act=none,call=none,send=none,speech=none,toast}:Props){
  const list=box.folder==='Inbox'?inbox(box,mails,r.round,now):[...box.sent].reverse(),un=inbox(box,mails,r.round,now).filter(m=>!box.read[m.id]).length,who=people(r),me=r.cast.challenger.name
- const name=box.app==='Mail'?box.folder+' – '+me+' – Mail':{Jobs:'Jobs for the Office',Networks:'Networks.xlsx',Polling:'Polling.xlsx',Promises:'Promises – PRIVATE.xlsx',Calendar:'Calendar',News:'Media Monitoring'}[box.app]
- return <div className="sp-win" data-pane={box.pane} data-app={box.app}><div className="sp-title"><span className="sp-ic"/><span>{name}</span><span className="sp-find">Search</span><i/><i/><i className="sp-x"/></div>
-  {box.app==='Mail'?<MailApp {...{r,box,set,send,speech,list,un,who}}/>:<div className="sp-app proom" key={box.app}><App {...{r,act,call,app:box.app}}/></div>}
+ const badge=(a:App)=>a==='Mail'?un:a==='Promises'?r.given.length:0,title=(a:App)=>a==='Mail'?box.folder:sites[a].tab
+ return <div className="sp-win" data-pane={box.pane} data-app={box.app}><div className="sp-tabs__" role="navigation" aria-label="Browser tabs">{apps.map(a=><button key={a} className="sp-ap" aria-label={title(a)+(badge(a)?', '+badge(a):'')} aria-current={box.app===a?'page':undefined} onClick={()=>set({app:a})}><Fav of={a}/><span>{title(a)}{badge(a)?a==='Mail'?' ('+un+')':<u> ({badge(a)})</u>:''}</span>{!!badge(a)&&<b aria-hidden="true">{badge(a)}</b>}</button>)}<span className="sp-ctl" aria-hidden="true"><i/><i/><i className="sp-x"/></span></div>
+  <div className="sp-url" aria-hidden="true"><svg viewBox="0 0 72 20"><path d="M12 4l-6 6 6 6M6 10h11M34 4l6 6-6 6M40 10H29M66 7a6 6 0 1 0 .8 4.500M66.500 3v4.500H62"/></svg><p><svg viewBox="0 0 16 16"><path d="M4 7.500h8v5.500H4zM5.500 7.500v-2a2.500 2.500 0 0 1 5 0v2"/></svg>{sites[box.app].at}</p></div>
+  {box.app==='Mail'?<MailApp {...{r,box,set,send,speech,list,un,who}}/>:<div className="sp-app" key={box.app}><Site {...{r,act,call,now,app:box.app}}/></div>}
   {toast&&<button key={toast.id} className="sp-toast" onClick={()=>set({app:'Mail',folder:'Inbox',open:toast.id,pane:'msg',...clear,read:{...box.read,[toast.id]:true}})}><Avatar who={who} m={toast}/><span><b>{whoIs(who,toast)[0]}</b><span>{toast.sub}</span><small>{toast.text}</small></span></button>}
-  <div className="sp-task"><span className="sp-st" aria-hidden="true"/><div role="navigation" aria-label="Programs">{apps.map(a=><button key={a} className="sp-ap" aria-current={box.app===a?'page':undefined} onClick={()=>set({app:a})}>{a}{a==='Mail'&&un?<b>{un}</b>:a==='Promises'&&jobsGiven(r)?<b>{r.given.length}</b>:null}</button>)}</div><time>{clock(now)}<br/>{when(r).split(' ')[0]}</time></div></div>
+  <div className="sp-task" aria-hidden="true"><span className="sp-st"/><time>{clock(now)}<br/>{when(r).split(' ')[0]}</time></div></div>
 }
 const clear={mode:undefined,pick:undefined,fwd:undefined,file:undefined}
 const inks=['#5b5f8a','#7a4a5e','#4a6b4f','#8a5a2f','#3f6a75','#6d5185']
@@ -69,14 +70,3 @@ function Respond({r,m,box,set,send,who}:{r:Room,m:Mail,box:Box,set:(b:Partial<Bo
   <div className="sp-draft">{text?<><p key={text}>{text}</p><p className="sp-from">{r.cast.challenger.name}</p></>:<p className="sp-empty_">Choose what to say</p>}<div className="sp-quote"><b>From:</b> {whoIs(who,m)[0]}<br/><b>Subject:</b> {m.sub}<br/><span>{m.text}</span></div></div></>}</div>
 }
 const price=(r:Room,a:Act)=>{const c=costOf(r,a);return [c.time&&c.time+' time',c.capital&&c.capital+' capital'].filter(Boolean).join(' · ')}
-function App({r,app,act,call}:{r:Room,app:App,act:(a:Act)=>void,call:(id:string)=>void}){
- const l=last(r.cast.leader.name),job=(a:Act,name:string,about:string)=>{const no=blocked(r,a);return <button key={name} disabled={!!no} onClick={()=>act(a)}><b>{name}</b><small>{no||about}<br/>{price(r,a)}</small></button>}
- if(app==='Jobs')return <div className="prActs"><h3>Find Things Out</h3>{job({type:'poll'},'Private Polling','Shows whether the party does better with you. Needed before you can leak it.')}{job({type:'count'},'Independent Count','Checks the colleagues you know least about, and warns you about waverers.')}{job({type:'announce'},'Declare in Public','People trust your word more. Exposure +30.')}
-  <h3>Meet a Faction</h3>{r.cast.factions.map(f=>job({type:'meeting',faction:f},f==='Unaligned'?'The Unaligned':f==='Moderates'?'The Moderates':'The '+f,r.cast.members.filter(m=>m.faction===f).length+' colleagues hear your case. Exposure +9.'))}<h3>Leaks</h3>{(Object.keys(leaks) as (keyof typeof leaks)[]).map(k=>job({type:'leak',kind:k},leaks[k].name,leaks[k].about+' Each leak costs Unity if you win.'))}</div>
- if(app==='Networks')return <div className="prNets">{r.cast.networks.map(n=>{const ms=r.cast.members.filter(m=>m.network===n.id),boss=r.cast.byId.get(n.organiser)!,yes=ms.filter(m=>['confirmed','leaning'].includes(sideOf(r,m.id))).length;return <div key={n.id}><h3>{n.name} <small>{yes} of {ms.length} yours</small></h3><p>{boss.name} organises.{r.endorsed.includes(boss.id)?' With you.':r.against.includes(boss.id)?' Backing '+l+'.':''}</p><div className="prActs"><button onClick={()=>call(boss.id)}><b>Call {last(boss.name)}</b><small>Up to {gainOf(r,boss).length} votes</small></button>{job({type:'research',network:n.id},'Research','Find out where everyone stands.')}{job({type:'mobilise',network:n.id},'Work the Phones','Your organiser speaks to the rest.')}{job({type:'reconcile',network:n.id},'Mend Fences','They warm to you. Unity +2 if you win.')}</div></div>})}</div>
- if(app==='Polling'){const p=polling(r);return <div className="prPolls"><p>In {scenarios[r.scenario].title}, <b>{p.losing} of {p.seats}</b> of your party’s seats would be lost.</p><h3>Who Should Lead? <small>Made up for this game</small></h3>{([[r.cast.challenger.name,p.you],[r.cast.leader.name,p.them],['Someone else or unsure',p.rest]] as [string,number][]).map(([n,v])=><div key={n} className="prBarRow"><span>{n}</span><i style={{width:v+'%'}}/><b>{v}%</b></div>)}<p>Give or take 4 points. {r.polled?mood(r)>=.75?'Your private polling says the party gains about '+p.gain.toFixed(1)+' points under you.':'Your private polling finds no gain from changing leader.':'Private polling would tell you what changing leader is worth.'}</p>
-  <h3>Seats at Risk</h3><div className="prList">{r.cast.members.filter(m=>m.margin!==undefined).sort((a,b)=>a.margin!-b.margin!).slice(0,14).map(m=><button key={m.id} data-side={sideOf(r,m.id)} onClick={()=>call(m.id)}><Face m={m}/><b>{m.name}</b><small>{risk(m)}</small></button>)}</div></div>}
- if(app==='Promises')return <Folder r={r} call={call}/>
- if(app==='Calendar')return <ol className="prCal">{Array.from({length:r.rounds},(_,k)=>{const back=k+1>=r.round&&k<=r.round?r.cast.members.filter(m=>r.minds[m.id].callback===k+1):[];return <li key={k} aria-current={k+1===r.round?'step':undefined}><b>{k+1}. {when({...r,round:k+1})}</b><small>{k+1<r.round?'Done':k+1===r.rounds?'The party meets. The ballot follows.':k+1===r.round?'Now':''}{back.length?' · Ring '+back.map(m=>m.name).join(', '):''}</small></li>})}</ol>
- return <><Newspaper r={r}/><h3>Everything So Far</h3><ol className="prNews">{[...r.news].reverse().slice(0,40).map((n,k)=><li key={r.news.length-k} data-kind={n.kind}><small>{when({...r,round:n.round})}</small> {n.text}{n.who&&n.kind!=='you'&&!r.minds[n.who].said&&<button onClick={()=>call(n.who!)}>Call</button>}</li>)}{!r.news.length&&<li>Nothing yet. It won’t last.</li>}</ol></>
-}

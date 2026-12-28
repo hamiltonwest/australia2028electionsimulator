@@ -95,7 +95,7 @@ with sync_playwright() as w:
   assert 'Time\n5' in bar().replace('\n\n','\n'),(width,bar())
   # The laptop: every program, a reply that gets an answer, and polling ordered by email.
   p.locator('#sp-laptop .sp-hit').click();at('laptop');p.locator('#sp-mail').wait_for();clean('mail');shot('Alaptop')
-  for a in ['Jobs','Networks','Polling','Promises','Calendar','News','Mail']:p.locator('#sp-mail .sp-ap',has_text=a).click();p.wait_for_timeout(60);clean(a);shot('A'+a) if a in('Jobs','Promises','News') else None
+  for a in ['Jobs','Networks','Polling','Promises','Calendar','News','Mail']:p.locator('#sp-mail .sp-ap').nth(['Mail','Jobs','Networks','Polling','Promises','Calendar','News'].index(a)).click();p.wait_for_timeout(60);clean(a);shot('A'+a)
   p.locator('#sp-mail .sp-row',has_text='Track').click();mail_send();assert 'You replied' in p.locator('#sp-mail article').inner_text()
   if p.locator('#sp-mail.sp-full .sp-bk').count():p.locator('#sp-mail .sp-bk').click()
   assert p.locator('#sp-mail .sp-row',has_text='NUMBERED COPY').count();

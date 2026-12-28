@@ -34,27 +34,76 @@ Phase F of the beta. The owner’s brief of 28 December 2026 sets fifteen stages
 - How party members would vote is invented.
 - The caucus rules are an internal document. Check them again if either party changes its rules or government changes hands.
 
+## The real record
+
+The leadership contest is balanced on these. Sources, read December 2026: the Parliamentary Library quick guide on party leadership changes (to 2022) and Wikipedia, Leadership spill (to February 2026). Votes are leader first. Ballots held because a leader had already gone, or straight after an election, are left out.
+
+| Date | Party | Leader and challenger | Votes | Leader |
+| --- | --- | --- | --- | --- |
+| March 1931 | Labor, government | Scullin, Beasley | 40–5 | Stayed |
+| October 1954 | Labor, opposition | Evatt, spill motion | 52–28 | Stayed |
+| April 1966 | Labor, opposition | Calwell, Whitlam | 49–24 or 49–25, sources differ | Stayed |
+| April 1968 | Labor, opposition | Whitlam, Cairns | 38–32 | Stayed |
+| 1969 | Liberal, government | Gorton, spill motion | about 33 or 34 of 65 | Stayed |
+| March 1971 | Liberal, government | Gorton, McMahon | 33–33 | Fell |
+| 1975 | Liberal, opposition | Snedden, Fraser | 27–37 | Fell |
+| May 1977 | Labor, opposition | Whitlam, Hayden | 32–30 | Stayed |
+| April 1982 | Liberal, government | Fraser, Peacock | 54–27 | Stayed |
+| July 1982 | Labor, opposition | Hayden, Hawke | 42–37 | Stayed |
+| 1985 | Liberal, opposition | Peacock, Howard | Peacock stood down | Fell |
+| May 1989 | Liberal, opposition | Howard, Peacock | 27–44 | Fell |
+| May 1989 | Nationals, opposition | Sinclair, Blunt | not published | Fell |
+| June 1991 | Labor, government | Hawke, Keating | 66–44 | Stayed |
+| December 1991 | Labor, government | Hawke, Keating | 51–56 | Fell |
+| May 1994 | Liberal, opposition | Hewson, Downer | 36–43 | Fell |
+| June 2003 | Labor, opposition | Crean, Beazley | 58–34 | Stayed |
+| December 2006 | Labor, opposition | Beazley, Rudd | 39–49 | Fell |
+| September 2008 | Liberal, opposition | Nelson, Turnbull | 41–45 | Fell |
+| November 2009 | Liberal, opposition | Turnbull, spill motion | 48–35 | Stayed |
+| December 2009 | Liberal, opposition | Turnbull, Abbott | 41–42 | Fell |
+| June 2010 | Labor, government | Rudd, Gillard | no ballot | Fell |
+| February 2012 | Labor, government | Gillard, Rudd | 71–31 | Stayed |
+| March 2013 | Labor, government | Gillard, nobody stood | no ballot | Stayed |
+| June 2013 | Labor, government | Gillard, Rudd | 45–57 | Fell |
+| February 2015 | Liberal, government | Abbott, spill motion | 61–39 | Stayed |
+| September 2015 | Liberal, government | Abbott, Turnbull | 44–54 | Fell |
+| 21 August 2018 | Liberal, government | Turnbull, Dutton | 48–35 | Stayed |
+| 24 August 2018 | Liberal, government | Turnbull, spill motion | 40–45 | Fell |
+| February 2020 | Nationals, government | McCormack, Joyce | not published | Stayed |
+| June 2021 | Nationals, government | McCormack, Joyce | not published | Fell |
+| 2 February 2026 | Nationals, opposition | Littleproud, spill motion by Boyce | not published | Stayed |
+| 13 February 2026 | Liberal, opposition | Ley, Taylor | 17–34 | Fell |
+
+What it says, and what the game does with it:
+- **It’s close to even.** Of these 33, the leader stayed 17 times and fell 16. Careful play on Minister now wins about half the time.
+- **Winners win narrowly.** Successful challengers got 50 to 67% of the vote, most of them 51 to 58%. The middle scripted win is now 59%.
+- **Leaders keep a base.** Every beaten leader who faced a counted ballot kept a third or more. A third of the room is now the leader’s own (`balance.core`), picked from public facts: senior job, same faction, loyal nature.
+- **Leaders rarely go without a vote.** It is now a one in four chance, and only when you’re far ahead and it’s public.
+- **Prime ministers usually survive the first try.** Labor in Labor Recovers is the hardest contest on Minister.
+
+Contests begun before this keep the old rules (`era` in the save).
+
 ## Measures
 
-Scripts, not people. 200 challenges for each cell, except 80 for Labor in Labor Recovers.
+Scripts, not people. Minister unless it says otherwise. Careful play: 216 Labor and 120 Liberal challenges a cell. One tactic: 90 and 120.
 
 | How they play | Labor · Blues | Labor · Recovers | Labor · Rebirth | Liberal · Blues | Liberal · Recovers | Liberal · Rebirth |
 | --- | --- | --- | --- | --- | --- | --- |
-| Random play | 0% | 0% | 0% | 0% | 0% | 0% |
-| Factions alone | 42% | 18% | 65% | 37% | 41% | 7% |
-| Jobs alone | 10% | not rerun | 24% | 35% | 44% | 10% |
-| Marginal seats alone | 35% | 8% | 55% | 41% | 16% | 0% |
-| Unity message alone | 53% | 29% | 75% | 32% | 50% | 7% |
-| Leaks and pressure | 11% | not rerun | 31% | 9% | 2% | 1% |
-| Careful, mixed play | 81% | 53% | 93% | 71% | 79% | 34% |
+| Factions alone | 40% | 30% | 51% | 13% | 13% | 8% |
+| Jobs alone | 11% | 1% | 8% | 29% | 29% | 23% |
+| Marginal seats alone | 39% | 0% | 41% | 32% | 5% | 1% |
+| Unity message alone | 51% | 21% | not rerun | 13% | 25% | 13% |
+| Leaks and pressure | 4% | 0% | 6% | 13% | 0% | 4% |
+| Careful, mixed play | 48% | 38% | 63% | 58% | 57% | 49% |
 
-Careful play in Mid-Term Blues: Backbencher 100%, Minister 81%, Powerbroker 60%, Kingmaker 13%, April 2027 49%, real Labor rules 48%.
+Before this change careful play won 83, 79, 96, 62, 74 and 23% in the same script (20 for each challenger).
 
-Careful play by challenger: Plibersek 92%, Clare 94%, O’Neil 94%, Burke 90%, Bowen 90%, Chalmers 81%, Wells 76%, Marles 70%, Butler 63%. Tehan 82%, Hastie 68%, Wilson 50%, O’Brien 55%, Leeser 44%.
+Careful play in Mid-Term Blues, Labor then Liberal: Backbencher 81% and 93%, Minister 48% and 58%, Powerbroker 34% and 28%, Kingmaker 19% and 14%. April 2027 44% and 52%. Real Labor rules 20%. Samples of 50 to 190.
 
-- The brief’s bands are 70–85% for highly optimised play, 25–40% for factions, 25–45% for jobs and 5–15% for random play.
-- Random play is still under the band at about 0%. Jobs alone can’t win a room of 124.
-- Kingmaker may be too hard, and Clare, O’Neil, Burke, Bowen and Plibersek a little easy.
+Careful play by challenger, Minister, Blues: Marles 54%, Burke 54%, Clare 54%, Bowen 50%, O’Neil 50%, Chalmers 46%, Wells 46%, Plibersek 42%, Butler 38%. Wilson 67%, Tehan 63%, Leeser 58%, Hastie 54%, O’Brien 50%. 24 each, so 20 points either way.
+
+- A unity message is about as good as careful play in Labor’s room. Watch it with real players.
+- Random play never wins. The practice room is easier on purpose, about 80%.
 - Not tested: whether people understand why they won or lost, or whether it’s fun. That needs players.
 
 ## Still open
@@ -72,7 +121,7 @@ The contest is played from the member's own desk. `spill/Room.tsx` holds the roo
 - **Speech** (`Speech.tsx`): starts pinned to the board. Its gaps set the message, two policies, a state and the style. Nothing can be done until it is signed (`draft` in the save).
 - **Board** (`board.ts`): everyone in the room, as 3 by 4 prints, sized to fit. A photo slides when someone moves.
 - **Phone, book and call** (`names.ts`, `Book.tsx`, `Talk.tsx`): everyone has a four-digit extension. The book opens from its tabs and turns pages; organisers have boxed ads. The call is made of the desk phone's own parts: a green display with their photo, and cream keys. Replies are described, never quoted: many colleagues are real people.
-- **Laptop** (`Laptop.tsx`, `mails.tsx`): mail written from what has really happened, plus the office's programs. Polling can be ordered, and leaked, by email.
+- **Laptop** (`Laptop.tsx`, `mails.tsx`, `Sites.tsx`, `sites.css`): a web browser. Mail is written from what has really happened. The other tabs are six invented websites, each with its own look: Legwork (jobs and activity), Corridor (networks), Plainview (polling), a spreadsheet of promises, a calendar and The Capital Record, which prints only what is public. On a phone, tabs you aren’t using shrink to their picture. Polling can be ordered, and leaked, by email.
 - **Camera** (`camera.ts`): one eye and one vanishing point. The laptop is redrawn at full size once the camera stops.
 - **Window**: the real view north down the land axis, in four lights that follow the rounds (`tools/spill-art/window-view.py`).
 - **Art**: `assets/img/spill/`, made by `tools/spill-art/`. Businesses in the book are made up, and the cover drawing is our own.

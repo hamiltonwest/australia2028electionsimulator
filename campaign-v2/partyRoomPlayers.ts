@@ -93,7 +93,7 @@ export function turn(r:Room,who:Player,k:number):Act{
  return best[0]&&best[0].score>.1?best[0].a:end
 }
 export function play(seed:number,scenario:Scenario,who:Player,more:Partial<RoomSave>={},through=false){
- const save:RoomSave={seed,scenario,pitch:pitches[who],...more,acts:[]},r=open(save)
+ const save:RoomSave={era:2,seed,scenario,pitch:pitches[who],...more,acts:[]},r=open(save)
  for(let k=0;k<400;k++){
   if(r.over&&(!through||r.over.kind!=='won'||r.ministry&&(r.timing!=='early'||r.year.length>=4)))break
   // Careful players go early once they're clearly ahead.
