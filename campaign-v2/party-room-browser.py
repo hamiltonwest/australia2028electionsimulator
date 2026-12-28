@@ -9,11 +9,13 @@ code="""import {play} from './partyRoomPlayers.ts'
 const find=(want,scenario,who,more)=>{for(let k=1;k<400;k++){const p=play(k,scenario,who,{...more,pitch:{message:'marginals',policies:['health','housing'],style:'pragmatist',state:'QLD'}});if(p.room.over.kind===want){console.log(JSON.stringify(p.save));return}}throw Error('none')}
 find('won','blues','adaptive',{room:'ALP',who:'jim_chalmers'});find('won','blues','adaptive',{room:'ALP',who:'jim_chalmers',timing:'early'});find('won','blues','adaptive',{room:'LIB',who:'andrew_hastie'});find('lost','blues','marginal',{room:'ALP',who:'jim_chalmers'})"""
 won,early,liberal,lost=[json.loads(x) for x in subprocess.run(['node','--experimental-strip-types','--no-warnings','--input-type=module','-e',code],cwd=here,capture_output=True,text=True,check=True).stdout.strip().split('\n')]
-faults="""()=>{const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'}
+faults="""()=>{const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).pointerEvents!=='none'},live=e=>!e.closest('[inert]'),top=document.querySelector('#sp-talk,#sp-open,#sp-paper,.prSheet')
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
- for(const e of document.querySelectorAll('.proom button,.proom select,.proom summary'))if(seen(e)&&e.getBoundingClientRect().height<43.5)out.push('small '+e.textContent.slice(0,30)+' '+e.getBoundingClientRect().height)
- for(const e of document.querySelectorAll('.proom *'))if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&seen(e)&&!e.closest('svg')&&parseFloat(getComputedStyle(e).fontSize)<12)out.push('tiny '+e.textContent.slice(0,30))
- for(const e of document.querySelectorAll('.prBar>div,.prDock button'))if(seen(e)){const b=e.getBoundingClientRect();if(b.left<-1||b.right>innerWidth+1||b.bottom>innerHeight+1)out.push('off screen '+e.textContent.slice(0,20))}
+ // The room itself is a picture that zooms, so its own small print doesn't count. Everything laid over it does.
+ const over=e=>!e.closest('#sp-stage')&&live(e)&&(!top||top.contains(e)||!e.closest('.spill'))
+ for(const e of document.querySelectorAll('.proom button,.proom select,.proom summary,.spill button,.spill select'))if(seen(e)&&over(e)&&e.getBoundingClientRect().height<(e.matches('.sp-gap,.sp-cols3 nav button,.sp-ap')?(innerWidth<760&&e.matches('.sp-ap')?43.5:22):43.5))out.push('small '+e.textContent.slice(0,30)+' '+e.getBoundingClientRect().height)
+ for(const e of document.querySelectorAll('.proom *,.spill *'))if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&seen(e)&&over(e)&&!e.closest('svg,.sp-leaf')&&parseFloat(getComputedStyle(e).fontSize)<12)out.push('tiny '+e.textContent.slice(0,30))
+ for(const e of document.querySelectorAll('.sp-bar_ :is(dd,button,b),.sp-acts button,#sp-hint,#sp-line,#sp-picks,.sp-head h2,.sp-keys_ button,.sp-find_ *,.sp-turns button,.sp-tabs_ button,.sp-half,.sp-card_'))if(seen(e)&&live(e)){const b=e.getBoundingClientRect();if(b.left<-1||b.right>innerWidth+1||b.bottom>innerHeight+1||b.top<-1)out.push('off screen '+e.className+' '+e.textContent.slice(0,20))}
  return out.slice(0,6)}"""
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
@@ -24,31 +26,68 @@ with sync_playwright() as w:
    if shots:p.wait_for_timeout(250);p.screenshot(path=f'{shots}/pr_{width}_{n}.png')
   def clean(at):
    bad=p.evaluate(faults);assert not bad,(width,at,bad)
-  def settle():
-   # Answer anything that interrupts, so the desk is free again.
+  def at(v):
+   p.wait_for_function("v=>document.querySelector('.spill').dataset.at===v&&'settled' in document.querySelector('.spill').dataset",arg=v);p.wait_for_timeout(120)
+  def desk():
+   if p.locator('.sp-back').count():p.locator('.sp-back').click()
+   at('desk')
+  def hang():
+   # Answer whatever they ask, then end the call. If someone moved, the board shows it and you're back at the desk.
    for _ in range(4):
-    if not p.locator('.prAsk').count():return
-    p.locator('.prAsk button:enabled').last.click();p.wait_for_timeout(120)
+    if p.locator('.sp-end').is_enabled():break
+    p.locator('#sp-picks button:enabled').last.click();p.wait_for_timeout(150)
+   p.locator('.sp-end').click();p.locator('#sp-talk').wait_for(state='detached');p.wait_for_timeout(500)
+  def settle():
+   """Deals with whatever has come up between rounds."""
+   main=p.locator('.sp-acts .sp-main');name=main.inner_text()
+   if 'Round' in name or 'Ballot' in name:return
+   main.click();p.wait_for_timeout(500);clean(name);shot('6event')
+   if 'Email' in name:at('laptop');p.locator('#sp-mail .sp-write button:enabled').first.click();p.wait_for_timeout(150);desk()
+   elif p.locator('.prAsk').count():p.locator('.prAsk button:enabled').last.click()
+   else:p.locator('#sp-picks button:enabled').first.click();p.wait_for_timeout(200);hang();desk()
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#partyroom');p.locator('.prSetup').wait_for();clean('setup');shot('0setup')
   assert p.locator('.prWho button').count()==14
   p.get_by_role('button',name='Tanya Plibersek').click();assert 'Tanya Plibersek needs 63 of 124' in p.locator('.prMe').inner_text().replace('\n',' ')
-  p.get_by_role('button',name='Jim Chalmers').click();p.get_by_label('A state to look after').select_option('QLD')
-  p.get_by_role('button',name='Start the Challenge').click();p.locator('.prDesk').wait_for();clean('desk');shot('1desk')
-  # Ring someone, by touch alone.
-  p.locator('.prThing.phone').click();p.locator('.prDirectory .prList button').first.wait_for();clean('phone');shot('2phone')
-  p.get_by_label('Search by name, seat or faction').fill('Burt');p.locator('.prDirectory .prList button').first.click();assert 'Matt Keogh' in p.locator('.prPerson').inner_text()
-  p.locator('.prPerson summary').click();p.get_by_label('A job for them').select_option('housing');clean('offer');shot('3call')
-  p.locator('.prLines button',has_text='Make Your Case').click();p.wait_for_timeout(200);clean('after call');settle()
-  left=p.locator('.prBar div',has_text='Time Left').locator('b').inner_text();assert left=='5',(width,left)
-  for name in ['Board','Laptop','Promises']:
-   p.locator('.prDock [role=navigation] button',has_text=name).click();p.locator('.prSheet').wait_for();clean(name);shot('4'+name)
-   for t in range(p.locator('.prSheet .prTabs [role=tab]').count()):p.locator('.prSheet .prTabs [role=tab]').nth(t).click();p.wait_for_timeout(60);clean(name+str(t))
-  p.locator('.prBack').click()
-  for name in ['paper','notes','pass']:p.locator('.prThing.'+name).click();p.locator('.prSheet').wait_for();clean(name);shot('5'+name);p.keyboard.press('Escape');p.locator('.prSheet').wait_for(state='detached')
-  before=p.locator('.prBar').inner_text(),p.locator('.prWhite').get_attribute('aria-label')
-  p.reload();p.locator('.prDesk').wait_for();assert before==(p.locator('.prBar').inner_text(),p.locator('.prWhite').get_attribute('aria-label')),'reload changed the room'
-  p.locator('.prDock .prMain').click();p.wait_for_timeout(250);clean('event');shot('6event');settle();assert '2 of 6' in p.locator('.prBar').inner_text()
-  p.get_by_role('button',name='Call the Ballot').click();clean('ask');shot('7ask');p.get_by_role('button',name='Keep Working').click()
+  p.get_by_role('button',name='Jim Chalmers').click();p.get_by_role('button',name='Start the Challenge').click();p.locator('#sp-stage').wait_for();at('desk');clean('desk');shot('1desk')
+  # Everyone is on the board, whole and inside it.
+  assert p.locator('.sp-mag').count()==124
+  assert p.evaluate("()=>{const f=document.querySelector('#sp-face').getBoundingClientRect();return [...document.querySelectorAll('.sp-mag')].every(e=>{const b=e.getBoundingClientRect();return b.left>=f.left-3&&b.right<=f.right+3&&b.bottom<=f.bottom+3&&Math.abs(b.height/b.width-4/3)<.09})}"),(width,'photos')
+  # Nothing happens until the speech is signed.
+  p.locator('#sp-phone .sp-hit').click();at('phone');p.locator('.sp-dividers button',has_text='Ring Next').click();p.wait_for_timeout(200);p.locator('#sp-open [data-who]').first.click();p.locator('#sp-doc').wait_for();p.wait_for_timeout(200);clean('speech');shot('2speech');p.keyboard.press('Escape');p.locator('#sp-doc').wait_for(state='detached');desk()
+  p.locator('#sp-pinhit').click();p.locator('[data-gap=state]').click();clean('menu');p.locator('.sp-menu button',has_text='Queensland').click();p.locator('[data-gap=why]').click();p.locator('.sp-menu button',has_text='Suits').nth(1).click()
+  p.locator('.sp-sign').click();p.locator('#sp-doc').wait_for(state='detached');assert not p.locator('#sp-pinned').count();at('desk');p.get_by_role('button',name='Menu').click();p.locator('.sp-drop button',has_text='Your Speech').click();p.locator('#sp-doc').wait_for();assert 'Queensland' in p.locator('#sp-doc').inner_text() and not p.locator('#sp-doc [data-gap]').count();p.get_by_role('button',name='Put It Down').click();p.locator('#sp-doc').wait_for(state='detached');at('desk');shot('3signed')
+  # The book: open it, turn a page, search, and ring from it.
+  p.locator('#sp-book .sp-hit').click();p.locator('#sp-open').wait_for();p.wait_for_timeout(250);clean('book');shot('4book');first=p.locator('.sp-half').last.inner_text();p.locator('.sp-turns button').last.click();p.wait_for_timeout(300);assert p.locator('.sp-half').last.inner_text()!=first
+  for tab in ['Ring Next','Organisers','Marginal']:p.locator('.sp-tabs_ button',has_text=tab).click();p.wait_for_timeout(200);clean(tab)
+  p.get_by_label('Search by name, seat, state or faction').fill('Burt');p.wait_for_timeout(100);line=p.locator('.sp-half [data-who]').first;assert 'Matt Keogh' in line.inner_text();ext=line.locator('strong').inner_text()[:4];p.locator('#sp-open').get_by_role('button',name='Close').click();p.locator('#sp-open').wait_for(state='detached')
+  # Dial it by hand, make an offer and make the case.
+  p.locator('#sp-phone .sp-hit').click();at('phone');clean('phone');shot('5phone')
+  pads=p.evaluate("()=>Math.min(...[...document.querySelectorAll('.sp-pads button')].map(e=>e.getBoundingClientRect().height))");assert pads>(43.5 if width>=390 and height>500 else 24),(width,'pads',pads)
+  for k in ext:p.locator(f'.sp-pads [data-k="{k}"]').click()
+  p.locator('#sp-talk.sp-on').wait_for();assert 'Matt Keogh' in p.locator('.sp-head').inner_text();p.wait_for_timeout(300);clean('call');shot('7call')
+  p.get_by_role('button',name='Contact').click();clean('contact');p.get_by_role('button',name='Contact').click();p.locator('.sp-deal').click();p.get_by_label('A job for them').select_option('housing');clean('offer');shot('8offer');p.locator('.sp-deal').click()
+  p.locator('#sp-picks button',has_text='Let me tell you').click();p.wait_for_timeout(300);clean('after call');shot('9after');hang()
+  desk() if p.locator('.sp-back').count() else None
+  bar=lambda:p.locator('.sp-bar_ dl').inner_text()
+  assert 'Time\n5' in bar().replace('\n\n','\n'),(width,bar())
+  # The laptop: every program, a reply that gets an answer, and polling ordered by email.
+  p.locator('#sp-laptop .sp-hit').click();at('laptop');p.locator('#sp-mail').wait_for();clean('mail');shot('Alaptop')
+  for a in ['Jobs','Networks','Polling','Promises','Calendar','News','Mail']:p.locator('#sp-mail .sp-ap',has_text=a).click();p.wait_for_timeout(60);clean(a);shot('A'+a) if a in('Jobs','Promises','News') else None
+  p.locator('#sp-mail .sp-row',has_text='Track').click();p.locator('#sp-mail .sp-bar button').click();p.wait_for_timeout(150);assert 'You ordered this' in p.locator('#sp-mail article').inner_text()
+  if p.locator('#sp-mail.sp-full .sp-bk').count():p.locator('#sp-mail .sp-bk').click()
+  assert p.locator('#sp-mail .sp-row',has_text='NUMBERED COPY').count();p.wait_for_timeout(100);desk()
+  # The board, close up.
+  p.locator('#sp-board .sp-hit').click();at('board');clean('board');shot('Bboard')
+  assert p.evaluate("()=>[...document.querySelectorAll('button.sp-mag')].every(e=>e.getBoundingClientRect().height>43)"),(width,'photos too small to tap')
+  p.evaluate("()=>[...document.querySelectorAll('button.sp-mag')].find(e=>{const b=e.getBoundingClientRect();return b.left>30&&b.top>150&&b.right<innerWidth-10&&b.bottom<innerHeight-60}).click()");p.locator('.sp-card_').wait_for();clean('card');shot('Ccard');p.locator('.sp-card_ button',has_text='Close').click()
+  p.get_by_role('button',name='Sort the Room').click()
+  for t in range(p.locator('.prSheet .prTabs [role=tab]').count()):p.locator('.prSheet .prTabs [role=tab]').nth(t).click();p.wait_for_timeout(60);clean('sort'+str(t))
+  p.locator('.prBack').click();desk()
+  for name in ['Your Notes','Rules and Traits']:p.get_by_role('button',name='Menu').click();p.locator('.sp-drop button',has_text=name).click();p.locator('.prSheet').wait_for();clean(name);p.keyboard.press('Escape');p.locator('.prSheet').wait_for(state='detached')
+  before=bar(),p.locator('#sp-board .sp-hit').get_attribute('aria-label')
+  p.reload();p.locator('#sp-stage').wait_for();assert before==(bar(),p.locator('#sp-board .sp-hit').get_attribute('aria-label')),'reload changed the room'
+  p.locator('.sp-acts .sp-main').click();p.wait_for_timeout(300);clean('round 2');assert '2 of 6' in p.locator('.sp-when').inner_text();settle();shot('Dround')
+  p.get_by_role('button',name='Call the Ballot').click();clean('ask');p.get_by_role('button',name='Keep Working').click()
   # The count, then the result.
   p.get_by_role('button',name='Call the Ballot').click();p.get_by_role('button',name='Call It').click();p.locator('.prCounting').get_by_role('button',name='Continue').wait_for();clean('count');shot('8count')
   p.get_by_role('button',name='Continue').click();p.get_by_role('heading',name='Albanese Holds On').wait_for();clean('lost');shot('9lost')

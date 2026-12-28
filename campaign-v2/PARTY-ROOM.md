@@ -65,4 +65,13 @@ Careful play by challenger: Plibersek 92%, Clare 94%, O’Neil 94%, Burke 90%, B
 
 ## Files
 
-`partyRoom.ts` rules · `partyRoster.ts` rooms · `partyRoomEvents.ts` events · `partyRoomMods.ts` what carries over · `partyRoomRecord.ts` seals and unlocks · `partyRoomWords.ts` manner · `PartyRoom.tsx`, `PartyRoomArt.tsx`, `partyRoom.css` screen · `nationalLeaders.ts` leaders · `partyRoomFixture.ts` practice room · `partyRoomPlayers.ts`, `party-room-balance.mjs` scripts · `tools/party-margins.mjs` remakes `partyMargins.json` after a forecast change · `party-room-browser.py` plays it at six sizes.
+`partyRoom.ts` rules · `partyRoster.ts` rooms · `partyRoomEvents.ts` events · `partyRoomMods.ts` what carries over · `partyRoomRecord.ts` seals and unlocks · `partyRoomWords.ts` manner · `PartyRoom.tsx`, `partyRoomParts.tsx`, `partyRoom.css` set-up, count and aftermath · `spill/` the office itself · `nationalLeaders.ts` leaders · `partyRoomFixture.ts` practice room · `partyRoomPlayers.ts`, `party-room-balance.mjs` scripts · `tools/party-margins.mjs` remakes `partyMargins.json` after a forecast change · `party-room-browser.py` plays it at six sizes.
+
+## The office (December 2026)
+The contest is played from the member's own desk. `spill/Room.tsx` holds the room and decides nothing: every action goes through `partyRoom.ts`.
+- **Speech** (`Speech.tsx`): starts pinned to the board. Its gaps set the message, two policies, a state and the style. Nothing can be done until it is signed (`draft` in the save).
+- **Board** (`board.ts`): everyone in the room, as 3 by 4 prints, sized to fit. A photo slides when someone moves.
+- **Phone, book and call** (`names.ts`, `Book.tsx`, `Talk.tsx`): everyone has a four-digit extension. The book opens from its tabs and turns pages; organisers have boxed ads. The call is laid out like a phone's call screen. Replies are described, never quoted: many colleagues are real people.
+- **Laptop** (`Laptop.tsx`, `mails.tsx`): mail written from what has really happened, plus the office's programs. Polling can be ordered, and leaked, by email.
+- **Camera** (`camera.ts`): one eye and one vanishing point. The laptop is redrawn at full size once the camera stops.
+- **Art**: `assets/img/spill/`, made by `tools/spill-art/`. Businesses in the book are made up, and the cover drawing is our own.

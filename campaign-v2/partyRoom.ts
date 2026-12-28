@@ -63,7 +63,7 @@ export type Reply='agree'|'half'|'later'|'refuse'
 export type Act={type:'call',to:string,say:Line,offer?:Offer[],/** You know a job in this offer is already promised. */double?:true}|{type:'reply',how:Reply}|
  {type:'meeting',faction:string}|{type:'poll'}|{type:'count'}|{type:'research',network:string}|{type:'mobilise',network:string}|{type:'reconcile',network:string}|{type:'leak',kind:Leak}|{type:'announce'}|{type:'event',pick:number}|
  {type:'round'}|{type:'ballot'}|{type:'withdraw'}|{type:'ministry',keep:boolean,/** Portfolios that shape the campaign. */focus:string[],/** Who gets a job promised twice. */give?:Record<string,string>}|{type:'year',pick:number}
-export type RoomSave={seed:number,scenario:Scenario,room?:RoomId,who?:Challenger,timing?:Timing,level?:Level,rules?:Rules,pitch:Pitch,acts:Act[]}
+export type RoomSave={seed:number,scenario:Scenario,room?:RoomId,who?:Challenger,timing?:Timing,level?:Level,rules?:Rules,pitch:Pitch,/** The speech isn’t signed yet, so the pitch can still change. */draft?:true,acts:Act[]}
 
 export type Given=Offer&{to:string,round:number,broken?:true}
 export type Mind={/** Movement since the start in how they see you. */warm:number,shown:boolean,heard:boolean,push:number,counter:number,said?:'yes',wavered?:true,used:Line[],/** They will join once you have this many. */when?:number,/** They expect a call back this round. */callback?:number,
@@ -152,7 +152,7 @@ export function target(r:Room){
 export const capacity=(r:Room)=>r.cast.posts.filter(p=>!r.given.some(g=>g.kind==='post'&&g.post===p.id&&!g.broken))
 export const pledges=(r:Room)=>r.given.filter(g=>g.kind!=='post').length
 export const jobsGiven=(r:Room)=>r.given.filter(g=>g.kind==='post'&&!g.broken).length
-const roundTime=(r:Pick<Room,'pitch'|'level'>)=>(r.pitch.style==='consensus'?4:6)+levels[r.level].time
+export const roundTime=(r:Pick<Room,'pitch'|'level'>)=>(r.pitch.style==='consensus'?4:6)+levels[r.level].time
 
 export function costOf(r:Room,a:Act):{time:number,capital:number}{
  if(a.type==='call'){const m=r.cast.byId.get(a.to);return {time:r.freeCall||r.minds[a.to]?.callback===r.round?0:m?.link==='organiser'?2:1,capital:0}}
