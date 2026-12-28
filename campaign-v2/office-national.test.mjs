@@ -3,6 +3,7 @@ import './beta-env.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {few,inFull} from './quick.mjs'
 const require=createRequire(import.meta.url)
 global.window={}
 require('../assets/js/sim-data.js')
@@ -25,7 +26,7 @@ const legal=s=>combinations(s.tour.hand).map(p=>itinerary(s.tour,s.result,s.desk
 const order=(save,t,extra={})=>({...save,use:undefined,borrow:undefined,peek:undefined,orders:[...save.orders,{seat:t.cards[0].name,action:t.action,play:{...extra,ids:t.cards.map(dealtId)}}]})
 test('full national campaigns: the forecast is the result, trades settle once, and a reload changes nothing',()=>{
  const used={},owned={};let booked=0,shields=0,loans=0
- for(const party of ['ALP','COA'])for(let seed=party==='ALP'?0:500;seed<(party==='ALP'?20:520);seed++){
+ for(const party of ['ALP','COA'])for(let seed=party==='ALP'?0:500;seed<(party==='ALP'?few(20,2):few(520,502));seed++){
   // Half start with four perks in turn, so even the rarest are played for real.
   trial.perks=seed%2?[0,1,2,3].map(k=>perks[((seed>>1)*4+k)%perks.length].id):[]
   let save=start(party,seed),n=0;const r=k=>roll(seed,'hq-'+party+k,n++)
@@ -64,8 +65,8 @@ test('full national campaigns: the forecast is the result, trades settle once, a
   assert.equal(new Set(pp.entries.map(e=>e.turn+e.source)).size,pp.entries.length);assert.ok(hq.office.bought.length<=5)
  }
  trial.perks=[]
- assert.ok(booked>25,String(booked));assert.ok(advantages.filter(x=>used[x.id]).length>=15,JSON.stringify(used))
- assert.ok(perks.filter(x=>owned[x.id]).length>=10)
+ inFull(()=>{assert.ok(booked>25,String(booked));assert.ok(advantages.filter(x=>used[x.id]).length>=15,JSON.stringify(used))})
+ inFull(()=>{assert.ok(perks.filter(x=>owned[x.id]).length>=10)})
 })
 test('the shield covers a leader’s Confidence, and leaders read their own words',()=>{
  const h={...E.newHQ({...run(start('ALP',1)).hq.office}),use:{id:'crisis',uid:1}},p=[{id:'tv',tag:'media'},{id:'radio',name:'Morning Radio',tag:'media'},{id:'off',tag:'rest'}],tracks={scope:'national',unity:50,support:50}

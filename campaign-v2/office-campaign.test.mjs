@@ -3,6 +3,7 @@ import './beta-env.mjs'
 import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {few,inFull} from './quick.mjs'
 const {assess,begin,commit,leaves,play,purchases,reply}=await import('./cardRun.ts')
 const {previewEffects,hearing}=await import('./campaignEffects.ts')
 const {combinations,printed,dealtId}=await import('./hand.ts')
@@ -26,7 +27,7 @@ const card=(id,more={})=>({...printed.flat().find(c=>c.id===id),...more}),trio=(
 const holding=(ids,rest={})=>{const h=E.newHQ({...campaignOffice(1,'candidate'),perks:ids.filter(i=>perks.some(p=>p.id===i)).map((id,k)=>({uid:k+1,id,paid:30,day:1}))});return {...h,...rest}}
 test('full campaigns: the forecast is the result, nothing is charged twice, and a reload changes nothing',()=>{
  const used={},owned={};let booked=0,delivered=0,visits=0,peeks=0,right=0,loans=0,undone=0
- for(const [at,seat] of ['Corio','Dickson','Bradfield','Indi'].entries())for(let seed=at*100;seed<at*100+14;seed++){
+ for(const [at,seat] of ['Corio','Dickson','Bradfield','Indi'].entries())for(let seed=at*100;seed<at*100+few(14,2);seed++){
   // Half start with four perks in turn, so even the rarest are played for real.
   trial.perks=seed%2?[0,1,2,3].map(k=>perks[((seed>>1)*4+k)%perks.length].id):[]
   const sites=localSites(seat);let save=start(seat,seed),n=0,ahead;const r=k=>roll(seed,'office-play-'+k,n++),look=()=>play(save,sites)
@@ -76,10 +77,10 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
   assert.equal(pp.entries.reduce((t,e)=>t+e.change,0),pp.balance);assert.ok(g.hq.office.bought.length<=5)
  }
  trial.perks=[]
- assert.equal(visits,4*14*10);assert.equal(booked,delivered);assert.ok(booked>50&&undone>5,[booked,loans,undone].join())
- assert.ok(perks.filter(x=>owned[x.id]).length>=15);const bought=advantages.filter(x=>used[x.id]).length
- assert.ok(bought>=11,JSON.stringify(used))
- assert.ok(peeks>2&&right/peeks>.7,right+'/'+peeks)
+ assert.equal(visits,4*few(14,2)*10);assert.equal(booked,delivered);inFull(()=>{assert.ok(booked>50&&undone>5,[booked,loans,undone].join())})
+ inFull(()=>{assert.ok(perks.filter(x=>owned[x.id]).length>=15)});const bought=advantages.filter(x=>used[x.id]).length
+ inFull(()=>{assert.ok(bought>=11,JSON.stringify(used))})
+ inFull(()=>{assert.ok(peeks>2&&right/peeks>.7,right+'/'+peeks)})
 })
 test('each perk does what its card says',()=>{
  const ctx={place:'Norlane',turn:5,met:false,kept:false}
@@ -133,7 +134,7 @@ test('old choices, unowned cards and forged visits are refused',()=>{
 })
 test('answering the press replays with the stakes on the screen, whatever the perks',()=>{
  const sites=localSites('Corio'),flat=c=>({c,lo:-30,shares:Array.from({length:61},(_,k)=>c+(k-30))}),lean=flat(49.9),later=flat(51.5);let asked=0
- for(let seed=0;seed<60;seed++){
+ for(let seed=0;seed<few(60,8);seed++){
   let save={...start('Corio',seed),deck:true}
   for(let guard=0;guard<90;guard++){
    const s=play(save,sites,lean,later)
@@ -144,7 +145,7 @@ test('answering the press replays with the stakes on the screen, whatever the pe
    const legal=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina);save=commit(save,legal.find(p=>p[0].contested)??legal[0])
   }
  }
- assert.ok(asked>200)
+ inFull(()=>{assert.ok(asked>200)})
 })
 test('HQ3, first batch: each new perk and Advantage does what its card says',()=>{
  const C={place:'Norlane',turn:5,met:false,kept:false},t=(ids,p,held=0,rest={})=>E.officeTerms(holding(ids,rest),p,5,{off:0,held,others:[]})
@@ -213,7 +214,7 @@ test('HQ3, second batch: reach, tracks and Power follow the words on the card',(
 })
 test('Encore brings the Crew card back tomorrow, Deep Canvass adds a Standing, and Viral Moment adds half',()=>{
  const sites=localSites('Corio'),seen={encore:0,deepCanvass:0,viral:0}
- for(let seed=0;seed<900&&Object.values(seen).some(n=>n<3);seed++){
+ for(let seed=0;seed<900&&Object.values(seen).some(n=>n<few(3,1));seed++){
   let save={...start('Corio',seed),deck:true}
   for(let guard=0;guard<40;guard++){
    const s=play(save,sites),o=s.officeDue;if(s.pending){save=reply(save,sites,1);continue}
@@ -228,7 +229,7 @@ test('Encore brings the Crew card back tomorrow, Deep Canvass adds a Standing, a
    break
   }
  }
- assert.ok(Object.values(seen).every(n=>n>=3),JSON.stringify(seen))
+ assert.ok(Object.values(seen).every(n=>n>=few(3,1)),JSON.stringify(seen))
 })
 
 test('HQ3, last batch: every perk and Advantage follows the words on its card',()=>{
@@ -266,7 +267,7 @@ test('Regular Customer cuts bookings from the next visit, and the lower price is
 })
 test('Fresh Pack returns every discard, and Hold the Line and Postal Push work in real campaigns',()=>{
  const sites=localSites('Corio'),ids=['freshPack','holdTheLine','postalPush','overtime'],seen=Object.fromEntries(ids.map(i=>[i,0]))
- for(let seed=0;seed<1200&&Object.values(seen).some(n=>n<2);seed++){
+ for(let seed=0;seed<1200&&Object.values(seen).some(n=>n<few(2,1));seed++){
   let save={...start('Corio',seed),deck:true}
   for(let guard=0;guard<60;guard++){
    const s=play(save,sites),o=s.officeDue;if(s.pending){save=reply(save,sites,1);continue}
@@ -284,7 +285,7 @@ test('Fresh Pack returns every discard, and Hold the Line and Postal Push work i
    seen[have.id]++;save=commit(with_,q)
   }
  }
- assert.ok(Object.values(seen).every(n=>n>=2),JSON.stringify(seen))
+ assert.ok(Object.values(seen).every(n=>n>=few(2,1)),JSON.stringify(seen))
 })
 test('the office graph has the start and one honest figure for each day, and looking changes nothing',()=>{
  const sites=localSites('Corio'),lean={c:49.9,lo:-30,shares:Array.from({length:61},(_,k)=>49.9+(k-30))};let save={...start('Corio',7),deck:true},was=[],log=[]

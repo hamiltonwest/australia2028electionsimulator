@@ -1,3 +1,4 @@
+import {few} from './quick.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
@@ -27,7 +28,7 @@ const start=(party,seed,more={})=>({rules:'new',office:[],deck:true,events:true,
 const reply=(save,k,pick)=>{const answers=Array.from({length:k+1},(_,j)=>save.answers[j]??[]);answers[k]=[...answers[k],pick];return {...save,answers}}
 function day(save,s){const t=combinations(s.tour.hand).map(p=>itinerary(s.tour,s.result,s.desk,p)).filter(t=>t.spent<=s.tour.stamina).sort((a,b)=>a.spent-b.spent)[0];return {...save,orders:[...save.orders,{seat:t.cards[0].name,action:t.action,play:{ids:t.cards.map(dealtId)}}]}}
 test('whole campaigns: every question must be answered, counts once, and leaves the day it was asked on',()=>{
- for(const party of ['ALP','COA'])for(let seed=0;seed<3;seed++){
+ for(const party of ['ALP','COA'])for(let seed=0;seed<few(3,1);seed++){
   let save=start(party,seed),seen=[]
   for(let guard=0;guard<120;guard++){
    const s=run(save)

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {areaOf} from './areas.ts'
+import {few,inFull} from './quick.mjs'
 globalThis.location={search:'?effects=1'}
 const {byCrowd,pollStops,fade,voteScale,voteDay}=await import('./voting.ts')
 const {localSites,spotsOf}=await import('./places.ts'),{places}=await import('./allSeats.mjs')
@@ -60,7 +61,7 @@ test('shared centres are the ones at least 500 of the seat’s voters used, and 
 const {homes,leadersOf}=await import('./progress.ts'),seatList=Object.keys(homes)
 test('1,000 campaigns keep to the calendar through redraws, pins and borrowed organisers',()=>{
  const seen={contest:0,carriedPoll:0,organised:0,slots:[0,0,0]}
- for(let seed=0;seed<1000;seed++){
+ for(let seed=0;seed<few(1000,100);seed++){
   const seat=seatList[seed%seatList.length],sites=localSites(seat),where=p=>new Set(places[seat][p].map(x=>x[0]))
   const ordinary=where('places'),centres=where('centres'),booths=where('booths')
   let save={...begin(seed,leadersOf(seat)[0],homes[seat]),experiment:true},state=play(save,sites),asked
@@ -99,11 +100,11 @@ test('1,000 campaigns keep to the calendar through redraws, pins and borrowed or
   // M4: standing stays between 0 and 3 and moves by at most 2 up and 1 down a day.
   for(const h of state.history){const st=h.standing;assert(st&&st.after.every(x=>x==null||(x>=0&&x<=3)));assert(st.gained<=2)}
  }
- assert(seen.carriedPoll>100&&seen.organised>100&&seen.contest>5,JSON.stringify(seen))
- for(const n of seen.slots)assert(Math.abs(n/21000-1/3)<.05,JSON.stringify(seen))
+ inFull(()=>{assert(seen.carriedPoll>100&&seen.organised>100&&seen.contest>5,JSON.stringify(seen))})
+ inFull(()=>{for(const n of seen.slots)assert(Math.abs(n/21000-1/3)<.05,JSON.stringify(seen))})
 })
 test('both leaders meet the same calendar on the national trail',()=>{
- for(let seed=0;seed<24;seed++){
+ for(let seed=0;seed<few(24,4);seed++){
   const party=seed%2?'ALP':'COA'
   let save={experiment:true,seed,party,scenario:'tight',orders:[]}
   for(let turn=1;turn<=21;turn++){

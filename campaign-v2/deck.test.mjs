@@ -4,6 +4,7 @@ import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {few,inFull} from './quick.mjs'
 const {assess,begin,commit,play,reply}=await import('./cardRun.ts')
 const D=await import('./deck.ts')
 const E=await import('./officeEffects.ts')
@@ -49,8 +50,8 @@ function deckRun(seed,vote){
 }
 test('1,000 runs a role: no copy is lost or doubled, and the next card shown is the next card dealt',()=>{
  for(const [role,vote,from] of [['candidate',(s,t)=>voteDay(s,t,sites),0],['leader',(s,t)=>voteDay(s,t),5000]]){
-  const t={right:0,shown:0,cheap:0,cycles:0};for(let seed=0;seed<1000;seed++){const s=deckRun(from+seed,vote);for(const k in t)t[k]+=s[k]}
-  assert.ok(t.right/t.shown>.985,role+' '+JSON.stringify(t));assert.ok(t.cycles>1000)
+  const t={right:0,shown:0,cheap:0,cycles:0};for(let seed=0;seed<few(1000,100);seed++){const s=deckRun(from+seed,vote);for(const k in t)t[k]+=s[k]}
+  inFull(()=>{assert.ok(t.right/t.shown>.985,role+' '+JSON.stringify(t));assert.ok(t.cycles>1000)})
  }
 })
 test('the opening deck keeps the promises in the brief',()=>{
@@ -74,7 +75,7 @@ test('the weekly exchange comes before the shop, once, and Continue keeps the de
 const send=(save,o,m)=>{const k=(o.day+1)/2-1,office=save.office.slice();office[k]=[...(office[k]??[]),act(o,m)];return {...save,office}}
 test('full local campaigns with a deck replay exactly and keep every card',()=>{
  let flips=0,swaps=0,redraws=0,booked=0
- for(const seat of ['Corio','Bradfield'])for(let seed=0;seed<20;seed++){
+ for(const seat of ['Corio','Bradfield'])for(let seed=0;seed<few(20,2);seed++){
   const where=localSites(seat);let save={...begin(seed,leadersOf(seat)[0],homes[seat]),experiment:true,rules:'new',office:[],deck:true},n=0;const r=k=>roll(seed,'dl'+k,n++),look=()=>play(save,where)
   while(true){
    let s=look();assert.deepEqual(play(JSON.parse(JSON.stringify(save)),where),s)
@@ -94,12 +95,12 @@ test('full local campaigns with a deck replay exactly and keep every card',()=>{
    save=commit(save,p,keep,undefined,undefined,undefined,flip)
   }
  }
- assert.ok(flips>2&&swaps>40&&redraws>10&&booked>20,[flips,swaps,redraws,booked].join())
+ inFull(()=>{assert.ok(flips>2&&swaps>40&&redraws>10&&booked>20,[flips,swaps,redraws,booked].join())})
 })
 test('full national campaigns with a deck replay exactly and keep every card, and the rival has none',async()=>{
  const require=createRequire(import.meta.url);global.window??={};require('../assets/js/sim-data.js');const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA)
  const {leadership}=await import('./leadership.ts'),{itinerary}=await import('./tour.ts'),run=s=>leadership(s,data,engine.count)
- for(const party of ['ALP','COA'])for(let seed=0;seed<8;seed++){
+ for(const party of ['ALP','COA'])for(let seed=0;seed<few(8,1);seed++){
   let save={rules:'new',office:[],deck:true,experiment:true,party,scenario:'blues',seed,orders:[]},n=0;const r=k=>roll(seed,'dn'+k,n++)
   while(true){
    let s=run(save)

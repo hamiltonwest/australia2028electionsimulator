@@ -4,6 +4,7 @@ import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
+import {few,inFull} from './quick.mjs'
 const {assess,begin,commit,leaves,play,purchases,reply}=await import('./cardRun.ts')
 const {previewEffects,hearing}=await import('./campaignEffects.ts')
 const {combinations,printed}=await import('./hand.ts')
@@ -89,7 +90,7 @@ const send=(save,o,m)=>{const k=(o.day-1)/2,v=save.office.slice();v[k]=[...(v[k]
 const move=o=>o.exchange?{type:'exchange',pick:-1}:{type:'next'}
 test('full local campaigns: the forecast is the result, and Power arrives once, the same night',()=>{
  const sites=localSites('Corio'),seen={}
- for(let seed=0;seed<80;seed++){
+ for(let seed=0;seed<few(80,10);seed++){
   let save={...begin(seed,leadersOf('Corio')[0],homes.Corio),experiment:true,rules:'new',office:[],deck:true}
   for(let guard=0;guard<90;guard++){
    const s=play(save,sites);if(s.pending){save=reply(save,sites,1);continue}
@@ -103,13 +104,13 @@ test('full local campaigns: the forecast is the result, and Power arrives once, 
    for(const e of fx)seen[e.id]=(seen[e.id]??0)+1
   }
  }
- for(const id of N.everyday.keys())assert.ok(seen[id]>2,id+' '+seen[id])
+ inFull(()=>{for(const id of N.everyday.keys())assert.ok(seen[id]>2,id+' '+seen[id])})
 })
 
 test('national campaigns: leaders draw and play the new cards, and a failed Business Lunch pays both prices once',async()=>{
  const {createRequire}=await import('node:module'),require=createRequire(import.meta.url);global.window??={};require('../assets/js/sim-data.js');const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA)
  const {leadership}=await import('./leadership.ts'),{itinerary}=await import('./tour.ts'),{dealtId}=await import('./hand.ts'),run=s=>leadership(s,data,engine.count),seen={};let both=0
- for(const party of ['ALP','COA'])for(let seed=0;seed<24;seed++){
+ for(const party of ['ALP','COA'])for(let seed=0;seed<few(24,2);seed++){
   let save={rules:'new',office:[],deck:true,experiment:true,party,scenario:'blues',seed,orders:[]}
   for(let guard=0;guard<60;guard++){
    const s=run(save);if(s.officeDue){save=send(save,s.officeDue,move(s.officeDue));continue}
@@ -120,5 +121,5 @@ test('national campaigns: leaders draw and play the new cards, and a failed Busi
    const r=run(save).effects.at(-1);if(t.cards[1].id==='lunch'&&r.changes.some(c=>c.source==='lunch')){both++;assert.equal(r.changes.filter(c=>c.name==='Business Lunch').reduce((n,c)=>n+c.support,0),-15)}
   }
  }
- for(const id of N.everyday.keys())assert.ok(seen[id]>0,id+' '+seen[id]);assert.ok(both>0)
+ inFull(()=>{for(const id of N.everyday.keys())assert.ok(seen[id]>0,id+' '+seen[id]);assert.ok(both>0)})
 })
