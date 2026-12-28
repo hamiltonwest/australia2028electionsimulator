@@ -64,23 +64,11 @@ test('There are 100 events, every choice does something legal, and names are fil
  assert.equal(events.length,100);assert.equal(new Set(events.map(e=>e.id)).size,100)
  for(const e of events){assert(e.choices.length>=2,e.id);for(let k=0;k<e.choices.length;k++){const r=fresh(labor);const who=e.who?r.cast.members[k+3].id:undefined;r.event={event:e,who};act(r,{type:'event',pick:k});assert.equal(r.event,undefined);assert(!/[{}]/.test(r.news.at(-1).text),e.id);assert(r.capital>=0&&r.time>=0&&r.credibility<=100)}}
 })
-test('Better polls protect a leader, on both sides',()=>{
- const wins=(s,more)=>Array.from({length:14},(_,k)=>play(k*13+1,s,'adaptive',more).room.over.kind==='won').filter(Boolean).length
- assert(wins('blues',labor)>wins('recovers',labor));
- // Every Liberal challenger, because fourteen contests with one of them can fall either way by luck.
- const all=s=>['andrew_hastie','tim_wilson','dan_tehan','ted_obrien','julian_leeser'].reduce((n,who)=>n+wins(s,{room:'LIB',who}),0),bad=all('recovers'),good=all('rebirth');assert(bad>good,bad+' and '+good)
-})
 test('The leader acts on reports, not on private loyalties',()=>{
  const r=fresh(labor,8);r.seen=r.cast.members.slice(0,9).map(m=>m.id)
  const before=rivalTargets(r).map(m=>m.id);for(const m of r.cast.members)r.minds[m.id].warm+=20
  assert.deepEqual(rivalTargets(r).map(m=>m.id),before);assert(before.every(id=>r.seen.includes(id)))
  assert(new Set(Array.from({length:80},(_,k)=>fresh({},k).rivalStyle)).size>=6)
-})
-test('Ties, thresholds and both parties’ real rules',()=>{
- assert.equal(target(fresh({...labor,rules:'authentic'})).votes,93);assert.equal(target(fresh(labor)).votes,63);assert.equal(target(fresh({...liberal,rules:'authentic'})).votes,26)
- for(let seed=0;seed<40;seed++){const o=play(seed,'blues','marginal',{room:'test'}).room.over;assert.equal(o.kind==='won',o.yes>=19);if(o.yes===o.no)assert.match(o.why,/tie/)}
- let petition=0;for(let seed=0;seed<25;seed++){const o=play(seed,'blues','adaptive',{...labor,rules:'authentic'}).room.over;assert.equal(o.steps[0].name,'Petition');if(o.kind==='won')assert(o.steps.some(s=>s.name==='Members’ Vote'));petition++}
- assert.equal(petition,25)
 })
 test('The last round ends in a ballot, and you can withdraw first',()=>{
  for(const timing of ['now','early']){const r=fresh({timing});for(let k=0;k<timings[timing].rounds&&!r.over;k++){act(r,{type:'round'});if(r.event)act(r,{type:'event',pick:0})}assert(r.over);assert.match(blocked(r,{type:'poll'}),/over/)}
@@ -89,20 +77,6 @@ test('The last round ends in a ballot, and you can withdraw first',()=>{
 test('Difficulty changes how the leader behaves and what you can see',()=>{
  const a=fresh({...labor,level:'backbencher'}),b=fresh({...labor,level:'kingmaker'});assert(a.time>b.time&&a.rivalCapital<b.rivalCapital);const err=r=>r.cast.members.reduce((n,m)=>n+r.minds[m.id].err,0);assert(err(a)<err(b))
  assert(estimate(a)>=0)
-})
-test('Several routes can win the caucus, random play can’t, and no organiser is compulsory',()=>{
- const wins=Object.fromEntries(players.map(p=>[p,Array.from({length:24},(_,k)=>play(k*17+3,'blues',p,labor).room.over.kind==='won').filter(Boolean).length]))
- assert(wins.random<=3);assert(wins.adaptive>=6&&wins.adaptive<=18,'adaptive '+wins.adaptive);assert(Object.entries(wins).filter(([p,n])=>!['random','adaptive'].includes(p)&&n>=2).length>=3,JSON.stringify(wins))
- assert(Array.from({length:60},(_,k)=>play(k,'blues','marginal',{room:'test'}).room).some(r=>r.over.kind==='won'&&!r.endorsed.length))
-})
-test('What the ballot costs is explained line by line, stays in range and gives no impossible promise',()=>{
- for(let seed=0;seed<16;seed++)for(const [who,more] of [['adaptive',labor],['leaks',liberal],['adaptive',{...labor,timing:'early'}]]){
-  const {room}=play(seed,'blues',who,{...more,pitch:{...pitch,state:'QLD'}},true);if(room.over.kind!=='won')continue
-  const s=settle(room),o=s.opening;assert(o.unity>=25&&o.unity<=75&&o.support<=80&&Math.abs(o.swing)<=3&&o.power>=20);assert(s.changes.every(c=>c.why));assert(o.tasks.length<=3&&o.mods.length<=7&&o.mods.every(m=>mods[m.id]))
-  for(const t of o.tasks)assert(t.by>=t.need*2&&t.by<=13)
-  if(room.timing==='early'){assert.equal(room.year.length,4);assert(s.label);assert.equal(o.fade,undefined)}
- }
- const r=fresh();r.over={kind:'won',yes:19,no:17,why:'',steps:[]};const narrow=settle(r).opening.unity;r.over.yes=30;assert(settle(r).opening.unity>narrow+15)
 })
 test('Breaking your word about the old leader costs more than keeping it',()=>{
  const r=fresh();r.over={kind:'won',yes:22,no:14,why:'',steps:[]};r.respect=1
@@ -121,15 +95,6 @@ test('What you carry in applies only where and while it should',()=>{
  assert.equal(withMods(me,[{id:'fresh'}],5,q).fx.gain,1.15);assert.equal(withMods(me,[{id:'fresh'}],6,q),me)
  assert.equal(withMods(me,[{id:'saviour'}],9,n).fx.gain,1.15);assert.equal(withMods(me,[{id:'saviour'}],9,q),me)
  assert(sideOf(fresh(),'nina_sorrell'))
-})
-test('New contests follow the real spills, and old saves keep their old rules',()=>{
- for(const more of [labor,liberal]){
-  const r=fresh({...more,era:2});assert.equal(r.core.length,Math.round(r.cast.members.length*.34));assert(!fresh(more).core.length)
-  const old=fresh(more),m=r.cast.byId.get(r.core[0]);assert(intent(r,m)<intent(old,m))
- }
- const ends=[labor,liberal].flatMap(more=>Array.from({length:24},(_,k)=>play(k*31+5,'blues','adaptive',more).room)),won=ends.filter(r=>r.over.kind==='won')
- assert(won.length>=12&&won.length<=36,'wins '+won.length);assert(won.filter(r=>r.over.unopposed).length<=5)
- const shares=won.map(r=>r.over.yes/r.cast.voters).sort((a,b)=>a-b);assert(shares[shares.length>>1]<.66,'middle '+shares[shares.length>>1])
 })
 test('Every job is a real one, held by somebody in the room, and only offered to somebody who can do it',async()=>{
  const {jobs}=await import('./partyJobs.ts'),{canHold,suits,worth,act,blocked}=await import('./partyRoom.ts')

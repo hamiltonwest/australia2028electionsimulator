@@ -5,6 +5,7 @@
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "test": "node catalogue.mjs && node --experimental-strip-types --test *.test.mjs",
+    "check": "node check.mjs",
     "catalogue": "node catalogue.mjs --list"
   },
   "dependencies": {

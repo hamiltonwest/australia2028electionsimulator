@@ -1,5 +1,5 @@
 """Phase F: play a leadership challenge on a computer, a tablet and phones. Every view of the desk, a reload, a win, the ministry, a year in office and the first day of the election.
-Usage: python3 party-room-browser.py 4917 [--shots folder]"""
+Usage: python3 party-room-browser.py 4917 [--shots folder] [--sizes 1440,390]"""
 import json,os,subprocess,sys
 from playwright.sync_api import sync_playwright
 shots=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
@@ -19,7 +19,7 @@ faults="""()=>{const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.
  return out.slice(0,6)}"""
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
- for width,height in [(1440,900),(1024,768),(820,1180),(390,844),(320,640),(844,390)]:
+ for width,height in [z for z in [(1440,900),(1024,768),(820,1180),(390,844),(320,640),(844,390)] if '--sizes' not in sys.argv or str(z[0]) in sys.argv[sys.argv.index('--sizes')+1].split(',')]:
   p=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce');p.set_default_timeout(15000)
   errors=[];p.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE',str(e)[:300],flush=True)))
   def shot(n):

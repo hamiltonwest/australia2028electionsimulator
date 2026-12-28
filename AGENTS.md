@@ -23,7 +23,8 @@ The owner has asked for changes to be pushed as they are finished, and for the b
 ```sh
 cd campaign-v2
 npm ci                 # Node 22.18 or newer
-npm test               # 296 tests
+npm run check          # only what your change can affect (add -- --all for everything)
+npm test               # every test, about 5 minutes
 npx tsc --noEmit -p .
 npm run build          # writes ../campaign-build, commit it too
 
@@ -42,6 +43,8 @@ python3 n1-lab-browser.py 4917           # the seven-day card lab at #lab
 python3 desk-browser.py 4917             # thorough: seven full campaigns, several minutes
 python3 tools/play-seats.py Cook Ryan    # plays to election night and saves pictures. Add "phone" for phone size
 ```
+
+**Which checks to run.** Use `npm run check` before each push. It follows imports, so wording, styles and screens skip the unit tests, and party room work skips the election's. Save `npm run check -- --all` (every test, six screen sizes) for changes to saves, election rules or shared files, or for the end of a stage. For a new picture or a line of text, build it, look at it and push.
 
 Run browser checks one at a time. They time out when the computer is busy.
 
