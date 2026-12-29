@@ -4,6 +4,7 @@ import {isLegend} from '../vault.ts'
 import {holds} from '../guests.ts'
 import {leaders,type Leader} from '../calendar.ts'
 import {partyOf} from '../service.ts'
+import {foundIn,seriesOf} from './series.ts'
 import type {Profile} from './profile.ts'
 
 export const nationalId=(party:'ALP'|'COA')=>party==='ALP'?'leader:anthony_albanese':'leader:angus_taylor'
@@ -28,5 +29,6 @@ export function homeReady(album:Profile|null,seat:SeatName){
  return canUse(album,'candidate:'+homes[seat])&&localLeaders(seat).some(l=>canUse(album,leaderId(l)))
 }
 export function packName(c:Edition){
- return c.hidden?'Vault Legend':(c.state??c.pool)+' Pack'
+ const series=seriesOf(c.id),any=series&&foundIn(series)
+ return c.hidden?'Vault Legend':any?'Any Pack':(c.state??c.pool)+' Pack'
 }

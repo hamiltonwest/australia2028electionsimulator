@@ -1,3 +1,4 @@
+import {runOf,numbered,seriesCards} from './series.ts'
 import {economy,keys,read,renamed,validate,wallet,type Data,type Wallet} from './profile.ts'
 import {cards,honours,classic} from './catalogue.ts'
 import manifest from './catalogue.json' with {type:'json'}
@@ -73,6 +74,7 @@ function mergedWallet(local:Wallet,incoming:Wallet):Wallet{
  merged.betaCards=union(local.betaCards,incoming.betaCards)
  merged.betaRewards={...incoming.betaRewards,...local.betaRewards}
  merged.betaLegacy={...incoming.betaLegacy,...local.betaLegacy}
+ merged.seriesNo={...incoming.seriesNo,...local.seriesNo}
  merged.legendNo={...incoming.legendNo,...local.legendNo}
  merged.legendDry=Math.max(local.legendDry??0,incoming.legendDry??0)
  merged.betaMastery={...local.betaMastery}
@@ -152,6 +154,7 @@ export function applyCheat(s:Storage,code:Cheat){
   for(const id of classic.keys())state.owned[id]??=now
   state.betaCards=[...cards.map(c=>c.id),...legends.map(legendId)]
   state.legendNo={...Object.fromEntries(legends.map(l=>[l.key,1+Math.floor(Math.random()*l.run)])),...state.legendNo}
+  state.seriesNo={...Object.fromEntries(seriesCards.filter(numbered).map(c=>[c.code,1+Math.floor(Math.random()*runOf(c))])),...state.seriesNo}
   state.secrets={...state.secrets,dem:now}
   state.dust+=economy.CHEAT_MACHINE_DUST
   changes[keys.honours]=got;changes[lo]=tried;changes[awards]=earned

@@ -11,7 +11,7 @@ function memory(){
 test('P4.1 · wallet is shared and survives changes of release without double credit',()=>{
  const s=memory()
  assert.equal(profile(s).tokens,1)
- assert.deepEqual([...profile(s).owned],['candidate:richard_marles','leader:anthony_albanese'])
+ assert.deepEqual([...profile(s).owned],['candidate:richard_marles','leader:anthony_albanese','leader:angus_taylor'])
  s.setItem(cards,JSON.stringify({dust:1120,dustCredited:1,bonusPacks:5,opened:3,owned:{bob_katter:1,richard_marles:1},foil:{richard_marles:2},finish:{bob_katter:'set:archive'}}))
  s.setItem(ach,JSON.stringify({[honours[0].id]:1,stray:1}))
  s.setItem(progressKey,JSON.stringify({members:['ali_france'],leaders:[]}))
@@ -20,7 +20,7 @@ test('P4.1 · wallet is shared and survives changes of release without double cr
  assert.equal(p.dust,1120)
  assert.equal(p.finishes.get('leader:richard_marles'),'f2')
  assert.equal(p.finishes.get('leader:bob_katter'),'set:archive')
- assert.ok(!p.owned.has('candidate:ali_france')&&p.owned.has('candidate:katter_kennedy')&&p.owned.has('candidate:richard_marles'))
+ assert.ok(!p.owned.has('candidate:ali_france')&&!p.owned.has('candidate:katter_kennedy')&&p.owned.has('candidate:richard_marles'))
  s.setItem('beta_new_campaign','{}')
  assert.deepEqual(profile(s),p)
  const copy=memory()
@@ -60,12 +60,12 @@ test('P4.3 · editions gate tickets independently, including Classic starter gra
  s.setItem(cards,JSON.stringify({owned:{angus_taylor:1,matt_canavan:1,pauline_hanson:1,david_shoebridge:1}}))
  s.setItem(progressKey,JSON.stringify({members:['anthony_albanese'],leaders:['richard_marles']}))
  const p=profile(s)
- assert.equal(p.owned.size,2)
+ assert.equal(p.owned.size,3)
  assert.ok(homeReady(p,'Corio')&&canUse(p,nationalId('ALP')))
- assert.ok(!homeReady(p,'Grayndler')&&!canUse(p,'leader:richard_marles')&&!canUse(p,nationalId('COA')))
+ assert.ok(!homeReady(p,'Grayndler')&&!canUse(p,'leader:richard_marles')&&canUse(p,nationalId('COA')))
  s.setItem(packsKey,JSON.stringify(['candidate:anthony_albanese','candidate:angus_taylor','leader:richard_marles']))
  s.setItem(favouritesKey,JSON.stringify(['leader:richard_marles']))
- assert.ok(homeReady(profile(s),'Grayndler')&&!homeReady(profile(s),'Hume'))
+ assert.ok(homeReady(profile(s),'Grayndler')&&homeReady(profile(s),'Hume'))
  s.setItem(cards,JSON.stringify({owned:{angus_taylor:1700000000000}}))
  assert.ok(homeReady(profile(s),'Hume')&&canUse(profile(s),nationalId('COA')))
  const copy=memory()
@@ -125,7 +125,7 @@ test('Every state pack holds three candidates and a leader, gives a second ready
  }
  let seed=7;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),owned=new Set(['leader:anthony_albanese']),got={}
  for(let i=0;i<4000;i++){const l=drawLeader('QLD',owned,random);assert.ok(l.kind==='leader'&&!l.hidden);got[l.state]=(got[l.state]??0)+1}
- assert.ok(got.QLD/4000>.55&&got.QLD/4000<.65,'home share '+got.QLD/4000)
+ assert.ok(got.QLD/4000>.38&&got.QLD/4000<.62,'home share '+got.QLD/4000)
  // Once you have every leader from the state, the slot looks everywhere.
  for(const l of pool('leader','NT'))owned.add(l.id)
  assert.ok(Array.from({length:300},()=>drawLeader('NT',owned,random)).some(l=>l.state!=='NT'))
@@ -175,12 +175,10 @@ test('P4.6 · all editions are listed once and playable previews honour role loc
  const p=profile(memory())
  const inventory=shelves.map(key=>stock(key,p)),ids=inventory.flatMap(g=>g.editions.map(c=>c.id))
  assert.equal(inventory.length,8);assert.equal(ids.length,243);assert.equal(new Set(ids).size,243)
- assert.equal(inventory.reduce((n,g)=>n+g.missing.length,0),241)
+ assert.equal(inventory.reduce((n,g)=>n+g.missing.length,0),240)
  assert.deepEqual(ticketFor(byId.get('candidate:anthony_albanese'),p),{seat:'Grayndler',leader:'anthony_albanese'})
  assert.deepEqual(ticketFor(byId.get('leader:richard_marles'),p),{seat:'Corio',leader:'richard_marles'})
  assert.deepEqual(ticketFor(byId.get('leader:angus_taylor'),p),{party:'COA'})
- assert.equal(ticketFor(byId.get('candidate:angus_taylor'),p),undefined)
- p.owned.add('leader:angus_taylor')
  assert.deepEqual(ticketFor(byId.get('candidate:angus_taylor'),p),{seat:'Hume',leader:'angus_taylor'})
 })
 
@@ -189,7 +187,7 @@ test('P4.9 · mastery follows played editions once, separately from ownership an
  const s=memory(),v='leader:bob_katter',c='candidate:katter_kennedy',l='leader:anthony_albanese'
  s.setItem(packsKey,JSON.stringify([v,c]))
  const win={won:true,goal:true}
- const first=credit(s,'one',win,[v,v,'leader:campaign_manager','leader:angus_taylor'])
+ const first=credit(s,'one',win,[v,v,'leader:campaign_manager','leader:sussan_ley'])
  assert.equal(first.mastery.length,1)
  assert.deepEqual(first.mastery[0],{id:v,stars:2,points:3,next:6,gained:3,promoted:true})
  assert.equal(credit(s,'one',win,[c,l]),null)

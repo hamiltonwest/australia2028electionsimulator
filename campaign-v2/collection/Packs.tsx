@@ -6,6 +6,8 @@ import {tear,finishPack,type Profile} from './profile'
 import {PACK} from './rewards'
 import {legendKinds,legendOf} from './legends'
 import {LegendCard,LegendViewer} from './LegendCard'
+import {seriesOf} from './series'
+import {SeriesCard,SeriesViewer} from './SeriesCard'
 import {CARD_H,CARD_W,TradingCard,Inspector,type Face} from './TradingCard'
 import '../../assets/css/campaign.css?pack-opening'
 import './packs.css'
@@ -26,6 +28,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const {key}=receipt??selection
  const price=PACK+' token'
  const items=receipt?.items??[],legend=legendOf.get(items[3]?.id??''),number=legend?album.legends.get(legend.key)??1:0
+ const series=seriesOf(items[3]?.id??''),leader=byId.get(items[3]?.id??''),special=series&&series.series.tier!=='every',print=series&&album.series.get(series.code)
  const results=items.flatMap(i=>byId.get(i.id)??[])
  const [held,hold]=useState(false)
  const complete=items.length>0&&shown.length===items.length
@@ -75,7 +78,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
   const fresh=items.filter(i=>!i.dust).map(i=>i.id)
   dialog.current?.close();line([])
   if(toBinder||ticket||!complete&&receipt)visit(false)
-  if(toBinder)binder(legend?[...fresh.slice(-1),...fresh.slice(0,-1)]:fresh)
+  if(toBinder)binder(legend||special&&fresh.includes(items[3].id)?[...fresh.slice(-1),...fresh.slice(0,-1)]:fresh)
   if(ticket)play(ticket)
  }
  /** The next pack from the same order slides onto the desk. */
@@ -87,7 +90,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
   finally{busy.current=false}
  }
  const launch=()=>receipt?open():visit(true)
- const best=legend?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
+ const best=legend||special?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
   {launcher?launcher(launch):<div className="packPick">
    <button onClick={launch}>{receipt?'Resume '+key+' Pack':'Pack Store →'}</button>
@@ -130,14 +133,14 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
       </button>
       {receipt&&<div className="pk-row" ref={row}>{items.map((item,i)=>{
        const visible=shown.includes(i),dust=item.dust,c=byId.get(item.id)
-       return <div key={item.id} className={'pk-card r-'+(c?c.grade:'A isLegend')+(visible?' shown '+(dust?'dusted':'fresh-pull'):'')} style={{'--k':i} as CSSProperties}>
-        <span className={'pk-new'+(dust?' dup dup-dust':'')} aria-hidden={!visible}>{dust?'Duplicate · +'+dust+' Dust':c?'New!':'Vault Legend!'}</span>
+       return <div key={item.id} className={'pk-card r-'+(c?i===3&&special?'A':c.grade:'A isLegend')+(visible?' shown '+(dust?'dusted':'fresh-pull'):'')} style={{'--k':i} as CSSProperties}>
+        <span className={'pk-new'+(dust?' dup dup-dust':'')} aria-hidden={!visible}>{dust?'Duplicate · +'+dust+' Dust':c?i===3&&special?series.series.name+'!':'New!':'Vault Legend!'}</span>
         <div className="pk-scale">
          <div className="pk-flip">
           <button className="pk-back" aria-label={'Reveal card '+(i+1)} disabled={visible||!up} onClick={()=>show(v=>v.includes(i)?v:[...v,i])}>
            <span className="pkb-in"><b>2028</b><small>Australia</small><em>{key} · {i===3?'Leader':'Candidate'}</em>{star}</span>
           </button>
-          <div className="pk-front" inert={!visible}>{visible&&(c?<TradingCard album={album} card={face(c)} open={()=>view(i)}/>:legend&&<LegendCard legend={legend} number={number} open={()=>hold(true)}/>)}</div>
+          <div className="pk-front" inert={!visible}>{visible&&(i===3&&series&&c?<SeriesCard card={series} name={c.name} number={print} open={()=>hold(true)}/>:c?<TradingCard album={album} card={face(c)} open={()=>view(i)}/>:legend&&<LegendCard legend={legend} number={number} open={()=>hold(true)}/>)}</div>
          </div>
         </div>
        </div>
@@ -145,7 +148,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
       <span className="pk-sparks">{Array.from({length:26},(_,i)=><i key={i} style={{'--a':i*360/26+'deg','--d':120+i%6*24+'px','--t':i%4*.05+'s'} as CSSProperties}/>)}</span>
      </div>
      <div className="packFoot">
-      <div role="status">{error||(!receipt?'Swipe across the foil to open':complete?legend?legendKinds[legend.kind].name+' '+number+' of '+legend.run+' · '+legend.name+' can now lead and stand':items.filter(i=>!i.dust).length+' new · +'+receipt.total+' Dust including '+receipt.seal+' seal bonus':shown.length+' / 4 revealed · Tap each card')}</div>
+      <div role="status">{error||(!receipt?'Swipe across the foil to open':complete?legend?legendKinds[legend.kind].name+' '+number+' of '+legend.run+' · '+legend.name+(legend.key==='katter'?' can now lead':' can now lead and stand'):items.filter(i=>!i.dust).length+' new · +'+receipt.total+' Dust including '+receipt.seal+' seal bonus':shown.length+' / 4 revealed · Tap each card')}</div>
       <div>
        <button onClick={()=>close()}>{complete?'Done':receipt?'Finish Later':'Cancel'}</button>
        {!receipt?<button onClick={spend}>Open · {price}</button>:complete?<>{queue.length>0&&album.tokens>=PACK&&<button onClick={another}>Next Pack · {queue.length} Left</button>}<button onClick={()=>close(true)}>Open Binder</button></>:<button disabled={!up} onClick={()=>show(items.map((_,i)=>i))}>Reveal All</button>}
@@ -159,7 +162,8 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
     </div>
    </div>
   </dialog>
-  {inspect!==undefined&&results[inspect]&&<Inspector origin={i=>row.current?.querySelectorAll('.pk-front .interactiveCard')[i]} cards={results.filter((_,i)=>shown.includes(i)).map(face)} album={album} start={shown.filter(i=>i<inspect).length} close={()=>view(undefined)}/>}
+  {inspect!==undefined&&results[inspect]&&<Inspector origin={i=>row.current?.querySelectorAll('.pk-front .interactiveCard')[i]} cards={results.filter((_,i)=>shown.includes(i)&&!(i===3&&series)).map(face)} album={album} start={shown.filter(i=>i<inspect).length} close={()=>view(undefined)}/>}
+  {held&&series&&leader&&<SeriesViewer card={series} name={leader.name} number={print} close={()=>hold(false)}/>}
   {held&&legend&&<LegendViewer legend={legend} number={number} close={()=>hold(false)}/>}
  </>
 }

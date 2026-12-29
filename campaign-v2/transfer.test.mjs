@@ -80,5 +80,5 @@ test('All five Classic phrases cover beta packs, all tickets and a scoped reset'
  s.setItem('unrelated','stay')
  applyCheat(s,'ResetProfile')
  assert.deepEqual([...s.m.keys()].sort(),['es2028_campaign_daily_v1',keys.history,'unrelated'].sort())
- assert.equal(profile(s).owned.size,2)
+ assert.equal(profile(s).owned.size,3)
 })

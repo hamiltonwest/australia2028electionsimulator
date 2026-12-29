@@ -13,13 +13,15 @@ with sync_playwright() as w:
   assert p.locator('.bd-ticket.ready').wait_for(state='attached') is None
   assert p.locator('.bd-ticket.ready').get_attribute('data-seat')=='Corio' and start.is_enabled()
   p.locator('.albumBalance').click()
-  assert '2 / 243' in p.locator('.albumTotals').inner_text()
+  assert '3 / 243' in p.locator('.albumTotals').inner_text()
   p.locator('.albumSwitch').click()
   grid=p.locator('.binderGrid')
   desk=p.locator('.binderDesk[open]');desk.wait_for()
-  assert '2 of 243' in p.locator('.bdTop h2').inner_text() and 'Vault' not in p.locator('.bdContents').inner_text()
+  assert '3 of 243' in p.locator('.bdTop h2').inner_text() and 'Vault' not in p.locator('.bdContents').inner_text()
   page=p.locator('.side:not([inert])')
   p.locator('.bdTabs button').first.click()
+  assert 'Cabinet' in p.locator('.bdTop h2').inner_text() and page.locator('.gap').count()>=9
+  p.locator('.bdTabs button[aria-label=Victoria]').click()
   assert 'Victoria' in p.locator('.bdTop h2').inner_text()
   # Sleeves keep the card's own shape, with one even margin.
   gaps=p.evaluate('''()=>{const s=document.querySelector('.side:not([inert]) .pocket').getBoundingClientRect(),m=parseFloat(getComputedStyle(document.querySelector('.binderDesk')).getPropertyValue('--m'));return Math.abs((s.width-2*m)/(s.height-2*m)-340/475)}''')
@@ -58,7 +60,7 @@ with sync_playwright() as w:
   assert start.is_enabled()
   if width<980:p.locator('.bd-steps button').first.click()
   p.locator('[data-party=COA].bd-ticket').click()
-  assert start.is_disabled()
+  assert start.is_enabled()
   p.evaluate("""localStorage.setItem('campaign_v2_pack_editions_1',JSON.stringify(['candidate:anthony_albanese','leader:angus_taylor']))""")
   p.reload()
   p.locator('.bd-ticket.ready[data-seat=Grayndler]').click()

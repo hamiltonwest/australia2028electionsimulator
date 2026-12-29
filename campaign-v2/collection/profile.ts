@@ -2,6 +2,7 @@ import '../../assets/js/campaign-economy.js'
 import {advance,validCareer,type Careers} from './mastery.ts'
 import {draw,drawLeader} from './draw.ts'
 import {GUARANTEE,legendId,legendOf,legends as chase,rollLegend} from './legends.ts'
+import {runOf,numbered,seriesCards} from './series.ts'
 import {PACK} from './rewards.ts'
 import {alsoUnlocks,byId,cards as catalogue,classic,honours,starters,pool} from './catalogue.ts'
 import {payout,type Result} from './rewards.ts'
@@ -9,7 +10,7 @@ import {progressKey} from '../progress.ts'
 
 type Records=Record<string,unknown>
 export type Opening={key:string,serial:number,items:{id:string,dust:number}[],seal:number,total:number}
-export type Wallet={/** The print number of each Vault Legend, kept for good. */legendNo?:Record<string,number>,/** Packs since the last one. */legendDry?:number,allSeries?:boolean,secrets?:Records,betaMastery?:Careers,betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
+export type Wallet={/** The print number of each leader series card, by its code. */seriesNo?:Record<string,number>,/** The print number of each Vault Legend, kept for good. */legendNo?:Record<string,number>,/** Packs since the last one. */legendDry?:number,allSeries?:boolean,secrets?:Records,betaMastery?:Careers,betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
 type Economy={
  CHEAT_DUST_VAULT:number
  CHEAT_MACHINE_DUST:number
@@ -53,6 +54,8 @@ export function validate(data:Data){
   opening.serial!==cards?.betaSerial||!Number.isSafeInteger(opening.total)||!Number.isSafeInteger(opening.seal)))throw Error('Invalid opening.')
  const numbers=cards?.legendNo
  if(numbers!==undefined&&(!object(numbers)||Object.entries(numbers).some(([k,n])=>{const l=legendOf.get('legend:'+k);return !l||!Number.isInteger(n)||Number(n)<1||Number(n)>l.run})))throw Error('Invalid print numbers.')
+ const prints=cards?.seriesNo
+ if(prints!==undefined&&(!object(prints)||Object.entries(prints).some(([k,n])=>{const c=seriesCards.find(c=>c.code===k);return !c||!Number.isInteger(n)||Number(n)<1||Number(n)>runOf(c)})))throw Error('Invalid print numbers.')
  for(const key of ['betaSerial','opened','bonusPacks','dust','legendDry'])
   if(cards?.[key]!==undefined&&(!Number.isSafeInteger(cards[key])||Number(cards[key])<0))throw Error('Invalid '+key+' balance.')
 }
@@ -91,22 +94,23 @@ export function profile(store:Pick<Storage,'getItem'>){
  return album(wallet(store))
 }
 function album({state,data,tokens}:ReturnType<typeof wallet>){
- const owned=new Set<string>(['candidate:richard_marles','leader:anthony_albanese',...(state.betaCards??[]),...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
+ const owned=new Set<string>(['candidate:richard_marles','leader:anthony_albanese','leader:angus_taylor',...(state.betaCards??[]),...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
  for(const [person,c] of classic)if((data.cards as Wallet|undefined)?.owned?.[person]){
   // Classic seeds incumbents with 1. Pack pulls carry timestamps.
   if(!owned.has(c.id)&&((starters.includes(person)&&state.owned[person]===1)||state.betaLegacy?.[person]===state.owned[person]))continue
   owned.add(c.id)
   finishes.set(c.id,economy.finishOf(state,person))
  }
+ const bring=(person:string)=>{const id=alsoUnlocks(person);if(id)owned.add(id)}
  // A hidden leader brings the same person's candidate card.
- for(const c of hidden)if(owned.has(c.id)&&byId.has(alsoUnlocks(c.person)))owned.add(alsoUnlocks(c.person))
- // A Vault Legend opens both cards of everyone on it.
+ for(const c of hidden)if(owned.has(c.id))bring(c.person)
+ // A Vault Legend opens the leader card of everyone on it, and the candidate card of anyone who no longer sits.
  const found=new Map<string,number>()
  for(const l of chase)if(owned.delete(legendId(l))){
   found.set(l.key,state.legendNo?.[l.key]??1)
-  for(const id of l.who){owned.add('leader:'+id);owned.add(alsoUnlocks(id))}
+  for(const id of l.who){owned.add('leader:'+id);bring(id)}
  }
- return {owned,finishes,legends:found,mastery:state.betaMastery??{},tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
+ return {owned,finishes,legends:found,series:new Map(seriesCards.filter(c=>c.who.some(p=>owned.has('leader:'+p))).map(c=>[c.code,state.seriesNo?.[c.code]] as const)),mastery:state.betaMastery??{},tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
 }
 // Record the receipt and both currencies in one write. The same seed stays paid
 // across result views, build changes and retries with a different final score.
@@ -150,6 +154,9 @@ export function tear(store:Store,key:string,serial:number,random=Math.random){
   state.legendNo={...state.legendNo,[legend.key]:1+Math.floor(random()*legend.run)}
   dust.perCard.push({id:legendId(legend),dust:0})
  }
+ // Leaders found before the series cards existed get their number with the next pack.
+ const now=new Set([...owned,...ids])
+ for(const c of seriesCards)if(numbered(c)&&!state.seriesNo?.[c.code]&&c.who.some(p=>now.has('leader:'+p)))state.seriesNo={...state.seriesNo,[c.code]:1+Math.floor(random()*runOf(c))}
  state.legendDry=legend?0:Math.min(GUARANTEE,(state.legendDry??0)+1)
  state.betaCards=[...new Set([...(state.betaCards??[]),...dust.perCard.map(c=>c.id)])]
  for(const id of ids)if(id.startsWith('leader:')&&!owned.has(id))state.owned[byId.get(id)!.person]=Date.now()

@@ -1,5 +1,6 @@
 import {cards,leadersInPacks,pool,type Edition} from './catalogue.ts'
 import {leaderId,localLeaders} from './access.ts'
+import {inTier,tierOdds} from './series.ts'
 
 const candidates=cards.filter(c=>c.kind==='candidate'&&!c.hidden)
 export function completesTicket(c:Edition,owned:ReadonlySet<string>){
@@ -26,10 +27,13 @@ export function draw(key:string,owned:ReadonlySet<string>,random:()=>number){
  }
  return chosen
 }
-/** The fourth card. Half the time it is a leader from the pack's own state, while you are missing one. Half the time it is one you are missing. */
+const tiers=Object.fromEntries((['every','party','rare'] as const).map(t=>[t,leadersInPacks.filter(c=>inTier(c,t))])) as Record<'every'|'party'|'rare',Edition[]>
+/** The fourth card. Now and then it comes from the party series or the rarer ones. Otherwise it is from the four everyday series:
+ * half the time a leader from the pack's own state, while you are missing one. Half of what is left goes straight to one you are missing. The other series never repeat while one is missing. */
 export function drawLeader(key:string,owned:ReadonlySet<string>,random:()=>number){
- const home=pool('leader',key),lacks=(list:Edition[])=>list.filter(c=>!owned.has(c.id))
- const list=random()<.5&&lacks(home).length?home:leadersInPacks,missing=lacks(list)
- const from=missing.length&&random()<.5?missing:list
+ const lacks=(list:Edition[])=>list.filter(c=>!owned.has(c.id)),at=random()
+ const tier=at<1/tierOdds.rare?'rare':at<1/tierOdds.rare+1/tierOdds.party?'party':'every'
+ const home=tiers.every.filter(c=>c.state===key),list=tier==='every'&&random()<.5&&lacks(home).length?home:tiers[tier],missing=lacks(list)
+ const from=missing.length&&(tier!=='every'||random()<.5)?missing:list
  return from[Math.floor(random()*from.length)]
 }

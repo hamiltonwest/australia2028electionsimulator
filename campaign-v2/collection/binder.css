@@ -51,7 +51,7 @@
 .side{position:absolute;inset:0;border-radius:4px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;grid-template-columns:repeat(var(--cols),calc(var(--cw) + 2*var(--m)));grid-auto-rows:calc(var(--ch) + 2*var(--m));gap:var(--g);align-content:center;padding:0 var(--outer) 0 var(--ring);background:linear-gradient(100deg,#eef0ec,#d8dcd7);box-shadow:1px 1px 2px #0006}
 .side.front{box-shadow:inset 30px 0 34px -20px #0006,1px 1px 2px #0006}
 .side.back{transform:rotateY(180deg);padding:0 var(--ring) 0 var(--outer);box-shadow:inset -30px 0 34px -20px #0005,-1px 1px 2px #0006}
-.side.dark{grid-template-columns:repeat(var(--vc),calc(var(--vw) + 2*var(--vm)));grid-auto-rows:calc(var(--vw)*1.4 + 2*var(--vm));gap:var(--vg);justify-content:center;background:linear-gradient(100deg,#2b2a2b,#151415)}
+.side.dark{background:linear-gradient(100deg,#2b2a2b,#151415)}
 .shade{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:var(--sh,0);background:linear-gradient(90deg,#0000 10%,#0006)}
 .side.back .shade{background:linear-gradient(270deg,#fff2 10%,#0005)}
 .leaf.turning .shade{animation:bdShade var(--turn) ease-in-out var(--d) both}
@@ -89,12 +89,12 @@
 @keyframes bdGleam{0%{opacity:0}45%{opacity:1;box-shadow:0 0 0 2px #ffdf8a,0 0 26px #ffd97aaa}100%{opacity:1}}
 
 /* Vault Legends: screw-down cases on black */
-.vaultCase{position:relative;border-radius:11px;background:linear-gradient(135deg,#ffffff26,#ffffff08);box-shadow:0 0 0 1px #fff7,inset 0 0 0 1px #fff5,2px 5px 12px #000c}
+.vaultCase{position:relative;border-radius:7px;background:linear-gradient(135deg,#ffffff26,#ffffff08);box-shadow:0 0 0 1px #fff7,inset 0 0 0 1px #fff5,2px 5px 12px #000c}
 .vaultCase.bare{background:#ffffff08;box-shadow:0 0 0 1px #fff3,inset 0 0 0 1px #fff2}
-.vaultCase::after{content:"";position:absolute;inset:0;border-radius:11px;z-index:4;pointer-events:none;background:linear-gradient(var(--ga),#fff0 var(--gp),#ffffff2e calc(var(--gp) + 1%),#ffffff12 calc(var(--gp) + 13%),#fff0 calc(var(--gp) + 13.5%))}
-.vaultFit{position:absolute;inset:var(--vm)}.vaultFit .legendCard{width:100%;height:100%}
-.vaultCase>i{position:absolute;z-index:5;width:8px;height:8px;margin:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9ba09d 55%,#4a4e4c);box-shadow:0 1px 2px #000a}
-.one .vaultCase>i{width:5px;height:5px;margin:1.5px}
+.vaultCase::after{content:"";position:absolute;inset:0;border-radius:7px;z-index:4;pointer-events:none;background:linear-gradient(var(--ga),#fff0 var(--gp),#ffffff2e calc(var(--gp) + 1%),#ffffff12 calc(var(--gp) + 13%),#fff0 calc(var(--gp) + 13.5%))}
+.vaultFit{position:absolute;inset:var(--m)}.vaultFit .legendCard{width:100%;height:100%}
+.vaultCase>i{position:absolute;z-index:5;width:4px;height:4px;margin:1px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9ba09d 55%,#4a4e4c);box-shadow:0 1px 2px #000a}
+.one .vaultCase>i{width:3px;height:3px}
 .vaultCase>i:nth-of-type(1){left:0;top:0}.vaultCase>i:nth-of-type(2){right:0;top:0}.vaultCase>i:nth-of-type(3){left:0;bottom:0}.vaultCase>i:nth-of-type(4){right:0;bottom:0}
 
 /* Contents */

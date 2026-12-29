@@ -15,7 +15,7 @@ function wallet(extra={}){
 test('There are 19 Vault Legends in four kinds, and everyone on one is hidden or already a leader',()=>{
  assert.equal(legends.length,19);assert.deepEqual(Object.keys(legendKinds).map(k=>legends.filter(l=>l.kind===k).length),[4,10,2,3])
  const who=legends.flatMap(l=>l.who);assert.equal(who.length,23);assert.equal(new Set(who).size,23)
- for(const id of who)assert.ok(byId.get('leader:'+id)&&byId.get(alsoUnlocks(id)),id)
+ for(const id of who){assert.ok(byId.get('leader:'+id),id);assert.equal(!!alsoUnlocks(id),id!=='bob_katter',id)}
  for(const n of [1,75])for(const k of ['steps','palace'])assert.ok(pieceOf(k,n)>=0&&pieceOf(k,n)<9)
 })
 test('Each kind turns up at its printed odds',()=>{
@@ -32,7 +32,9 @@ test('A pack never repeats a Vault Legend, the 25th always has one, and pulling 
    count++;longest=Math.max(longest,dry);dry=0
    assert.ok(!before.legends.has(l.key));const no=after.legends.get(l.key);assert.ok(no>=1&&no<=l.run)
    for(const id of l.who){
-    assert.ok(after.owned.has('leader:'+id)&&after.owned.has(alsoUnlocks(id)),id)
+    // Katter still sits, so his candidate card is found on its own.
+    assert.ok(after.owned.has('leader:'+id),id);if(id==='bob_katter')continue
+    assert.ok(after.owned.has(alsoUnlocks(id)),id)
     const t=ticketFor(byId.get('leader:'+id),after);assert.ok(t&&localLeaders(t.seat).includes(t.leader)&&(!t.nominee||stands(t.seat,t.nominee)),id)
    }
   }else{dry++;assert.equal(byId.get(r.items[3].id).kind,'leader')}
@@ -55,6 +57,6 @@ test('A pulled Vault Legend keeps its number across backups, retries and failed 
 test('Hidden cards stay out of every list until found, and old Vault cards carry over',()=>{
  const names=known(profile(wallet()).owned).map(c=>c.id);assert.equal(names.length,243);assert.ok(!names.some(id=>/robert_menzies|tony_abbott|julia_gillard/.test(id)))
  const old=wallet({betaCards:['vault:bob_hawke'],betaOpening:{kind:'vault',key:'ALP',serial:1,items:[{id:'vault:bob_hawke',dust:0}],seal:0,total:0},betaSerial:1});old.setItem(packsKey,JSON.stringify(['vault:robert_menzies','vault:bob_katter']))
- const p=profile(old);for(const id of ['leader:bob_hawke','candidate:bob_hawke','leader:robert_menzies','candidate:robert_menzies','leader:bob_katter','candidate:katter_kennedy'])assert.ok(p.owned.has(id),id)
- assert.equal(known(p.owned).length,248);assert.equal(p.opening,undefined);assert.equal(p.legends.size,0)
+ const p=profile(old);for(const id of ['leader:bob_hawke','candidate:bob_hawke','leader:robert_menzies','candidate:robert_menzies','leader:bob_katter'])assert.ok(p.owned.has(id),id)
+ assert.equal(known(p.owned).length,248);assert.ok(!p.owned.has('candidate:katter_kennedy'));assert.equal(p.opening,undefined);assert.equal(p.legends.size,0)
 })

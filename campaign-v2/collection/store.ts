@@ -32,7 +32,7 @@ export function ticketFor(c:Edition,album:Profile):Ticket|undefined{
   localLeaders(x.seat).includes(leader))?.seat
  if(seat)return {seat:seat as SeatName,leader}
  // The same person can also stand, so a Legend is always playable.
- const also=byId.get(alsoUnlocks(c.person))
+ const also=byId.get(alsoUnlocks(c.person)??'')
  if(c.hidden&&also?.home&&album.owned.has(also.id))for(const x of locals)if(stands(x.seat!,c.person)&&localLeaders(x.seat!).includes(leader))return {seat:x.seat as SeatName,leader,nominee:c.person as Nominee}
 }
 /** What a state's pack can hold from that state. The other slots draw from the whole country. */

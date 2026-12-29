@@ -7,7 +7,7 @@ import {GUARANTEE,legendId,legendOf,legends,rollLegend} from './collection/legen
 let seed=4500
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),runs=+(process.argv[2]??600),regular=cards.filter(c=>!c.hidden),rows=[]
 for(let i=0;i<runs;i++){
- const owned=new Set(['leader:anthony_albanese','candidate:richard_marles']),row={};let packs=0,dry=0,dust=0,found=0
+ const owned=new Set(['leader:anthony_albanese','leader:angus_taylor','candidate:richard_marles']),row={};let packs=0,dry=0,dust=0,found=0
  while(!row.regular||!row.all19){
   const left=shelves.map(k=>[k,cards.filter(c=>!c.hidden&&!owned.has(c.id)&&(c.kind==='leader'?c.state:c.pool)===k).length]),key=left.sort((a,b)=>b[1]-a[1])[0][0]
   const l=rollLegend(owned,dry,random),ids=[...draw(key,owned,random).map(c=>c.id),...(l?[]:[drawLeader(key,owned,random).id])]

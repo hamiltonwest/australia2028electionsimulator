@@ -39,7 +39,7 @@ with sync_playwright() as w:
   p.wait_for_timeout(1200)
   p.screenshot(path=f'/tmp/pull{width}.png')
   assert wallet()==state
-  assert p.locator('.pk-front .tcard,.pk-front .legendCard').count()==4
+  assert p.locator('.pk-front .tcard,.pk-front .legendCard,.pk-front .seriesCard').count()==4
   p.locator('.pk-front .tcard').first.click()
   p.locator('.inspectCard[open] .tcard').click()
   assert p.locator('.inspectCard .flipped').count()==1
@@ -47,7 +47,7 @@ with sync_playwright() as w:
   p.get_by_text('Open Binder',exact=True).click()
   p.locator('.packDialog[open]').wait_for(state='detached')
   assert 'betaOpening' not in wallet() and wallet()['opened']==1
-  p.locator('.binderDesk[open]').wait_for();p.wait_for_timeout(3000);p.screenshot(path=f'/tmp/try/pk{width}.png');assert p.locator('.side:not([inert]) .pocket.mini').count()
+  p.locator('.binderDesk[open]').wait_for();p.wait_for_timeout(3000);p.screenshot(path=f'/tmp/try/pk{width}.png');assert p.locator('.side:not([inert]) .pocket.mini,.side:not([inert]) .legendCard').count()
   p.get_by_role('button',name='Close binder').click();p.wait_for_timeout(500);p.locator('.albumX').click()
   assert p.locator('.bd-ticket.ready').count()>=2
   assert not errors

@@ -24,7 +24,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 - **Vault Legends as leaders and candidates (stage 1 of 5).** The 18 hidden leaders are now ordinary leader cards with a rarity, a number, one strength and one weakness. Everyone on a Vault Legend also has a candidate card with a different pair of perks: 22 new ones (C–151 to C–172), plus Katter’s own for Kennedy. Former members stand in any seat their party holds, and the Democrats stand where an independent does. All 40 hidden cards stay out of the binder, pickers, totals and photo credits until found. Every leader’s rarity now follows years in Parliament. `guests.ts` says who can stand where, and `leaderTraits.test.mjs` checks that nobody’s two cards undo each other.
 
-- **One kind of pack (29 December).** Eight state packs, 1 token each, holding three candidates and a leader. Half the time the leader is from the pack’s own state. Leader packs and Dust Vault packs are gone. A Vault Legend can take the leader’s place: Portrait 1 in 20, Signed Portrait 1 in 40, The Dismissal 1 in 80, Leadership Spill 1 in 120, and always one by the 25th pack without. Each has a random print number, kept for good. The pack shows only the special card, and the plain leader and candidate cards of everyone on it unlock behind the scenes. Rudd, Gillard, Abbott, Turnbull and Morrison now come only from their signature cards. Tap a Vault Legend to tilt, spin and flip it, with real thickness. Rules are in `collection/legends.ts` and `draw.ts`. `collection-balance.mjs`: a typical player finds the first by pack 7, every regular card by 141 and all 19 by 273.
+- **One kind of pack (29 December).** Eight state packs, 1 token each, holding three candidates and a leader. The leader is a card from the [leader series](#leader-series). Leader packs and Dust Vault packs are gone. A Vault Legend can take the leader’s place: Portrait 1 in 20, Signed Portrait 1 in 40, The Dismissal 1 in 80, Leadership Spill 1 in 120, and always one by the 25th pack without. Each has a random print number, kept for good. The pack shows only the special card, and the plain leader and candidate cards of everyone on it unlock behind the scenes. Rudd, Gillard, Abbott, Turnbull and Morrison now come only from their signature cards. Tap a Vault Legend to tilt, spin and flip it, with real thickness. Rules are in `collection/legends.ts` and `draw.ts`. `collection-balance.mjs`: a typical player finds the first by pack 7, every regular card by 141 and all 19 by 273.
 
 **Live: the binder and Daintree**
 
@@ -39,7 +39,8 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 1. Bring over the original’s unlockable borders, bought with Dust in the binder. [Prices](#dust-prices).
 2. A bigger moment when a Vault Legend is pulled.
 3. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-4. Special cards for the other 93 leaders, in 10 series. [Plan](#leader-series).
+4. A checklist page in the binder with every card and the odds. Two drafts are with the owner.
+5. Finish the fact check on the leader series. [Notes](#leader-series).
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
@@ -961,7 +962,18 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 
 ## Leader series
 
-All ten are drafted, front and back, and none are in the game yet. Everyone is in one series only. 92 cards for 93 people.
+**In beta (29 December).** A series card is now what you pull, and it opens that person's leader card. Everyone is in one series only. 92 cards for 93 people. The binder's Leaders tab holds a page for each series, and tapping a card lets you tilt, spin and flip it. Vault Legends use the same nine-sleeve pages. Rules are in `collection/series.ts`.
+
+| Leader slot | Series | Numbered out of |
+| --- | --- | --- |
+| Every other pack | Cabinet-in-Confidence, Upper House, Lower House, State Heroes | 1,000 |
+| About 1 pack in 5 | Green Wave, Please Explain, The Crossbench | 250 |
+| About 1 pack in 15 | The Concession, Acting PM | 250 |
+| Owned from the start | The Dispatch Box, plus Marles as a candidate | Not numbered |
+
+The last two draws never repeat a card while one is missing. Vault Legend odds are unchanged. `collection-balance.mjs`: a typical player has every regular card by pack 166, and all 19 Vault Legends by 268.
+
+**Candidate cards.** Someone who no longer sits comes with their Vault Legend. A sitting member's candidate card is always found on its own, Katter's included. None of the series leaders outside the House, senators among them, has a candidate card yet.
 
 | Series | Cards | Who | Look |
 | --- | --- | --- | --- |
@@ -976,7 +988,6 @@ All ten are drafted, front and back, and none are in the game yet. Everyone is i
 | Lower House | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Alex Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Marble columns on green leather, party badge |
 | Cabinet-in-Confidence | 12 | Chalmers, Bowen, Burke, Butler, Clare, O'Neil, Rowland, Watt, Madeleine King, Wells, Gallagher, Plibersek | Leaked manila folder, paperclipped photo, sticky note |
 
-- Proposed, not confirmed: a print run of 250, 1 pack in 10 at first and 1 in 3 once every series is out.
-- These leaders stay in ordinary packs. A series card unlocks its leader only for players who don't have them.
-- Before any series goes in the game, every claim on it is ticked off in [the fact check list](CARD-FACT-CHECK.md).
+- The [fact check](CARD-FACT-CHECK.md) is not finished: 90 lines are still open. Correct a card by exporting its picture again to `assets/series/`.
+- The roles on some playing cards are out of date and need the same check (`collection/leaderDossiers.ts`): Hawke, Webster and Conaghan at least.
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).

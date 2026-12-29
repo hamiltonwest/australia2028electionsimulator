@@ -1,0 +1,25 @@
+.seriesCard{position:relative;display:block;width:100%;aspect-ratio:400/560;padding:0;border:0;background:none;border-radius:4%/2.9%}
+button.seriesCard{cursor:zoom-in}
+.seriesFace,.seriesSide{position:absolute;inset:0;border-radius:inherit;container-type:inline-size}
+.seriesCard:not(.cut) .seriesFace{overflow:hidden;box-shadow:0 1px 2px #0008}
+.seriesCard.cut .seriesFace{filter:drop-shadow(0 1px 1.5px #0009)}
+.seriesFace img,.seriesSide img{display:block;width:100%;height:100%;object-fit:contain}
+.seriesCard:not(.inHand).wide .seriesFace{inset:auto;left:50%;top:50%;width:140%;height:71.43%;transform:translate(-50%,-50%) rotate(-90deg);border-radius:2.9%/4%}
+.stamp{position:absolute;top:var(--y);right:calc(100cqw - var(--x));translate:0 -46%;font:400 var(--size)/1 "Legend Number",sans-serif;letter-spacing:.06em;margin-right:-.06em;white-space:nowrap;background:linear-gradient(100deg,#6f490a 24%,#b98a30 38%,#7a500d 48%,#c99c43 57%,#6b4508 72%);background-clip:text;color:transparent;filter:drop-shadow(0 -.5px 0 #3a250088) drop-shadow(0 .8px 0 #ffffffb0)}
+.stamp.dark{background-image:linear-gradient(100deg,#c98f2e 8%,#ffe9a6 26%,#d9a441 42%,#fff3c4 55%,#c48a2a 70%,#f5d27c 88%);filter:drop-shadow(0 -.8px 0 #0009) drop-shadow(0 .6px 0 #ffffff30)}
+.stamp.mid{right:auto;left:var(--x);translate:-50% -46%}
+.packDialog .pk-front .seriesCard{width:340px;height:476px;aspect-ratio:auto}
+.fitSeries{position:absolute;inset:var(--m)}.fitSeries .seriesCard{width:100%;height:100%;aspect-ratio:auto}
+.seriesStage{position:absolute;inset:0 0 118px;display:grid;place-items:center;perspective:1300px}
+.legendViewer.seriesViewer.seriesViewer .seriesCard.inHand{position:relative;inset:auto;border:0;background:none;color:inherit;width:min(86vw,400px,calc((100dvh - 180px)*.7143));height:auto;aspect-ratio:400/560;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));cursor:grab;touch-action:none;border-radius:4%/2.9%}
+.legendViewer.seriesViewer.seriesViewer .seriesCard.inHand.wide{width:min(94vw,600px,calc((100dvh - 180px)*1.4));aspect-ratio:560/400;border-radius:2.9%/4%}
+.legendViewer.seriesViewer .seriesCard.inHand.inHand{filter:none!important;overflow:visible!important;opacity:1!important;transition:none!important;box-shadow:none!important}
+.seriesViewer .inHand:active{cursor:grabbing}
+.seriesViewer .inHand:focus-visible{outline:2px solid #f4d78f;outline-offset:8px}
+.seriesSide{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.seriesSide.back{transform:rotateY(180deg)}
+.seriesSide .other{position:absolute;inset:0;opacity:var(--m,0)}
+.seriesSide i{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--mask) center/100% 100% no-repeat;mask:var(--mask) center/100% 100% no-repeat;background:linear-gradient(112deg,#fff0 calc(var(--glint,50%) - 26%),#ffffff26 var(--glint,50%),#fff0 calc(var(--glint,50%) + 22%))}
+.inHand:not(.cut) .seriesSide{box-shadow:0 26px 60px -18px #000c}
+.seriesViewer.legendViewer p{line-height:1.3}
+.seriesViewer p button{display:inline-block;margin-top:9px;min-height:40px;padding:0 16px;border:1px solid #f4d78f66;border-radius:20px;background:#1a140ccc;color:#f6ecd4;font:600 15px/1 var(--text,system-ui);cursor:pointer}

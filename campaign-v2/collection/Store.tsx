@@ -130,7 +130,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
  </>
  const options=<><h3>Sort by</h3>{(Object.keys(sorts) as Sort[]).map(s=><button key={s} role="radio" aria-checked={sort===s} onClick={()=>setSort(s)}>{sorts[s]}</button>)}<h3>Show</h3><button role="checkbox" aria-checked={gaps} onClick={()=>setGaps(!gaps)}>Unfinished only</button></>
  const listing=<div className="dtResults"><p className="dtCount">{results.length} {results.length===1?'result':'results'}{view.q&&<> for <b>“{view.q}”</b></>}</p>
-  <aside>{options}<h3>Inside every pack</h3><p>Three candidates, at least one of them new. One leader, often from that state. Very rarely, something else.</p></aside>
+  <aside>{options}<h3>Inside every pack</h3><p>Three candidates, at least one of them new. One leader card. About 1 pack in 5 swaps it for a Green Wave, Please Explain or Crossbench card, and 1 in 15 for The Concession or Acting PM. Very rarely, something else.</p></aside>
   {results.length?<ul className="dtGrid">{results.map((g,i)=>tile(g.key,i))}</ul>:<div className="dtEmpty"><h2>No results</h2><p>Try a state, a seat or a member’s name.</p><button className="dtBuy" onClick={()=>{type('');setArea('');setGaps(false);go({at:'list'})}}>See All Packs</button></div>}</div>
 
  const item=(k:string)=>{
@@ -146,7 +146,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
     <div className="dtInfo"><h1>{name} State Pack, 3 Candidates + 1 Leader, Campaign Series 2028</h1>
      <p className="dtBrand">Visit the {name} collection in <a href="#" onClick={e=>{e.preventDefault();leave(binder)}}>your binder</a></p>
      <div className="dtHave"><b>You have {got} of {g.editions.length} {k} cards</b><div className="dtBar"><i style={{width:got/g.editions.length*100+'%'}}/></div><p className="dtSmall">{g.missing.length?<><b>{g.missing.length} missing</b>{g.playable.length>0&&', '+g.playable.length+' ready to play right away'}</>:'✓ Finished. Extra cards become Dust.'}</p></div>
-     <h3>About this item</h3><ul><li>{away?(3-away)+(away===2?' candidate':' candidates')+' from '+name+' and '+away+' from elsewhere':'Three '+name+' candidates'}, at least one of them new while any are missing</li><li>One leader. Half the time, from {name}</li><li>40 Dust in every pack, plus 50–360 for each double</li><li>Very rarely, something else takes the leader’s place</li></ul></div>
+     <h3>About this item</h3><ul><li>{away?(3-away)+(away===2?' candidate':' candidates')+' from '+name+' and '+away+' from elsewhere':'Three '+name+' candidates'}, at least one of them new while any are missing</li><li>One leader card: Cabinet-in-Confidence, Upper House, Lower House or State Heroes. Often from {name} while you’re missing one</li><li>About 1 pack in 5 has Green Wave, Please Explain or The Crossbench instead</li><li>About 1 in 15 has The Concession or Acting PM instead</li><li>40 Dust in every pack, plus 50–360 for each double</li><li>Very rarely, something else takes the leader’s place</li></ul></div>
     <div className="dtBox"><Price/><p className="dtDel">FREE delivery <b>to your desk, now</b></p><p className="dtTo"><Pin/>Deliver to Parliament House 2600</p><p className="dtStock">In stock</p>
      <Buy k={k}/><button className="dtNow" disabled={!!blocked&&!album.opening} onClick={()=>buyNow(k)}>{blocked||'Buy Now'}</button>
      <dl><div><dt>You have</dt><dd>{tokens(album.tokens)}</dd></div><div><dt>Ships from</dt><dd>Daintree</dd></div><div><dt>Returns</dt><dd>None. It’s politics</dd></div></dl></div>
