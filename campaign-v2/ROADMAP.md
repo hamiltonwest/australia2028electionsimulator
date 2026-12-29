@@ -1012,10 +1012,10 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 **True Believers and Broad Church (30 December, in beta).** 26 new leader cards, each with a strength and a weakness, and candidate cards for the seven senators among them (C–232 to C–238). Leaders run L–117 to L–142, so no older number moved. A full collection still takes about 46 games.
 
 - New leaders are listed in `newLeaders.ts`. Their traits, words, careers and candidate cards live where everyone else's do, then run `collection/generate.mjs`.
-- Roles are from the ministry and the shadow ministry after the 22 December 2026 reshuffle. The back facts still need the fact check.
-- Senate results are missing for Ruston, Chandler, Bragg, McGrath and McAllister. Their cards say "Senator Since" until they are added to `SENATE` in `tools/careers.py`.
+- Roles are from the ministry and the shadow ministry after the 22 December 2026 reshuffle. 
+- Senate results for everyone are in `SENATE` in `tools/careers.py`.
 - **Card art** for every series is in `art-source`, with a one-command photo swap and a list of low-res photos.
 
-- The [fact check](CARD-FACT-CHECK.md) is not finished: 116 lines are still open. Correct a card by exporting its picture again to `assets/series/`.
-- The roles on some playing cards are out of date and need the same check (`collection/leaderDossiers.ts`): Hawke, Webster and Conaghan at least.
+- The [fact check](CARD-FACT-CHECK.md): every seat, date and office is confirmed, and 76 lines still need a source for an old job or a one-liner. Correct a card by exporting its picture again to `assets/series/`.
+- Roles on every playing card were brought up to date on 30 December 2026, including the new Greens leadership. Check them again after any reshuffle.
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).

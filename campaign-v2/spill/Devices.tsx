@@ -16,12 +16,6 @@ export const PhoneBody=()=><><div className="sp-front"/><div className="sp-side_
 export const Grille=()=><div className="sp-grille"/>
 /** Shadows the keys throw on the face, on the same grid as the keys. */
 export const KeyShades=()=><><div className="sp-pads sp-shades" aria-hidden="true">{Array.from({length:12},(_,k)=><i key={k}/>)}</div><div className="sp-fast sp-shades" aria-hidden="true"><em/><i/><i/></div></>
-const rows=[Array(14).fill(1),[1.5,...Array(13).fill(1)],[1.8,...Array(11).fill(1),1.9],[2.3,...Array(10).fill(1),2.3],[1.1,1.1,1.1,1.3,6,1.3,1.1,1.1,1.1]] as number[][]
-/** A laptop's keys, one by one, sunk into their tray. */
-export const LaptopKeys=memo(()=>{
- const W=373,H=146,h=H/5,keys=rows.flatMap((ws,r)=>{const u=(W-12-(ws.length-1)*3)/ws.reduce((a,b)=>a+b);let x=6;return ws.map(q=>{const k={x,y:6+r*h*.955,w:u*q,h:h-7};x+=u*q+3;return k})})
- return <svg className="sp-kb" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sp-kc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#50534b"/><stop offset="1" stopColor="#292b27"/></linearGradient></defs><rect width={W} height={H} rx="7" fill="#191a18"/><g className="sp-kshade" fill="#000" opacity=".8">{keys.map((k,i)=><rect key={i} x={k.x} y={k.y+1} width={k.w} height={k.h+1} rx="3.500"/>)}</g><g fill="#0d0e0c">{keys.map((k,i)=><rect key={i} x={k.x} y={k.y+2.2} width={k.w} height={k.h} rx="3.500"/>)}</g><g fill="url(#sp-kc)" stroke="#666960" strokeWidth=".7">{keys.map((k,i)=><rect key={i} x={k.x} y={k.y} width={k.w} height={k.h} rx="3.500"/>)}</g></svg>
-})
 /** A sign-here flag. The clear, dotted end is stuck to the page with its arrow at the line, and the yellow tab hangs over the edge. `id` keeps two on one screen apart. */
 export const SignFlag=({id}:{id:string})=><svg className="sp-signflag" viewBox="0 0 150 66" aria-hidden="true"><defs><pattern id={'sp-dots-'+id} width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.3" fill="#d8232a"/><circle cx="7.5" cy="7.5" r="1.3" fill="#d8232a"/></pattern><linearGradient id={'sp-tab-'+id} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f2cf00"/><stop offset=".1" stopColor="#ffe100"/><stop offset="1" stopColor="#fdd900"/></linearGradient></defs>
  <path d="M87 4h64q3 0 3 3v60q0 3-3 3H87z" opacity=".2"/><path d="M1 1h83v64H1z" fill={`url(#sp-dots-${id})`} stroke="#0000001c"/><path d="M84 0h63q3 0 3 3v60q0 3-3 3H84z" fill={`url(#sp-tab-${id})`}/>

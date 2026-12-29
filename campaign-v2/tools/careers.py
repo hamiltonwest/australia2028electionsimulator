@@ -198,7 +198,7 @@ PLUS={'anthony_albanese':[(2013,'Deputy Prime Minister'),(2019,'Labor Leader'),(
 'julia_gillard':[(2007,'Deputy Prime Minister'),(2010,'Prime Minister')],'wayne_swan':[(2007,'Treasurer'),(2010,'Deputy Prime Minister')],'stephen_smith':[(2007,'Foreign Minister'),(2010,'Defence Minister')],'stephen_conroy':[(2007,'Communications Minister')],
 'penny_wong':[(2007,'Climate Change Minister'),(2010,'Finance Minister'),(2022,'Foreign Minister')],'bill_shorten':[(2011,'Employment Minister'),(2013,'Labor Leader'),(2022,'NDIS Minister')],'jim_chalmers':[(2022,'Treasurer')],
 'katy_gallagher':[(2001,'Elected to the ACT Assembly'),(2011,'ACT Chief Minister'),(2022,'Finance Minister')],'richard_di_natale':[(2015,'Greens Leader')],'christine_milne':[(2012,'Greens Leader')],'adam_bandt':[(2020,'Greens Leader'),(2025,'Lost Melbourne')],
-'david_shoebridge':[(2010,'Entered the NSW Parliament'),(2026,'Greens Leader')],'steph_hodgins_may':[(2026,'Deputy Greens Leader')],'mehreen_faruqi':[(2013,'Entered the NSW Parliament')],'nick_mckim':[(2002,'Elected to Tasmania’s Parliament'),(2010,'Tasmanian Minister'),(2008,'Tasmanian Greens Leader')],
+'david_shoebridge':[(2010,'Entered the NSW Parliament'),(2026,'Greens Leader')],'steph_hodgins_may':[(2026,'Deputy Greens Leader')],'mehreen_faruqi':[(2013,'Entered the NSW Parliament'),(2022,'Deputy Greens Leader')],'nick_mckim':[(2002,'Elected to Tasmania’s Parliament'),(2010,'Tasmanian Minister'),(2008,'Tasmanian Greens Leader')],
 'murray_watt':[(2009,'Elected to the Queensland Parliament')],'milton_dick':[(2022,'Speaker of the House')],'andrew_wallace':[(2021,'Speaker of the House')],'sharon_claydon':[(2022,'Deputy Speaker of the House')],'andrew_gee':[(2022,'Left the Nationals')],
 'cory_bernardi':[(2009,'Shadow Parliamentary Secretary'),(2017,'Founded Australian Conservatives')],'ted_obrien':[(2025,'Deputy Liberal Leader')],
 'matt_canavan':[(2016,'Resources Minister'),(2026,'Nationals Leader')],'jane_hume':[(2020,'Superannuation Minister'),(2022,'Shadow Finance Minister'),(2026,'Deputy Liberal Leader')],'darren_chester':[(2016,'Infrastructure Minister'),(2018,'Veterans’ Affairs Minister'),(2026,'Deputy Nationals Leader')],
@@ -240,7 +240,8 @@ SENATE={
 'pauline_hanson':[(2016,1,9.19,2),(2022,1,7.40,1)],'malcolm_roberts':[(2016,2,9.19,2),(2019,1,10.27,1),(2025,1,7.13,1)],'murray_watt':[(2016,1,26.35,4),(2022,1,24.69,2)],
 'nick_mckim':[(2016,2,11.16,2),(2019,1,12.57,1),(2025,1,16.31,1)],'james_paterson':[(2016,4,33.11,5),(2019,1,35.90,3),(2025,1,31.41,2)],'jane_hume':[(2016,5,33.11,5),(2019,2,35.90,3),(2025,2,31.41,2)],
 'mehreen_faruqi':[(2019,1,8.73,1),(2025,1,11.18,1)],'perin_davey':[(2019,3,38.55,3)],'david_shoebridge':[(2022,1,11.56,1)],'jacinta_nampijinpa_price':[(2022,1,31.70,1),(2025,1,32.73,1)],
-'penny_allman_payne':[(2022,1,12.39,1)],'steph_hodgins_may':[(2025,1,12.45,1)]}
+'penny_allman_payne':[(2022,1,12.39,1)],'anne_ruston':[(2016,3,32.65,4),(2019,1,37.81,3),(2025,2,27.57,2)],'claire_chandler':[(2019,2,31.46,2),(2025,1,23.54,2)],
+'andrew_bragg':[(2019,2,38.55,3),(2025,1,29.44,2)],'james_mcgrath':[(2013,2,41.39,3),(2016,3,35.27,5),(2022,1,35.23,2)],'jenny_mcallister':[(2016,2,31.28,4),(2022,2,30.44,2)],'steph_hodgins_may':[(2025,1,12.45,1)]}
 def tidy(t):
     t=t.replace('’',"'").strip();pre=''
     m=re.match(r'(Shadow )?(Assistant |Parliamentary Secretary)?',t)

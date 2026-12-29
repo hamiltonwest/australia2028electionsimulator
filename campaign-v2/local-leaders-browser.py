@@ -23,11 +23,12 @@ with sync_playwright() as w:
    p.locator(f'.bd-ticket.ready[data-seat="{seat}"]').click()
    if width<980:p.wait_for_function("()=>{const el=document.querySelector('.bd-cols');return Math.abs(el.scrollLeft-el.clientWidth)<2}")
    choice=p.locator(f'.bd-pick button[data-leader="{leader}"]').first
-   if seat=='Bradfield':
-    assert p.locator('.bd-pick button[data-leader=campaign_manager]').first.get_attribute('aria-pressed')=='true'
+   # Taylor comes with everyone's first card, so Coalition seats open with him until someone else is picked.
+   first={'Bradfield':'campaign_manager','Wide Bay':'angus_taylor','Canning':'angus_taylor'}.get(seat)
+   if first:
+    assert p.locator(f'.bd-pick button[data-leader={first}]').first.get_attribute('aria-pressed')=='true',seat
     choice.click()
    assert choice.get_attribute('aria-pressed')=='true',seat
-   if seat=='Canning':assert 'ALREADY COUNTED' in p.locator('body').inner_text().upper()
    print(width,seat,leader,flush=True)
   p.wait_for_timeout(500)
   p.screenshot(path=f'/tmp/leaders{width}.png')

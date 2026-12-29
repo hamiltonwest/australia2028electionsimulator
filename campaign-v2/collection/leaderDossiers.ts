@@ -162,7 +162,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "andrew_hastie": [
   "Canning · WA",
-  "Coalition Frontbencher · Member for Canning (WA)",
+  "Shadow Home Affairs Minister · Canning (WA)",
   "Security Hawk",
   "Strongest when the world turns dangerous.",
   "Teal Repellent",
@@ -178,7 +178,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "julian_leeser": [
   "Berowra · NSW",
-  "Coalition Frontbencher · Member for Berowra (NSW)",
+  "Shadow Education Minister · Berowra (NSW)",
   "Principled Stand",
   "Respected for walking away on principle.",
   "Soft on the Fight",
@@ -210,7 +210,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "tanya_plibersek": [
   "Sydney · NSW",
-  "Cabinet Minister · Member for Sydney (NSW)",
+  "Social Services Minister · Sydney (NSW)",
   "Inner-City Darling",
   "Owns the apartment towers and the bike lanes.",
   "Bleeds to the Right",
@@ -218,7 +218,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "tim_wilson": [
   "Goldstein · VIC",
-  "Liberal Member for Goldstein (VIC)",
+  "Shadow Treasurer · Goldstein (VIC)",
   "Teal Whisperer",
   "Wins back the leafy, educated suburbs.",
   "Bleeds to the Right",
@@ -226,7 +226,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "jacinta_nampijinpa_price": [
   "Senate · NT",
-  "Coalition Senator for the Northern Territory",
+  "Shadow Skills and Training Minister · Senate (NT)",
   "Outback Firebrand",
   "Cuts through on talkback and in regional towns.",
   "Polarising Figure",
@@ -266,7 +266,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "alex_hawke": [
   "Mitchell · NSW",
-  "Manager of Opposition Business · Mitchell (NSW)",
+  "Liberal Backbencher · Mitchell (NSW)",
   "Factional Heavyweight",
   "The party room falls into line.",
   "Grey Suit",
@@ -314,7 +314,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "dan_tehan": [
   "Wannon · VIC",
-  "Coalition Frontbencher · Member for Wannon (VIC)",
+  "Manager of Opposition Business · Wannon (VIC)",
   "Safe Pair of Hands",
   "Never surprises anyone, and voters like it that way.",
   "Grey Suit",
@@ -370,7 +370,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "mehreen_faruqi": [
   "Senate · NSW",
-  "Deputy Greens Leader · Senator for NSW",
+  "Former Deputy Greens Leader · Senate (NSW)",
   "Inner-City Darling",
   "Owns the apartment towers and the bike lanes.",
   "Radical Reputation",
@@ -378,7 +378,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "anne_webster": [
   "Mallee · VIC",
-  "Nationals Whip · Member for Mallee (VIC)",
+  "Shadow Regional Health Minister · Mallee (VIC)",
   "Country Champion",
   "Regional health and local hospitals are genuine home turf.",
   "Who?",
@@ -402,7 +402,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "zoe_mckenzie": [
   "Flinders · VIC",
-  "Liberal Frontbencher · Member for Flinders (VIC)",
+  "Shadow Cabinet Secretary · Flinders (VIC)",
   "Moderate Instincts",
   "Reassures small-l liberals.",
   "Untested",
@@ -506,7 +506,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "elizabeth_watson_brown": [
   "Ryan · QLD",
-  "Greens House Spokesperson · Member for Ryan (QLD)",
+  "Greens Member for Ryan (QLD)",
   "Teal Whisperer",
   "Wins back the leafy, educated suburbs.",
   "Hard Ceiling",
@@ -522,7 +522,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "pat_conaghan": [
   "Cowper · NSW",
-  "Nationals Frontbencher · Member for Cowper (NSW)",
+  "Nationals Backbencher · Cowper (NSW)",
   "North Coast Favourite",
   "Owns the coastal towns and river valleys.",
   "Low Wattage",
@@ -530,7 +530,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "zali_steggall": [
   "Warringah · NSW",
-  "Community Independent · Member for Warringah (NSW)",
+  "Community Strong Founder · Warringah (NSW)",
   "Teal Whisperer",
   "Wins back the leafy, educated suburbs.",
   "Teal Ceiling",
@@ -546,7 +546,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "larissa_waters": [
   "Senate · QLD",
-  "Australian Greens Leader · Senator for Queensland",
+  "Greens Leader 2025–26 · Senator for Queensland",
   "Climate Crusader",
   "Climate action is a vote-winner where it counts.",
   "Hard Ceiling",
@@ -562,7 +562,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "nick_mckim": [
   "Senate · TAS",
-  "Greens Economic Spokesperson · Senate (TAS)",
+  "Greens Whip · Senate (TAS)",
   "Supermarket Crusader",
   "Hammers grocery giants and banks on every morning show.",
   "No House Seat",
@@ -570,7 +570,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "allegra_spender": [
   "Wentworth · NSW",
-  "Community Independent · Member for Wentworth (NSW)",
+  "Community Strong Founder · Wentworth (NSW)",
   "Economic Credibility",
   "Business and markets take them seriously.",
   "Teal Ceiling",
@@ -634,7 +634,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "penny_allman_payne": [
   "Senate · QLD",
-  "Greens Education Spokesperson · Senate (QLD)",
+  "Greens Party Room Chair · Senate (QLD)",
   "Teacher’s Pet",
   "A classroom background parents warm to.",
   "Miners' Enemy",
@@ -738,7 +738,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "kevin_hogan": [
   "Page · NSW",
-  "Nationals Frontbencher · Member for Page (NSW)",
+  "Shadow Assistant Treasurer · Page (NSW)",
   "North Coast Favourite",
   "Owns the coastal towns and river valleys.",
   "Low Wattage",
