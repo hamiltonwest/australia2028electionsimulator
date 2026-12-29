@@ -15,16 +15,18 @@ export const small=()=>innerWidth<760||innerHeight<520
 export function createCamera(root:HTMLElement){
  const $=<T extends HTMLElement=HTMLElement>(id:string)=>root.querySelector<T>('#sp-'+id)!,layers={wall:$('wall'),desk:$('desk')} as const,names=['wall','desk'] as const
  const tall=()=>root.classList.contains('sp-tall'),kit={laptop:()=>tall()?1.42:1,phone:()=>tall()?1.13:.765}
+ /** How strong the perspective is, the same for the desk picture and everything standing on it. tools/spill-art/desk.py uses these numbers too. */
+ const focal=()=>tall()?1788:1040
  let view:View|undefined,column:number|undefined,swipe:((d:1|-1)=>void)|undefined,moving:Animation[]|undefined,here:At|undefined
  /** One eye, one vanishing point. Everything lying on the desk is drawn from it, so all the edges agree. */
  function perspective(){
   /** Which way the lamp throws a shadow across the desk, from where its foot and the thing itself stand on it. */
-  const cast=(n:HTMLElement,k:number)=>{const eye=tall()?{x:450,y:480}:{x:720,y:330},lamp=tall()?{x:208,y:1066}:{x:208,y:706},floor=(x:number,y:number)=>{const d=1/(y-eye.y);return [(x-eye.x)*d,1300*d]},a=floor(lamp.x,lamp.y),b=floor(n.offsetLeft+n.offsetWidth*k/2,n.offsetTop+n.offsetHeight*k*.94),x=b[0]-a[0],y=a[1]-b[1],m=Math.hypot(x,y);n.style.setProperty('--lx',(x/m).toFixed(3));n.style.setProperty('--ly',(y/m).toFixed(3));n.style.setProperty('--hx',Math.max(0,Math.min(100,50-x/Math.max(y,.01*m)*50)).toFixed()+'%')}
-  const e=tall()?{x:450,y:480}:{x:720,y:330},near=1300
+  const cast=(n:HTMLElement,k:number)=>{const eye=tall()?{x:450,y:480}:{x:720,y:330},lamp=tall()?{x:208,y:1066}:{x:208,y:706},floor=(x:number,y:number)=>{const d=1/(y-eye.y);return [(x-eye.x)*d,focal()*d]},a=floor(lamp.x,lamp.y),b=floor(n.offsetLeft+n.offsetWidth*k/2,n.offsetTop+n.offsetHeight*k*.94),x=b[0]-a[0],y=a[1]-b[1],m=Math.hypot(x,y);n.style.setProperty('--lx',(x/m).toFixed(3));n.style.setProperty('--ly',(y/m).toFixed(3));n.style.setProperty('--hx',Math.max(0,Math.min(100,50-x/Math.max(y,.01*m)*50)).toFixed()+'%')}
+  const e=tall()?{x:450,y:480}:{x:720,y:330}
   for(const id of ['laptop','phone','book'] as const){
    const n=$(id),k=id==='laptop'||id==='phone'?kit[id]():tall()?1.42:1,ox=(e.x-n.offsetLeft)/k,oy=(e.y-n.offsetTop)/k,put=(a:string,v:string|number)=>n.style.setProperty(a,String(v))
-   put('--vx',ox+'px');put('--vy',oy+'px');cast(n,k);if(id==='phone')continue
-   const d={laptop:308,book:281}[id],q=near/(near+d),w=n.offsetWidth,b=n.offsetHeight-(id==='laptop'?6:0),l=ox*(1-q),r=ox+(w-ox)*q,t=oy+(b-oy)*q
+   const near=focal()/k;put('--near',near+'px');put('--vx',ox+'px');put('--vy',oy+'px');cast(n,k);if(id==='phone')continue
+   const d={laptop:284,book:281}[id],q=near/(near+d),w=n.offsetWidth,b=n.offsetHeight-(id==='laptop'?6:0),l=ox*(1-q),r=ox+(w-ox)*q,t=oy+(b-oy)*q
    if(id==='laptop'){const lw=r-l,lh=lw*.655,k2=(lw-16)/1240;put('--ll',l+'px');put('--lw',lw+'px');put('--lh',lh+'px');put('--lt',t-lh+3+'px');put('--os',k2);$('os').style.height=(lh-23)/k2+'px';n.querySelector<HTMLElement>('.sp-hit')!.style.inset=`${t-lh-4}px ${Math.min(0,w-r)}px 0 ${Math.min(0,l)}px`}
    else put('--hit',`${t-6}px ${Math.min(0,w-r)}px 0 ${Math.min(0,l)}px`)
   }
