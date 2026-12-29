@@ -7,7 +7,7 @@ def seed_collection(p):
  p.evaluate("""ids=>{
    localStorage.setItem('campaign_v2_pack_editions_1',JSON.stringify(ids))
    window.dispatchEvent(new Event('storage'))
- }""",[c['id'] for c in cards if c['kind']!='vault'])
+ }""",[c['id'] for c in cards if not c.get('hidden')])
 
 def _go(p):
  if p.locator('.bd-dock').is_visible():

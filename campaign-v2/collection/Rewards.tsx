@@ -29,7 +29,7 @@ export function Rewards({candidateId,leaderId,id,won,goal,label,practice}:Props)
     {receipt.mastery?.map(m=>{
      const card=byId.get(m.id)!
      return <div key={m.id} className="careerPay">
-      <span>{card.name} · {card.kind==='vault'?'Legend':card.kind==='candidate'?'Candidate':card.pool==='IND'?'Adviser':'Leader'}</span>
+      <span>{card.name} · {card.kind==='candidate'?'Candidate':card.pool==='IND'?'Adviser':'Leader'}</span>
       <span>+{m.gained} mastery · {m.promoted?'New rank · ':''}{m.stars} / 5 ★</span>
      </div>
     })}

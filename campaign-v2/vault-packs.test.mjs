@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {profile,tear,finishPack,backup,restore,vaultStatus,packsKey} from './collection/profile.ts'
-import {byId,pool} from './collection/catalogue.ts'
+import {alsoUnlocks,byId,known,pool} from './collection/catalogue.ts'
 import {ticketFor,shelves} from './collection/store.ts'
 import {localLeaders} from './collection/access.ts'
-import {nominees} from './nominees.ts'
+import {stands} from './guests.ts'
 import {costs} from './collection/rewards.ts'
 const key='es2028_campaign_cards_v1'
 function wallet(dust,owned={}){
@@ -35,8 +35,8 @@ test('P4.8 · Classic gates, exact Dust price, all 18 unique Legends and playabl
    assert.ok(raw.owned[card.person]&&after.owned.has(card.id))
    const t=ticketFor(card,after)
    assert.equal(t.leader,card.person)
-   assert.ok(localLeaders(t.seat,t.nominee&&nominees[t.nominee].party).includes(t.leader))
-   assert.ok(!after.owned.has('candidate:bob_katter'))
+   assert.ok(localLeaders(t.seat).includes(t.leader)&&(!t.nominee||stands(t.seat,t.nominee)))
+   assert.ok(after.owned.has(alsoUnlocks(card.person))&&!before.owned.has(alsoUnlocks(card.person)))
    finishPack(s,count)
   }
   assert.throws(()=>tear(s,'vault',group,count),/complete/)
@@ -45,12 +45,12 @@ test('P4.8 · Classic gates, exact Dust price, all 18 unique Legends and playabl
 })
 test('P4.8 · no double spend across interruptions, backups, retries or failed writes',()=>{
  const s=wallet(1000,{bob_hawke:789})
- s.setItem(packsKey,JSON.stringify(['vault:john_curtin']))
+ s.setItem(packsKey,JSON.stringify(['leader:john_curtin']))
  const before=backup(s)
  assert.throws(()=>tear({...s,setItem(){throw Error('full')}},'vault','ALP',0),/full/)
  assert.equal(backup(s),before)
  const r=tear(s,'vault','ALP',0,()=>0)
- assert.ok(!['vault:bob_hawke','vault:john_curtin'].includes(r.items[0].id))
+ assert.ok(!['leader:bob_hawke','leader:john_curtin'].includes(r.items[0].id))
  const copy=wallet()
  restore(copy,backup(s))
  assert.deepEqual(tear(copy,'vault','LIB',0),r)
@@ -60,4 +60,10 @@ test('P4.8 · no double spend across interruptions, backups, retries or failed w
  assert.throws(()=>tear(copy,'vault','ALP',1),/Dust/)
  assert.throws(()=>tear(wallet(999),'vault','ALP',0),/Dust/)
  assert.throws(()=>tear(wallet(1000),'vault','VIC',0),/unavailable/)
+})
+test('Hidden cards stay out of every list until found, and old Vault cards carry over',()=>{
+ const fresh=profile(wallet(0)),names=known(fresh.owned).map(c=>c.id);assert.equal(names.length,248);assert.ok(!names.some(id=>/robert_menzies|tony_abbott$/.test(id)&&id!=='leader:tony_abbott'))
+ const old=wallet(0);old.setItem(packsKey,JSON.stringify(['vault:robert_menzies','vault:bob_katter']))
+ const p=profile(old);for(const id of ['leader:robert_menzies','candidate:robert_menzies','leader:bob_katter','candidate:katter_kennedy'])assert.ok(p.owned.has(id),id)
+ assert.equal(known(p.owned).length,251)
 })

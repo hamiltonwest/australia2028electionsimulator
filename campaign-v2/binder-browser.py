@@ -13,10 +13,11 @@ with sync_playwright() as w:
   assert p.locator('.bd-ticket.ready').wait_for(state='attached') is None
   assert p.locator('.bd-ticket.ready').get_attribute('data-seat')=='Corio' and start.is_enabled()
   p.locator('.albumBalance').click()
-  assert '2 / 266' in p.locator('.albumTotals').inner_text()
+  assert '2 / 248' in p.locator('.albumTotals').inner_text()
   p.locator('.albumSwitch').click()
   grid=p.locator('.binderGrid')
   assert grid.locator('.collected').count()==2
+  assert grid.locator('.binderSlot').count()==248 and 'Bjelke-Petersen' not in p.locator('.binder').text_content()
   assert p.locator('.albumWallet').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   p.wait_for_timeout(400)
   p.screenshot(path=f'/tmp/binder{width}.png')

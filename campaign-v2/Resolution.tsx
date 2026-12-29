@@ -11,6 +11,7 @@ import {useEffect,useMemo,useRef} from 'react'
 import {candidatePair,leaderPair,type TurnResult} from './cardRun'
 import {Portrait} from './Leaders'
 import {leaderService,memberService,partyOf,tierOf} from './service'
+import {isGuest} from './guests'
 import {house,shareOf,type House,type Scenario} from './house'
 import {sideOf,wordsOf} from './sides'
 import {nationalTrail} from './national'
@@ -112,13 +113,13 @@ function TradingCardActivation({card,state,seat,nominee,leader}:{card:AbilitySho
   const isCand=card.key==='candidate'
   const cand=isCand&&nominee?nominees[nominee]:undefined
   const lead=!isCand&&leader?leaders[leader]:undefined
-  const srv=isCand?(seat?memberService[seat]:undefined):(leader?leaderService[leader]:undefined)
+  const srv=isCand?(isGuest(nominee)?leaderService[nominee]:seat?memberService[seat]:undefined):(leader?leaderService[leader]:undefined)
   const person=cand??lead??{name:card.name,party:card.party,grade:card.grade,number:card.number,total:card.total,art:{src:card.art.src,pos:card.art.pos??'50% 16%',credit:card.art.credit}}
-  const graded=srv&&person.grade!=='V'?{...person,grade:tierOf(srv[1])}:person
+  const graded=srv?{...person,grade:tierOf(srv[1])}:person
   const traits=isCand&&nominee?[...candidatePair(nominee,true)]:!isCand&&leader&&lead?leaderPair(leader,true):[card.trait,card.effect,card.trait,card.effect]
-  const code=isCand&&person.grade!=='V'&&seat?partyOf(seat):leader==='campaign_manager'&&seat?partyOf(seat):undefined
+  const code=isCand&&!isGuest(nominee)&&seat?partyOf(seat):leader==='campaign_manager'&&seat?partyOf(seat):undefined
   return <div className={`abilityCard state-${state} ${card.positive?'is-good':'is-bad'}`} data-ability={card.key}>
-   <div className="abilityThumb" inert><Portrait person={graded} service={person.grade==='V'?undefined:srv} code={code} badge={card.role} caption={isCand&&seat?seat:'Party-Wide'} traits={traits} label="" choose={()=>{}}/></div>
+   <div className="abilityThumb" inert><Portrait person={graded} service={srv} code={code} badge={card.role} caption={isCand&&seat?seat:'Party-Wide'} traits={traits} label="" choose={()=>{}}/></div>
    <div className="abilityEffect">
     <small>{card.name} · {card.role}</small>
     <b>{card.positive?'+ ':'− '}{card.trait}</b>

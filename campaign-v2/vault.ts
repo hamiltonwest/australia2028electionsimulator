@@ -1,5 +1,7 @@
 import vault from './vault.json' with {type:'json'}
 export {vault}
+/** Found only with a Vault Legend. */
+export const isLegend=(id:string|undefined)=>!!id&&Object.hasOwn(vault,id)
 import standard from './leaders.json' with {type:'json'}
 type Adapted=keyof typeof vault|Exclude<keyof typeof standard,'anthony_albanese'|'jim_chalmers'|'tanya_plibersek'>
 // Additional cards use local adaptations of three play styles in the Labor pilot.

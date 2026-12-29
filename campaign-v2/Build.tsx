@@ -13,7 +13,7 @@ import {seatTargets,betaScenarios,house,houseLine,moods,scenarios,type Scenario}
 import {Emblem} from './Emblem'
 import {official,partyNames,partyWord,coalitionParty} from './partyColours'
 import {d} from './Local'
-import {homes,leadersOf,seatNames,incumbent,suits,type SeatName} from './progress'
+import {homes,leadersOf,seatNames,incumbent,type SeatName} from './progress'
 import {sideOf,wordsOf} from './sides'
 import {leaders,type Leader} from './calendar'
 import {candidatePair,leaderPair} from './cardRun'
@@ -29,6 +29,9 @@ import {marginGoal} from './night'
 import {DAYS,runLength} from './days'
 import {animationPace} from './motion'
 import {trial,trialPrefix} from './beta'
+import {careerOf} from './collection/Career'
+import {guests,isGuest,stands} from './guests'
+import {isLegend} from './vault'
 import {memberService,leaderService,tierOf,partyOf,parties,byElections} from './service'
 import {baseCities,baseCityNames,type BaseCity} from './states'
 import offices from './offices.json'
@@ -179,8 +182,12 @@ const cardParty=(code:string)=>code==='DEM'?'Democrats':code==='ONP'?'One Nation
 /** One line of the index card, set smaller when the party's full name needs the room. */
 const Line=({text,kind=''}:{text:string,kind?:string})=><span className={'ck-l '+kind} style={{'--n':text.length} as CSSProperties}>{text}</span>
 const against=(code:string,by:number)=>'vs '+partyWord(code)+(partyWord(code).length>10?' · ':' · margin ')+by.toFixed(1)
-function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:string,photo:string,fallback:{src:string,pos:string}}){
- const shapes=useShapes(),shape=shapes.find(s=>s.name===seat),row=rows.find(r=>r.name===seat)
+function Cork({name,seat,party,photo,fallback,former}:{/** A former member's state: the board shows their last win. */former?:string,name:string,seat:string,party:string,photo:string,fallback:{src:string,pos:string}}){
+ const shapes=useShapes(),row=rows.find(r=>r.name===seat)
+ // A seat that no longer exists is drawn as its state.
+ const inState=(n:string)=>rows.find(r=>r.name===n)?.state===former,state=former?shapes.filter(s=>inState(s.name)):[]
+ const shape=shapes.find(s=>s.name===seat)??(state.length?{d:state.map(s=>s.d).join(''),box:[Math.min(...state.map(s=>s.box[0])),Math.min(...state.map(s=>s.box[1])),Math.max(...state.map(s=>s.box[2])),Math.max(...state.map(s=>s.box[3]))] as [number,number,number,number]}:undefined)
+ const won=former?careerOf(name):undefined,last=won?.margins?.filter(m=>m[1]!==null).at(-1),ticket=won?.senate?.at(-1)
  const [src,setSrc]=useState(photo)
  useEffect(()=>setSrc(photo),[photo])
  const r=results(seat),[a,b]=r?.f??[],by=byElections[seat]
@@ -188,13 +195,14 @@ function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:st
  if(r){let x=0,y=0;for(const k in r.t){x+=r.t[k][0];y+=r.t[k][1]}share=x/(x+y)*100}
  const pad=(box:[number,number,number,number])=>{const w=box[2]-box[0],h=box[3]-box[1],m=Math.max(w,h)*.12;return [box[0]-m,box[1]-m,w+2*m,h+2*m].map(v=>v.toFixed(2)).join(' ')}
  return <span className="ck" aria-hidden="true">
-  <span className="ck-photo" style={{'--n':Math.max(10,name.length)} as CSSProperties}><img src={src} alt="" style={src===photo?undefined:{objectPosition:fallback.pos}} onError={()=>setSrc('../'+fallback.src)}/><b>{name}</b><i className="ck-pin"/></span>
+  <span className="ck-photo" style={{'--n':Math.max(10,name.length*1.12)} as CSSProperties}><img src={src} alt="" style={src===photo?undefined:{objectPosition:fallback.pos}} onError={()=>setSrc('../'+fallback.src)}/><b>{name}</b><i className="ck-pin"/></span>
   <span className="ck-note"><i className="ck-tape"/>
-   {shape?<svg viewBox={pad(shape.box)} preserveAspectRatio="xMidYMid meet"><path d={shape.d}/></svg>:<span className="ck-blank"/>}
+   {shape?<svg viewBox={pad(shape.box)} preserveAspectRatio="xMidYMid meet"><path d={shape.d} style={state.length&&!shapes.some(s=>s.name===seat)?{strokeOpacity:.25}:undefined}/></svg>:<span className="ck-blank"/>}
    <b style={{'--n':seat.length} as CSSProperties}>{seat}</b></span>
   <span className="ck-card"><i className="ck-pin small"/>
-   <Line kind="ck-h" text={cardParty(party)+(row?' · '+row.state:'')}/>
-   {by?<><Line kind="ck-b" text={by.year+': '+partyWord(by.winner)+' '+by.share.toFixed(1)+'%'}/><Line text={'By-election vs '+partyWord(by.runner)+' · '+(by.share-50).toFixed(1)}/></>:
+   <Line kind="ck-h" text={cardParty(party)+(former??row?.state?' · '+(former??row!.state):'')}/>
+   {last?<><Line kind="ck-b" text={last[0]+': '+partyWord(name==='Don Chipp'?'LIB':party)+' '+(50+last[1]!).toFixed(1)+'%'}/><Line text={'Last win · margin '+last[1]!.toFixed(1)}/></>:
+   ticket?<><Line kind="ck-b" text={ticket[0]+': '+partyWord(party)+' '+ticket[2].toFixed(1)+'%'}/><Line text="Last Senate win"/></>:by?<><Line kind="ck-b" text={by.year+': '+partyWord(by.winner)+' '+by.share.toFixed(1)+'%'}/><Line text={'By-election vs '+partyWord(by.runner)+' · '+(by.share-50).toFixed(1)}/></>:
    a&&b?<><Line kind="ck-b" text={'2025: '+partyWord(a[1])+' '+share.toFixed(1)+'%'}/><Line text={against(b[1],share-50)}/></>:<Line kind="ck-b" text="New Seat"/>}
   </span>
  </span>
@@ -252,8 +260,7 @@ function Logo({party}:{party:string}){
  </span>
 }
 // A short row of faces: the current pick and a few others, with the rest in a pop-up grid.
-// The parliamentary directory includes current members and some Vault portraits.
-const archival=new Set(['Campaign Manager','Malcolm Fraser','John Gorton','Harold Holt','John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen','Don Chipp','Natasha Stott Despoja'])
+const archival=new Set(['Campaign Manager'])
 const pickerArt=(person:{name:string,art:{src:string,pos:string}})=>archival.has(person.name)?person.art:portraitOf(person.name)
 type Item={id:string,name:string,art:{src:string,pos:string},open:boolean,vault?:boolean}
 function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:string,pick:(id:string)=>void,attr?:string}){
@@ -285,9 +292,9 @@ function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:
  </div>
 }
 
-// Beta rarity: how long someone has served, not the original card grade. Vault Legends keep theirs.
+// Beta rarity: how long someone has served, not the original card grade.
 function served<T extends {grade:string}>(person:T,service?:[number,number]):T{
- return service&&person.grade!=='V'?{...person,grade:tierOf(service[1])}:person
+ return service?{...person,grade:tierOf(service[1])}:person
 }
 /** The polls a campaign opens on, and the House they would elect. */
 function Mood({scenario,tally,total}:{scenario:Scenario,tally:Record<string,number>,total:number}){
@@ -310,7 +317,7 @@ export function useAlbum(){
  const album=useMemo(()=>{try{return profile(localStorage)}catch{return null}},[revision])
  return {album,refresh}
 }
-export const albumArt=(c:Edition)=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>
+export const albumArt=(c:Edition)=>c.home?<Cork name={c.name} seat={c.home} party={c.party} photo={imageOf(c.name)} fallback={c.art} former={c.pool}/>:<Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>
 
 export function Build({local,national,challenge,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity,leader?:Challenger)=>void,/** Phase F: open the party room. */challenge:(who:Challenger,scenario:Scenario)=>void}){
  const selected=initial&&'seat' in initial?initial:undefined
@@ -340,11 +347,11 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
  const ready=row.ready
  const forecast=useMemo(()=>house(d,window.ENGINE.count,seat,0,undefined,scenario),[seat,scenario]),side=sideOf(seat),mineWords=wordsOf(seat)
  const home=ready?homes[seat as SeatName]:undefined
- const members=ready?(Object.keys(nominees) as Nominee[]).filter(id=>id===home||nominees[id].grade==='V'&&canUse(album,'vault:'+id)&&(side==='ALP'||suits(seat,id as Leader))):[]
+ const members=ready?(Object.keys(nominees) as Nominee[]).filter(id=>id===home||stands(seat,id)&&canUse(album,'candidate:'+id)):[]
  const nominee=pickedNominee&&members.includes(pickedNominee)?pickedNominee:home
  // Party leaders come only from the candidate's own party.
- const guest=nominee&&nominees[nominee].grade==='V'?nominees[nominee].party:undefined
- const sameParty=localLeaders(seat,guest)
+ const former=isGuest(nominee)?guests[nominee]:undefined
+ const sameParty=localLeaders(seat)
  const adviser=row.party==='IND'
  const options:Leader[]=ready?sameParty.filter(id=>canUse(album,leaderId(id))):[incumbent]
  const leader:Leader=options.includes(pickedLeader)?pickedLeader:options[0]??leadersOf(seat)[0]
@@ -401,7 +408,7 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
  },[saveKey])
  const saveLabel=mode==='national'?status(saveKey):
   ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
- const required=mode==='national'?[boss?'leader:'+boss:nationalId(party)]:nominee?[(nominees[nominee].grade==='V'?'vault:':'candidate:')+nominee,leaderId(leader)]:[]
+ const required=mode==='national'?[boss?'leader:'+boss:nationalId(party)]:nominee?['candidate:'+nominee,leaderId(leader)]:[]
  const missing=required.filter(id=>!canUse(album,id))
  const locked=missing.map(id=>byId.get(id)).map(c=>c?packName(c):'Card unavailable').join(' + ')
  const canStart=required.length>0&&!missing.length
@@ -420,7 +427,7 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
 
  const lead=leaders[leader]
  const homeSeat=nominee===home?seat:seatNames.find(s=>homes[s]===nominee)
- const candService=homeSeat?memberService[homeSeat]:undefined
+ const candService=former&&nominee?leaderService[nominee]:homeSeat?memberService[homeSeat]:undefined
  const cand=nominee?nominees[nominee]:undefined
  const memberCard={name:row.member,party:row.party,grade:'N',number:0,total:0,art:{src:imageOf(row.member).slice(3),pos:'50% 14%',credit:'Parliamentary portrait from the simulator member directory.'}}
  const nat=profileOf({party,leader:boss})
@@ -430,14 +437,14 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
   service:boss?leaderService[boss as Leader]:party==='ALP'?leaderService.anthony_albanese:memberService.Hume,coalition:party==='COA',
   badge:nat.office,caption:'National',traits:[nat.strength,nat.good,nat.liability,nat.bad]
  }]:ready&&cand&&nominee?[{
-  id:(cand.grade==='V'?'vault:':'candidate:')+nominee,
-  code:cand.grade==='V'?undefined:row.party,person:served(cand,candService),service:cand.grade==='V'?undefined:candService,
+  id:'candidate:'+nominee,
+  code:former?.[0]??row.party,person:served(cand,candService),service:candService,
   candidate:nominee,badge:'Candidate',caption:seat,traits:[...candidatePair(nominee,trial)],
-  art:<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>
+  art:<Cork name={cand.name} seat={seat} party={former?.[0]??row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>
  },{
   id:leaderId(leader),
-  code:lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party,
-  person:served(lead,leaderService[leader]),service:lead.grade==='V'?undefined:leaderService[leader],
+  code:isLegend(leader)||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party,
+  person:served(lead,leaderService[leader]),service:leaderService[leader],
   party:leader,badge:leader==='campaign_manager'?'Your Team':adviser?'Campaign Adviser':'Party Leader',caption:leader==='campaign_manager'||adviser?seat:'Party-Wide',
   traits:leaderPair(leader,trial)
  }]:[]
@@ -525,9 +532,9 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
-     {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:pickerArt(nominees[id]),open:canUse(album,(nominees[id].grade==='V'?'vault:':'candidate:')+id)}))}/>}
+     {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:pickerArt(nominees[id]),open:canUse(album,'candidate:'+id)}))}/>}
      {sameParty.length>1&&<Picker label={adviser?"Adviser":"Party Leader"} value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
-      items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:Object.hasOwn(profiles,id)?leaders[id].art:pickerArt(leaders[id]),open:options.includes(id),vault:leaders[id].grade==='V'}))}/>}
+      items={sameParty.filter(id=>!isLegend(id)||options.includes(id)).map(id=>({id,name:leaders[id].name,art:Object.hasOwn(profiles,id)?leaders[id].art:pickerArt(leaders[id]),open:options.includes(id),vault:isLegend(id)}))}/>}
     </div>}
     {mode==='local'&&!ready&&(row.party==='ALP'||coalitionCodes.has(row.party))&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
    </section>

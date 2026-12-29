@@ -78,7 +78,7 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
 }
 function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,reverse:boolean,owned:boolean,finish:string}){
  const c=byId.get(card.id),stars=progress(career).stars
- const seat=c?.kind==='candidate'?c.seat!:card.candidate?card.caption:undefined
+ const seat=c?.kind==='candidate'?c.seat:card.candidate?card.caption:undefined
  const personId=c?.person??card.party??(card.coalition?'angus_taylor':'anthony_albanese')
  const dossier=seat&&c?.kind==='candidate'?candidateDossier(seat,c.party):leaderDossier(personId)
  // A leader who also holds a seat can say something about it.

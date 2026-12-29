@@ -2,7 +2,7 @@ import '../../assets/js/campaign-economy.js'
 import {advance,validCareer,type Careers} from './mastery.ts'
 import {draw} from './draw.ts'
 import {costs} from './rewards.ts'
-import {byId,cards as catalogue,classic,honours,starters,pool} from './catalogue.ts'
+import {alsoUnlocks,byId,cards as catalogue,classic,honours,starters,pool} from './catalogue.ts'
 import {payout,type Result} from './rewards.ts'
 import {progressKey} from '../progress.ts'
 
@@ -28,10 +28,10 @@ type Economy={
 export const economy=(globalThis as unknown as {CAMPAIGN_ECON?:Economy}).CAMPAIGN_ECON??
  (window as unknown as {CAMPAIGN_ECON:Economy}).CAMPAIGN_ECON
 // Classic groups Coalition Legends using the Nationals subdivision.
-const legends:VaultCard[]=catalogue.filter(c=>c.kind==='vault').map(c=>({
+const legends:VaultCard[]=catalogue.filter(c=>c.kind==='leader'&&c.hidden).map(c=>({
  id:c.person,craftOnly:true,party:c.party,sb:c.pool==='NAT'?'Nationals':''
 }))
-const vaultOwned=(owned:Set<string>)=>Object.fromEntries(legends.filter(c=>owned.has('vault:'+c.id)).map(c=>[c.id,1]))
+const vaultOwned=(owned:Set<string>)=>Object.fromEntries(legends.filter(c=>owned.has('leader:'+c.id)).map(c=>[c.id,1]))
 export function vaultStatus(owned:Set<string>,allSeries=false){
  const groups=economy.vaultPackStatus({owned:vaultOwned(owned)},legends)
  if(allSeries)for(const g of Object.values(groups))g.unlocked=true
@@ -71,11 +71,13 @@ export function validate(data:Data){
  for(const key of ['betaSerial','opened','bonusPacks','dust'])
   if(cards?.[key]!==undefined&&(!Number.isSafeInteger(cards[key])||Number(cards[key])<0))throw Error('Invalid '+key+' balance.')
 }
+/** Vault Legends used to be cards of their own kind. Their owners keep them as leaders. */
+export const renamed=<T,>(v:T):T=>v===undefined?v:JSON.parse(JSON.stringify(v).replaceAll('"vault:','"leader:'))
 export function read(store:Pick<Storage,'getItem'>){
  const data:Data={}
  for(const key of sources){
   const raw=store.getItem(keys[key])
-  if(raw!==null)data[key]=JSON.parse(raw)
+  if(raw!==null)data[key]=renamed(JSON.parse(raw))
  }
  validate(data)
  return data
@@ -106,6 +108,8 @@ function album({state,data,tokens}:ReturnType<typeof wallet>){
   owned.add(c.id)
   finishes.set(c.id,economy.finishOf(state,person))
  }
+ // A hidden leader brings the same person's candidate card.
+ for(const l of legends)if(owned.has('leader:'+l.id))owned.add(alsoUnlocks(l.id))
  return {owned,finishes,allSeries:state.allSeries===true,mastery:state.betaMastery??{},tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
 }
 // Record the receipt and both currencies in one write. The same seed stays paid
@@ -150,7 +154,7 @@ export function tear(store:Store,kind:PackKind,key:string,serial:number,random=M
    if(result.reason==='locked')throw Error('This Vault pack is locked.')
    throw Error('This Vault pack is complete or unavailable.')
   }
-  const id='vault:'+result.id
+  const id='leader:'+result.id
   const next=result.state
   next.owned={...next.owned,...state.owned,[result.id]:next.owned[result.id]}
   next.betaCards=[...new Set([...(state.betaCards??[]),id])]
@@ -190,7 +194,7 @@ export function restore(store:Storage,text:string){
   return v
  })
  if(parsed?.format!=='campaign-collection-1')throw Error('Choose a Campaign ’28 collection backup.')
- const data:Data=parsed.records
+ const data:Data=renamed(parsed.records)
  validate(data)
  if(sources.some(key=>store.getItem(keys[key])!==null))throw Error('This browser already has progress. Restore in an empty profile.')
  const added:string[]=[]

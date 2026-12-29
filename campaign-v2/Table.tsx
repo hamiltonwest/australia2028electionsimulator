@@ -533,7 +533,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
       end:{label:last?'Count Votes':'End Turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert,cashed,flipped),review:'turn'})}}}}/>:
      done&&trial&&local?<Night
-      candidateId={nominee&&(nominees[nominee].grade==='V'?'vault:':'candidate:')+nominee}
+      candidateId={nominee&&'candidate:'+nominee}
       leaderId={leader&&leader!=='campaign_manager'?leaderId(leader):undefined}
       readyToPay={!save.review&&!pending} practice={save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}

@@ -21,6 +21,6 @@ export function seatParty(code:string,seat:{name:string,state:string},seats:Prim
 export const partyNames:Record<string,string>={ALP:'Labor',COA:'Coalition',LIB:'Liberal',NAT:'Nationals',LNP:'LNP',CLP:'CLP',GRN:'Greens',ON:'One Nation',IND:'Independent',CSA:'Community Strong',KAP:'Katter’s Party',XEN:'Centre Alliance',OTH:'Others'}
 
 // The electoral commission files a party under a different code in some states (GVIC is the Victorian Greens).
-const filed:Record<string,string>={LP:'Liberal',NP:'Nationals',NAT:'Nationals',GVIC:'Greens',CA:'Centre Alliance',LCP:'Legalise Cannabis',HMP:'Legalise Cannabis',CYA:'Trumpet of Patriots',FFPA:'Family First',LTP:'Libertarian',AJP:'Animal Justice'}
+const filed:Record<string,string>={LP:'Liberal',NP:'Nationals',NAT:'Nationals',GVIC:'Greens',CA:'Centre Alliance',DEM:'Democrats',LCP:'Legalise Cannabis',HMP:'Legalise Cannabis',CYA:'Trumpet of Patriots',FFPA:'Family First',LTP:'Libertarian',AJP:'Animal Justice'}
 /** A party's everyday name, whatever code a result files it under. */
 export const partyWord=(code:string)=>filed[code]??partyNames[code]??code

@@ -19,8 +19,8 @@ test('P4.1 · wallet is shared and survives changes of release without double cr
  assert.equal(p.tokens,4)
  assert.equal(p.dust,1120)
  assert.equal(p.finishes.get('leader:richard_marles'),'f2')
- assert.equal(p.finishes.get('vault:bob_katter'),'set:archive')
- assert.ok(!p.owned.has('candidate:ali_france')&&!p.owned.has('candidate:katter_kennedy')&&p.owned.has('candidate:richard_marles'))
+ assert.equal(p.finishes.get('leader:bob_katter'),'set:archive')
+ assert.ok(!p.owned.has('candidate:ali_france')&&p.owned.has('candidate:katter_kennedy')&&p.owned.has('candidate:richard_marles'))
  s.setItem('beta_new_campaign','{}')
  assert.deepEqual(profile(s),p)
  const copy=memory()
@@ -112,10 +112,10 @@ test('P4.4 · retry a storage failure and preserve Classic migration without min
 })
 test('P4.4 · every opening candidate pack gives a second ready seat and all regular packs guarantee missing editions',()=>{
  for(const kind of ['candidate','leader']){
-  for(const key of new Set(editions.filter(c=>c.kind===kind).map(c=>c.pool))){
+  for(const key of new Set(editions.filter(c=>c.kind===kind&&!c.hidden).map(c=>c.pool))){
    for(const n of [0,.5,.99999]){
     const p=profile(memory())
-    const group=editions.filter(c=>c.kind===kind&&c.pool===key)
+    const group=editions.filter(c=>c.kind===kind&&!c.hidden&&c.pool===key)
     for(let i=0;i<group.length;i++){
      const draw3=draw(kind,key,p.owned,()=>n)
      assert.equal(new Set(draw3.map(c=>c.id)).size,3)
@@ -194,7 +194,7 @@ test('P4.6 · all editions are listed once and playable previews honour role loc
 
 import {progress} from './collection/mastery.ts'
 test('P4.9 · mastery follows played editions once, separately from ownership and payment',()=>{
- const s=memory(),v='vault:bob_katter',c='candidate:katter_kennedy',l='leader:anthony_albanese'
+ const s=memory(),v='leader:bob_katter',c='candidate:katter_kennedy',l='leader:anthony_albanese'
  s.setItem(packsKey,JSON.stringify([v,c]))
  const win={won:true,goal:true}
  const first=credit(s,'one',win,[v,v,'leader:campaign_manager','leader:angus_taylor'])

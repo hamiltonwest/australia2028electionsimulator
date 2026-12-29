@@ -8,7 +8,7 @@ import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progr
 import {useState} from 'react'
 import {leaders,originalLeaders,type Leader} from './calendar'
 import {candidatePair,leaderPair} from './cardRun'
-import {helps,hurts} from './leaderTraits'
+import {hurts} from './leaderTraits'
 import {careerOf,FrontStats,Perk,StateTag} from './collection/Career'
 import {nominees,type Nominee} from './nominees'
 import '../assets/css/campaign.css?card-front'
@@ -60,8 +60,8 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
  <i className="tc-holo"/>{trial&&<i className="tc-glare" aria-hidden="true"/>}{!trial&&<span className="lt-badge ch">{badge}</span>}</span>
  {trial?<><FrontStats name={person.name}/>
- <span className="cr-perks"><Perk good={!hurts(good)} name={good} text={bonus}/><Perk good={helps(bad)} name={bad} text={cost}/></span>
- <span className="tc-foot"><span>{candidate||badge==='Candidate'||badge==='Sitting Member'?(badge==='Sitting Member'?'Member for ':'Candidate for ')+caption:careerOf(person.name)?.role??badge}</span>
+ <span className="cr-perks"><Perk good={!hurts(good)} name={good} text={bonus}/><Perk good={false} name={bad} text={cost}/></span>
+ <span className="tc-foot"><span>{badge==='Former Member'?(['Tasmania','South Australia'].includes(caption)?'Former Senator for ':'Former Member for ')+caption:candidate||badge==='Candidate'||badge==='Sitting Member'?(badge==='Sitting Member'?'Member for ':'Candidate for ')+caption:careerOf(person.name)?.role??badge}</span>
  <span className="tc-rar">{rarity(person.grade)}</span></span></>:<>
  <span className="tc-type">{shownTeam??partyLabel??(person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">

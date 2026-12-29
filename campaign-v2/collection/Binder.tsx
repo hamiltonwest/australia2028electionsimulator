@@ -1,11 +1,11 @@
 import {useState} from 'react'
-import {cards,type Edition} from './catalogue'
+import {known,type Edition} from './catalogue'
 import {favouritesKey,type Profile} from './profile'
 import {progress} from './mastery'
 import {packName} from './access'
 
-const grades:Record<string,string>={V:'Legend',P:'Prism',A:'Holo Rare',B:'Gold',C:'Silver',D:'Bronze',E:'Common',F:'Unnumbered'}
-const kinds:Record<string,string>={candidate:'Candidates',leader:'Party Leaders',vault:'Vault Legends'}
+const grades:Record<string,string>={P:'Prism',A:'Holo Rare',B:'Gold',C:'Silver',D:'Bronze',E:'Common',F:'Unnumbered'}
+const kinds:Record<string,string>={candidate:'Candidates',leader:'Party Leaders'}
 function favourites(){
  try{return new Set<string>(JSON.parse(localStorage.getItem(favouritesKey)??'[]'))}catch{return new Set<string>()}
 }
@@ -23,7 +23,7 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
    setStars(next);warn(false)
   }catch{warn(true)}
  }
- const group=cards.filter(c=>!kind||c.kind===kind)
+ const cards=known(album.owned),group=cards.filter(c=>!kind||c.kind===kind)
  const results=group.filter(c=>(!pool||c.pool===pool)&&(!grade||grade===c.grade)&&
   [c.name,c.pool,c.party,c.seat,c.number].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  const count=results.filter(c=>album.owned.has(c.id)).length
@@ -63,7 +63,7 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
     <button className="binderFace" onClick={()=>inspect(shown,i)}>
      <span>{c.number} · {grades[c.grade]}</span>
      <img src={'../'+c.art.src} style={{objectPosition:c.art.pos}} alt="" loading="lazy"/>
-     <b>{c.name}</b><span>{c.seat??(c.kind==='vault'?'Vault Legend':'Party Leader')}</span>
+     <b>{c.name}</b><span>{c.seat??c.home??'Party Leader'}</span>
      {owned?<em className="binderRank"><span aria-label={rank.stars+' of 5 mastery stars'}>{'★'.repeat(rank.stars)}{'☆'.repeat(5-rank.stars)}</span> {rank.next?rank.points+'/'+rank.next:'Mastered'}</em>:<em>{packName(c)}</em>}
     </button>
     <button className="binderStar" aria-label={'Favourite '+c.name} aria-pressed={stars.has(c.id)} onClick={()=>toggle(c.id)}>{stars.has(c.id)?'★':'☆'}</button>

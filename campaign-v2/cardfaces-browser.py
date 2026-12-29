@@ -15,7 +15,7 @@ CHECK="""()=>{const c=document.querySelector('.inspectCard .tcard'),out=[],s=c.g
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
  for width,height in ((1366,900),(390,844)):
-  p=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce');errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(10000)
+  p=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce');p.add_init_script('localStorage.setItem("campaign_v2_pack_editions_1",'+json.dumps(json.dumps([c['id'] for c in cards]))+')');errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(10000)
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play');p.locator('.bd-ticket.ready').first.wait_for(state='attached')
   p.locator('.albumBalance').click();p.locator('.albumSwitch').click();p.locator('.binderFace').first.click();p.locator('.inspectCard[open]').wait_for()
   seen,bad=set(),[]

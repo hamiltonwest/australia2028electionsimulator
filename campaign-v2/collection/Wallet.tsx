@@ -4,7 +4,7 @@ import type {Ticket} from './store'
 import {Packs} from './Packs'
 import {useRef,useState} from 'react'
 import {backup,restore,type Profile} from './profile'
-import {cards,type Edition} from './catalogue'
+import {known,type Edition} from './catalogue'
 import {Inspector,type Face} from './TradingCard'
 import {leaderService,memberService} from '../service'
 import {costs,income} from './rewards'
@@ -19,15 +19,15 @@ function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
  const leader=!local?leaders[id]:undefined
  const traits=leader?leaderPair(id,true):[...candidatePair(c.id.slice(10) as Nominee,true)]
  return {id:c.id,person:{...c,number:+c.number||0,total:116},traits,
-  badge:local?'Candidate':c.kind==='vault'?'Vault Legend':c.pool==='IND'?'Campaign Adviser':'Party Leader',
-  caption:c.seat??leaderDossiers[id]?.[0]??'Party-Wide',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
-  service:c.seat?memberService[c.seat]:c.kind!=='vault'?leaderService[id]:undefined,art:local?render(c):undefined}
+  badge:c.home?'Former Member':local?'Candidate':c.pool==='IND'?'Campaign Adviser':'Party Leader',
+  caption:c.seat??c.home??leaderDossiers[id]?.[0]??'Party-Wide',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
+  service:c.seat?memberService[c.seat]:leaderService[id],art:local?render(c):undefined}
 }
 export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:()=>void,shop:()=>void)=>React.ReactNode,play:(ticket:Ticket)=>void,refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){
  const [inspect,show]=useState<{items:Edition[],index:number}>()
  const [binder,setBinder]=useState(false)
  const [selection,select]=useState('')
- const owned=cards.filter(c=>value?.owned.has(c.id))
+ const cards=known(value?.owned??new Set()),owned=cards.filter(c=>value?.owned.has(c.id))
 
  const dialog=useRef<HTMLDialogElement>(null)
  const [message,report]=useState('')
@@ -70,9 +70,9 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
    </div>
    {value&&binder?<Binder album={value} inspect={(items,index)=>show({items,index})}/>:<>
    {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div><div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
-    {(['candidate','leader','vault'] as const).map((kind,i)=>{
+    {(['candidate','leader'] as const).map((kind,i)=>{
      const group=cards.filter(c=>c.kind===kind),n=group.filter(c=>value.owned.has(c.id)).length
-     return <div className="albumRow" key={kind}><b>{['Candidates','Party Leaders','Vault Legends'][i]}</b><span>{n} / {group.length}</span><progress value={n} max={group.length}/></div>
+     return <div className="albumRow" key={kind}><b>{['Candidates','Party Leaders'][i]}</b><span>{n} / {group.length}</span><progress value={n} max={group.length}/></div>
     })}
     {owned.length>0&&<div className="albumBrowse">
      <select aria-label="Collected edition" value={selection||owned[0].id} onChange={e=>select(e.target.value)}>

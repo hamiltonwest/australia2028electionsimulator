@@ -1,4 +1,4 @@
-import {economy,keys,read,validate,wallet,type Data,type Wallet} from './profile.ts'
+import {economy,keys,read,renamed,validate,wallet,type Data,type Wallet} from './profile.ts'
 import {cards,honours,classic} from './catalogue.ts'
 import manifest from './catalogue.json' with {type:'json'}
 import {achievements} from '../night.ts'
@@ -47,7 +47,7 @@ function decode(input:string){
  })
  if(p?.v!==1||!Array.isArray(p.hof))throw Error('Unsupported profile version.')
  const beta=fields(p.beta)
- const data:Data={honours:fields(p.ach),history:p.hof,cards:p.cards??undefined,career:beta.career,packs:beta.packs,favourites:beta.favourites}
+ const data:Data={honours:fields(p.ach),history:p.hof,cards:renamed(p.cards??undefined),career:beta.career,packs:renamed(beta.packs),favourites:renamed(beta.favourites)}
  validate(data)
  return {data,daily:fields(p.daily),lo:fields(p.lo),awards:fields(beta.awards)}
 }

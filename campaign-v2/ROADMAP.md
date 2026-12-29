@@ -22,7 +22,17 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 - **N1.0 and N1.1 · Pairs you can see** — Special pairs you can afford are marked from the deal, on both campaigns. The pairs list now opens on PC as well, and says what each unfinished pair is waiting for. The plan panel shows what a plan costs, why one pair paid over another, and every source of reach. A swap names the pair it breaks. No rule, price or result changed. [What is checked](#n1--prove-the-core-game).
 
+- **Vault Legends as leaders and candidates (stage 1 of 5).** The 18 hidden leaders are now ordinary leader cards with a rarity, a number, one strength and one weakness. Everyone on a Vault Legend also has a candidate card with a different pair of perks: 22 new ones (C–151 to C–172), plus Katter’s own for Kennedy. Former members stand in any seat their party holds, and the Democrats stand where an independent does. All 40 hidden cards stay out of the binder, pickers, totals and photo credits until found. Every leader’s rarity now follows years in Parliament. `guests.ts` says who can stand where, and `leaderTraits.test.mjs` checks that nobody’s two cards undo each other.
+
 **Next, in order**
+
+**Vault Legends, stages 2 to 5**
+
+1. Move leaders into the state packs and remove leader packs.
+2. Put the 19 Vault Legends in packs, replacing the Dust Vault packs. Portraits 1 in 20, Signed Portraits 1 in 40, The Dismissal 1 in 80, Leadership Spills 1 in 120, with a guarantee on the 25th pack. Pulling one unlocks the leader and candidate cards of everyone on it.
+3. Buy candidates from the binder with Dust, and bring over the original’s unlockable borders.
+4. The pull moment, and the tilt, spin and flip view in the binder.
+
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
@@ -35,6 +45,8 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Smaller open items**
 
+- `local-leaders-browser.py` expects the words “Already Counted” in Canning, which the game no longer shows. Update or drop that line.
+- Harold Holt’s candidate photo needs its source confirmed.
 - Replace the 19 card pictures listed in [CARD-PICTURES](CARD-PICTURES.md).
 - Area names overlap in Lingiari's far north when zoomed right out.
 - Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.

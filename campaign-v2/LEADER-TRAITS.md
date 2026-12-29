@@ -2,30 +2,30 @@
 
 Made from `leaderTraits.ts` by `leader-traits-doc.mjs`. Don’t edit by hand. Beta only: the standard game keeps its own.
 
-## Vault Legends
+## Found with a Vault Legend
 
-Two strengths, no weakness.
+Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one weakness like everyone else.
 
-| Leader | Strength | Second strength |
+| Leader | Strength | Weakness |
 | --- | --- | --- |
-| Robert Menzies | **The Forgotten People** · Morning Radio gains 11 reach. | **Father of the Party** · A place where you hold 2 or more Standing gains 5 reach. |
-| John Howard | **Howard’s Battlers** · Talkback Calls gain 13 reach. | **Morning Power Walk** · A Street Walk gains 4 reach and costs 1 less stamina. |
-| John McEwen | **Black Jack’s Tariff Wall** · A place where you hold Standing gains 5 reach. | **Country Party Boss** · A Local Diary far from your office costs 1 less stamina. |
-| Malcolm Fraser | **Life Wasn’t Meant to Be Easy** · Under 45% Unity, plans gain 6 reach. | **Squire of Nareen** · A stop in a large area gains 4 reach. |
-| Joh Bjelke-Petersen | **Feeding the Chooks** · A Press Delegation gains 6 reach and costs 1 less stamina. | **Joh for Canberra** · A place where you hold no Standing gains 4 reach. |
-| Harold Holt | **All the Way with LBJ** · A Diary you didn’t play yesterday gains 4 reach. | **Dollars and Cents** · A Shopping Strip stop gains 8 reach. |
-| John Gorton | **I Did It My Way** · A Diary off today’s issue gains 6 reach. | **Larrikin PM** · A Friendly Crowd stop gains 7 reach and costs 1 less stamina. |
-| Doug Anthony | **PM from the Caravan** · A Road Trip gains 10 reach and costs 1 less stamina. | **Country Party Heir** · A Media Diary far from your office gains 7 reach. |
-| Tim Fischer | **Boy from Boree Creek** · A Station stop gains 8 reach and costs 1 less stamina. | **Akubra Diplomacy** · A hearing with a Media Crew gains 10 reach. |
-| Bob Brown | **Franklin River Blockade** · A Hostile Turf stop gains 8 reach and costs 1 less stamina. | **Tarkine Campfire** · A Forum or Listening Session gains 3 reach and costs 1 less stamina. |
-| Bob Katter | **Let a Thousand Blossoms Bloom** · A stop that costs travel gains 4 reach and costs 1 less stamina. | **Punch Blokes in the Mouth for That** · A Hostile Turf stop gains 10 reach. |
-| Bob Hawke | **The Accord** · Union Organisers gain 6 reach and cost 2 less stamina. | **America’s Cup Morning** · At 55% Unity or more, plans gain 5 reach. |
-| John Curtin | **Look to America** · In the last week, plans gain 6 reach. | **Wartime Austerity** · A plan of cards costing 6 or less gains 3 reach and costs 1 less stamina. |
-| Paul Keating | **The Big Picture** · A Diary costing 4 or more gains 9 reach. | **I Want to Do You Slowly** · Your rival’s stop with a Media Diary gains 10 reach. |
-| Ben Chifley | **Light on the Hill** · A Marathon Rally gains 6 reach and costs 2 less stamina. | **Engine Driver** · Station Greetings gain 4 reach and cost 1 less stamina. |
-| Gough Whitlam | **It’s Time** · In the second week, plans gain 6 reach. | **Maintain Your Rage** · A Marathon Rally gains 12 reach. |
-| Natasha Stott Despoja | **Doc Martens** · A Social Post gains 7 reach and costs 1 less stamina. | **Youngest Woman in the Senate** · A Media Crew gains 5 reach. |
-| Don Chipp | **Keep the Bastards Honest** · Your rival’s stop with a Local Diary gains 7 reach. | **The Third Force** · A plan mixing Local and Media gains 2 reach. |
+| Robert Menzies | **The Forgotten People** · Morning Radio gains 14 reach and costs 1 less stamina. | **Communist Party Ban** · Union Organisers lose 6 reach. |
+| John Howard | **Howard’s Battlers** · Talkback Calls gain 16 reach. | **WorkChoices** · Union Organisers lose 7 reach. |
+| John McEwen | **Black Jack’s Tariff Wall** · A place where you hold Standing gains 6 reach. | **Three Weeks as PM** · In the last week, plans lose 4 reach. |
+| Malcolm Fraser | **Life Wasn’t Meant to Be Easy** · A plan of cards costing 10 or more gains 9 reach. | **Kerr’s Cur** · A Hostile Turf stop loses 6 reach. |
+| Joh Bjelke-Petersen | **Feeding the Chooks** · A Press Delegation gains 11 reach and costs 1 less stamina. | **Fitzgerald Inquiry** · A Forum or Listening Session loses 4 reach. |
+| Harold Holt | **All the Way with LBJ** · A Diary you didn’t play yesterday gains 5 reach. | **Vietnam Backlash** · A Media Crew loses 5 reach. |
+| John Gorton | **I Did It My Way** · A Diary off today’s issue gains 8 reach. | **Casting Vote** · A Marginal Area stop loses 6 reach. |
+| Doug Anthony | **PM from the Caravan** · A Road Trip gains 13 reach and costs 1 less stamina. | **Caravan Payphone** · A Phone Bank loses 6 reach. |
+| Tim Fischer | **Akubra Diplomacy** · A hearing with a Media Crew gains 15 reach and costs 1 less stamina. | **Gun Law Backlash** · A Local Diary far from your office loses 5 reach. |
+| Bob Brown | **Franklin River Blockade** · A Hostile Turf stop gains 13 reach and costs 1 less stamina. | **Heckling George Bush** · A TV Studio stop loses 6 reach. |
+| Bob Katter | **Let a Thousand Blossoms Bloom** · A stop that costs travel gains 7 reach and costs 1 less stamina. | **Crocodile Tangent** · A Media Diary loses 2 reach. |
+| Bob Hawke | **The Accord** · Union Organisers gain 9 reach and cost 2 less stamina. | **No Child in Poverty** · A Policy Launch loses 6 reach. |
+| John Curtin | **Look to America** · In the last week, plans gain 8 reach. | **Conscription Fight** · Union Organisers lose 5 reach. |
+| Paul Keating | **The Big Picture** · A Diary costing 4 or more gains 10 reach. | **The Recession We Had to Have** · A Shopping Strip stop loses 8 reach. |
+| Ben Chifley | **Light on the Hill** · A Marathon Rally gains 8 reach and costs 2 less stamina. | **Bank Nationalisation** · A Media Crew loses 3 reach. |
+| Gough Whitlam | **It’s Time** · In the second week, plans gain 8 reach. | **The Loans Affair** · A Press Delegation loses 6 reach. |
+| Natasha Stott Despoja | **Youngest Woman in the Senate** · A Media Crew gains 7 reach. | **Rolled by Her Own Senators** · Under 45% Unity, plans lose 5 reach. |
+| Don Chipp | **Keep the Bastards Honest** · Your rival’s stop with a Local Diary gains 9 reach. | **Minor-Party Budget** · A Crew costing 4 or more loses 6 reach. |
 
 ## Labor
 
@@ -182,7 +182,7 @@ A separate, simpler pair on the candidate card, from `candidateTraits.ts`. Membe
 | David Littleproud | **Former Nationals Leader** · Media stops with a Media Diary card gain 6 reach. | **Press Fatigue** · Media crews lose 3 reach. |
 | Barnaby Joyce | **New England Name** · Stops that cost travel gain 5 reach. | **Off Script** · Media Diary checks lose 10 percentage points. |
 | Zali Steggall | **Barrister’s Brief** · Forums and listening sessions gain 5 reach. | **New Party** · Media crews lose 3 reach. |
-| Bob Katter (Kennedy) | **Longest-Serving Member** · Media crews gain 4 reach. | **Off-the-Cuff Answers** · Media Diary checks lose 10 percentage points. |
+| Bob Katter (Kennedy) | **Longest-Serving Member** · Forums and listening sessions with a Local Crew card gain 7 reach. | **Off-the-Cuff Answers** · Checks at your rival’s stop lose 10 percentage points. |
 | Julian Leeser | **Berowra Regular** · Local Diary cards gain 3 reach. | **Legal Caution** · Your rival’s stop costs 4 reach. |
 | Kevin Hogan | **Shadow Assistant Treasurer** · Media crews gain 4 reach. | **Northern Rivers Roads** · Stops in large areas lose 2 reach. |
 | Sam Birrell | **Shepparton Local** · Local Diary cards at stops that cost travel gain 7 reach. | **Low Profile Nationally** · Media Diary cards lose 3 reach. |
@@ -204,24 +204,27 @@ A separate, simpler pair on the candidate card, from `candidateTraits.ts`. Membe
 | Chris Minns | **Kogarah Neighbour** · Stops near the electorate office gain 2 reach. | **State Shift Work** · Stops that cost travel lose 3 reach. |
 | Peter Malinauskas | **Shop-Union Start** · Local crews gain 3 reach. | **Big Event Bills** · Stops in large areas lose 2 reach. |
 | Roger Cook | **Health Portfolio** · Forums and listening sessions gain 5 reach. | **Quiet Second** · Your rival’s stop costs 4 reach. |
+| Tony Abbott | **Queenscliff Lifesaver** · Stops near the electorate office gain 2 reach. | **Three-Word Slogans** · Forums and listening sessions lose 4 reach. |
+| Malcolm Turnbull | **Spycatcher Barrister** · Forums and listening sessions at your rival’s stop gain 9 reach. | **Long Explanations** · Stops in small areas lose 4 reach. |
+| Scott Morrison | **Tourism Ad Man** · Media Diary cards with a Media Crew card gain 5 reach. | **Five Extra Portfolios** · Stops in large areas lose 2 reach. |
 | Bob Brown | **Bushwalkers’ Friend** · Local Diary cards at stops that cost travel gain 7 reach. | **Timber Town Tension** · Checks at your rival’s stop lose 10 percentage points. |
 | Paul Keating | **Bankstown Boy** · Visit your rival’s stop to gain 5 reach. | **Sharp Tongue** · Forums and listening sessions lose 4 reach. |
 | John Howard | **Bennelong Regular** · Local Diary cards gain 3 reach. | **Lazarus Moment** · Checks at your rival’s stop lose 10 percentage points. |
 | Gough Whitlam | **Werriwa Giant** · Forums and listening sessions with a Media Crew card gain 8 reach. | **Crash Through or Crash** · Repeating a Diary card costs 6 reach. |
-| Robert Menzies | **Kooyong Barrister** · Three Media cards together gain 8 reach. | **Formal Manner** · Local crews lose 2 reach. |
+| Robert Menzies | **Kooyong Barrister** · Three Media cards together gain 8 reach. | **Formal Manner** · Stops in small areas lose 4 reach. |
 | Bob Katter (Vault) | **Kennedy Yarns** · Forums and listening sessions with a Local Crew card gain 7 reach. | **Tangent Risk** · Media Diary cards lose 3 reach. |
 | Bob Hawke | **Everybody’s Mate** · Every Local or Media Crew card gains 2 reach. | **Consensus Takes Time** · Repeating a Diary card costs 6 reach. |
 | John Curtin | **Fremantle Journalist** · Media Diary cards with a Local Crew card gain 5 reach. | **Long Rail Trips** · Stops that cost travel lose 3 reach. |
 | Ben Chifley | **Bathurst Home** · Local Diary cards with a Local Crew card gain 4 reach. | **Gravel Voice** · Media Diary checks lose 10 percentage points. |
 | Malcolm Fraser | **Wannon Grazier** · Stops in large areas gain 3 reach. | **Stiff Collar** · Forums and listening sessions lose 4 reach. |
-| John Gorton | **Fighter Pilot** · Media Diary cards with a Media Crew card gain 5 reach. | **Own Drummer** · Local crews lose 2 reach. |
-| Harold Holt | **Higgins Host** · Media crews gain 4 reach. | **Hard Act to Follow** · Local Diary cards lose 2 reach. |
+| John Gorton | **Fighter Pilot** · Media Diary cards with a Media Crew card gain 5 reach. | **Own Drummer** · Forums and listening sessions lose 4 reach. |
+| Harold Holt | **Higgins Host** · Local Diary cards with a Local Crew card gain 4 reach. | **Hard Act to Follow** · Stops in large areas lose 2 reach. |
 | John McEwen | **Soldier Settler** · Local stops with a Local Diary card gain 4 reach. | **Stern Look** · Media crews lose 3 reach. |
 | Doug Anthony | **Tweed Dairy Farmer** · Stops that cost travel gain 5 reach. | **City Press** · Media Diary cards lose 3 reach. |
 | Tim Fischer | **Rapid Speaker** · Diary and Crew cards of different kinds gain 4 reach. | **Hard to Transcribe** · Media Diary checks lose 10 percentage points. |
-| Joh Bjelke-Petersen | **Kingaroo Peanut Farmer** · Stops in small areas gain 5 reach. | **Don’t You Worry About That** · Media Diary cards lose 3 reach. |
+| Joh Bjelke-Petersen | **Kingaroy Peanut Farmer** · Stops in small areas gain 5 reach. | **Don’t You Worry About That** · Media Diary cards lose 3 reach. |
 | Don Chipp | **Hotham Maverick** · A Diary card you did not play yesterday gains 2 reach. | **Small-Party Budget** · Stops in large areas lose 2 reach. |
-| Natasha Stott Despoja | **Campus Organiser** · Media Diary cards gain 4 reach. | **Upper-House Habits** · Local crews lose 2 reach. |
+| Natasha Stott Despoja | **Campus Organiser** · Forums and listening sessions gain 5 reach. | **Upper-House Habits** · Stops in large areas lose 2 reach. |
 | Pauline Hanson | **Fish and Chip Shop** · Local stops with a Local Diary card gain 4 reach. | **Big-City Protests** · Stops in large areas lose 2 reach. |
 | Matt Canavan | **Rockhampton Office** · Stops near the electorate office gain 2 reach. | **City Backlash** · Media Diary checks lose 10 percentage points. |
 | David Shoebridge | **Former State MP** · Forums and listening sessions gain 5 reach. | **Budget Estimates Manner** · Media Diary cards lose 3 reach. |

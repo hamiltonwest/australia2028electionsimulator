@@ -1,6 +1,6 @@
 // Every leader's own pair, for the beta. The words are built from the same entry the game reads, so a card can't say one thing and do another.
 // Each strength and weakness comes from the leader's public record: their job, their style or a well-known moment. Nothing private.
-// Vault Legends have two strengths and no weakness. Mark Latham has two weaknesses and no strength. The same person's candidate card has its own, simpler pair in candidateTraits.ts.
+// The 18 leaders found with a Vault Legend have a slightly stronger strength. Mark Latham has two weaknesses and no strength. The same person's candidate card has its own, simpler pair in candidateTraits.ts.
 import {atRival,isForum,type Card} from './hand.ts'
 import type {Stop} from './memberEffects.ts'
 
@@ -141,25 +141,25 @@ export const leaderTraits:Record<string,[Half,Half]>={
  cory_bernardi:[['Weekly Dose of Common Sense','letters',r(10)],['Party of One','volunteers',r(-5)]],
  // The one dud: two weaknesses, by the owner's decision
  mark_latham:[['L-Plate Latham','dear',r(-5)],['That Handshake','rivalH',r(-8)]],
- // Vault Legends: two strengths
- robert_menzies:[['The Forgotten People','radio',r(11)],['Father of the Party','strong',r(5)]],
- john_howard:[['Howard’s Battlers','callin',r(13)],['Morning Power Walk','walk',s(1,{r:4})]],
- john_mcewen:[['Black Jack’s Tariff Wall','held',r(5)],['Country Party Boss','farL',s(1)]],
- malcolm_fraser:[['Life Wasn’t Meant to Be Easy','split',r(6)],['Squire of Nareen','large',r(4)]],
- joh_bjelke_petersen:[['Feeding the Chooks','press',s(1,{r:6})],['Joh for Canberra','bare',r(4)]],
- harold_holt:[['All the Way with LBJ','change',r(4)],['Dollars and Cents','market',r(8)]],
- john_gorton:[['I Did It My Way','offIssue',r(6)],['Larrikin PM','home',s(1,{r:7})]],
- doug_anthony:[['PM from the Caravan','road',s(1,{r:10})],['Country Party Heir','farM',r(7)]],
- tim_fischer:[['Boy from Boree Creek','platform',s(1,{r:8})],['Akubra Diplomacy','hearingM',r(10)]],
- bob_brown:[['Franklin River Blockade','hostile',s(1,{r:8})],['Tarkine Campfire','hearing',s(1,{r:3})]],
- bob_katter:[['Let a Thousand Blossoms Bloom','far',s(1,{r:4})],['Punch Blokes in the Mouth for That','hostile',r(10)]],
- bob_hawke:[['The Accord','union',s(2,{r:6})],['America’s Cup Morning','united',r(5)]],
- john_curtin:[['Look to America','late',r(6)],['Wartime Austerity','cheap',s(1,{r:3})]],
- paul_keating:[['The Big Picture','bigDiary',r(9)],['I Want to Do You Slowly','rivalM',r(10)]],
- ben_chifley:[['Light on the Hill','rally',s(2,{r:6})],['Engine Driver','commute',s(1,{r:4})]],
- gough_whitlam:[['It’s Time','middle',r(6)],['Maintain Your Rage','rally',r(12)]],
- natasha_stott_despoja:[['Doc Martens','post',s(1,{r:7})],['Youngest Woman in the Senate','mediaCrew',r(5)]],
- don_chipp:[['Keep the Bastards Honest','rivalL',r(7)],['The Third Force','mixed',r(2)]]
+ // Found with a Vault Legend: a slightly stronger strength
+ robert_menzies:[['The Forgotten People','radio',s(1,{r:14})],['Communist Party Ban','union',r(-6)]],
+ john_howard:[['Howard’s Battlers','callin',r(16)],['WorkChoices','union',r(-7)]],
+ john_mcewen:[['Black Jack’s Tariff Wall','held',r(6)],['Three Weeks as PM','late',r(-4)]],
+ malcolm_fraser:[['Life Wasn’t Meant to Be Easy','dear',r(9)],['Kerr’s Cur','hostile',r(-6)]],
+ joh_bjelke_petersen:[['Feeding the Chooks','press',s(1,{r:11})],['Fitzgerald Inquiry','hearing',r(-4)]],
+ harold_holt:[['All the Way with LBJ','change',r(5)],['Vietnam Backlash','mediaCrew',r(-5)]],
+ john_gorton:[['I Did It My Way','offIssue',r(8)],['Casting Vote','swing',r(-6)]],
+ doug_anthony:[['PM from the Caravan','road',s(1,{r:13})],['Caravan Payphone','phones',r(-6)]],
+ tim_fischer:[['Akubra Diplomacy','hearingM',s(1,{r:15})],['Gun Law Backlash','farL',r(-5)]],
+ bob_brown:[['Franklin River Blockade','hostile',s(1,{r:13})],['Heckling George Bush','tv',r(-6)]],
+ bob_katter:[['Let a Thousand Blossoms Bloom','far',s(1,{r:7})],['Crocodile Tangent','mediaDiary',r(-2)]],
+ bob_hawke:[['The Accord','union',s(2,{r:9})],['No Child in Poverty','policy',r(-6)]],
+ john_curtin:[['Look to America','late',r(8)],['Conscription Fight','union',r(-5)]],
+ paul_keating:[['The Big Picture','bigDiary',r(10)],['The Recession We Had to Have','market',r(-8)]],
+ ben_chifley:[['Light on the Hill','rally',s(2,{r:8})],['Bank Nationalisation','mediaCrew',r(-3)]],
+ gough_whitlam:[['It’s Time','middle',r(8)],['The Loans Affair','press',r(-6)]],
+ natasha_stott_despoja:[['Youngest Woman in the Senate','mediaCrew',r(7)],['Rolled by Her Own Senators','split',r(-5)]],
+ don_chipp:[['Keep the Bastards Honest','rivalL',r(9)],['Minor-Party Budget','bigCrew',r(-6)]]
 }
 /** The words for one half: what it looks for, then what it pays. */
 export function words([,when,pays]:Half){
@@ -170,8 +170,6 @@ export function words([,when,pays]:Half){
 /** Name and words for both halves, in the order the cards print them. */
 export const pairOf=(id:string):string[]=>leaderTraits[id].flatMap(h=>[h[0],words(h)])
 export const personal=(id?:string)=>!!id&&Object.hasOwn(leaderTraits,id)
-/** A Vault Legend: the second half helps too. */
-export const legend=(id:string)=>!!leaderTraits[id]&&Object.values(leaderTraits[id][1][2]).every(n=>n>0)
 /** Both halves hurt. */
 export const dud=(id:string)=>!!leaderTraits[id]&&Object.values(leaderTraits[id][0][2]).every(n=>n<0)
 /** What today's plan gets from one leader. */
@@ -184,10 +182,7 @@ export function traitsFor(id:string,p:Scene){
  return {reach,discount,odds,on}
 }
 /** The cards a leader's traits name. A deck holds two of each card that helps them, and one of a card that hurts. */
-export const named=(id:string)=>(leaderTraits[id]??[]).flatMap((h,k)=>/^(market|home|swing|hostile|studio|platform|hall|tv|road|office|radio|rally|walk|post|policy|doors|listen|forum|commute|callin|night|letters|photo|leaflet|volunteers|media|blitz|research|phones|press|union|camera|drivers|digital|mentors)$/.test(h[1])?k===0&&!dud(id)||legend(id)?[h[1],h[1]]:[h[1]]:[])
-const second=new Set(Object.keys(leaderTraits).filter(legend).map(i=>leaderTraits[i][1][0]))
-/** The second panel on a card is green when it is a Legend's second strength. */
-export const helps=(name:string)=>second.has(name)
+export const named=(id:string)=>(leaderTraits[id]??[]).flatMap((h,k)=>/^(market|home|swing|hostile|studio|platform|hall|tv|road|office|radio|rally|walk|post|policy|doors|listen|forum|commute|callin|night|letters|photo|leaflet|volunteers|media|blitz|research|phones|press|union|camera|drivers|digital|mentors)$/.test(h[1])?k===0&&!dud(id)?[h[1],h[1]]:[h[1]]:[])
 const sore=new Set(Object.keys(leaderTraits).filter(dud).map(i=>leaderTraits[i][0][0]))
 /** The first panel is red when even that half hurts. */
 export const hurts=(name:string)=>sore.has(name)

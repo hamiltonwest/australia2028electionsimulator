@@ -1,7 +1,7 @@
-import {cards,pool,type Edition} from './catalogue.ts'
+import {alsoUnlocks,byId,cards,pool,type Edition} from './catalogue.ts'
 import {canUse,leaderId,nationalId,localLeaders} from './access.ts'
 import type {Nominee} from '../nominees.ts'
-import {partyOf} from '../service.ts'
+import {stands} from '../guests.ts'
 import {type SeatName} from '../progress.ts'
 import type {Leader} from '../calendar.ts'
 import type {Profile} from './profile.ts'
@@ -13,17 +13,15 @@ export const shelves={
 }
 export const titles:Record<string,string>={VIC:'Victoria',NSW:'New South Wales',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'Australian Capital Territory',NT:'Northern Territory',ALP:'Labor',LIB:'Liberal',NAT:'Nationals',GRN:'Greens',ONP:'One Nation',IND:'Independents',KAP:'Katter’s Australian Party',DEM:'Australian Democrats'}
 export type Ticket={party:'ALP'|'COA'}|{seat:SeatName,leader:Leader,nominee?:Nominee}
-const locals=cards.filter(c=>c.kind==='candidate')
+const locals=cards.filter(c=>c.kind==='candidate'&&!c.hidden)
 export function ticketFor(c:Edition,album:Profile):Ticket|undefined{
  if(!c.adapted)return
- if(c.kind==='vault'){
-  const leader=c.person as Leader
-  const matches=locals.filter(x=>x.seat&&partyOf(x.seat)===c.pool&&localLeaders(x.seat).includes(leader))
-  const home=matches.find(x=>album.owned.has(x.id))
-  if(home)return {seat:home.seat as SeatName,leader}
-  // A Legend can fill both roles. The existing guest rule supports parties without a current MP.
-  const seat=(matches[0]?.seat??'Corio') as SeatName
-  if(localLeaders(seat,c.party).includes(leader))return {seat,leader,nominee:c.person as Nominee}
+ if(c.home){
+  // A former member stands in one of their party's seats, led by someone you have.
+  for(const x of locals)if(stands(x.seat!,c.person)){
+   const leader=localLeaders(x.seat!).find(id=>canUse(album,leaderId(id)))
+   if(leader)return {seat:x.seat as SeatName,leader,nominee:c.person as Nominee}
+  }
   return
  }
  if(c.seat){
@@ -36,6 +34,9 @@ export function ticketFor(c:Edition,album:Profile):Ticket|undefined{
  const seat=locals.find(x=>x.seat&&album.owned.has(x.id)&&
   localLeaders(x.seat).includes(leader))?.seat
  if(seat)return {seat:seat as SeatName,leader}
+ // The same person can also stand, so a Legend is always playable.
+ const also=byId.get(alsoUnlocks(c.person))
+ if(c.hidden&&also?.home&&album.owned.has(also.id))for(const x of locals)if(stands(x.seat!,c.person)&&localLeaders(x.seat!).includes(leader))return {seat:x.seat as SeatName,leader,nominee:c.person as Nominee}
 }
 export function stock(kind:keyof typeof shelves,key:string,album:Profile){
  const editions=pool(kind,key)

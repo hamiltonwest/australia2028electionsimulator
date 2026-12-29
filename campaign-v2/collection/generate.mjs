@@ -6,6 +6,8 @@ import {collection} from '../collection.mjs'
 import {homes} from '../progress.ts'
 import {nominees,localTraits} from '../nominees.ts'
 import {leaders} from '../calendar.ts'
+import {guests} from '../guests.ts'
+import {candidateWords} from '../candidateTraits.ts'
 import {partyOf,memberService,tierOf} from '../service.ts'
 const require=createRequire(import.meta.url)
 require('../../assets/js/campaign-achievements.js')
@@ -19,18 +21,18 @@ const honours=window.CAMPAIGN_ACH.list.map(a=>({id:a.id,secret:!!a.hiddenUntil})
 import careers from './careers.json' with {type:'json'}
 /** Card numbers run in the order people were first elected, then by surname. Leaders and Vault Legends share one series. */
 export const nameKey=n=>n.toLowerCase().replaceAll('ö','o').replaceAll('à','a').replace(/['’]/g,'').replace(/[^a-z]+/g,'_')
-function inOrder(list,letter,year){
+function inOrder(list,letter,year,from=0){
  const of=c=>careers[nameKey(c.name)],when=c=>year(of(c))||9999
  list.sort((a,b)=>when(a)-when(b)||of(a).surname.localeCompare(of(b).surname,'en-AU')||a.name.localeCompare(b.name,'en-AU'))
- for(const [i,c] of list.entries())c.number=letter+'–'+pad(i+1)
+ for(const [i,c] of list.entries())c.number=letter+'–'+pad(from+i+1)
  return list
 }
 const pad=n=>String(n).padStart(3,'0')
 const originals=legacy.leaders.map(l=>{
- const c=collection[l.id],kind=l.craftOnly?'vault':'leader'
+ const c=collection[l.id],kind='leader'
  const pool=economy.vaultPackOf(l)??(l.party==='LNP'?l.sb==='Nationals'?'NAT':'LIB':l.party)
- return {id:kind+':'+l.id,person:l.id,kind,pool,number:'',name:l.name,party:c.party,grade:c.grade,
-  art:c.art,traits:[...l.plus,...l.minus],ticket:l.mates,adapted:Object.hasOwn(leaders,l.id)}
+ return {id:kind+':'+l.id,person:l.id,kind,pool,number:'',name:l.name,party:c.party,grade:tierOf(careers[l.id].years),
+  art:c.art,traits:[...l.plus,...l.minus],ticket:l.mates,adapted:Object.hasOwn(leaders,l.id),...(l.craftOnly?{hidden:true}:{})}
 })
 const candidates=Object.entries(homes).sort(([a],[b])=>a.localeCompare(b,'en-AU')).map(([seat,id])=>{
  const n=nominees[id],pool=window.SIM.DATA.seats.find(s=>s.n===seat).st
@@ -38,5 +40,11 @@ const candidates=Object.entries(homes).sort(([a],[b])=>a.localeCompare(b,'en-AU'
   number:'',name:n.name,party:partyOf(seat),grade:tierOf(memberService[seat][1]),
   art:n.art,traits:localTraits[id],ticket:[],adapted:true}
 })
-export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...inOrder(originals,'L',c=>c.since),...inOrder(candidates,'C',c=>c.federal??c.since)]}
+// The board photo is a close crop of the leader card's own picture, or the portrait from the member directory.
+const cropped=new Set('john_mcewen john_gorton malcolm_fraser doug_anthony tim_fischer joh_bjelke_petersen don_chipp natasha_stott_despoja'.split(' '))
+const board=id=>({src:'assets/img/members/'+id.replaceAll('_','-')+'.jpg',pos:'50% 15%',credit:cropped.has(id)?nominees[id].art.credit:id==='harold_holt'?'Photo: Supplied archival photograph · Source and licence to be confirmed · Edit: cropped':'Parliamentary portrait from the simulator member directory.'})
+// Printed numbers don't move. Former members follow on from the last one.
+const former=Object.entries(guests).map(([id,[party,pool,home]])=>({id:'candidate:'+id,person:id,kind:'candidate',pool,home,number:'',name:nominees[id].name,party,
+ grade:tierOf(careers[id].years),art:board(id),traits:candidateWords(id),ticket:[],adapted:true,hidden:true}))
+export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...inOrder(originals,'L',c=>c.since),...inOrder(candidates,'C',c=>c.federal??c.since),...inOrder(former,'C',c=>c.federal??c.since,candidates.length)]}
 if(process.argv[1]===new URL(import.meta.url).pathname)writeFileSync(new URL('catalogue.json',import.meta.url),JSON.stringify(manifest,null,1)+'\n')

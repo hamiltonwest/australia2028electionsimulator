@@ -1,7 +1,7 @@
 import {cards,pool,type Edition} from './catalogue.ts'
 import {leaderId,localLeaders} from './access.ts'
 
-const candidates=cards.filter(c=>c.kind==='candidate')
+const candidates=cards.filter(c=>c.kind==='candidate'&&!c.hidden)
 export function completesTicket(c:Edition,owned:ReadonlySet<string>){
  if(!c.seat||owned.has(c.id))return false
  return localLeaders(c.seat).some(l=>l==='campaign_manager'||owned.has(leaderId(l)))
