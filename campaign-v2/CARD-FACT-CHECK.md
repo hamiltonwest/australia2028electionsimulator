@@ -4,7 +4,7 @@ Every claim printed on the drafted series cards. Tick a line once it matches a r
 
 Most of this was written from memory. Print numbers are samples and don’t need checking.
 
-Last checked 30 December 2026. Every seat, date and office on every card now matches the Parliamentary Handbook records. What is still open is old jobs and one-liners. Opposition roles follow the 22 December reshuffle: https://www.liberal.org.au/2026/12/22/shadow-ministerial-arrangements-2. Government roles: https://en.wikipedia.org/wiki/Second_Albanese_ministry.
+Last checked 30 December 2026. Every seat, date and office on every card now matches the Parliamentary Handbook records. Old jobs and one-liners each have a source beside them. Opposition roles follow the 22 December reshuffle: https://www.liberal.org.au/2026/12/22/shadow-ministerial-arrangements-2. Government roles: https://en.wikipedia.org/wiki/Second_Albanese_ministry.
 
 ## The Dispatch Box
 
