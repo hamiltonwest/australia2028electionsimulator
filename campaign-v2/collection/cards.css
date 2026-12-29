@@ -18,7 +18,7 @@
 
 .bd-stage .cmp-ltile.tcard.interactiveCard{cursor:zoom-in;user-select:none;-webkit-touch-callout:none}
 .interactiveCard .tc-face>.tc-shine{position:absolute;inset:7px;border-radius:9px}
-.bd-stage .interactiveCard:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+.bd-stage .interactiveCard:focus-visible{outline:none}:root[data-keys] .bd-stage .interactiveCard:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
 .cdesk dialog.inspectCard{position:fixed;inset:0;margin:auto;width:100%;height:100%;max-width:100vw;max-height:100dvh;padding:0;border:0;background:transparent;color:#fff6da;overflow:hidden;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent}
 .inspectCard[open]{display:flex}
 .cdesk dialog.inspectCard::backdrop{background:radial-gradient(ellipse at center,#3d301ff5,#0e0c0aff 80%)}

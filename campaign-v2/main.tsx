@@ -27,6 +27,7 @@ import {PartyRoom,type Handover} from './PartyRoom'
 import {type BaseCity} from './states'
 import {resetMap} from './mapReady'
 import './board.css'
+import './edges.css'
 
 const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
 const select=(seat:string)=>useGame.setState({seat})

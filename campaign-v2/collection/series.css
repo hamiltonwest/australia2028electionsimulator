@@ -15,7 +15,7 @@ button.seriesCard{cursor:zoom-in}
 .legendViewer.seriesViewer.seriesViewer .seriesCard.inHand.wide{width:min(94vw,600px,calc((100dvh - 180px)*1.4));aspect-ratio:560/400;border-radius:2.9%/4%}
 .legendViewer.seriesViewer .seriesCard.inHand.inHand{filter:none!important;overflow:visible!important;opacity:1!important;transition:none!important;box-shadow:none!important}
 .seriesViewer .inHand:active{cursor:grabbing}
-.seriesViewer .inHand:focus-visible{outline:2px solid #f4d78f;outline-offset:8px}
+.seriesViewer .inHand.inHand.inHand:focus-visible{outline:none}:root[data-keys] .seriesViewer .inHand.inHand.inHand:focus-visible{outline:2px solid #f4d78f;outline-offset:8px}
 .seriesSide{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .seriesSide.back{transform:rotateY(180deg)}
 .seriesSide .other{position:absolute;inset:0;opacity:var(--m,0)}

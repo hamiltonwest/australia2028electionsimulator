@@ -1,0 +1,16 @@
+/* The strips above and below the page on an iPhone (behind the clock and the address bar).
+   Safari 26 ignores theme-color and copies the background colour of whatever is fixed to the screen, or else the body's.
+   So every full screen thing here, and everything underneath it, wears the colour of the screen on top. */
+html:has(.mm){--strip:#33200f}
+html:has(.cdesk.bd){--strip:#17130c}
+html:has(dialog:is(.binderDesk,.storeDesk)[open]){--strip:#0d1213}
+html:has(dialog.packStage[open]),html:has(dialog.packDialog[open]){--strip:#0c0f14}
+html:has(dialog:is(.legendViewer,.inspectCard)[open]){--strip:#0d0b08}
+html:has(.mm),html:has(.cdesk.bd),body:has(.mm),body:has(.cdesk.bd){background:var(--strip)}
+.cdesk.mm,.mm .dkView,html dialog:is(.binderDesk,.storeDesk,.packStage,.packDialog,.legendViewer,.inspectCard).cmp,html dialog:is(.binderDesk,.storeDesk,.packStage,.packDialog,.legendViewer,.inspectCard){background-color:var(--strip)!important}
+/* The desk fades into its strips rather than stopping at them */
+@media(max-width:600px) and (orientation:portrait){
+ .dkView::after,.binderDesk .bdScene::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--strip),#0000 30px,#0000 calc(100% - 44px),var(--strip))}
+ .going.dkView::after{opacity:0;transition:opacity .4s}
+ .legendViewer.legendViewer.legendViewer::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--strip),#0000 60px,#0000 calc(100% - 60px),var(--strip))}
+}

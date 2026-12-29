@@ -24,7 +24,7 @@ button{font:inherit;color:inherit}
 .stage{flex:1;display:grid;place-items:center;padding:22px 16px 14px;min-height:0}
 .lift{--w:min(400px,calc(100vw - 48px),calc((100dvh - 300px)/1.4));width:max(210px,var(--w));aspect-ratio:400/560;position:relative;perspective:1300px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border:0;padding:0;background:none;display:block;outline:none}
 .lift:active{cursor:grabbing}
-.lift:focus-visible .ring{opacity:1}
+:root[data-keys] .lift:focus-visible .ring{opacity:1}
 .ring{position:absolute;inset:-9px;border:2px solid var(--gold);border-radius:22px;opacity:0;pointer-events:none}
 .spin{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
 .shade{position:absolute;left:6%;right:6%;bottom:-7%;height:12%;border-radius:50%;background:radial-gradient(closest-side,#000b,#0006 55%,#0000);pointer-events:none}
@@ -219,6 +219,8 @@ function frame(t){
 }
 const [key,n]=location.hash.slice(1).split('/');mine=Math.max(1,+n||1);if(key in nos)nos[key]=mine;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#card'))parent.postMessage('legend-close',location.origin)});
+// The gold ring is for people steering with a keyboard, never for touch.
+addEventListener('keydown',()=>{document.documentElement.dataset.keys='true'},true);addEventListener('pointerdown',()=>{delete document.documentElement.dataset.keys},true);
 show(Math.max(0,cards.findIndex(c=>c[0]===key)));card.focus({preventScroll:true});requestAnimationFrame(frame);
 }
 </script>

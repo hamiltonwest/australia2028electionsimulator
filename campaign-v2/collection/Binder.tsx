@@ -26,18 +26,24 @@ type Section={key:string,title:string,have:number,of:number}
 function favourites(){
  try{return new Set<string>(JSON.parse(localStorage.getItem(favouritesKey)??'[]'))}catch{return new Set<string>()}
 }
-/** Every sleeve is the card's own shape plus one even margin, so nothing is ever squeezed. */
+/** The closed binder's width for its height. It's the same binder on every screen, so only its size changes, never its shape. */
+const SHAPE=.78
+/** Every sleeve is the card's own shape plus an even margin, nine to a page. */
 export function measure(){
- const W=innerWidth,H=innerHeight,short=H<560,two=!short&&W>=900&&W>H*1.15
- const cols=short&&W>700?5:3,rows=short?1:3,top=two?56:short?48:56,chips=two?0:short?42:50,foot=two?12:short?8:70
- const r=two?40:21,hole=two?17:10,gap=2*(r-hole),edge=two?22:10,edgeY=two?20:12,ring=two?44:26,outer=two?14:8,g=two?8:6,m=two?5:4
- const wide=two?(W-108-gap-2*edge)/2:W-gap/2-edge-(short?96:8),high=H-top-chips-foot-2*edgeY-(two?18:10)
- const inner=(pw:number)=>(pw-ring-outer-(cols-1)*g)/cols-2*m,tall=(high-2*12-(rows-1)*g)/rows-2*m
- const cw=Math.floor(Math.min(inner(wide),tall*CARD_W/CARD_H,CARD_W)*100)/100,ch=cw*CARD_H/CARD_W
- const pw=cols*(cw+2*m)+(cols-1)*g+ring+outer,ph=rows*(ch+2*m)+(rows-1)*g+24
- const x=two?W/2:Math.max((W-pw-gap/2-edge)/2,short?-gap/2+20:6),y=top+chips+(H-top-chips-foot-ph)/2
+ // A phone on its side opens the binder flat, like a computer does, with everything drawn finer.
+ const W=innerWidth,H=innerHeight,short=H<560&&W>H*1.3,two=short||W>=900&&W>H*1.15,cols=3,rows=3
+ const pick=(big:number,side:number,phone:number)=>short?side:two?big:phone
+ const top=pick(56,46,56),chips=two?0:50,foot=pick(12,4,70),r=pick(40,17,21),hole=pick(17,8,10),gap=2*(r-hole),edge=pick(22,9,10),edgeY=pick(20,8,12),g=pick(8,3,6),m=pick(5,2,4),pad=pick(12,5,12)
+ let ring=pick(44,20,26),outer=pick(14,6,8),cw=CARD_W,w=0,h=0
+ const wide=two?(W-(short?150:108))/2:W-8,high=H-top-chips-foot-(two?short?4:10:10)
+ for(;cw>30;cw-=.25){
+  w=gap/2+edge+ring+outer+cols*(cw+2*m)+(cols-1)*g;h=2*edgeY+2*pad+rows*(cw*CARD_H/CARD_W+2*m)+(rows-1)*g
+  h=Math.max(h,w/SHAPE);const more=h*SHAPE-w;if(h*SHAPE<=wide&&h<=high){ring+=more/2;outer+=more/2;w+=more;break}
+ }
+ const ch=cw*CARD_H/CARD_W,pw=w-gap/2-edge,ph=h-2*edgeY
+ const x=two?W/2:Math.max((W-w)/2,6),y=top+chips+(H-top-chips-foot-ph)/2
  const sheet=Math.min((pw-ring-outer)/1000,(ph-20)/1310)
- return {two,short,cols,rows,per:cols*rows,phone:!two&&!short,
+ return {two,short,cols,rows,per:cols*rows,phone:!two,
   style:{'--cs':cw/CARD_W,'--cw':cw+'px','--ch':ch+'px','--m':m+'px','--g':g+'px','--pw':pw+'px','--ph':ph+'px','--gap':gap+'px','--edge':edge+'px','--edgeY':edgeY+'px','--ring':ring+'px','--r':r+'px','--hole':hole+'px','--outer':outer+'px','--x':x+'px','--y':y+'px',
    '--sheet':sheet,'--sw':(pw-ring-outer)/sheet+'px','--sh0':(ph-20)/sheet+'px','--cols':cols} as CSSProperties,pw}
 }

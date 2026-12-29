@@ -14,7 +14,7 @@ with sync_playwright() as w:
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
   p.add_init_script("localStorage.getItem('campaign_v2_menu_pan')??localStorage.setItem('campaign_v2_menu_pan','off')")
   p.goto(url)
-  p.locator('.mmPan text').first.wait_for(state='attached')
+  p.locator('.dkPaper').wait_for()
   def press(label):p.get_by_role('button',name=label,exact=True).click()
   # Everything on the desk can be reached by name, sits on screen and is big enough to tap.
   p.wait_for_timeout(2600)

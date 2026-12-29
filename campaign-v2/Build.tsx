@@ -58,7 +58,7 @@ function margin2025(seat:string){
  for(const k in r.t){a+=r.t[k][0];b+=r.t[k][1]}
  return (a/(a+b)-.5)*100
 }
-const rows:Row[]=seats.filter(s=>results(s.n)).map(s=>({name:s.n,state:s.st,party:partyOf(s.n),member:s.mem,margin:byElections[s.n]?byElections[s.n].share-50:margin2025(s.n),ready:(seatNames as string[]).includes(s.n)}))
+export const rows:Row[]=seats.filter(s=>results(s.n)).map(s=>({name:s.n,state:s.st,party:partyOf(s.n),member:s.mem,margin:byElections[s.n]?byElections[s.n].share-50:margin2025(s.n),ready:(seatNames as string[]).includes(s.n)}))
  .sort((a,b)=>Number(b.ready)-Number(a.ready)||a.margin-b.margin)
 const filters={All:()=>true,Ready:(r:Row)=>r.ready,Close:(r:Row)=>r.margin<3,Labor:(r:Row)=>r.party==='ALP',Coalition:(r:Row)=>coalitionCodes.has(r.party),Crossbench:(r:Row)=>r.party!=='ALP'&&!coalitionCodes.has(r.party)}
 type Filter=keyof typeof filters
