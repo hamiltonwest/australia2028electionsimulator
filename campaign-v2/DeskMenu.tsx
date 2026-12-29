@@ -146,7 +146,7 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
  const note=(i:number)=>({'--nw':MM.note[i]*L.mm+'px','--nh':MM.note[1]*L.mm+'px'}) as CSSProperties
  // The open lid stands up from its hinge, so its shadow leans away from the lamp.
  const lidUp=D.h*Math.sin(34*Math.PI/180),lidFlat=D.h*Math.cos(34*Math.PI/180),[lx,ly]=lamp(L.wide),lidFar=Math.hypot(D.x+D.w-lx,D.y+D.h-ly),lidX=(D.x+D.w-lx)/lidFar*lidUp*.62,lidY=(D.y+D.h-ly)/lidFar*lidUp*.62
- const tag=(text:string,gold='')=><span className={'dkTag '+gold}>{text}</span>,k=Math.max(1,.82/L.u)
+ const k=Math.max(1,.82/L.u)
  return <div className={'dkView '+(L.wide?'wide':'tall')+' '+light+(going?' going to-'+going:'')+(landed?' landed':'')} data-moving={moving} style={{'--k':k,'--pace':pace,'--thick':thick,'--pw':L.page+'px','--mug':MM.mug*L.mm/84,'--pen':MM.pen*L.mm/176,'--book':MM.directory*L.mm/250} as CSSProperties} onPointerMove={pointer} onPointerLeave={()=>{lean.current.tx=lean.current.ty=0}}>
   <div className="dkCam" ref={cam}><div className="dkStage" ref={stage} style={{width:L.W,height:L.H}}>
    <img className="dkWood" src="../assets/img/spill/desk-above.webp" alt="" draggable={false}/><i className="dkSun" style={{left:lamp(L.wide)[0],top:lamp(L.wide)[1]}}/>
@@ -155,18 +155,18 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
     <i className="dkFall"/><Sides w={P.w} h={P.h} z={thick} kind="news"/>
     <i className="dkSheet"/>
     <div className="dkPage inside" ref={page}><GuidePage whole={L.wide} close={close} plate={<div className="dkPlate" style={{width:plateW,height:plateW/ratio}}><Real w={size[0]} h={size[1]} to={plateW}><img src={plate} alt="" draggable={false}/><img className="ink" src={plate.replace('.webp','-print.webp')} alt="" draggable={false}/></Real></div>}/></div>
-    <div className="dkLeaf"><div className="dkFace"><div className="dkPage front"><FrontPage whole={L.wide}/><i className="turnShade"/></div>{tag('Play','gold')}</div><div className="dkPage behind"><LettersPage whole={L.wide}/><i className="turnShade"/></div></div>
+    <div className="dkLeaf"><div className="dkFace"><div className="dkPage front"><FrontPage whole={L.wide}/><i className="turnShade"/></div><span className="dkBadge"><i/><b>Play</b><small>Vote 1</small></span></div><div className="dkPage behind"><LettersPage whole={L.wide}/><i className="turnShade"/></div></div>
    </button>
    <button className={'mmKey dkItem dkDevice'+(laptop?' onLap':'')} aria-label="Shop" onClick={()=>open('device',act.shop)} style={{...at(D),...mid(D,PHONE+3,3)}}>
-    {laptop?<><i className="dkFall base" style={{top:D.h-2,width:D.w,height:D.w*.6}}/><i className="dkFall lid" style={{width:D.w,height:lidFlat,top:D.h-lidFlat,transform:`translateZ(.5px) skewX(${-Math.atan2(lidX,lidFlat-lidY)}rad) scaleY(${1-lidY/lidFlat})`}}/><div className="dkBase" style={{top:D.h-2,width:D.w,height:D.w*.6}}><Sides w={D.w} h={D.w*.6} z={LID} kind="alu"/><div className="top"><u/><s/>{tag('Shop')}</div></div>
-      <div className="dkLid"><Real w={L.sw} h={L.sh} to={D.w} className="laptop"><div className="shopLid"><i className="shopCam"/><div className="shopScreen dkScreen"><img src={shot} alt="" draggable={false}/><div className="dkBoot"><Boot/></div></div></div></Real></div></>:
+    {laptop?<><i className="dkFall base" style={{top:D.h-2,width:D.w,height:D.w*.6}}/><i className="dkFall lid" style={{width:D.w,height:lidFlat,top:D.h-lidFlat,transform:`translateZ(.5px) skewX(${-Math.atan2(lidX,lidFlat-lidY)}rad) scaleY(${1-lidY/lidFlat})`}}/><div className="dkBase" style={{top:D.h-2,width:D.w,height:D.w*.6}}><Sides w={D.w} h={D.w*.6} z={LID} kind="alu"/><div className="top"><u/><s/></div></div>
+      <div className="dkLid"><Real w={L.sw} h={L.sh} to={D.w} className="laptop"><div className="shopLid"><i className="shopCam"/><div className="shopScreen dkScreen"><img src={shot} alt="" draggable={false}/><div className="dkBoot"><Boot/></div></div></div></Real><span className="dkBuy">Shop Now</span></div></>:
      <><i className="dkFall" style={{borderRadius:D.w*.13}}/><Slices n={5} gap={PHONE/5} of={i=><b className="dkSlab" style={{width:D.w,height:D.h,borderRadius:D.w*.13,'--i':i} as CSSProperties}/>}/>
-      <div className="dkPhone" style={{borderRadius:D.w*.13,transform:`translateZ(${PHONE}px)`}}><div className="glass" style={{inset:BEZEL*D.w,borderRadius:D.w*.095}}><Real w={L.sw} h={L.sh} to={D.w*(1-2*BEZEL)} className="dkScreen"><img src={shot} alt="" draggable={false}/><div className="dkBoot"><Boot/></div></Real><i className="isle"/></div><i className="shine"/>{tag('Shop')}</div></>}
+      <div className="dkPhone" style={{borderRadius:D.w*.13,transform:`translateZ(${PHONE}px)`}}><div className="glass" style={{inset:BEZEL*D.w,borderRadius:D.w*.095}}><Real w={L.sw} h={L.sh} to={D.w*(1-2*BEZEL)} className="dkScreen"><img src={shot} alt="" draggable={false}/><div className="dkBoot"><Boot/></div></Real><i className="shine"/><span className="dkBuy">Shop</span></div></div></>}
     {cart>0&&<span className="dkCount" aria-hidden="true">{cart}</span>}
    </button>
    <button className="mmKey dkItem dkBinder" aria-label="Binder" onClick={()=>open('binder',act.binder)} style={{...at(B),...mid(B,BINDER,-3.5)}}>
     <i className="dkFall"/><Sides w={B.w} h={B.h} z={BINDER} kind="cloth"/>
-    <div className="dkTop" style={{transform:`translateZ(${BINDER}px)`}}><Real w={L.bw} h={L.bh} to={B.w}><div className="outside dkOut"><b>Campaign ’28</b><span>Card Binder</span></div></Real>{tag('Binder')}</div>
+    <div className="dkTop" style={{transform:`translateZ(${BINDER}px)`}}><Real w={L.bw} h={L.bh} to={B.w}><div className="outside dkOut"><b>Campaign ’28</b><span>Card Binder</span></div></Real><span className="dkPlateTag"><i/>Open<i/></span></div>
    </button>
    <button className="mmKey dkItem dkNote" onClick={act.options} style={{...spot(L.notes.x,L.notes.y,5,-5),...note(0)}}><i className="dkFall"/><span>Options</span></button>
    <button className="mmKey dkItem dkNote pink" aria-label="Quit Game" onClick={act.quit} style={{...spot(L.notes.x+MM.note[0]*L.mm+16,L.notes.y+3,5,4),...note(1)}}><i className="dkFall"/><span>Quit</span></button>

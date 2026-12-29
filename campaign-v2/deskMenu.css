@@ -19,7 +19,7 @@
 @media(hover:hover){.dkView:not(.going) .dkItem:hover{transform:translateZ(14px) rotateZ(calc(var(--rz)*.5))}}
 .dkView:not(.going) .dkItem:active{transform:translateZ(3px) rotateZ(var(--rz))}
 .to-paper .dkPaper,.to-device .dkDevice,.to-binder .dkBinder{transform:rotateZ(0deg);transition:transform calc(.8s*var(--pace)) cubic-bezier(.6,0,.3,1)}
-.dkItem:focus-visible .dkTag,.dkNote:focus-visible{outline:3px solid ivory;outline-offset:3px}
+.dkItem:focus-visible :is(.dkBadge,.dkPlateTag,.dkBuy),.dkNote:focus-visible{outline:3px solid ivory;outline-offset:3px}
 .dkSpot{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
 .dkFall{position:absolute;inset:0;border-radius:inherit;transform:translateZ(.6px);background:#12060299;transition:opacity .3s;--c:#1206023d;box-shadow:0 0 7px 1px #12060270,calc(var(--sx)*.25) calc(var(--sy)*.25) 3px var(--c),calc(var(--sx)*.5) calc(var(--sy)*.5) 5px var(--c),calc(var(--sx)*.75) calc(var(--sy)*.75) 7px var(--c),var(--sx) var(--sy) 10px var(--c),calc(var(--sx)*1.3) calc(var(--sy)*1.3) 22px 2px #12060238}
 .dkFall.round{inset:auto;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%}
@@ -30,14 +30,26 @@
 .dkSide.cloth{background:linear-gradient(#1a3a2f 0 14%,#efeadb 14% 17%,#c9c1ab 17% 34%,#efe8d6 34% 50%,#cfc7b2 50% 66%,#efe8d6 66% 84%,#10271f 84%)}.dkSide.cloth.l{background:linear-gradient(#224a3c,#122b22)}
 .dkSide.alu{background:linear-gradient(#5b615d,#a7ada8 30%,#6a706c)}
 .dkSide.pages{background:repeating-linear-gradient(#f3d64a 0 1.500px,#c9a81c 1.500px 2.400px)}
-.dkTag{position:absolute;z-index:5;left:50%;bottom:0;transform:translate(-50%,50%) scale(var(--k));height:34px;padding:0 16px;display:flex;align-items:center;border-radius:17px;background:#0c1413f0;border:1px solid #8a7340;color:#fff6dc;font:700 16px/1 var(--text);white-space:nowrap;box-shadow:2px 4px 8px #0008;transition:opacity .2s}
-.dkTag.gold{bottom:4px;height:46px;padding:0 28px;border-radius:23px;background:linear-gradient(#ffe7a6,#f0c869 55%,#dcae52);border-color:#fbe6a4;color:#241a04;font-size:20px;font-weight:800}
-.going .dkTag,.going .dkCount{opacity:0}
+/* What to press is part of each thing: a badge pinned to the paper, a brass plate on the binder and the shop's own button on the phone.
+   They stay inside the edges. Safari cuts anything that hangs over the side of a 3D object. */
+.dkBadge,.dkPlateTag,.dkBuy{position:absolute;z-index:5;pointer-events:none;white-space:nowrap;transition:opacity .2s}.going :is(.dkBadge,.dkPlateTag,.dkBuy,.dkCount){opacity:0}
+.dkBadge{--d:calc(88px*var(--k));left:50%;bottom:10px;width:var(--d);height:var(--d);margin-left:calc(var(--d)/-2);rotate:-7deg;display:grid;place-content:center;justify-items:center;border-radius:50%;color:#2a1c04;overflow:hidden;
+ background:radial-gradient(circle at 34% 26%,#fff6d0 0,#ffe08a 24%,#efbe50 54%,#c98c22 84%,#8e5c10 100%);box-shadow:inset 0 0 0 1px #7d5210,3px 4px 5px #0009,7px 10px 14px #0007}
+.dkBadge::before{content:"";position:absolute;inset:6.500%;border-radius:50%;border:1.500px solid #5b3b08b3;box-shadow:0 0 0 1px #fff3c480}
+.dkBadge::after{content:"";position:absolute;inset:-20%;background:linear-gradient(112deg,#fff0 42%,#ffffffb0 50%,#fff0 58%);transform:translateX(-90%);animation:dkGlint 6s ease-in-out 2.500s infinite}
+@keyframes dkGlint{0%{transform:translateX(-90%)}22%,100%{transform:translateX(90%)}}
+.dkView[data-moving=false] .dkBadge::after{animation:none}
+.dkBadge i{width:calc(var(--d)*.15);height:calc(var(--d)*.15);background:currentColor;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.dkBadge b{font:900 calc(var(--d)*.32)/1 var(--display);letter-spacing:-.02em;text-shadow:0 1px #fff0b8}.dkBadge small{margin-top:calc(var(--d)*.03);font:750 calc(var(--d)*.125)/1 var(--text)}
+.dkPlateTag{left:50%;bottom:11%;transform:translateX(-50%) scale(var(--k));height:36px;padding:0 11px;display:flex;align-items:center;gap:11px;border-radius:4px;color:#2b1c05;font:850 19px/1 var(--display);text-shadow:0 1px #ffeeb4;background:linear-gradient(118deg,#fdeaae,#dcae4e 34%,#f4d584 52%,#b98530);box-shadow:inset 1px 1px 0 #fff3c8,inset -1px -1px 0 #7d5715,inset 0 0 0 3px #c4923a66,2px 3px 4px #0009}
+.dkPlateTag i{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#0000 42%,#4d330b 42% 58%,#0000 58%),radial-gradient(circle at 35% 30%,#fff0bd,#96691f);box-shadow:0 0 0 .8px #5c3e0f}
+.dkBuy{left:50%;bottom:7%;transform:translateX(-50%) scale(var(--k));height:32px;padding:0 18px;display:grid;place-items:center;border-radius:16px;background:#ffd814;color:#0f1111;font:700 14.500px/1 "Inter Variable",Arial,sans-serif;letter-spacing:-.01em;box-shadow:0 1px 0 #fff6 inset,0 3px 9px #0009}
+.dkLid .dkBuy{height:40px;padding:0 20px;border-radius:20px;font-size:17px}
 
 /* The newspaper. What is printed on it is in deskPaper.css. */
 .dkLeaf{position:absolute;inset:0;transform:translateZ(calc(var(--thick)*1px + .5px));transform-origin:0 50%;transform-style:preserve-3d;transition:transform calc(.86s*var(--pace)) cubic-bezier(.5,.05,.25,1)}
 .to-paper .dkLeaf{transform:translateZ(calc(var(--thick)*1px + 1px)) rotateY(-177deg)}
-.dkFace{position:absolute;inset:0}.dkFace,.dkLeaf>.dkPage{backface-visibility:hidden;-webkit-backface-visibility:hidden}.dkPage.behind{transform:rotateY(180deg)}.dkPage.inside{transform:translateZ(calc(var(--thick)*1px - 2.5px))}
+.dkFace{position:absolute;inset:0}.dkFace,.dkLeaf>.dkPage{backface-visibility:hidden;-webkit-backface-visibility:hidden}.dkPage.behind{transform:rotateY(180deg);visibility:hidden}.to-paper .dkPage.behind{visibility:visible}.dkPage.inside{transform:translateZ(calc(var(--thick)*1px - 2.5px))}
 /* As the page lifts it loses the light, then finds it again */
 .turnShade{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,#1a100840,#1a1008a0)}.to-paper .front .turnShade{animation:dkLift calc(.86s*var(--pace)) ease both}.to-paper .behind .turnShade{animation:dkSettle calc(.86s*var(--pace)) ease both}
 @keyframes dkLift{to{opacity:.8}}@keyframes dkSettle{0%,30%{opacity:.9}to{opacity:0}}
@@ -56,13 +68,13 @@
 .dkSlice{position:absolute;left:0;top:0;transform-style:flat}
 .dkSlab{position:absolute;left:0;top:0;background:linear-gradient(100deg,#8c9196,#3f4347 30%,#6f757a 70%,#2c2f32)}
 .dkPhone{position:absolute;inset:0;background:#07090b;box-shadow:inset 0 0 0 1.200px #8d949a,inset 0 0 0 2.200px #15181b}
-.dkPhone .glass{position:absolute;overflow:hidden;background:#131921}.dkPhone .isle{position:absolute;left:50%;top:2.200%;width:27%;height:0;padding-bottom:7.500%;border-radius:20px;background:#07090b;translate:-50%;transition:opacity .25s}
-.dkPhone .shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff2e,#ffffff0a 26%,#0000 27%);transition:opacity .3s}.to-device :is(.isle,.shine){opacity:0}
+.dkPhone .glass{position:absolute;overflow:hidden;background:#131921}
+.dkPhone .shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff2e,#ffffff0a 26%,#0000 27%);transition:opacity .3s}.to-device .shine{opacity:0}
 .dkScreen{overflow:hidden;background:#131921}.dkScreen>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0}
 .dkBoot{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:#131921;color:#fff;opacity:0;transition:opacity calc(.26s*var(--pace)) ease}.landed .dkBoot{opacity:0!important;transition:none!important}.to-device .dkBoot{opacity:1;transition-delay:calc(.1s*var(--pace))}
 .dkBoot .dtLeaf{width:92px;color:#ff9900}.dkBoot b{font:750 38px/1 "Inter Variable",Arial,sans-serif;letter-spacing:-.045em}
-.dkCount{position:absolute;right:-9px;top:-9px;transform:translateZ(36px) scale(var(--k));min-width:27px;height:27px;padding:0 7px;border-radius:14px;display:grid;place-items:center;background:#e0301e;color:#fff;font:750 15px/1 var(--text);box-shadow:0 2px 6px #0008}
-.wide .dkPhone .dkTag{bottom:-34%}.dkBase .dkTag{bottom:44%}
+.dkCount{position:absolute;right:3px;top:3px;transform:translateZ(36px) scale(var(--k));min-width:27px;height:27px;padding:0 7px;border-radius:14px;display:grid;place-items:center;background:#e0301e;color:#fff;font:750 15px/1 var(--text);box-shadow:0 2px 6px #0008}
+.wide .dkPhone .dkBuy{bottom:50%;transform:translate(-50%,50%) scale(var(--k))}
 
 /* The laptop: the shop's own lid, leaning back from the hinge */
 .dkLid{position:absolute;inset:0;transform:translateZ(9px) rotateX(-34deg);transform-origin:50% 100%;transition:transform calc(.8s*var(--pace)) cubic-bezier(.6,0,.3,1)}.to-device .dkLid{transform:translateZ(9px) rotateX(0deg)}
