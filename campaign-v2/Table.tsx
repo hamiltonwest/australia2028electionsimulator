@@ -62,6 +62,7 @@ import {d,parties,venues} from './Local'
 import {primary} from './game'
 import {briefing,pts} from './trail'
 import {imageOf,portraitOf,results,seats} from './data'
+import {Face} from './Face'
 import {partyNames,solid,seatParty} from './partyColours'
 import {topSlices,type Poll} from './VotePie'
 import {localSites,sharedWith,spotsOf,type Sites} from './places'
@@ -461,9 +462,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     actions={current&&(g.hq&&<OfficeTray h={g.hq} turn={i+1} used={save.use} choices={choices} queued={save.queued} queue={x=>queue(x as Action|undefined)} loan={loanLimit(g.hq,g.tracks,i+1)} lend={n=>{setUndo(undefined);record({...save,borrow:n||undefined})}} peek={()=>record({...save,peek:true})}
       block={(x,row)=>useBlock(g.hq!,x,{turn:i+1,hand:current,tracks:g.tracks,card:row?current[row][selection[row]]:undefined,due:hearingNow,low:depleted(g.tracks.support)})}
       play={u=>{setUndo(undefined);const picks:Use|undefined=u?.row?{...u,card:dealtId(current[u.row][selection[u.row]])}:u;record({...save,use:picks})}}/>)}
-    clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party={named(side)}/>}
+    clock={<DatePlate {...day}/>} track={<DayTrack {...day} name={person.name} photo={photo.src} party={named(side)}/>}
     you={close=><div className="youPanel">
-     <div className="youHead"><img src={'../'+photo.src} alt="" data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
+     <div className="youHead"><Face name={person.name} src={'../'+photo.src} data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
      <dl className="traits"><dt className="good">{candidatePair(nominee,trial)[0]}</dt><dd>{withIcons(candidatePair(nominee,trial)[1])}</dd><dt className="bad">{candidatePair(nominee,trial)[2]}</dt><dd>{withIcons(candidatePair(nominee,trial)[3])}</dd>
       <dt>{leader==='campaign_manager'?'':side==='IND'?'Campaign Adviser · ':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{trial?<><b>{leaderPair(leader,trial)[0]}</b> · {withIcons(leaderPair(leader,trial)[1])}<br/><b>{leaderPair(leader,trial)[2]}</b> · {withIcons(leaderPair(leader,trial)[3])}</>:withIcons(leaderWords(leader,undefined).join(' '))}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign Journal · {history.length}</summary>

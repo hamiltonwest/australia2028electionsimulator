@@ -30,6 +30,7 @@ import {DAYS,runLength} from './days'
 import {animationPace} from './motion'
 import {trial,trialPrefix} from './beta'
 import {careerOf} from './collection/Career'
+import {Face as Photo} from './Face'
 import {guests,isGuest,officialPortrait,stands} from './guests'
 import {isLegend} from './vault'
 import {memberService,leaderService,tierOf,partyOf,parties,byElections} from './service'
@@ -275,7 +276,7 @@ function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:
   return ()=>{document.removeEventListener('keydown',off);document.removeEventListener('pointerdown',off)}
  },[all])
  const face=(i:Item,big=false)=><button key={i.id} {...(attr?{[attr]:i.id}:{})} aria-pressed={i.id===value} disabled={!i.open} title={i.name+(i.open?'':' · Collect this edition from a pack')}
-  onClick={()=>{pick(i.id);show(false)}}><img src={'../'+i.art.src} alt={big?'':i.name} style={{objectPosition:i.art.pos}}/>{!i.open&&<i aria-hidden="true">🔒</i>}{big&&<span>{i.name}</span>}</button>
+  onClick={()=>{pick(i.id);show(false)}}><Photo name={i.name} src={'../'+i.art.src} alt={big?'':i.name} style={{objectPosition:i.art.pos}}/>{!i.open&&<i aria-hidden="true">🔒</i>}{big&&<span>{i.name}</span>}</button>
  return <div className="bd-pick" ref={box}>
   <small>{label}</small>{row.map(i=>face(i))}
   {more>0&&<button className="bd-more" aria-label={label+' · show '+more+' more'} aria-expanded={all} onClick={()=>show(!all)}>+{more}</button>}

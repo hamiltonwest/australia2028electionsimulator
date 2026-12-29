@@ -1,3 +1,4 @@
+import {Face} from './Face'
 import {rarityOf} from './rarity'
 import {daily,dayName} from './days'
 import {Fragment,useEffect,useId,useRef,useState,type ReactNode} from 'react'
@@ -91,7 +92,7 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
  const first=shown===0,note=first?score.note:sliceName(leader.party)+(leader===mine?' leads':' on '+leader.value.toFixed(1)),
   behind=first?score.behind:leader.party!==party&&!(party==='COA'&&leader.party!=='ALP'),small=innerWidth<=980
  return <header className="topBar" ref={bar}>
-  <Pop label="Your Campaign" className="you" width={400} body={you} title={'Your Campaign · '+name}><span className="photo"><img src={'../'+portrait.src} alt="" data-party={party}/></span></Pop>
+  <Pop label="Your Campaign" className="you" width={400} body={you} title={'Your Campaign · '+name}><span className="photo"><Face name={name} src={'../'+portrait.src} data-party={party}/></span></Pop>
   <button type="button" className="pieButton" aria-label={said+(polls.length>1?'. Switch to '+polls[1-shown].label.toLowerCase():'. Open the House forecast')} onClick={()=>{
    if(polls.length>1)pick(1-shown);else bar.current?.querySelector<HTMLElement>('.score')?.click()
   }}><Pie key={poll.id} slices={poll.slices} fine={!small}/></button>

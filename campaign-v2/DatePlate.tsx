@@ -1,3 +1,4 @@
+import {Face} from './Face'
 import {useLayoutEffect,useRef} from 'react'
 import {countdown,DAYS,daysToGo,dayName,occasions,weekdays,earlyVoting} from './days'
 import {animationPace} from './motion'
@@ -8,7 +9,7 @@ const ballot='M4 11h16v9H4zM8 11V4h8v7M10.500 7.500l1.200 1.200 2-2.200M7 15h10'
 const Ballot=()=><svg className="ballot" viewBox="0 0 24 24" aria-hidden="true"><path d={ballot}/></svg>
 
 /** The 21 days as spaces on a board. Your politician moves along it. Tapping it opens the calendar. */
-export function DayTrack({turn,over,photo,party,due=[]}:{turn:number,over:boolean,photo:string,party:string,due?:Note[]}){
+export function DayTrack({name,turn,over,photo,party,due=[]}:{turn:number,over:boolean,photo:string,name?:string,party:string,due?:Note[]}){
  const today=Math.min(turn,DAYS),piece=useRef<HTMLImageElement>(null),last=useRef(today)
  useLayoutEffect(()=>{
   const from=last.current,pace=animationPace(),cell=piece.current!.parentElement!
@@ -22,7 +23,7 @@ export function DayTrack({turn,over,photo,party,due=[]}:{turn:number,over:boolea
  return <div className="dayTrack" role="img" aria-label={(over?'Election Night':dayName(today)+', day '+today+' of '+DAYS)+'. Early voting opens on '+dayName(earlyVoting)+'.'} onClick={e=>e.currentTarget.parentElement!.querySelector<HTMLElement>('.when')?.click()}>
   {Array.from({length:DAYS},(_,i)=>{const t=i+1,now=t===today,names=[...occasions,...due].filter(o=>o.turn===t).map(o=>o.name)
    return <i key={t} title={dayName(t)+(names.length?' · '+names.join(', '):'')} data-day={t<today?'past':now?'today':undefined} data-vote={t>=earlyVoting||undefined} data-poll={t===earlyVoting||t===DAYS||undefined} data-due={due.some(d=>d.turn===t)||undefined}>
-    {now?<img ref={piece} src={'../'+photo} alt="" data-party={party}/>:<>{(t===earlyVoting||t===DAYS)&&<Ballot/>}<span>{t===DAYS?'Election Day':t+8}</span></>}</i>})}
+    {now?<Face name={name??''} ref={piece} src={'../'+photo} alt="" data-party={party}/>:<>{(t===earlyVoting||t===DAYS)&&<Ballot/>}<span>{t===DAYS?'Election Day':t+8}</span></>}</i>})}
  </div>
 }
 

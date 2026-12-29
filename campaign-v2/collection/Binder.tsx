@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {known,type Edition} from './catalogue'
-import {officialPortrait} from '../guests'
+import {Face} from '../Face'
 import {favouritesKey,type Profile} from './profile'
 import {progress} from './mastery'
 import {packName} from './access'
@@ -63,7 +63,7 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
    return <div key={c.id} className={'binderSlot '+(owned?'collected':'missing')} data-grade={c.grade}>
     <button className="binderFace" onClick={()=>inspect(shown,i)}>
      <span>{c.number} · {grades[c.grade]}</span>
-     <img src={c.home&&officialPortrait(c.name)||'../'+c.art.src} onError={e=>{const local='../'+c.art.src;if(e.currentTarget.getAttribute('src')!==local)e.currentTarget.src=local}} style={{objectPosition:c.art.pos}} alt="" loading="lazy"/>
+     {c.home?<Face name={c.name} src={'../'+c.art.src} loading="lazy"/>:<img src={'../'+c.art.src} style={{objectPosition:c.art.pos}} alt="" loading="lazy"/>}
      <b>{c.name}</b><span>{c.seat??c.home??'Party Leader'}</span>
      {owned?<em className="binderRank"><span aria-label={rank.stars+' of 5 mastery stars'}>{'★'.repeat(rank.stars)}{'☆'.repeat(5-rank.stars)}</span> {rank.next?rank.points+'/'+rank.next:'Mastered'}</em>:<em>{packName(c)}</em>}
     </button>

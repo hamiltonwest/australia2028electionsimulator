@@ -18,5 +18,8 @@ export const isGuest=(id:string|undefined):id is GuestId=>!!id&&Object.hasOwn(gu
 export const holds=(seat:string,party:string)=>party==='DEM'?partyOf(seat)==='IND':party==='LIB'||party==='NAT'?sideOf(seat)==='COA':partyOf(seat)===party
 export const stands=(seat:string,id:string)=>isGuest(id)&&holds(seat,guests[id][0])
 /** Official portraits the sandbox's Wikipedia pages already show, loaded from Wikimedia Commons the same way. The close crop in the member folder stands in when they can't load. */
-export const commons:Record<string,string>={'Harold Holt':'HaroldHolt.jpg','John McEwen':'Sir John McEwen.jpg','John Gorton':'Gorton.jpg','Malcolm Fraser':'Malcolm Fraser 1977 (cropped).jpg','Doug Anthony':'Doug Anthony 1974 (cropped).jpg','Tim Fischer':'Tim Fischer.jpg'}
+export const commons:Record<string,string>={
+ 'Ben Chifley':'Benchifley.jpg','John Curtin':'JohnCurtin.jpg','Robert Menzies':'Portrait Menzies 1950s.jpg','Gough Whitlam':'Gough Whitlam at the Lodge 1974 (cropped).jpg','Bob Hawke':'Hawke Bob BANNER.jpg','Paul Keating':'Keating Paul Portrait.jpg','John Howard':'Howard John BANNER.jpg',
+ 'Kevin Rudd':'Kevin Rudd official portrait.jpg','Julia Gillard':'Julia-gillard-official-portrait-pmc (cropped).jpg','Tony Abbott':'Prime Minister Tony Abbott official portrait.jpg','Malcolm Turnbull':'Malcolm Turnbull PEO (cropped).jpg','Scott Morrison':'Scott Morrison portrait (3x4 cropped).jpg',
+ 'Harold Holt':'HaroldHolt.jpg','John McEwen':'Sir John McEwen.jpg','John Gorton':'Gorton.jpg','Malcolm Fraser':'Malcolm Fraser 1977 (cropped).jpg','Doug Anthony':'Doug Anthony 1974 (cropped).jpg','Tim Fischer':'Tim Fischer.jpg'}
 export const officialPortrait=(name:string)=>commons[name]&&'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(commons[name].replaceAll(' ','_'))+'?width=500'

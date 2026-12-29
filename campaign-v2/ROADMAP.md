@@ -46,8 +46,13 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 **Smaller open items**
 
 - `local-leaders-browser.py` expects the words “Already Counted” in Canning, which the game no longer shows. Update or drop that line.
-- **Portraits to replace later.** Three candidate cards have no official parliamentary portrait yet and use a close crop of their leader card’s photo: Joh Bjelke-Petersen, Don Chipp and Natasha Stott Despoja. Put the portrait at `assets/img/members/<name>.jpg` and update the credit in `board` in `collection/generate.mjs`.
-- Six more (Holt, McEwen, Gorton, Fraser, Anthony, Fischer) load the sandbox’s portraits from Wikimedia Commons, listed in `guests.ts`, with a close crop when offline. Their authors and licences still need to be written into the photo credits.
+- **Era portraits still to find.** 18 of the 23 people on Vault Legends use a portrait from their own time, from the sandbox’s Wikipedia pages (`commons` in `guests.ts`), with a stored photo when offline. Five don’t yet. Save each as `assets/img/members/<name>.jpg` and update `board` in `collection/generate.mjs`:
+  - Joh Bjelke-Petersen: 1983 portrait, National Library of Australia, nla.gov.au/nla.obj-137173016
+  - Don Chipp: official portrait, 1974, on his Wikipedia page. Another at biography.senate.gov.au/chipp-donald-leslie
+  - Natasha Stott Despoja: aph.gov.au former senator page, MPID=3I6
+  - Bob Brown: has a recent portrait. Senate page aph.gov.au/senator_brown
+  - Bob Katter: has his current portrait, as he is still the member. An older one is optional.
+- The 18 Wikimedia portraits need their authors and licences written into the photo credits.
 - Replace the 19 card pictures listed in [CARD-PICTURES](CARD-PICTURES.md).
 - Area names overlap in Lingiari's far north when zoomed right out.
 - Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.
