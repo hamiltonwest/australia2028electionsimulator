@@ -973,7 +973,7 @@ Planned, not built. Names are open to change. Everyone is in one series only. 92
 | The Crossbench | 6 | Cathy McGowan, Phelps, Steggall, Ryan, Spender, Holmes à Court | Hand-painted volunteer shirts |
 | State Heroes | 17 | Kennett, Keneally, Newman, Marshall, Perrottet, Andrews, Berejiklian, Baird, Palaszczuk, Mark McGowan, Cook, Crisafulli, Malinauskas, Minns, Barilaro, Kean, Saunders | Vintage travel posters |
 | Red Chamber | 9 | Wong, Cash, Conroy, Bridget McKenzie, Canavan, Hume, Paterson, Davey, Price | Red leather, gold stamping |
-| Green Chamber | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Green leather, gold stamping |
+| Green Chamber | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Alex Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Green leather, gold stamping |
 | Cabinet-in-Confidence | 12 | Chalmers, Bowen, Burke, Butler, Clare, O'Neil, Rowland, Watt, Madeleine King, Wells, Gallagher, Plibersek | Stamped folder, paperclipped photo |
 
 - Proposed, not confirmed: a print run of 250, 1 pack in 10 at first and 1 in 3 once every series is out.
