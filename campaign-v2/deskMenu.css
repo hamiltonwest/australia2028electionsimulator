@@ -19,7 +19,7 @@
 @media(hover:hover){.dkView:not(.going) .dkItem:hover{transform:translateZ(14px) rotateZ(calc(var(--rz)*.5))}}
 .dkView:not(.going) .dkItem:active{transform:translateZ(3px) rotateZ(var(--rz))}
 .to-paper .dkPaper,.to-device .dkDevice,.to-binder .dkBinder{transform:rotateZ(0deg);transition:transform calc(.8s*var(--pace)) cubic-bezier(.6,0,.3,1)}
-.dkItem:focus-visible :is(.dkBadge,.dkPlateTag,.dkBuy),.dkNote:focus-visible{outline:3px solid ivory;outline-offset:3px}
+.dkItem:focus-visible :is(.dkGo,.dkFoil,.dkBuy),.dkNote:focus-visible{outline:3px solid ivory;outline-offset:3px}
 .dkSpot{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
 .dkFall{position:absolute;inset:0;border-radius:inherit;transform:translateZ(.6px);background:#12060299;transition:opacity .3s;--c:#1206023d;box-shadow:0 0 7px 1px #12060270,calc(var(--sx)*.25) calc(var(--sy)*.25) 3px var(--c),calc(var(--sx)*.5) calc(var(--sy)*.5) 5px var(--c),calc(var(--sx)*.75) calc(var(--sy)*.75) 7px var(--c),var(--sx) var(--sy) 10px var(--c),calc(var(--sx)*1.3) calc(var(--sy)*1.3) 22px 2px #12060238}
 .dkFall.round{inset:auto;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%}
@@ -30,21 +30,14 @@
 .dkSide.cloth{background:linear-gradient(#1a3a2f 0 14%,#efeadb 14% 17%,#c9c1ab 17% 34%,#efe8d6 34% 50%,#cfc7b2 50% 66%,#efe8d6 66% 84%,#10271f 84%)}.dkSide.cloth.l{background:linear-gradient(#224a3c,#122b22)}
 .dkSide.alu{background:linear-gradient(#5b615d,#a7ada8 30%,#6a706c)}
 .dkSide.pages{background:repeating-linear-gradient(#f3d64a 0 1.500px,#c9a81c 1.500px 2.400px)}
-/* What to press is part of each thing: a badge pinned to the paper, a brass plate on the binder and the shop's own button on the phone.
+/* What to press: the game's own gold button on the paper, a foil stamp on the binder and the shop's own button on the phone.
    They stay inside the edges. Safari cuts anything that hangs over the side of a 3D object. */
-.dkBadge,.dkPlateTag,.dkBuy{position:absolute;z-index:5;pointer-events:none;white-space:nowrap;transition:opacity .2s}.going :is(.dkBadge,.dkPlateTag,.dkBuy,.dkCount){opacity:0}
-.dkBadge{--d:calc(88px*var(--k));left:50%;bottom:10px;width:var(--d);height:var(--d);margin-left:calc(var(--d)/-2);rotate:-7deg;display:grid;place-content:center;justify-items:center;border-radius:50%;color:#2a1c04;overflow:hidden;
- background:radial-gradient(circle at 34% 26%,#fff6d0 0,#ffe08a 24%,#efbe50 54%,#c98c22 84%,#8e5c10 100%);box-shadow:inset 0 0 0 1px #7d5210,3px 4px 5px #0009,7px 10px 14px #0007}
-.dkBadge::before{content:"";position:absolute;inset:6.500%;border-radius:50%;border:1.500px solid #5b3b08b3;box-shadow:0 0 0 1px #fff3c480}
-.dkBadge::after{content:"";position:absolute;inset:-20%;background:linear-gradient(112deg,#fff0 42%,#ffffffb0 50%,#fff0 58%);transform:translateX(-90%);animation:dkGlint 6s ease-in-out 2.500s infinite}
-@keyframes dkGlint{0%{transform:translateX(-90%)}22%,100%{transform:translateX(90%)}}
-.dkView[data-moving=false] .dkBadge::after{animation:none}
-.dkBadge i{width:calc(var(--d)*.15);height:calc(var(--d)*.15);background:currentColor;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.dkBadge b{font:900 calc(var(--d)*.32)/1 var(--display);letter-spacing:-.02em;text-shadow:0 1px #fff0b8}.dkBadge small{margin-top:calc(var(--d)*.03);font:750 calc(var(--d)*.125)/1 var(--text)}
-.dkPlateTag{left:50%;bottom:11%;transform:translateX(-50%) scale(var(--k));height:36px;padding:0 11px;display:flex;align-items:center;gap:11px;border-radius:4px;color:#2b1c05;font:850 19px/1 var(--display);text-shadow:0 1px #ffeeb4;background:linear-gradient(118deg,#fdeaae,#dcae4e 34%,#f4d584 52%,#b98530);box-shadow:inset 1px 1px 0 #fff3c8,inset -1px -1px 0 #7d5715,inset 0 0 0 3px #c4923a66,2px 3px 4px #0009}
-.dkPlateTag i{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#0000 42%,#4d330b 42% 58%,#0000 58%),radial-gradient(circle at 35% 30%,#fff0bd,#96691f);box-shadow:0 0 0 .8px #5c3e0f}
-.dkBuy{left:50%;bottom:7%;transform:translateX(-50%) scale(var(--k));height:32px;padding:0 18px;display:grid;place-items:center;border-radius:16px;background:#ffd814;color:#0f1111;font:700 14.500px/1 "Inter Variable",Arial,sans-serif;letter-spacing:-.01em;box-shadow:0 1px 0 #fff6 inset,0 3px 9px #0009}
-.dkLid .dkBuy{height:40px;padding:0 20px;border-radius:20px;font-size:17px}
+.dkGo,.dkFoil,.dkBuy{position:absolute;z-index:5;pointer-events:none;white-space:nowrap;transition:opacity .2s}.going :is(.dkGo,.dkFoil,.dkBuy,.dkCount){opacity:0}
+.dkGo{left:50%;bottom:14px;transform:translateX(-50%) scale(var(--k));transform-origin:50% 100%;height:44px;padding:0 22px;display:flex;align-items:center;gap:11px;border-radius:11px;color:#241a04;font:800 19px/1 var(--text);background:linear-gradient(#ffe7a6,#f0c869 60%,#e0b358);box-shadow:inset 0 1px 0 #fff4d0,0 0 0 1px #8a6420,2px 4px 8px #0007}
+.dkGo svg{width:17px;height:13px}
+.dkFoil{left:50%;bottom:10%;transform:translateX(-50%) scale(var(--k));padding:9px 20px;border:1.200px solid #e4c26ca6;border-radius:9px;color:#e4c26c;font:700 16px/1 var(--text);text-shadow:0 -1px #0009,0 1px #ffffff1f;box-shadow:0 1px 0 #ffffff14,inset 0 1px 0 #0005}
+.dkBuy{left:50%;bottom:7%;transform:translateX(-50%) scale(var(--k));height:28px;padding:0 15px;display:grid;place-items:center;border-radius:16px;background:#ffd814;color:#0f1111;font:650 13.500px/1 "Inter Variable",Arial,sans-serif;letter-spacing:-.01em;box-shadow:0 1px 0 #fff6 inset,0 3px 9px #0009}
+.dkLid .dkBuy{height:32px;padding:0 17px;font-size:15px}
 
 /* The newspaper. What is printed on it is in deskPaper.css. */
 .dkLeaf{position:absolute;inset:0;transform:translateZ(calc(var(--thick)*1px + .5px));transform-origin:0 50%;transform-style:preserve-3d;transition:transform calc(.86s*var(--pace)) cubic-bezier(.5,.05,.25,1)}

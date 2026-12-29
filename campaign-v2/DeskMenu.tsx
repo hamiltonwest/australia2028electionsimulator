@@ -155,7 +155,7 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
     <i className="dkFall"/><Sides w={P.w} h={P.h} z={thick} kind="news"/>
     <i className="dkSheet"/>
     <div className="dkPage inside" ref={page}><GuidePage whole={L.wide} close={close} plate={<div className="dkPlate" style={{width:plateW,height:plateW/ratio}}><Real w={size[0]} h={size[1]} to={plateW}><img src={plate} alt="" draggable={false}/><img className="ink" src={plate.replace('.webp','-print.webp')} alt="" draggable={false}/></Real></div>}/></div>
-    <div className="dkLeaf"><div className="dkFace"><div className="dkPage front"><FrontPage whole={L.wide}/><i className="turnShade"/></div><span className="dkBadge"><i/><b>Play</b><small>Vote 1</small></span></div><div className="dkPage behind"><LettersPage whole={L.wide}/><i className="turnShade"/></div></div>
+    <div className="dkLeaf"><div className="dkFace"><div className="dkPage front"><FrontPage whole={L.wide}/><i className="turnShade"/></div><span className="dkGo">Play<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9.500 1.500 14 6l-4.500 4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span></div><div className="dkPage behind"><LettersPage whole={L.wide}/><i className="turnShade"/></div></div>
    </button>
    <button className={'mmKey dkItem dkDevice'+(laptop?' onLap':'')} aria-label="Shop" onClick={()=>open('device',act.shop)} style={{...at(D),...mid(D,PHONE+3,3)}}>
     {laptop?<><i className="dkFall base" style={{top:D.h-2,width:D.w,height:D.w*.6}}/><i className="dkFall lid" style={{width:D.w,height:lidFlat,top:D.h-lidFlat,transform:`translateZ(.5px) skewX(${-Math.atan2(lidX,lidFlat-lidY)}rad) scaleY(${1-lidY/lidFlat})`}}/><div className="dkBase" style={{top:D.h-2,width:D.w,height:D.w*.6}}><Sides w={D.w} h={D.w*.6} z={LID} kind="alu"/><div className="top"><u/><s/></div></div>
@@ -166,7 +166,7 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
    </button>
    <button className="mmKey dkItem dkBinder" aria-label="Binder" onClick={()=>open('binder',act.binder)} style={{...at(B),...mid(B,BINDER,-3.5)}}>
     <i className="dkFall"/><Sides w={B.w} h={B.h} z={BINDER} kind="cloth"/>
-    <div className="dkTop" style={{transform:`translateZ(${BINDER}px)`}}><Real w={L.bw} h={L.bh} to={B.w}><div className="outside dkOut"><b>Campaign ’28</b><span>Card Binder</span></div></Real><span className="dkPlateTag"><i/>Open<i/></span></div>
+    <div className="dkTop" style={{transform:`translateZ(${BINDER}px)`}}><Real w={L.bw} h={L.bh} to={B.w}><div className="outside dkOut"><b>Campaign ’28</b><span>Card Binder</span></div></Real><span className="dkFoil">Open</span></div>
    </button>
    <button className="mmKey dkItem dkNote" onClick={act.options} style={{...spot(L.notes.x,L.notes.y,5,-5),...note(0)}}><i className="dkFall"/><span>Options</span></button>
    <button className="mmKey dkItem dkNote pink" aria-label="Quit Game" onClick={act.quit} style={{...spot(L.notes.x+MM.note[0]*L.mm+16,L.notes.y+3,5,4),...note(1)}}><i className="dkFall"/><span>Quit</span></button>
