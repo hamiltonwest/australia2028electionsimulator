@@ -79,8 +79,8 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
     <details className="payGuide">
      <summary>Earn Tokens and Dust</summary>
      <div><span>Finish a campaign</span><b>{income.tokens} tokens · {income.finish} Dust</b></div>
-     <div><span>Retain the seat or win a majority</span><b>+{income.win} Dust</b></div>
-     <div><span>Meet your target</span><b>+{income.tokens} tokens · {income.goal} Dust</b></div>
+     <div><span>Retain the seat or win a majority</span><b>+{income.winTokens} tokens · {income.win} Dust</b></div>
+     <div><span>Meet your target</span><b>+{income.goalTokens} tokens · {income.goal} Dust</b></div>
      <p>Reach the margin goal where shown, otherwise retain your seat. National campaigns use the seat target. Start a new campaign to earn again. Replays and developer skips are practice.</p>
      <p>A pack costs {PACK} token and holds three candidates and a leader. Each gives 40 Dust, plus 50–360 per duplicate.</p>
     </details>

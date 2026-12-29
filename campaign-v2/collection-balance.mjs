@@ -3,6 +3,7 @@ import {draw,drawLeader} from './collection/draw.ts'
 import {cards} from './collection/catalogue.ts'
 import {dustFor} from './collection/profile.ts'
 import {stock,shelves} from './collection/store.ts'
+import {payout} from './collection/rewards.ts'
 import {GUARANTEE,legendId,legendOf,legends,rollLegend} from './collection/legends.ts'
 let seed=4500
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),runs=+(process.argv[2]??600),regular=cards.filter(c=>!c.hidden),rows=[]
@@ -19,3 +20,9 @@ for(let i=0;i<runs;i++){
  rows.push(row)
 }
 for(const k of ['half','regular','first','ten','all19','dustHalf','dustPack']){const v=rows.map(r=>r[k]).sort((a,b)=>a-b);console.log(k.padEnd(9),'10%',v[Math.floor(runs*.1)],' typical',v[Math.floor(runs/2)],' 90%',v[Math.floor(runs*.9)])}
+
+// Games to own everything, regular cards and Vault Legends, with the starter token. Win and target chances are separate guesses until real players are in.
+for(const [who,win,goal] of [['weak',.25,.25],['average',.5,.5],['strong',.8,.75]]){
+ const v=rows.map(r=>{let tokens=1,n=0;while(tokens<Math.max(r.regular,r.all19)){tokens+=payout({won:random()<win,goal:random()<goal}).tokens;n++}return n}).sort((a,b)=>a-b)
+ console.log('games',who.padEnd(8),'10%',v[Math.floor(runs*.1)],' typical',v[Math.floor(runs/2)],' 90%',v[Math.floor(runs*.9)],' mean',(v.reduce((a,b)=>a+b)/runs).toFixed(1))
+}

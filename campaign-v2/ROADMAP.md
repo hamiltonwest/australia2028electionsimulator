@@ -39,8 +39,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 1. Bring over the original’s unlockable borders, bought with Dust in the binder. [Prices](#dust-prices).
 2. A bigger moment when a Vault Legend is pulled.
 3. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-4. A checklist page in the binder with every card and the odds. Two drafts are with the owner.
-5. Finish the fact check on the leader series. [Notes](#leader-series).
+4. Finish the fact check on the leader series. [Notes](#leader-series).
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
@@ -970,6 +969,10 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 | About 1 pack in 5 | Cabinet-in-Confidence, Upper House, Lower House, State Heroes | 250 |
 | About 1 pack in 15 | The Concession, Acting PM | 250 |
 | Owned from the start | The Dispatch Box, plus Marles as a candidate | Not numbered |
+
+**Checklist.** The binder opens with a summary page, then two checklist pages printed on the same paper: every candidate and leader with a tick box, one picture for each series, and all the odds. Tap a page to read it up close. The odds and print runs come from the rules, so they can't fall out of step (`collection/Checklist.tsx`).
+
+**Pack tokens.** Finishing a campaign pays 5, a win 2 more and meeting the target 2 more. Someone who wins and meets their target half the time owns everything, Vault Legends included, in about 46 campaigns. A strong player takes about 40 and a weak one about 54. These are simulated (`collection-balance.mjs`), so check them against real players.
 
 The last two draws never repeat a card while one is missing. Vault Legend odds are unchanged. `collection-balance.mjs`: a typical player has every regular card by pack 310, and all 19 Vault Legends by 274. The 59 cards at 1 in 5 take the longest.
 

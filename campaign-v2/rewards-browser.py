@@ -45,7 +45,7 @@ with sync_playwright() as w:
   if mode=='local':expected.add('candidate:richard_marles')
   assert set(paid['betaMastery'])==expected and pay.locator('.careerPay').count()==len(expected)
   assert all(c['runs']==1 for c in paid['betaMastery'].values())
-  assert paid['bonusPacks'] in (2,4) and paid['dust'] in (60,100,110,150)
+  assert paid['bonusPacks'] in (5,7,9) and paid['dust'] in (60,100,110,150)
   p.reload()
   enter()
   pay.get_by_text('Already collected',exact=False).wait_for()

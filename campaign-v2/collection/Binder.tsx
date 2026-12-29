@@ -4,6 +4,7 @@ import {byId,known,type Edition} from './catalogue'
 import {legends,type Legend} from './legends'
 import {foundIn,seriesCards,seriesList,seriesOf,type SeriesCard as SCard} from './series'
 import {SeriesCard,SeriesViewer} from './SeriesCard'
+import {Checklist,ChecklistViewer,type ChecklistPage} from './Checklist'
 import {LegendCard,LegendViewer} from './LegendCard'
 import {buy,favouritesKey,priceOf,type Profile} from './profile'
 import {progress} from './mastery'
@@ -15,9 +16,9 @@ import {playCue,soundPref} from '../sound'
 import './binder.css'
 
 export const gradeNames:Record<string,string>={P:'Prism',A:'Holo Rare',B:'Gold',C:'Silver',D:'Bronze',E:'Common',F:'Unnumbered'}
-export const stateColours:Record<string,string>={VIC:'#34317c',NSW:'#246892',QLD:'#873051',WA:'#8a6217',SA:'#96333b',TAS:'#246757',ACT:'#355c91',NT:'#a24c28','♛':'#5a4632','★':'#8a6a1c'}
+export const stateColours:Record<string,string>={VIC:'#34317c',NSW:'#246892',QLD:'#873051',WA:'#8a6217',SA:'#96333b',TAS:'#246757',ACT:'#355c91',NT:'#a24c28','♛':'#5a4632','☑':'#b98a10','★':'#8a6a1c'}
 const TURN=620,STAGGER=70
-type Page={key:string,section:string,kind:'contents'|'cards'|'vault'|'series',series?:SCard[],title?:string,cards:Edition[],legends:Legend[]}
+type Page={key:string,section:string,kind:'contents'|'cards'|'vault'|'series'|'checks',sheet?:ChecklistPage,series?:SCard[],title?:string,cards:Edition[],legends:Legend[]}
 type Section={key:string,title:string,have:number,of:number}
 function favourites(){
  try{return new Set<string>(JSON.parse(localStorage.getItem(favouritesKey)??'[]'))}catch{return new Set<string>()}
@@ -32,11 +33,12 @@ function measure(){
  const cw=Math.floor(Math.min(inner(wide),tall*CARD_W/CARD_H,CARD_W)*100)/100,ch=cw*CARD_H/CARD_W
  const pw=cols*(cw+2*m)+(cols-1)*g+ring+outer,ph=rows*(ch+2*m)+(rows-1)*g+24
  const x=two?W/2:Math.max((W-pw-gap/2-edge)/2,-gap/2+20),y=top+chips+(H-top-chips-foot-ph)/2
+ const sheet=Math.min((pw-ring-outer)/1000,(ph-20)/1310)
  return {two,short,cols,rows,per:cols*rows,phone:!two&&!short,
   style:{'--cs':cw/CARD_W,'--cw':cw+'px','--ch':ch+'px','--m':m+'px','--g':g+'px','--pw':pw+'px','--ph':ph+'px','--gap':gap+'px','--edge':edge+'px','--edgeY':edgeY+'px','--ring':ring+'px','--outer':outer+'px','--x':x+'px','--y':y+'px',
-   '--cols':cols} as CSSProperties,pw}
+   '--sheet':sheet,'--sw':(pw-ring-outer)/sheet+'px','--sh0':(ph-20)/sheet+'px','--cols':cols} as CSSProperties,pw}
 }
-type Tools={album:Profile,face:(c:Edition)=>Face,stars:Set<string>,fresh:ReadonlySet<string>,pick:(c:Edition)=>void,order:(c:Edition)=>void,hold:(l:Legend)=>void,lift:(c:SCard)=>void,visit:(section:string)=>void,sections:Section[]}
+type Tools={album:Profile,face:(c:Edition)=>Face,stars:Set<string>,fresh:ReadonlySet<string>,pick:(c:Edition)=>void,order:(c:Edition)=>void,hold:(l:Legend)=>void,lift:(c:SCard)=>void,read:(p:ChecklistPage)=>void,visit:(section:string)=>void,sections:Section[]}
 const hash=(s:string)=>[...s].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)
 /** Light falls a little differently on every sleeve. */
 const glare=(id:string)=>{const h=hash(id);return {'--ga':112+h%13+'deg','--gp':14+h%46+'%','--gr':(h%9-4)*.9+'deg'} as CSSProperties}
@@ -44,11 +46,23 @@ const glare=(id:string)=>{const h=hash(id);return {'--ga':112+h%13+'deg','--gp':
 const nameOf=(s:SCard)=>s.who.map(p=>byId.get('leader:'+p)!.name).join(' and ')
 const Sheet=memo(function Sheet({page,live,per,tools}:{page:Page,live:boolean,per:number,tools:Tools}){
  const {album,fresh}=tools
- if(page.kind==='contents')return <div className="bdContents">
-  <h3>Card Binder</h3>
-  <p>{tools.sections.reduce((n,s)=>n+(s.key==='★'?0:s.have),0)} of {tools.sections.reduce((n,s)=>n+(s.key==='★'?0:s.of),0)} cards</p>
-  <ol>{tools.sections.map(s=><li key={s.key}><button onClick={()=>tools.visit(s.key)}><i style={{background:stateColours[s.key]}}>{s.key==='♛'?'All':s.key}</i><span>{s.title}</span><b>{s.key==='★'?s.have+' found':s.have+' of '+s.of}</b>{s.key!=='★'&&<u style={{'--done':s.have/(s.of||1)} as CSSProperties}/>}</button></li>)}</ol>
- </div>
+ if(page.kind==='contents'){
+  const counted=tools.sections.filter(s=>s.key!=='★'&&s.key!=='☑'),have=counted.reduce((n,s)=>n+s.have,0),of=counted.reduce((n,s)=>n+s.of,0)
+  const lead=counted.find(s=>s.key==='♛')!,vault=tools.sections.find(s=>s.key==='★')
+  const bar=(s:{have:number,of:number})=><u style={{'--done':s.have/(s.of||1)} as CSSProperties}/>
+  return <div className="bdContents">
+   <h3>Card Binder</h3>
+   <p><b>{have}</b> of {of} cards</p>{bar({have,of})}
+   <div className="bdBig">
+    <button onClick={()=>tools.visit('♛')}><span className="bdFan" aria-hidden="true">{['uh-01','gw-03','sh-09'].map(k=><img key={k} src={'../assets/series/'+k+'.webp'} alt="" draggable={false}/>)}</span><span className="bdSay"><b>{lead.title}</b><small>{lead.have} of {lead.of}</small>{bar(lead)}</span></button>
+    <button onClick={()=>tools.visit('☑')}><span className="bdTicks" aria-hidden="true">{[1,1,0,1].map((on,i)=><i key={i} className={on?'on':undefined}/>)}</span><span className="bdSay"><b>Checklist</b><small>Every card and the odds</small></span></button>
+   </div>
+   <h4>Candidates</h4>
+   <div className="bdStates">{counted.filter(s=>s!==lead).map(s=><button key={s.key} style={{'--c':stateColours[s.key]} as CSSProperties} aria-label={s.title+', '+s.have+' of '+s.of} onClick={()=>tools.visit(s.key)}><b>{s.key}</b><small>{s.have} of {s.of}</small>{bar(s)}</button>)}</div>
+   {vault&&<button className="bdVault" onClick={()=>tools.visit('★')}><b>★ Vault Legends</b><small>{vault.have} found</small></button>}
+  </div>
+ }
+ if(page.kind==='checks'&&page.sheet)return <button type="button" className="ckOpen" aria-label={'Read the '+page.sheet+' checklist'} onClick={()=>tools.read(page.sheet!)}><Checklist page={page.sheet} album={album}/></button>
  if(page.kind==='series')return <>{Array.from({length:per},(_,i)=>{
   const s=page.series?.[i],c=s&&byId.get('leader:'+s.who[0])
   if(!s||!c)return <div key={i} className="pocket" style={glare(page.key+i)}/>
@@ -80,7 +94,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
  const [box,fit]=useState(measure),{two,per}=box
  const [query,search]=useState(''),[status,setStatus]=useState(''),[grade,setGrade]=useState(''),[kind,setKind]=useState('')
  const [panel,setPanel]=useState(false),[ordering,order]=useState<Edition>(),[note,warn]=useState('')
- const [stars,setStars]=useState(favourites),[held,hold]=useState<Legend>(),[lifted,lift]=useState<SCard>(),[inspect,view]=useState<{items:Edition[],index:number}>()
+ const [stars,setStars]=useState(favourites),[held,hold]=useState<Legend>(),[lifted,lift]=useState<SCard>(),[reading,readSheet]=useState<ChecklistPage>(),[inspect,view]=useState<{items:Edition[],index:number}>()
  const [fresh,setFresh]=useState<ReadonlySet<string>>(()=>new Set(focus))
  const [turned,setTurned]=useState(0),[settled,settle]=useState(0),[flight,fly]=useState<{from:number,to:number}>()
  const at=useRef(0),wanted=useRef<number|undefined>(undefined),moving=useRef(true),timers=useRef<number[]>([])
@@ -95,6 +109,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
   const groups=['♛',...shelves,'★'].map(key=>({key,title:key==='★'?'Vault Legends':key==='♛'?'Leader Series':titles[key],cards:cards.filter(c=>home(c)===key).sort(order_)}))
   const found=legends.filter(l=>album.legends.has(l.key))
   const sections:Section[]=groups.filter(g=>g.key!=='★'||found.length||g.cards.length).map(g=>g.key==='★'?{key:g.key,title:g.title,have:found.length,of:found.length}:{key:g.key,title:g.title,have:g.cards.filter(c=>album.owned.has(c.id)).length,of:g.cards.length})
+  sections.unshift({key:'☑',title:'Checklist',have:0,of:0})
   const pages:Page[]=[]
   const lay=(section:string,list:Edition[],kept:Legend[]=[])=>{
    const start=pages.length
@@ -110,6 +125,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
     .sort((a,b)=>Number(album.owned.has(b.id))-Number(album.owned.has(a.id))||order_(a,b)))
   }else{
    pages.push({key:'contents',section:'',kind:'contents',cards:[],legends:[]})
+   for(const sheet of ['candidates','leaders'] as const)pages.push({key:'☑'+sheet,section:'☑',kind:'checks',sheet,cards:[],legends:[]})
    // Each series opens on its own page. The starter card shares one with Acting PM.
    const start=pages.length
    for(const s of seriesList)if(s.key!=='db'){
@@ -259,7 +275,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
  }
  const pick=useCallback((c:Edition)=>{const items=pagesRef.current.filter(p=>p.section===pagesRef.current.find(p=>holds(p,c.id))?.section).flatMap(p=>p.cards).filter(x=>album.owned.has(x.id));view({items,index:items.indexOf(c)})},[album])
  const ask=useCallback((c:Edition)=>{warn('');order(c)},[])
- const tools=useMemo<Tools>(()=>({album,face,stars,fresh,pick,order:ask,hold,lift,visit:k=>visitRef.current(k),sections}),[album,stars,fresh,pick,ask,sections])
+ const tools=useMemo<Tools>(()=>({album,face,stars,fresh,pick,order:ask,hold,lift,read:readSheet,visit:k=>visitRef.current(k),sections}),[album,stars,fresh,pick,ask,sections])
 
  // Only the leaves near the open page exist. A long run borrows a few plain ones on the way.
  const mounted:{i:number,order:number}[]=[]
@@ -274,15 +290,15 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
  const near=(i:number,t:number)=>i>=t-2&&i<=t+1
  const filled=(i:number)=>near(i,settled)||near(i,turned)||!!flight&&(i===flight.to||i===flight.to-1)
  const side=(p:Page|undefined,which:string,visible:boolean,full:boolean)=>
-  <div className={'side '+which+(p?.kind==='vault'?' dark':'')+(p?.kind==='contents'?' paper':'')} inert={!visible}>
+  <div className={'side '+which+(p?.kind==='vault'?' dark':'')+(p?.kind==='contents'?' paper':p?.kind==='checks'?' paper checks':'')} inert={!visible}>
    {p&&full&&<Sheet page={p} live={visible&&!flight&&settled===turned} per={per} tools={tools}/>}
-   {p&&!full&&p.kind!=='contents'&&Array.from({length:per},(_,k)=><div key={k} className={p.kind==='vault'?'vaultCase bare':'pocket'}/>)}
+   {p&&!full&&p.kind!=='contents'&&p.kind!=='checks'&&Array.from({length:per},(_,k)=><div key={k} className={p.kind==='vault'?'vaultCase bare':'pocket'}/>)}
    <span className="shade"/></div>
  const seriesTitle=[...new Set(shown.flatMap(p=>p.title??[]))].join(' · ')
  const inSeries=seriesCards.filter(c=>seriesTitle.split(' · ').includes(c.series.name))
  const total=cards.filter(c=>!c.hidden),have=total.filter(c=>album.owned.has(c.id)).length
  const inSection=pages.filter(p=>p.section===section&&(p.cards.length||p.legends.length||p.series)),pageNo=inSection.indexOf(shown.find(p=>inSection.includes(p))!)+1
- const tabs=<nav className="bdTabs" aria-label="Binder sections">{sections.map(s=><button key={s.key} aria-label={s.title} aria-pressed={!searching&&section===s.key} style={{'--tab':stateColours[s.key]} as CSSProperties} onClick={()=>choose(s.key)}><span>{s.key==='♛'?'Leaders':s.key}</span></button>)}</nav>
+ const tabs=<nav className="bdTabs" aria-label="Binder sections">{sections.map(s=><button key={s.key} aria-label={s.title} aria-pressed={!searching&&section===s.key} style={{'--tab':stateColours[s.key]} as CSSProperties} onClick={()=>choose(s.key)}><span>{s.key==='♛'?'Leaders':s.key==='☑'?'Checklist':s.key}</span></button>)}</nav>
  const chips=useRef<HTMLDivElement>(null)
  useEffect(()=>{const el=chips.current?.querySelector<HTMLElement>('[aria-pressed=true]'),nav=el?.parentElement;if(el&&nav)nav.scrollTo({left:el.offsetLeft-nav.clientWidth/2+el.offsetWidth/2,behavior:pace?'smooth':'auto'})},[section])
  const price=ordering&&priceOf(ordering.id)
@@ -295,7 +311,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
   <div className="bdScene" aria-hidden="true"><img className="bdPen" src="../assets/img/spill/pen-above.webp" alt=""/><img className="bdMug" src="../assets/img/spill/mug-above.webp" alt=""/></div>
   <header className="bdTop">
    <button className="bdPill" onClick={shut} aria-label="Close binder">‹ Back</button>
-   <h2 aria-live="polite">{searching?'Found':seriesTitle||(info?.title??'Card Binder')}<small>{searching?count.length+(count.length===1?' card':' cards'):info?(section==='★'?info.have+' found':inSeries.length?inSeries.filter(c=>album.series.has(c.code)).length+' of '+inSeries.length+' cards':info.have+' of '+info.of+' cards'):have+' of '+total.length+' cards'}</small></h2>
+   <h2 aria-live="polite">{searching?'Found':seriesTitle||(info?.title??'Card Binder')}<small>{searching?count.length+(count.length===1?' card':' cards'):info?(section==='☑'?have+' of '+total.length+' cards':section==='★'?info.have+' found':inSeries.length?inSeries.filter(c=>album.series.has(c.code)).length+' of '+inSeries.length+' cards':info.have+' of '+info.of+' cards'):have+' of '+total.length+' cards'}</small></h2>
    <div><span className="bdDust"><b>{album.dust.toLocaleString()}</b> Dust</span><button className="bdPill" aria-expanded={panel} onClick={()=>setPanel(v=>!v)}>Find{searching&&<i/>}</button></div>
   </header>
   {!two&&<div ref={chips} className="bdChips">{tabs}</div>}
@@ -339,6 +355,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
    {note&&<p role="alert">{note}</p>}
   </div></>}
  </dialog>
+ {reading&&<ChecklistViewer page={reading} album={album} close={()=>readSheet(undefined)}/>}
  {lifted&&<SeriesViewer card={lifted} name={nameOf(lifted)} number={album.series.get(lifted.code)} close={()=>lift(undefined)}>
   <span className="seriesDo"><button type="button" onClick={()=>{const items=lifted.who.flatMap(p=>byId.get('leader:'+p)??[]);lift(undefined);view({items,index:0})}}>See Playing Card</button></span>
  </SeriesViewer>}
