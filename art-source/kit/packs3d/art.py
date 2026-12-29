@@ -10,13 +10,13 @@ NSW=('New South Wales','#2f9fe0','#0a4a80','#b6e6ff','albanese',900,-62,462),
 QLD=('Queensland','#b0244f','#4d0a22','#ffb3c6','jim-chalmers',760,-20,470),
 WA=('Western Australia','#55555c','#0b0b0d','#ffd970','andrew-hastie',850,60,476),
 SA=('South Australia','#d2343a','#6a0d14','#ffc2b8','mark-butler',850,106,476),
-TAS=('Tasmania','#159468','#053d2b','#b2f2d6','nick-mckim',940,28,452),
+TAS=('Tasmania','#159468','#053d2b','#b2f2d6','julie-collins',900,62,458),
 ACT=('Australian Capital Territory','#3f6fd0','#132f6e','#ffe08a','katy-gallagher',960,20,452),
-NT=('Northern Territory','#e2682a','#7a2c08','#ffd3a8','jacinta-nampijinpa-price',760,-4,452))
+NT=('Northern Territory','#e2682a','#7a2c08','#ffd3a8','jacinta-nampijinpa-price',970,84,452))
 def clean(n):
  a=Image.open(f'src/{n}.png').convert('RGBA');a=a.crop(a.getbbox());p=np.array(a).astype(float)
  if n.startswith('jac'):
-  r,g,b=p[...,0],p[...,1],p[...,2];bad=(b>r+22)&(b>g+14);bad=nd.binary_dilation(bad,iterations=2);edge=nd.binary_dilation(p[...,3]<128,iterations=46);p[...,3]*=~(bad&edge)
+  r,g,b=p[...,0],p[...,1],p[...,2];bad=(b>r+22)&(b>g+14);bad=nd.binary_dilation(bad,iterations=2);edge=nd.binary_dilation(p[...,3]<128,iterations=12);p[...,3]*=~(bad&edge)
   l,c=nd.label(p[...,3]>100);k=1+np.argmax(nd.sum(p[...,3]>100,l,range(1,c+1)));p[...,3]*=nd.binary_dilation(l==k,iterations=2)
  al=nd.gaussian_filter(nd.grey_erosion(p[...,3],size=3),.8);p[...,3]=al;Image.fromarray(p.astype('uint8')).save(f'src/{n}-c.png');return a.width,a.height
 rays=lambda cx,cy,n,f:''.join(f'<path d="M{cx} {cy}L{cx+2200*np.cos(a):.0f} {cy+2200*np.sin(a):.0f}L{cx+2200*np.cos(a+np.pi/n):.0f} {cy+2200*np.sin(a+np.pi/n):.0f}Z" fill="{f}"/>' for a in np.arange(n)*2*np.pi/n+.04)

@@ -36,10 +36,9 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Vault Legends, what's left**
 
-1. A real iPhone check of the pack opening, the Vault Legend reveal and the border drawer, then bigger photos for the packs (Julie Collins for Tasmania).
+1. A real iPhone check of the pack opening, the Vault Legend reveal and the border drawer.
 2. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
 3. An iPhone check of the new main menu: how smooth the camera is, and whether text stays sharp as it zooms.
-4. Finish the fact check on the leader series. [Notes](#leader-series).
 
 **The main menu is a desk seen from above** (`DeskMenu.tsx`). The newspaper turns to page 3 and becomes the build screen. The phone, or a laptop on a computer, becomes the shop. The binder comes up to the camera and opens. `collection/seam.ts` joins them: what opens waits, unseen, until the camera has brought its object to the same place. If the build screen or shop front changes a lot, retake the pictures with `menu-pictures.py`. The camera's trips are worked out up front and played by the browser, so they stay smooth while a screen is being built. Don't move the camera frame by frame during a trip. The newspaper's words and layout are in `DeskPaper.tsx` and `deskPaper.css`: black and white, one gap size, a whole broadsheet on a computer and folded in half on a phone. What to press is part of each object (`.dkGo`, `.dkFoil`, `.dkBuy`) and must stay inside its edges, because Safari slices anything that hangs over the side of a 3D object. Everything on the desk is sized from real millimetres (`MM`) against the newspaper. `edges.css` colours the strips above and below the page on iPhones, one colour per screen, so give any new full-screen thing a line there. The desk lamp is the only light, and `cast()` works out every shadow from it. The binder is one shape on every screen (`SHAPE` in `collection/Binder.tsx`). The build screen is mounted and drawn behind the menu while it sits idle (`warm` in `MainMenu.tsx`), so opening the newspaper only moves things that already exist: the page turns and the camera travels as one 1.3-second move.
 
@@ -1020,4 +1019,5 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 
 - The [fact check](CARD-FACT-CHECK.md): done. All 137 lines have a source. Correct a card by exporting its picture again to `assets/series/`.
 - Roles on every playing card were brought up to date on 30 December 2026, including the new Greens leadership. Check them again after any reshuffle.
+- Tasmania's pack shows Julie Collins. The photo came from The West Australian and needs permission.
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).
