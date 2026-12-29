@@ -2,6 +2,7 @@ import {adaptedTraits,style} from './vault.ts'
 import {originalLeaders as leaders} from './calendar.ts'
 import {members} from './members.ts'
 import {classic} from './collection/catalogue.ts'
+import {others} from './guests.ts'
 import {effectWords,memberEffect,type Stop} from './memberEffects.ts'
 import {atRival,isForum,type Pick3} from './hand.ts'
 
@@ -12,6 +13,8 @@ type MemberId=keyof typeof members
 const rest=Object.fromEntries((Object.keys(members) as MemberId[]).filter(id=>!Object.hasOwn(leaders,id)).map(id=>[id,member(members[id][0],members[id][1],members[id][6])])) as Record<Exclude<MemberId,keyof typeof leaders>,ReturnType<typeof member>>
 // Former prime ministers from the triple signature card. Labor's are in the leader list already.
 const former=Object.fromEntries((['tony_abbott','malcolm_turnbull','scott_morrison'] as const).map(id=>{const c=classic.get(id)!;return [id,{name:c.name,party:'LIB',grade:c.grade,number:0,total:0,art:c.art}]})) as Record<'tony_abbott'|'malcolm_turnbull'|'scott_morrison',ReturnType<typeof member>>
+// Series leaders without a House seat.
+const joined=Object.fromEntries((Object.keys(others) as (keyof typeof others)[]).filter(id=>!Object.hasOwn(leaders,id)).map(id=>{const c=classic.get(id)!;return [id,{name:c.name,party:others[id][0],grade:c.grade,number:0,total:0,art:c.art}]})) as Record<Exclude<keyof typeof others,keyof typeof leaders>,ReturnType<typeof member>>
 export const nominees={
  ali_france:{name:'Ali France',party:'ALP',grade:'N',number:0,total:0,
   art:{src:'assets/img/members/ali-france.jpg',pos:'50% 15%',credit:'Parliamentary portrait from the simulator member directory.'}},
@@ -19,6 +22,7 @@ export const nominees={
  marion_scrymgour:member('Marion Scrymgour','marion-scrymgour'),rebecca_white:member('Rebecca White','rebecca-white'),
  ...rest,
  ...former,
+ ...joined,
  ...leaders
 }
 export type Nominee=keyof typeof nominees
@@ -26,6 +30,7 @@ const memberTraits=Object.fromEntries((Object.keys(members) as MemberId[]).map(i
 /** Party leaders who are not running in this seat have no candidate traits of their own yet. */
 const guest=['Party Leader','No candidate traits of their own.','Guest','No candidate traits of their own.']
 export const localTraits={
+ ...Object.fromEntries((Object.keys(joined) as (keyof typeof joined)[]).map(id=>[id,guest])) as Record<keyof typeof joined,string[]>,
  tony_abbott:guest,malcolm_turnbull:guest,scott_morrison:guest,matt_canavan:guest,david_shoebridge:guest,pauline_hanson:guest,campaign_manager:guest,
  ...adaptedTraits({
   field:['Ground Organiser','Local crews gain 2 reach.','Press Pressure','Media crews lose 3 reach.'],

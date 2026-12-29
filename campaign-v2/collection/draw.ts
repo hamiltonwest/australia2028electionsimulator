@@ -15,8 +15,8 @@ export function draw(key:string,owned:ReadonlySet<string>,random:()=>number){
  const pick=(list:Edition[])=>chosen.push(list[Math.floor(random()*list.length)])
  const localSlots=['TAS','ACT','NT'].includes(key)?(key==='TAS'?2:1):3
  const missing=group.filter(c=>!owned.has(c.id))
- const starter=!candidates.some(c=>c.seat!=='Corio'&&owned.has(c.id)&&
-  localLeaders(c.seat!).some(l=>l==='campaign_manager'||owned.has(leaderId(l))))
+ const starter=!candidates.some(c=>c.seat&&c.seat!=='Corio'&&owned.has(c.id)&&
+  localLeaders(c.seat).some(l=>l==='campaign_manager'||owned.has(leaderId(l))))
  const playable=starter?missing.filter(c=>completesTicket(c,owned)):[]
  pick(playable.length?playable:missing.length?missing:group)
  while(chosen.length<3){

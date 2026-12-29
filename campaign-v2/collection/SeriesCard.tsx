@@ -6,7 +6,7 @@ import './series.css'
 
 const at='../assets/series/'
 /** Where the print number is stamped: its right edge, height and size on a 400 by 560 card. `dark` is for dark cards. */
-const spots:Record<string,{x:number,y:number,size?:number,dark?:boolean,mid?:boolean}>={cc:{x:371.5,y:537.6,size:23},uh:{x:386,y:540,dark:true},lh:{x:386,y:540,dark:true},sh:{x:382,y:541},gw:{x:384,y:537,dark:true},pe:{x:384,y:537,dark:true},cb:{x:384,y:537,dark:true},cn:{x:384,y:534},ap:{x:200,y:524.5,size:20,mid:true}}
+const spots:Record<string,{x:number,y:number,size?:number,dark?:boolean,mid?:boolean}>={cc:{x:371.5,y:537.6,size:23},uh:{x:386,y:540,dark:true},lh:{x:386,y:540,dark:true},sh:{x:382,y:541},gw:{x:384,y:537,dark:true},pe:{x:384,y:537,dark:true},cb:{x:384,y:537,dark:true},cn:{x:384,y:534},ap:{x:200,y:527,size:20,mid:true}}
 /** Latham's card turns from Labor to One Nation as it tilts. */
 const turns=(c:Card)=>c.code==='cn-01'
 function Stamp({card,number}:{card:Card,number?:number}){

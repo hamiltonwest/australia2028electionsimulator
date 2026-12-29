@@ -38,7 +38,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 1. A real iPhone check of the pack opening, the Vault Legend reveal and the border drawer, then bigger photos for the packs (Julie Collins for Tasmania).
 2. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-3. Candidate cards for the 59 series leaders without one, found separately from the leader card. 17 have perks written in `candidateTraits.ts` and 42 don’t.
+3. Main menu: "From Above" chosen on 29 December. A desk seen from above, where the newspaper starts a game, the phone or laptop is the shop and the binder opens.
 4. Finish the fact check on the leader series. [Notes](#leader-series).
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
@@ -986,7 +986,7 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 
 The last two draws never repeat a card while one is missing. Vault Legend odds are unchanged. `collection-balance.mjs`: a typical player has every regular card by pack 310, and all 19 Vault Legends by 274. The 59 cards at 1 in 5 take the longest.
 
-**Candidate cards.** Someone who no longer sits comes with their Vault Legend. A sitting member's candidate card is always found on its own, Katter's included. The 59 series leaders outside the House need one too, found on its own and never with the leader card.
+**Candidate cards.** Someone who no longer sits comes with their Vault Legend. A sitting member's candidate card is always found on its own, Katter's included. The 59 series leaders outside the House have one too (C–173 to C–231), found on its own in their state's packs and never with the leader card. They stand in any seat their party holds. Owning every regular and Vault card takes an average player about 46 games.
 
 | Series | Cards | Who | Look |
 | --- | --- | --- | --- |

@@ -10,7 +10,7 @@ import type {Profile} from './profile.ts'
 export const shelves=['VIC','NSW','QLD','WA','SA','TAS','ACT','NT']
 export const titles:Record<string,string>={VIC:'Victoria',NSW:'New South Wales',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'Australian Capital Territory',NT:'Northern Territory',ALP:'Labor',LIB:'Liberal',NAT:'Nationals',GRN:'Greens',ONP:'One Nation',IND:'Independents',KAP:'Katter’s Australian Party',DEM:'Australian Democrats'}
 export type Ticket={party:'ALP'|'COA'}|{seat:SeatName,leader:Leader,nominee?:Nominee}
-const locals=cards.filter(c=>c.kind==='candidate'&&!c.hidden)
+const locals=cards.filter(c=>c.kind==='candidate'&&c.seat)
 export function ticketFor(c:Edition,album:Profile):Ticket|undefined{
  if(!c.adapted)return
  if(c.home){

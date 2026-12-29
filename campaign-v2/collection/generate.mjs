@@ -7,7 +7,7 @@ import {homes} from '../progress.ts'
 import {nominees,localTraits} from '../nominees.ts'
 import {leaders} from '../calendar.ts'
 import {imageOf} from '../data.ts'
-import {commons,guests} from '../guests.ts'
+import {commons,guests,others} from '../guests.ts'
 import {candidateWords} from '../candidateTraits.ts'
 import {partyOf,memberService,tierOf} from '../service.ts'
 const require=createRequire(import.meta.url)
@@ -55,6 +55,10 @@ const former=Object.entries(guests).map(([id,[party,pool,home]])=>({id:'candidat
  grade:tierOf(careers[id].years),art:board(id),traits:candidateWords(id),ticket:[],adapted:true,hidden:true}))
 // The state whose packs favour each leader: the one they sat for.
 const states=Object.fromEntries(Object.entries({VIC:'peter_costello stephen_conroy julia_gillard bill_shorten adam_bandt richard_di_natale josh_frydenberg bridget_mckenzie cathy_mcgowan jane_hume james_paterson steph_hodgins_may simon_holmes_a_court',NSW:'john_anderson mark_vaile tony_abbott mark_latham sussan_ley malcolm_turnbull scott_morrison david_shoebridge mehreen_faruqi kerryn_phelps perin_davey',QLD:'warren_truss wayne_swan pauline_hanson kevin_rudd peter_dutton murray_watt larissa_waters matt_canavan keith_pitt malcolm_roberts penny_allman_payne max_chandler_mather',SA:'christopher_pyne penny_wong cory_bernardi sarah_hanson_young',WA:'stephen_smith julie_bishop michaelia_cash',TAS:'nick_mckim christine_milne',ACT:'katy_gallagher',NT:'jacinta_nampijinpa_price'}).flatMap(([s,list])=>list.split(' ').map(id=>[id,s])))
+// Series leaders without a House seat, found on their own. The portrait is the member directory's, or a close crop of their leader card.
+const close=new Set('christine_milne richard_di_natale max_chandler_mather dugald_saunders keith_pitt john_anderson mark_vaile perin_davey'.split(' '))
+const seatless=Object.entries(others).map(([id,[party,pool,home,standing]])=>({id:'candidate:'+id,person:id,kind:'candidate',pool,home,standing,number:'',name:nominees[id].name,party,
+ grade:tierOf(careers[id].years),art:{src:imageOf(nominees[id].name).slice(3),pos:'50% 15%',credit:close.has(id)?originals.find(c=>c.person===id).art.credit+' · Edit: cropped':directory},traits:candidateWords(id),ticket:[],adapted:true}))
 for(const l of originals)if(!l.hidden){l.state=careers[l.person].state??candidates.find(c=>c.person===l.person)?.pool??states[l.person];if(!l.state)throw Error('No state for '+l.person)}
-export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...inOrder(originals,'L',c=>c.since),...inOrder(candidates,'C',c=>c.federal??c.since),...inOrder(former,'C',c=>c.federal??c.since,candidates.length)]}
+export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...inOrder(originals,'L',c=>c.since),...inOrder(candidates,'C',c=>c.federal??c.since),...inOrder(former,'C',c=>c.federal??c.since,candidates.length),...inOrder(seatless,'C',c=>c.since||2019,candidates.length+former.length)]}
 if(process.argv[1]===new URL(import.meta.url).pathname)writeFileSync(new URL('catalogue.json',import.meta.url),JSON.stringify(manifest,null,1)+'\n')

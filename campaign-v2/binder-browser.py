@@ -13,11 +13,11 @@ with sync_playwright() as w:
   assert p.locator('.bd-ticket.ready').wait_for(state='attached') is None
   assert p.locator('.bd-ticket.ready').get_attribute('data-seat')=='Corio' and start.is_enabled()
   p.locator('.albumBalance').click()
-  assert '3 / 243' in p.locator('.albumTotals').inner_text()
+  assert '3 / 302' in p.locator('.albumTotals').inner_text()
   p.locator('.albumSwitch').click()
   grid=p.locator('.binderGrid')
   desk=p.locator('.binderDesk[open]');desk.wait_for()
-  assert '3 of 243' in p.locator('.bdTop h2').inner_text() and 'Vault' not in p.locator('.bdContents').inner_text()
+  assert '3 of 302' in p.locator('.bdTop h2').inner_text() and 'Vault' not in p.locator('.bdContents').inner_text()
   page=p.locator('.side:not([inert])')
   p.locator('.bdTabs button').first.click()
   p.locator('.side:not([inert]) .ckOpen').first.click();assert p.locator('.ckViewer .ckState li').count()==150;p.locator('.ckViewer nav button').nth(1).click();assert p.locator('.ckViewer .ckSeries').count()==14 and p.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('.ckViewer'))");p.keyboard.press('Escape')

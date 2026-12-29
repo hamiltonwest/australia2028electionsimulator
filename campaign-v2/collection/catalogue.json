@@ -8332,6 +8332,1481 @@
    "ticket": [],
    "adapted": true,
    "hidden": true
+  },
+  {
+   "id": "candidate:jeff_kennett",
+   "person": "jeff_kennett",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Burwood",
+   "standing": "Former Premier",
+   "number": "C–173",
+   "name": "Jeff Kennett",
+   "party": "LIB",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/jeff-kennett.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Beyond Blue Founder",
+    "Forums and listening sessions with a Local Crew card gain 7 reach.",
+    "School Closures",
+    "Stops in small areas lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:john_anderson",
+   "person": "john_anderson",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Gwydir",
+   "standing": "Former Member",
+   "number": "C–174",
+   "name": "John Anderson",
+   "party": "NAT",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/john-anderson.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Mick Tsikas (AAP Image) · Source: Crikey (crikey.com.au/2021/03/09/conservative-youtube-radical-john-anderson) · Licence: Not stated · Edit: cropped · Edit: cropped"
+   },
+   "traits": [
+    "Long-Form Interviewer",
+    "Forums and listening sessions with a Media Crew card gain 8 reach.",
+    "Soft Spoken",
+    "Your rival’s stop costs 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:peter_costello",
+   "person": "peter_costello",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Higgins",
+   "standing": "Former Member",
+   "number": "C–175",
+   "name": "Peter Costello",
+   "party": "LIB",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/peter-costello.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Dollar Sweets Barrister",
+    "Local Diary cards at your rival’s stop gain 7 reach.",
+    "The Smirk",
+    "Local crews lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:warren_truss",
+   "person": "warren_truss",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Wide Bay",
+   "standing": "Former Member",
+   "number": "C–176",
+   "name": "Warren Truss",
+   "party": "NAT",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/warren-truss.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Kingaroy Shire Chair",
+    "Stops in small areas gain 5 reach.",
+    "Few Soundbites",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:christopher_pyne",
+   "person": "christopher_pyne",
+   "kind": "candidate",
+   "pool": "SA",
+   "home": "Sturt",
+   "standing": "Former Member",
+   "number": "C–177",
+   "name": "Christopher Pyne",
+   "party": "LIB",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/christopher-pyne.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Sturt at Twenty-Five",
+    "A Diary card you did not play yesterday gains 2 reach.",
+    "Moderate Faction Label",
+    "Stops that cost travel lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:stephen_smith",
+   "person": "stephen_smith",
+   "kind": "candidate",
+   "pool": "WA",
+   "home": "Perth",
+   "standing": "Former Member",
+   "number": "C–178",
+   "name": "Stephen Smith",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/stephen-smith.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Perth Statesman",
+    "Media stops with a Media Diary card gain 6 reach.",
+    "Rusty Doorknocker",
+    "Local Diary cards lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:wayne_swan",
+   "person": "wayne_swan",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Lilley",
+   "standing": "Former Member",
+   "number": "C–179",
+   "name": "Wayne Swan",
+   "party": "ALP",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/wayne-swan.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Nambour High Boy",
+    "Three Local cards together gain 6 reach.",
+    "Springsteen Economics",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:mark_vaile",
+   "person": "mark_vaile",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Lyne",
+   "standing": "Former Member",
+   "number": "C–180",
+   "name": "Mark Vaile",
+   "party": "NAT",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/mark-vaile.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Damien Larkins (ABC News) · Source: ABC News (abc.net.au/news/2008-03-05/vaile-accused-of-being-part-time-politician/1062634) · Licence: Not stated · Edit: cropped · Edit: cropped"
+   },
+   "traits": [
+    "Taree Auctioneer",
+    "Visit your rival’s stop to gain 5 reach.",
+    "Coal Company Chair",
+    "Forums and listening sessions lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:mark_latham",
+   "person": "mark_latham",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Werriwa",
+   "standing": "Former Member",
+   "number": "C–181",
+   "name": "Mark Latham",
+   "party": "ONP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/mark-latham.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Liverpool Mayor",
+    "Stops near the electorate office gain 2 reach.",
+    "Party Switcher",
+    "Repeating a Diary card costs 6 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:stephen_conroy",
+   "person": "stephen_conroy",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Victoria",
+   "standing": "Former Senator",
+   "number": "C–182",
+   "name": "Stephen Conroy",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/stephen-conroy.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Branch Networker",
+    "Local crews gain 3 reach.",
+    "Faceless Man",
+    "Forums and listening sessions lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:pauline_hanson",
+   "person": "pauline_hanson",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Queensland",
+   "standing": "Senator",
+   "number": "C–183",
+   "name": "Pauline Hanson",
+   "party": "ONP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-pauline-hanson.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Fish and Chip Shop",
+    "Local stops with a Local Diary card gain 4 reach.",
+    "Big-City Protests",
+    "Stops in large areas lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:mark_mcgowan",
+   "person": "mark_mcgowan",
+   "kind": "candidate",
+   "pool": "WA",
+   "home": "Rockingham",
+   "standing": "Former Premier",
+   "number": "C–184",
+   "name": "Mark McGowan",
+   "party": "ALP",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/mark-mcgowan.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Rockingham Regular",
+    "Local stops with a Local Diary card gain 4 reach.",
+    "Press Conference Fatigue",
+    "Repeating a Diary card costs 6 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:julie_bishop",
+   "person": "julie_bishop",
+   "kind": "candidate",
+   "pool": "WA",
+   "home": "Curtin",
+   "standing": "Former Member",
+   "number": "C–185",
+   "name": "Julie Bishop",
+   "party": "LIB",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/julie-bishop.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Cherry Orchard Childhood",
+    "Local Diary cards with a Local Crew card gain 4 reach.",
+    "Emoji Diplomacy",
+    "Media Diary checks lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:peter_dutton",
+   "person": "peter_dutton",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Dickson",
+   "standing": "Former Member",
+   "number": "C–186",
+   "name": "Peter Dutton",
+   "party": "LIB",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/peter-dutton.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Queensland Detective",
+    "Local Diary cards at your rival’s stop gain 7 reach.",
+    "Another Servo Visit",
+    "Repeating a Diary card costs 6 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:katy_gallagher",
+   "person": "katy_gallagher",
+   "kind": "candidate",
+   "pool": "ACT",
+   "home": "ACT",
+   "standing": "Senator",
+   "number": "C–187",
+   "name": "Katy Gallagher",
+   "party": "ALP",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/sen-katy-gallagher.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Community Services Roots",
+    "Forums and listening sessions with a Local Crew card gain 7 reach.",
+    "Budget Week",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:sussan_ley",
+   "person": "sussan_ley",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Farrer",
+   "standing": "Former Member",
+   "number": "C–188",
+   "name": "Sussan Ley",
+   "party": "LIB",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/sussan-ley.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Shearers’ Cook",
+    "Local Diary cards at stops that cost travel gain 7 reach.",
+    "Gold Coast Apartment",
+    "Media Diary checks lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:penny_wong",
+   "person": "penny_wong",
+   "kind": "candidate",
+   "pool": "SA",
+   "home": "South Australia",
+   "standing": "Senator",
+   "number": "C–189",
+   "name": "Penny Wong",
+   "party": "ALP",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/sen-penny-wong.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Committee Room Calm",
+    "Media Diary cards at your rival’s stop gain 8 reach.",
+    "Doorstep Reserve",
+    "Local crews lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:daniel_andrews",
+   "person": "daniel_andrews",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Mulgrave",
+   "standing": "Former Premier",
+   "number": "C–190",
+   "name": "Daniel Andrews",
+   "party": "ALP",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/daniel-andrews.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Mulgrave Doorstep",
+    "Local Diary cards gain 3 reach.",
+    "Statewide Baggage",
+    "Your rival’s stop costs 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:nick_mckim",
+   "person": "nick_mckim",
+   "kind": "candidate",
+   "pool": "TAS",
+   "home": "Tasmania",
+   "standing": "Senator",
+   "number": "C–191",
+   "name": "Nick McKim",
+   "party": "GRN",
+   "grade": "A",
+   "art": {
+    "src": "assets/img/members/sen-nick-mckim.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Wilderness Guide",
+    "Stops in small areas gain 5 reach.",
+    "Blunt Questions",
+    "Media Diary checks lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:gladys_berejiklian",
+   "person": "gladys_berejiklian",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Willoughby",
+   "standing": "Former Premier",
+   "number": "C–192",
+   "name": "Gladys Berejiklian",
+   "party": "LIB",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/gladys-berejiklian.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Metro Builder",
+    "Media Diary cards with a Local Crew card gain 5 reach.",
+    "Integrity Inquiry",
+    "Forums and listening sessions lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:kristina_keneally",
+   "person": "kristina_keneally",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "New South Wales",
+   "standing": "Former Senator",
+   "number": "C–193",
+   "name": "Kristina Keneally",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/kristina-keneally.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Clear Communicator",
+    "Media Diary cards gain 4 reach.",
+    "New to the Area",
+    "Stops near the electorate office lose 1 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:christine_milne",
+   "person": "christine_milne",
+   "kind": "candidate",
+   "pool": "TAS",
+   "home": "Tasmania",
+   "standing": "Former Senator",
+   "number": "C–194",
+   "name": "Christine Milne",
+   "party": "GRN",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/christine-milne.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Not credited by the source · Source: ABC News (Queen’s Birthday honours, 11 June 2018) · Licence: Not stated · Edit: cropped · Edit: cropped"
+   },
+   "traits": [
+    "High School Teacher",
+    "Forums and listening sessions gain 5 reach.",
+    "Fine-Print Answers",
+    "Media Diary checks lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:cory_bernardi",
+   "person": "cory_bernardi",
+   "kind": "candidate",
+   "pool": "SA",
+   "home": "South Australia",
+   "standing": "Former Senator",
+   "number": "C–195",
+   "name": "Cory Bernardi",
+   "party": "ONP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/cory-bernardi.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "National Rower",
+    "Visit your rival’s stop to gain 5 reach.",
+    "Walked from the Liberals",
+    "Stops near the electorate office lose 1 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:annastacia_palaszczuk",
+   "person": "annastacia_palaszczuk",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Inala",
+   "standing": "Former Premier",
+   "number": "C–196",
+   "name": "Annastacia Palaszczuk",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/annastacia-palaszczuk.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Inala Roots",
+    "Local Diary cards with a Local Crew card gain 4 reach.",
+    "State Record",
+    "Checks at your rival’s stop lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:mike_baird",
+   "person": "mike_baird",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Manly",
+   "standing": "Former Premier",
+   "number": "C–197",
+   "name": "Mike Baird",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/mike-baird.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Investment Banker",
+    "Media crews gain 4 reach.",
+    "Council Mergers",
+    "Local Diary cards lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:michaelia_cash",
+   "person": "michaelia_cash",
+   "kind": "candidate",
+   "pool": "WA",
+   "home": "Western Australia",
+   "standing": "Senator",
+   "number": "C–198",
+   "name": "Michaelia Cash",
+   "party": "LIB",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-michaelia-cash.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Perth Workplace Lawyer",
+    "Media Diary cards at your rival’s stop gain 8 reach.",
+    "High Volume",
+    "Media crews lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:sarah_hanson_young",
+   "person": "sarah_hanson_young",
+   "kind": "candidate",
+   "pool": "SA",
+   "home": "South Australia",
+   "standing": "Senator",
+   "number": "C–199",
+   "name": "Sarah Hanson-Young",
+   "party": "GRN",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-sarah-hanson-young.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Student Union President",
+    "A Diary card you did not play yesterday gains 2 reach.",
+    "Big-City Green",
+    "Stops that cost travel lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:bill_shorten",
+   "person": "bill_shorten",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Maribyrnong",
+   "standing": "Former Member",
+   "number": "C–200",
+   "name": "Bill Shorten",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/bill-shorten.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Picket-Line Regular",
+    "Local Diary cards at your rival’s stop gain 7 reach.",
+    "Zinger Trouble",
+    "Media Diary checks lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:roger_cook",
+   "person": "roger_cook",
+   "kind": "candidate",
+   "pool": "WA",
+   "home": "Kwinana",
+   "standing": "WA Premier",
+   "number": "C–201",
+   "name": "Roger Cook",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/roger-cook.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Health Portfolio",
+    "Forums and listening sessions gain 5 reach.",
+    "Quiet Second",
+    "Your rival’s stop costs 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:murray_watt",
+   "person": "murray_watt",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Queensland",
+   "standing": "Senator",
+   "number": "C–202",
+   "name": "Murray Watt",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-murray-watt.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Disaster Recovery",
+    "Stops in small areas gain 5 reach.",
+    "Always on Call",
+    "Stops near the electorate office lose 1 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:adam_bandt",
+   "person": "adam_bandt",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Melbourne",
+   "standing": "Former Member",
+   "number": "C–203",
+   "name": "Adam Bandt",
+   "party": "GRN",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/adam-bandt.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Workplace Lawyer",
+    "Forums and listening sessions at your rival’s stop gain 9 reach.",
+    "Inner-City Label",
+    "Stops that cost travel lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:richard_di_natale",
+   "person": "richard_di_natale",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Victoria",
+   "standing": "Former Senator",
+   "number": "C–204",
+   "name": "Richard Di Natale",
+   "party": "GRN",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/richard-di-natale.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Not credited by the source · Source: The Guardian (Richard Di Natale on the big end of town, 2 April 2017) · Licence: Not stated · Edit: None · Edit: cropped"
+   },
+   "traits": [
+    "Coburg Footballer",
+    "Local crews gain 3 reach.",
+    "Doctor’s Roster",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:josh_frydenberg",
+   "person": "josh_frydenberg",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Kooyong",
+   "standing": "Former Member",
+   "number": "C–205",
+   "name": "Josh Frydenberg",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/josh-frydenberg.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Tennis Circuit",
+    "Stops near the electorate office gain 2 reach.",
+    "Lost to a Teal",
+    "Checks at your rival’s stop lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:steven_marshall",
+   "person": "steven_marshall",
+   "kind": "candidate",
+   "pool": "SA",
+   "home": "Dunstan",
+   "standing": "Former Premier",
+   "number": "C–206",
+   "name": "Steven Marshall",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/steven-marshall.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Space City Adelaide",
+    "Media stops with a Media Diary card gain 6 reach.",
+    "Ramping Queues",
+    "Forums and listening sessions lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:bridget_mckenzie",
+   "person": "bridget_mckenzie",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Victoria",
+   "standing": "Senator",
+   "number": "C–207",
+   "name": "Bridget McKenzie",
+   "party": "NAT",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-bridget-mckenzie.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Maths and PE Teacher",
+    "Forums and listening sessions gain 5 reach.",
+    "Flight Upgrade Row",
+    "Stops that cost travel lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:david_shoebridge",
+   "person": "david_shoebridge",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "New South Wales",
+   "standing": "Senator",
+   "number": "C–208",
+   "name": "David Shoebridge",
+   "party": "GRN",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-david-shoebridge.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Former State MP",
+    "Forums and listening sessions gain 5 reach.",
+    "Budget Estimates Manner",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:larissa_waters",
+   "person": "larissa_waters",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Queensland",
+   "standing": "Senator",
+   "number": "C–209",
+   "name": "Larissa Waters",
+   "party": "GRN",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-larissa-waters.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Baby in the Chamber",
+    "Local Diary cards with a Media Crew card gain 5 reach.",
+    "Canadian Paperwork",
+    "Checks at your rival’s stop lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:john_barilaro",
+   "person": "john_barilaro",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Monaro",
+   "standing": "Former Member",
+   "number": "C–210",
+   "name": "John Barilaro",
+   "party": "NAT",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/john-barilaro.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Family Windows Business",
+    "Local crews gain 3 reach.",
+    "Koala Standoff",
+    "Checks at your rival’s stop lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:matt_kean",
+   "person": "matt_kean",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Hornsby",
+   "standing": "Former Member",
+   "number": "C–211",
+   "name": "Matt Kean",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/matt-kean.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Hornsby Local",
+    "Local Diary cards gain 3 reach.",
+    "Talkback Target",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:dominic_perrottet",
+   "person": "dominic_perrottet",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Epping",
+   "standing": "Former Premier",
+   "number": "C–212",
+   "name": "Dominic Perrottet",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/dominic-perrottet.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Toll Relief",
+    "Stops that cost travel gain 5 reach.",
+    "icare Questions",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:david_crisafulli",
+   "person": "david_crisafulli",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Broadwater",
+   "standing": "QLD Premier",
+   "number": "C–213",
+   "name": "David Crisafulli",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/david-crisafulli.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Townsville TV Reporter",
+    "Media Diary cards with a Media Crew card gain 5 reach.",
+    "Moved Seats South",
+    "Stops near the electorate office lose 1 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:campbell_newman",
+   "person": "campbell_newman",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Ashgrove",
+   "standing": "Former Premier",
+   "number": "C–214",
+   "name": "Campbell Newman",
+   "party": "LIB",
+   "grade": "E",
+   "art": {
+    "src": "assets/img/members/campbell-newman.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Clem7 Tunnel Mayor",
+    "Stops in large areas gain 3 reach.",
+    "VLAD Laws",
+    "Forums and listening sessions lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:matt_canavan",
+   "person": "matt_canavan",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Queensland",
+   "standing": "Senator",
+   "number": "C–215",
+   "name": "Matt Canavan",
+   "party": "NAT",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-matthew-canavan.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Rockhampton Office",
+    "Stops near the electorate office gain 2 reach.",
+    "City Backlash",
+    "Media Diary checks lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:mehreen_faruqi",
+   "person": "mehreen_faruqi",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "New South Wales",
+   "standing": "Senator",
+   "number": "C–216",
+   "name": "Mehreen Faruqi",
+   "party": "GRN",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-mehreen-faruqi.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Lahore to Sydney",
+    "Diary and Crew cards of different kinds gain 4 reach.",
+    "Protest Backlash",
+    "Stops in large areas lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:cathy_mcgowan",
+   "person": "cathy_mcgowan",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Indi",
+   "standing": "Former Member",
+   "number": "C–217",
+   "name": "Cathy McGowan",
+   "party": "IND",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/cathy-mcgowan.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Orange T-Shirts",
+    "Local crews gain 3 reach.",
+    "Shoestring Campaign",
+    "Media crews lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:keith_pitt",
+   "person": "keith_pitt",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Hinkler",
+   "standing": "Former Member",
+   "number": "C–218",
+   "name": "Keith Pitt",
+   "party": "NAT",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/keith-pitt.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Not credited by the source · Source: The Guardian (theguardian.com/australia-news/2019/jul/12/keith-pitt-on-nuclear-power-self-styled-experts-and-how-canberra-crushes-free-thinking) · Licence: Not stated · Edit: cropped · Edit: cropped"
+   },
+   "traits": [
+    "Cane Farmer",
+    "Local stops with a Local Diary card gain 4 reach.",
+    "Vatican Posting",
+    "Local crews lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:peter_malinauskas",
+   "person": "peter_malinauskas",
+   "kind": "candidate",
+   "pool": "SA",
+   "home": "Croydon",
+   "standing": "SA Premier",
+   "number": "C–219",
+   "name": "Peter Malinauskas",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/peter-malinauskas.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Shop-Union Start",
+    "Local crews gain 3 reach.",
+    "Big Event Bills",
+    "Stops in large areas lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:chris_minns",
+   "person": "chris_minns",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Kogarah",
+   "standing": "NSW Premier",
+   "number": "C–220",
+   "name": "Chris Minns",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/chris-minns.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Kogarah Neighbour",
+    "Stops near the electorate office gain 2 reach.",
+    "State Shift Work",
+    "Stops that cost travel lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:jane_hume",
+   "person": "jane_hume",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Victoria",
+   "standing": "Senator",
+   "number": "C–221",
+   "name": "Jane Hume",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-jane-hume.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Superannuation Insider",
+    "Media Diary cards with a Local Crew card gain 5 reach.",
+    "Booth Spies Remark",
+    "Checks at your rival’s stop lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:james_paterson",
+   "person": "james_paterson",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Victoria",
+   "standing": "Senator",
+   "number": "C–222",
+   "name": "James Paterson",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-james-paterson.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Senator at Twenty-Eight",
+    "Media stops with a Media Diary card gain 6 reach.",
+    "Policy-Heavy Pitch",
+    "Local Diary cards lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:malcolm_roberts",
+   "person": "malcolm_roberts",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Queensland",
+   "standing": "Senator",
+   "number": "C–223",
+   "name": "Malcolm Roberts",
+   "party": "ONP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-malcolm-roberts.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Mining Engineer",
+    "Local Diary cards at stops that cost travel gain 7 reach.",
+    "Seventy-Seven First Votes",
+    "Local crews lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:kerryn_phelps",
+   "person": "kerryn_phelps",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Wentworth",
+   "standing": "Former Member",
+   "number": "C–224",
+   "name": "Kerryn Phelps",
+   "party": "IND",
+   "grade": "E",
+   "art": {
+    "src": "assets/img/members/kerryn-phelps.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "AMA President",
+    "Media Diary cards gain 4 reach.",
+    "Wafer-Thin Win",
+    "Checks at your rival’s stop lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:perin_davey",
+   "person": "perin_davey",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "New South Wales",
+   "standing": "Former Senator",
+   "number": "C–225",
+   "name": "Perin Davey",
+   "party": "NAT",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/perin-davey.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Matt Roberts (ABC News) · Source: ABC News (abc.net.au/news/2025-05-06/naus_perindaveynr_0605/105258794) · Licence: Not stated · Edit: cropped · Edit: cropped"
+   },
+   "traits": [
+    "Murray Irrigation Years",
+    "Local stops with a Local Diary card gain 4 reach.",
+    "Low City Profile",
+    "Stops in large areas lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:simon_holmes_a_court",
+   "person": "simon_holmes_a_court",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Climate 200",
+   "standing": "Campaigner",
+   "number": "C–226",
+   "name": "Simon Holmes à Court",
+   "party": "IND",
+   "grade": "E",
+   "art": {
+    "src": "assets/img/members/simon-holmes-a-court.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Community Wind Farm",
+    "Local Diary cards with a Local Crew card gain 4 reach.",
+    "Famous Surname",
+    "Forums and listening sessions lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:dugald_saunders",
+   "person": "dugald_saunders",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "Dubbo",
+   "standing": "State Member",
+   "number": "C–227",
+   "name": "Dugald Saunders",
+   "party": "NAT",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/dugald-saunders.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Patrick Thomas (ABC News) · Source: ABC News (abc.net.au/news/2025-11-17/nsw-nationals-leader-dugald-saunders-stands-down/106017362) · Licence: Not stated · Edit: cropped · Edit: cropped"
+   },
+   "traits": [
+    "Dubbo Regular",
+    "Local Diary cards with a Local Crew card gain 4 reach.",
+    "New to Canberra",
+    "Media crews lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:penny_allman_payne",
+   "person": "penny_allman_payne",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Queensland",
+   "standing": "Senator",
+   "number": "C–228",
+   "name": "Penny Allman-Payne",
+   "party": "GRN",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/sen-penny-allman-payne.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Lawyer Turned Teacher",
+    "Forums and listening sessions with a Local Crew card gain 7 reach.",
+    "Little Known South",
+    "Stops in large areas lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:max_chandler_mather",
+   "person": "max_chandler_mather",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Griffith",
+   "standing": "Former Member",
+   "number": "C–229",
+   "name": "Max Chandler-Mather",
+   "party": "GRN",
+   "grade": "E",
+   "art": {
+    "src": "assets/img/members/max-chandler-mather.jpg",
+    "pos": "50% 15%",
+    "credit": "Photo: Not credited by the source · Source: The Australian · Licence: Not stated · Edit: cropped · Edit: cropped"
+   },
+   "traits": [
+    "Renters’ Doorknocker",
+    "Local Diary cards gain 3 reach.",
+    "CFMEU Rally Speech",
+    "Media Diary checks lose 10 percentage points."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:jacinta_nampijinpa_price",
+   "person": "jacinta_nampijinpa_price",
+   "kind": "candidate",
+   "pool": "NT",
+   "home": "Northern Territory",
+   "standing": "Senator",
+   "number": "C–230",
+   "name": "Jacinta Nampijinpa Price",
+   "party": "LIB",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/sen-jacinta-nampijinpa-price.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Alice Springs Councillor",
+    "Local Diary cards gain 3 reach.",
+    "Front Bench Fallout",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:steph_hodgins_may",
+   "person": "steph_hodgins_may",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Victoria",
+   "standing": "Senator",
+   "number": "C–231",
+   "name": "Steph Hodgins-May",
+   "party": "GRN",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/sen-steph-hodgins-may.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Potato Farm Kid",
+    "Local Diary cards at stops that cost travel gain 7 reach.",
+    "New Name",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
   }
  ]
 }

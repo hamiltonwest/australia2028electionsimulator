@@ -11,7 +11,7 @@ import {useEffect,useMemo,useRef} from 'react'
 import {candidatePair,leaderPair,type TurnResult} from './cardRun'
 import {Portrait} from './Leaders'
 import {leaderService,memberService,partyOf,tierOf} from './service'
-import {guests,isGuest} from './guests'
+import {cardCode,standIns,isGuest} from './guests'
 import {Cork} from './Cork'
 import {portraitOf} from './data'
 import {house,shareOf,type House,type Scenario} from './house'
@@ -119,8 +119,8 @@ function TradingCardActivation({card,state,seat,nominee,leader}:{card:AbilitySho
   const person=cand??lead??{name:card.name,party:card.party,grade:card.grade,number:card.number,total:card.total,art:{src:card.art.src,pos:card.art.pos??'50% 16%',credit:card.art.credit}}
   const graded=srv?{...person,grade:tierOf(srv[1])}:person
   const traits=isCand&&nominee?[...candidatePair(nominee,true)]:!isCand&&leader&&lead?leaderPair(leader,true):[card.trait,card.effect,card.trait,card.effect]
-  const former=isCand&&isGuest(nominee)?guests[nominee]:undefined
-  const code=former?former[0]:isCand&&seat?partyOf(seat):leader==='campaign_manager'&&seat?partyOf(seat):undefined
+  const former=isCand&&isGuest(nominee)?standIns[nominee]:undefined
+  const code=former?cardCode(former[0]):isCand&&seat?partyOf(seat):leader==='campaign_manager'&&seat?partyOf(seat):undefined
   return <div className={`abilityCard state-${state} ${card.positive?'is-good':'is-bad'}`} data-ability={card.key}>
    <div className="abilityThumb" inert><Portrait person={graded} service={srv} code={code} badge={isCand?'Candidate':card.role} art={isCand&&seat?<Cork name={person.name} seat={seat} party={code??'ALP'} photo={'../'+portraitOf(person.name).src} fallback={person.art}/>:undefined} caption={isCand&&seat?seat:'Party-Wide'} traits={traits} label="" choose={()=>{}}/></div>
    <div className="abilityEffect">

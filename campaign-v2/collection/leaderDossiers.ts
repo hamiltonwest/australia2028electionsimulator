@@ -186,7 +186,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "david_shoebridge": [
   "Senate · NSW",
-  "Greens Justice Spokesperson · Senate (NSW)",
+  "Greens Leader · Senate (NSW)",
   "Renters' Champion",
   "Housing is the whole pitch, and renters are listening.",
   "Radical Reputation",
@@ -618,7 +618,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "steph_hodgins_may": [
   "Senate · VIC",
-  "Greens Senator for Victoria",
+  "Deputy Greens Leader · Senate (VIC)",
   "Fresh Face",
   "A new generation, and it shows.",
   "Leading from the Senate",

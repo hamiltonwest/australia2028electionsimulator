@@ -41,7 +41,7 @@ const files=new Map(),loader=new T.TextureLoader(),beat=()=>new Promise(ok=>requ
 const tex=(name,srgb)=>{if(!files.has(name)){const p=loader.loadAsync('../foil/'+name+'.webp').then(async t=>{await t.image.decode?.().catch(()=>{});if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=max;return t});p.catch(()=>files.delete(name));files.set(name,p)}return files.get(name)}
 const pic=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(i),()=>ok(i));i.onerror=()=>no(Error('Could not load a card'));i.src=src})
 const backMat=new T.MeshPhysicalMaterial({roughness:.45,metalness:.9,clearcoat:.35,clearcoatRoughness:.28,envMapIntensity:.65})
-const common=Promise.all([tex('back',1).then(t=>backMat.map=t),tex('backm').then(t=>backMat.metalnessMap=t),document.fonts.load('40px Stamp')]).then(()=>{backMat.needsUpdate=true})
+const common=Promise.all([tex('back',1).then(t=>backMat.map=t),tex('backm').then(t=>backMat.metalnessMap=t),document.fonts.load('40px Stamp'),document.fonts.load('40px Plaque')]).then(()=>{backMat.needsUpdate=true})
 common.catch(()=>{})
 const worn=[]
 async function skin(k){
@@ -57,7 +57,7 @@ async function skin(k){
 const say=$('#say'),main=$('#main'),second=$('#second');let saying='',talk
 function tell(h,p='',a='',b=''){
  const now=h+p;main.textContent=a;main.hidden=!a;second.textContent=b;second.hidden=!b
- if(now===saying)return;saying=now;clearTimeout(talk);say.classList.add('out');talk=setTimeout(()=>{say.children[0].textContent=h;say.children[1].innerHTML='';for(const [i,t] of p.split('*').entries()){const e=document.createElement(i%2?'b':'span');e.textContent=t;say.children[1].append(e)}say.classList.remove('out')},180)
+ if(now===saying)return;saying=now;clearTimeout(talk);say.classList.add('out');talk=setTimeout(()=>{say.children[0].textContent=h;say.classList.toggle('long',h.length>30);say.children[1].innerHTML='';for(const [i,t] of p.split('*').entries()){const e=document.createElement(i%2?'b':'span');e.textContent=t;say.children[1].append(e)}say.classList.remove('out')},180)
 }
 
 // ——— State ———
@@ -84,7 +84,7 @@ function prepare(list){
  const id=list.map(c=>c.id+(c.no??'')).join();if(ready_?.id===id)return ready_.p
  const p=(async()=>{
   const imgs=await Promise.all(list.map(c=>pic(c.src)));await common
-  const made=[];for(const [i,c] of list.entries()){const t=print(imgs[i],c),k=new Card(c,t,backMat);R.initTexture(t);scene.add(k.g);k.jig=rnd(-.01,.01);made.push(k);await beat()}
+  const made=[];for(const [i,c] of list.entries()){const t=print(imgs[i],{...c,piece:undefined,stars:undefined}),k=new Card(c,t,backMat);R.initTexture(t);scene.add(k.g);k.jig=rnd(-.01,.01);made.push(k);await beat()}
   return made
  })()
  ready_={id,p};p.catch(()=>{if(ready_?.p===p)ready_=undefined});return p
@@ -101,7 +101,7 @@ async function load(list){
 
 // ——— Moving through it ———
 /** Fetches each card's own back once the pack is torn. It goes on after the card is turned, so the stack gives nothing away. */
-function backs(){for(const c of cards)if(!c.asked){c.asked=true;const i=c.info;pic(i.back).then(img=>{const t=print(img,{code:i.code,no:i.no,run:i.run,stamp:i.backStamp,stars:i.stars});R.initTexture(t);if(c.turned&&c.up)c.own(t);else c.spare=t},()=>{})}}
+function backs(){for(const c of cards)if(!c.asked){c.asked=true;const i=c.info;pic(i.back).then(img=>{const t=print(img,{code:i.code,no:i.no,run:i.run,stamp:i.backStamp,stars:i.stars,piece:i.piece});R.initTexture(t);if(c.turned&&c.up)c.own(t);else c.spare=t},()=>{})}}
 function clean(){
  pack.reset();held=undefined;halo_.t=halo_.v=0;pushT=0;tear.on=tear.auto=false;tear.F=tear.target=-1.3;open.v=open.t=open.d=0;peek.v=peek.t=peek.d=0;pull.q=0;inspect=-1;spent=false;grand=undefined;dim=1;flare=0;haloU.w.value=9;for(const b of bits)b.life=0
  Object.assign(pose,{rx:0,ry:0,rz:0,x:0,y:-H*.95,z:0,trx:0,try:0,vx:0,vy:0});fly=leaving=undefined;inside_=false;for(const c of cards)c.g.visible=false
@@ -156,12 +156,13 @@ function over(c){grand.s='over';c.k=120;c.c=13;c.t.ry=grand.end;c.t.z=.6;c.t.y=H
 function unveil(c){
  grand.s='out';grand.t=0;grand.leaf=0;flare=1;shake=1.4;haloU.w.value=.12;haloU.r.value=1;halo_.t=1.15;halo_.d+=1.5;pushT=.06;wallU.l.value=2.6;S.reveal('legend');buzz([45,50,90]);scatter(46,new T.Vector3(0,H*.02,.6),tiers.legend,3.2)
 }
+/** Under the name: what it is and how often it turns up, then its number, or what a double was worth. */
+const about=i=>i.line+(i.odds?' · '+i.odds:'')+'\n'+(i.dust?'You already have this one · *+'+i.dust+' Dust*':i.no?'Number '+i.no.toLocaleString()+' of '+i.run.toLocaleString()+(i.tier==='legend'?' · *New*':''):'*New to your binder*')
 function shown(c){
  const i=c.info,lead=top===3;c.sweep=-.35;if(c.spare){c.own(c.spare);c.spare=undefined}job.seen?.(top)
  c.told=time;if(lead&&grand)unveil(c);else if(lead&&i.dust){S.double?.();buzz([6,40,6]);halo_.t=.12}else if(lead){S.reveal(i.tier);buzz(i.tier==='every'?20:[30,40,60]);shake=i.tier==='every'?.5:1.5;halo_.d+=i.tier==='every'?1.5:5;const at=new T.Vector3(0,H*.02,.6);if(i.tier!=='every')scatter(i.tier==='legend'?80:44,at,tiers[i.tier],i.tier==='legend'?3.4:2.6);if(i.tier==='legend')wallU.l.value=2.4}
  else if(i.dust){S.double?.();buzz([6,40,6])}else if('AP'.includes(i.grade))S.nice()
- const no=i.no?'Number '+i.no.toLocaleString()+' of '+i.run.toLocaleString()+' · ':''
- const name=()=>tell(i.name,i.dust?'You already have this one · *+'+i.dust+' Dust*':i.line+' · '+no+'*New*',lead?'See All Four':'Next Card')
+  const name=()=>tell(i.name,about(i),lead?'See All Four':'Next Card')
  // The card has the room to itself for a second before anything is said about it.
  if(lead&&grand){const mine=job;setTimeout(()=>{if(job===mine&&held===c&&mode==='reveal')name()},950)}else name()
 }
@@ -182,7 +183,7 @@ function spread(){
 function look(i){
  if(inspect===i||i<0){const j=inspect;inspect=-1;S.slide();spread();if(j>=0)cards[j].k=100;return}
  if(inspect>=0){const o=inspect;inspect=-1;Object.assign(cards[o].t,{...slots()[o],z:.1,rx:0,rz:0,ry:Math.round(cards[o].p.ry/(2*PI))*2*PI})}
- inspect=i;const c=cards[i];S.slide();buzz(6);c.k=105;c.c=14;Object.assign(c.t,{x:0,y:H*.03,z:1.5,s:big()*.86,rx:0,rz:0});c.sweep=-.35;const n=c.info;tell(n.name,n.line+(n.no?' · Number '+n.no.toLocaleString()+' of '+n.run.toLocaleString():''),'Put It Back',n.build?'Play '+n.build:'')
+ inspect=i;const c=cards[i];S.slide();buzz(6);c.k=105;c.c=14;Object.assign(c.t,{x:0,y:H*.03,z:1.5,s:big()*.86,rx:0,rz:0});c.sweep=-.35;const n=c.info;tell(n.name,about(n),'Put It Back',n.build?'Play '+n.build:'')
 }
 const leave=how=>job.leave(how)
 main.onclick=()=>{S.wake();if(main.textContent==='Close')return leave('later');if(mode==='hold'){startTear(1);finishTear()}else if(mode==='pull')out();else if(mode==='reveal')held?.turned===1?next():turn();else if(mode==='spread'){if(inspect>=0)look(inspect);else leave(job.left?'next':'binder')}}

@@ -38,7 +38,7 @@ test('A series card keeps its number, and leaders found earlier are numbered wit
  assert.equal(seriesCards.filter(c=>!numbered(c)).length,1);assert.deepEqual(['cc-01','uh-01','lh-01','sh-01','gw-01','pe-01','cb-01','cn-01','ap-01'].map(k=>runOf(seriesCards.find(c=>c.code===k))),[250,250,250,250,1000,1000,1000,250,250])
 })
 test('Only someone who no longer sits brings a candidate card with them',()=>{
- for(const c of byId.values())if(c.kind==='candidate')assert.equal(alsoUnlocks(c.person)===c.id,!c.seat,c.id)
+ for(const c of byId.values())if(c.kind==='candidate')assert.equal(alsoUnlocks(c.person)===c.id,!!c.hidden,c.id)
 })
 test('A number above a smaller print run is dropped, then drawn again with the next pack',()=>{
  const s=wallet({betaCards:['leader:penny_wong','leader:larissa_waters'],seriesNo:{'uh-01':847,'gw-04':847}})

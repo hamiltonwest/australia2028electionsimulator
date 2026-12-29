@@ -11,8 +11,8 @@ import data from './collection/catalogue.json' with {type:'json'}
 createRequire(import.meta.url)('../assets/js/booths-2025.js')
 test('P4 · the committed catalogue matches all source cards, traits, credits and new numbers',()=>{
  assert.deepEqual(data,JSON.parse(JSON.stringify(manifest)))
- assert.equal(byId.size,288)
- assert.equal(new Set(cards.map(c=>c.number)).size,288)
+ assert.equal(byId.size,347)
+ assert.equal(new Set(cards.map(c=>c.number)).size,347)
  assert.equal(classic.size,116)
  for(const card of cards){
   assert.ok(card.art.credit&&existsSync(new URL('../'+card.art.src,import.meta.url)),card.id)
@@ -23,7 +23,7 @@ test('P4 · the committed catalogue matches all source cards, traits, credits an
  assert.equal(cards.filter(c=>c.hidden).length,45);assert.ok(cards.every(c=>c.grade===tierOf(careers[nameKey(c.name)].years)||c.seat),'rarity is years served')
 })
 test('card numbers run by year first elected, then surname, and every career adds up',()=>{
- for(const [letter,list,year] of [['C',cards.filter(c=>c.kind==='candidate'&&!c.hidden),c=>c.federal??c.since],['L',cards.filter(c=>c.kind!=='candidate'),c=>c.since]]){
+ for(const [letter,list,year] of [['C',cards.filter(c=>c.seat),c=>c.federal??c.since],['L',cards.filter(c=>c.kind!=='candidate'),c=>c.since]]){
   const rows=list.map(c=>({n:c.number,c:careers[nameKey(c.name)]})).sort((a,b)=>a.n.localeCompare(b.n));assert.equal(rows[0].n,letter+'–001')
   for(let i=1;i<rows.length;i++){const [a,b]=[rows[i-1].c,rows[i].c],[x,y]=[year(a)||9999,year(b)||9999];assert.ok(x<y||x===y&&a.surname.localeCompare(b.surname,'en-AU')<=0,rows[i].n)}
  }
@@ -40,7 +40,7 @@ test('card numbers run by year first elected, then surname, and every career add
 })
 test('P4 · every candidate and every leader in a pack belongs to one state',()=>{
  for(const [kind,sizes] of Object.entries({
-  candidate:{NSW:46,VIC:38,QLD:30,WA:16,SA:10,TAS:5,ACT:3,NT:2},
+  candidate:{NSW:62,VIC:52,QLD:44,WA:21,SA:16,TAS:7,ACT:4,NT:3},
   leader:{NSW:32,VIC:23,QLD:19,WA:7,SA:7,TAS:2,ACT:2,NT:1}
  }))for(const [key,size] of Object.entries(sizes))assert.equal(pool(kind,key).length,size,key)
 })

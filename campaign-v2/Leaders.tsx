@@ -48,7 +48,7 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  const [good,bonus,bad,cost]=traits
  // Beta: every card wears its own party's colour and crest, as in the original campaign.
  const code=trial?(given??(person.party==='LNP'?'LIB':person.party==='ONP'?'ON':person.party)):''
- const nat=trial&&(code==='NAT'||nationals.has(person.name)),pc=trial?(nat?'#006946':partyCard[code]?.[0]):undefined,logo=nat?'nat':partyCard[code]?.[1]
+ const nat=trial&&(code==='NAT'||nationals.has(person.name)),pc=trial?(nat?'#006946':partyCard[code]?.[0]??'#9e263b'):undefined,logo=nat?'nat':partyCard[code]?.[1]
  const partyLabel=trial?(nat?'Nationals':code==='DEM'?'Democrats':code==='KAP'?'Katter’s Party':coalition?'Coalition':parties[code]?.[0]??'Labor'):undefined
  const shownTeam=trial&&team==='Katter’s Australian'?'Katter’s Party':team
  return <div className="cardSlot">

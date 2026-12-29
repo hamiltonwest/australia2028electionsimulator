@@ -31,7 +31,7 @@ import {animationPace} from './motion'
 import {trial,trialPrefix} from './beta'
 import {Face as Photo} from './Face'
 import {albumArt,Cork,H,loadShapes,W,type Shape} from './Cork'
-import {guests,isGuest,stands} from './guests'
+import {cardCode,standIns,isGuest,stands} from './guests'
 import {isLegend} from './vault'
 import {memberService,leaderService,tierOf,partyOf,parties,byElections} from './service'
 import {baseCities,baseCityNames,type BaseCity} from './states'
@@ -291,7 +291,7 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
  const members=ready?(Object.keys(nominees) as Nominee[]).filter(id=>id===home||stands(seat,id)&&canUse(album,'candidate:'+id)):[]
  const nominee=pickedNominee&&members.includes(pickedNominee)?pickedNominee:home
  // Party leaders come only from the candidate's own party.
- const former=isGuest(nominee)?guests[nominee]:undefined
+ const former=isGuest(nominee)?standIns[nominee]:undefined
  const sameParty=localLeaders(seat)
  const adviser=row.party==='IND'
  const options:Leader[]=ready?sameParty.filter(id=>canUse(album,leaderId(id))):[incumbent]
@@ -379,9 +379,9 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
   badge:nat.office,caption:'National',traits:[nat.strength,nat.good,nat.liability,nat.bad]
  }]:ready&&cand&&nominee?[{
   id:'candidate:'+nominee,
-  code:former?.[0]??row.party,person:served(cand,candService),service:candService,
+  code:cardCode(former?.[0])??row.party,person:served(cand,candService),service:candService,
   candidate:nominee,badge:'Candidate',caption:seat,traits:[...candidatePair(nominee,trial)],
-  art:<Cork name={cand.name} seat={seat} party={former?.[0]??row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>
+  art:<Cork name={cand.name} seat={seat} party={cardCode(former?.[0])??row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>
  },{
   id:leaderId(leader),
   code:isLegend(leader)||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party,

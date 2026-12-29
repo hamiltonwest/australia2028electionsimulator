@@ -55,8 +55,8 @@ test('A pulled Vault Legend keeps its number across backups, retries and failed 
  const bad=JSON.parse(backup(s));bad.records.cards.legendNo.curtin=999;assert.throws(()=>restore({...copy,m:new Map(),getItem(){return null},setItem(){},removeItem(){}},JSON.stringify(bad)),/print numbers/)
 })
 test('Hidden cards stay out of every list until found, and old Vault cards carry over',()=>{
- const names=known(profile(wallet()).owned).map(c=>c.id);assert.equal(names.length,243);assert.ok(!names.some(id=>/robert_menzies|tony_abbott|julia_gillard/.test(id)))
+ const names=known(profile(wallet()).owned).map(c=>c.id);assert.equal(names.length,302);assert.ok(!names.some(id=>/robert_menzies|tony_abbott|julia_gillard/.test(id)))
  const old=wallet({betaCards:['vault:bob_hawke'],betaOpening:{kind:'vault',key:'ALP',serial:1,items:[{id:'vault:bob_hawke',dust:0}],seal:0,total:0},betaSerial:1});old.setItem(packsKey,JSON.stringify(['vault:robert_menzies','vault:bob_katter']))
  const p=profile(old);for(const id of ['leader:bob_hawke','candidate:bob_hawke','leader:robert_menzies','candidate:robert_menzies','leader:bob_katter'])assert.ok(p.owned.has(id),id)
- assert.equal(known(p.owned).length,248);assert.ok(!p.owned.has('candidate:katter_kennedy'));assert.equal(p.opening,undefined);assert.equal(p.legends.size,0)
+ assert.equal(known(p.owned).length,307);assert.ok(!p.owned.has('candidate:katter_kennedy'));assert.equal(p.opening,undefined);assert.equal(p.legends.size,0)
 })

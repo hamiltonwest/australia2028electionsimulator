@@ -40,6 +40,8 @@ function useShapes(){
 }
 // ——— Candidates and members: a campaign corkboard instead of a stretched portrait ———
 const cardParty=(code:string)=>code==='DEM'?'Democrats':code==='ONP'?'One Nation':partyWord(code)
+/** The party someone won for last, when they have changed since. */
+const wonAs:Record<string,string>={'Don Chipp':'LIB','Mark Latham':'ALP','Cory Bernardi':'LIB'}
 /** One line of the index card, set smaller when the party's full name needs the room. */
 const Line=({text,kind=''}:{text:string,kind?:string})=><span className={'ck-l '+kind} style={{'--n':text.length} as CSSProperties}>{text}</span>
 const against=(code:string,by:number)=>'vs '+partyWord(code)+(partyWord(code).length>10?' · ':' · margin ')+by.toFixed(1)
@@ -62,9 +64,9 @@ export function Cork({name,seat,party,photo,fallback,former}:{/** A former membe
    <b style={{'--n':seat.length} as CSSProperties}>{seat}</b></span>
   <span className="ck-card"><i className="ck-pin small"/>
    <Line kind="ck-h" text={cardParty(party)+(former??row?' · '+(former??row):'')}/>
-   {last?<><Line kind="ck-b" text={last[0]+': '+partyWord(name==='Don Chipp'?'LIB':party)+' '+(50+last[1]!).toFixed(1)+'%'}/><Line text={'Last win · margin '+last[1]!.toFixed(1)}/></>:
-   ticket?<><Line kind="ck-b" text={ticket[0]+': '+partyWord(party)+' '+ticket[2].toFixed(1)+'%'}/><Line text="Last Senate win"/></>:by?<><Line kind="ck-b" text={by.year+': '+partyWord(by.winner)+' '+by.share.toFixed(1)+'%'}/><Line text={'By-election vs '+partyWord(by.runner)+' · '+(by.share-50).toFixed(1)}/></>:
-   a&&b?<><Line kind="ck-b" text={'2025: '+partyWord(a[1])+' '+share.toFixed(1)+'%'}/><Line text={against(b[1],share-50)}/></>:<Line kind="ck-b" text="New Seat"/>}
+   {last?<><Line kind="ck-b" text={last[0]+': '+cardParty(wonAs[name]??party)+' '+(50+last[1]!).toFixed(1)+'%'}/><Line text={'Last win · margin '+last[1]!.toFixed(1)}/></>:
+   ticket?<><Line kind="ck-b" text={ticket[0]+': '+cardParty(wonAs[name]??party)+' '+ticket[2].toFixed(1)+'%'}/><Line text="Last Senate win"/></>:by?<><Line kind="ck-b" text={by.year+': '+partyWord(by.winner)+' '+by.share.toFixed(1)+'%'}/><Line text={'By-election vs '+partyWord(by.runner)+' · '+(by.share-50).toFixed(1)}/></>:
+   a&&b?<><Line kind="ck-b" text={'2025: '+partyWord(a[1])+' '+share.toFixed(1)+'%'}/><Line text={against(b[1],share-50)}/></>:<Line kind="ck-b" text={former?'Never Stood':'New Seat'}/>}
   </span>
  </span>
 }

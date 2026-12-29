@@ -19,8 +19,8 @@ function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
  const leader=!local?leaders[id]:undefined
  const traits=leader?leaderPair(id,true):[...candidatePair(c.id.slice(10) as Nominee,true)]
  return {id:c.id,person:{...c,number:+c.number||0,total:116},traits,
-  badge:c.home?'Former Member':local?'Candidate':c.pool==='IND'?'Campaign Adviser':'Party Leader',
-  caption:c.seat??c.home??leaderDossiers[id]?.[0]??'Party-Wide',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
+  badge:c.standing??(c.home?'Former Member':local?'Candidate':c.pool==='IND'?'Campaign Adviser':'Party Leader'),
+  caption:c.seat??c.home??leaderDossiers[id]?.[0]??'Party-Wide',code:local?(c.party==='ONP'?'ON':c.party):c.pool==='ONP'?'ON':c.pool,
   service:c.seat?memberService[c.seat]:leaderService[id],art:local?render(c):undefined}
 }
 export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:()=>void,shop:()=>void)=>React.ReactNode,play:(ticket:Ticket)=>void,refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){

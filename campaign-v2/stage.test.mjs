@@ -13,7 +13,7 @@ const wallet=extra=>{const m=new Map([[key,JSON.stringify({dust:0,dustCredited:1
 test('Every card a pack can hold has a full-size picture, and every pack has its foil',()=>{
  const p=profile(wallet({betaCards:legends.map(legendId)}))
  const all=stageCards([...byId.values()].filter(c=>c.kind==='candidate'&&!c.hidden).map(c=>c.id).concat(seriesCards.filter(numbered).map(c=>'leader:'+c.who[0]),legends.map(legendId)).map(id=>({id,dust:0})),p)
- assert.equal(all.length,150+91+19);for(const c of all)assert.ok(there(c.src)&&there(c.back),c.src+' '+c.back)
+ assert.equal(all.length,150+59+91+19);for(const c of all)assert.ok(there(c.src)&&there(c.back),c.src+' '+c.back)
  for(const k of ['steps','palace'])for(let i=0;i<9;i++)assert.ok(there('../cards/'+k+i+'.webp'))
  for(const k of shelves)for(const e of ['f','fm','fn','b'])assert.ok(there('../foil/'+k+'-'+e+'.webp'),k+e)
 })
