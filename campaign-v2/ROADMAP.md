@@ -965,7 +965,7 @@ Planned, not built. Names are open to change. Everyone is in one series only. 92
 
 | Series | Cards | Who | Look |
 | --- | --- | --- | --- |
-| The Dispatch Box | 1 dual | Albanese and Taylor | Fight-night VS card, two signatures |
+| The Dispatch Box | 1 dual | Albanese and Taylor | Clean VS card, red against blue, two signatures. Everyone owns it from the start, and it unlocks both leaders |
 | Acting PM | 6 | Anderson, Vaile, Truss, Swan, McCormack, Marles | PM's nameplate with a sticky note |
 | The Concession | 4 | Latham, Shorten, Dutton, Ley | Podium, dropped confetti, torn victory speech |
 | Green Wave | 12 | Milne, Di Natale, Bandt, Waters, Hanson-Young, McKim, Faruqi, Shoebridge, Allman-Payne, Watson-Brown, Hodgins-May, Chandler-Mather | Screen-printed placards |
@@ -979,3 +979,5 @@ Planned, not built. Names are open to change. Everyone is in one series only. 92
 - Proposed, not confirmed: a print run of 250, 1 pack in 10 at first and 1 in 3 once every series is out.
 - These leaders stay in ordinary packs. A series card unlocks its leader only for players who don't have them.
 - One sample per series is approved before the rest are made.
+- Keep every design simple: few elements, flat colour, light paper grain. No glows, sparks, metal lettering or heavy texture.
+- Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).
