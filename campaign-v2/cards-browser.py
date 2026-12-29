@@ -9,7 +9,7 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.set_default_timeout(4000)
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=0')
   p.evaluate("localStorage.setItem('campaign_v2_dickson_cards_3',JSON.stringify({seed:291,version:3,revision:1,orders:[],redraw:false}))")
   p.locator('.team .commit').click()
   p.locator("[data-classic]").click()

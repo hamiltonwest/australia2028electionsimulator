@@ -21,7 +21,7 @@ export const cartSize=(cart:Cart)=>Object.values(cart).reduce((n,v)=>n+v,0)
 
 type View={at:'home'|'list'|'item'|'cart'|'account',key?:string,q?:string}
 type Sort='missing'|'ready'|'az'
-const sorts:Record<Sort,string>={missing:'Most Missing',ready:'Ready to Play',az:'A to Z'}
+const sorts:Record<Sort,string>={missing:'Most Missing',ready:'Playable Straight Away',az:'A to Z'}
 const tokens=(n:number)=>n+(n===1?' token':' tokens')
 const packs=(n:number)=>n+(n===1?' pack':' packs')
 // A Daintree fan palm leaf.
@@ -105,7 +105,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
    <a className="dtPic" {...link(k)} tabIndex={-1} aria-hidden="true"><Pack k={k}/></a>
    <div><h3><a {...link(k)}>{titles[k]} State Pack, 3 Candidates + 1 Leader</a></h3>
     <div className="dtBar"><i style={{width:got/g.editions.length*100+'%'}}/></div>
-    <p className="dtSmall">{g.missing.length?<><b>{g.missing.length} missing</b> of {g.editions.length}{g.playable.length>0&&', '+g.playable.length+' ready to play'}</>:'✓ You have all '+g.editions.length}</p>
+    <p className="dtSmall">{g.missing.length?<><b>{g.missing.length} missing</b> of {g.editions.length}{g.playable.length>0&&', '+g.playable.length+' you could play straight away'}</>:'✓ You have all '+g.editions.length}</p>
     {inPack.length>0&&<p className="dtHas">Holds {inPack.slice(0,2).map(c=>c.name).join(' and ')}{inPack.length>2&&' and '+(inPack.length-2)+' more'}</p>}
     <Price/><p className="dtDel">FREE delivery <b>to your desk, now</b></p><Buy k={k}/></div>
   </li>
@@ -122,7 +122,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
   <section className="dtHero"><div><h1>Every seat has a story.<br/>It’s in a pack.</h1><p>Three candidates. One leader. One token.</p><button onClick={()=>list('missing')}>Shop State Packs</button></div><span aria-hidden="true">{['WA','QLD','VIC','NSW','TAS'].map((k,i)=><i key={k} style={{'--k':i-2} as CSSProperties}><Pack k={k}/></i>)}</span></section>
   <div className="dtQuads">
    {byMissing.length>0&&quad('Nearly finished',byMissing.slice(0,4).map(g=>({key:g.key,label:titles[g.key].replace('Australian Capital Territory','ACT')+', '+g.missing.length+' to go',node:<Pack k={g.key}/>,go:()=>go({at:'item',key:g.key})})),'See all state packs',()=>list('missing'))}
-   {ready.length>0&&quad('Missing, and ready to play',ready.map(c=>({key:c.id,label:c.name,node:portrait(c),go:()=>go({at:'item',key:stateOf(c)})})),'Find more to play tonight',()=>list('ready'))}
+   {ready.length>0&&quad('Find one and play it straight away',ready.map(c=>({key:c.id,label:c.name,node:portrait(c),go:()=>go({at:'item',key:stateOf(c)})})),'Find more to play tonight',()=>list('ready'))}
    {lost.length>0&&quad('Leaders still out there',lost.map(c=>({key:c.id,label:c.name,node:portrait(c),go:()=>go({at:'item',key:stateOf(c)})})),'Shop all leaders by state',()=>list('missing'))}
    <section className="dtQuad dtAccount"><h2>Your account</h2><dl><div><dt>Pack tokens</dt><dd>{album.tokens}</dd></div><div><dt>Card Dust</dt><dd>{album.dust.toLocaleString()}</dd></div><div><dt>Cards</dt><dd>{all.filter(c=>album.owned.has(c.id)).length} of {all.length}</dd></div></dl><a href="#" onClick={e=>{e.preventDefault();go({at:'account'})}}>How to earn tokens</a></section>
   </div>
@@ -145,20 +145,20 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
      <span className="dtBig" key={picture}>{card?<span className="dtMini mini"><TradingCard card={face(card)} album={album} open={()=>look({items:pictures,index:picture-1})}/></span>:<Pack k={k}/>}</span></div>
     <div className="dtInfo"><h1>{name} State Pack, 3 Candidates + 1 Leader, Campaign Series 2028</h1>
      <p className="dtBrand">Visit the {name} collection in <a href="#" onClick={e=>{e.preventDefault();leave(binder)}}>your binder</a></p>
-     <div className="dtHave"><b>You have {got} of {g.editions.length} {k} cards</b><div className="dtBar"><i style={{width:got/g.editions.length*100+'%'}}/></div><p className="dtSmall">{g.missing.length?<><b>{g.missing.length} missing</b>{g.playable.length>0&&', '+g.playable.length+' ready to play right away'}</>:'✓ Finished. Extra cards become Dust.'}</p></div>
+     <div className="dtHave"><b>You have {got} of {g.editions.length} {k} cards</b><div className="dtBar"><i style={{width:got/g.editions.length*100+'%'}}/></div><p className="dtSmall">{g.missing.length?<><b>{g.missing.length} missing</b>{g.playable.length>0&&', '+g.playable.length+' you could play straight away'}</>:'✓ Finished. Extra cards become Dust.'}</p></div>
      <h3>About this item</h3><ul><li>{away?(3-away)+(away===2?' candidate':' candidates')+' from '+name+' and '+away+' from elsewhere':'Three '+name+' candidates'}, at least one of them new while any are missing</li><li>One leader card: Green Wave, Please Explain or The Crossbench</li><li>About 1 pack in 5 has Cabinet-in-Confidence, Upper House, Lower House or State Heroes instead, often from {name}</li><li>About 1 in 15 has The Concession or Acting PM instead</li><li>40 Dust in every pack, plus 50–360 for each double</li><li>Very rarely, something else takes the leader’s place</li></ul></div>
     <div className="dtBox"><Price/><p className="dtDel">FREE delivery <b>to your desk, now</b></p><p className="dtTo"><Pin/>Deliver to Parliament House 2600</p><p className="dtStock">In stock</p>
      <Buy k={k}/><button className="dtNow" disabled={!!blocked&&!album.opening} onClick={()=>buyNow(k)}>{blocked||'Buy Now'}</button>
      <dl><div><dt>You have</dt><dd>{tokens(album.tokens)}</dd></div><div><dt>Ships from</dt><dd>Daintree</dd></div><div><dt>Returns</dt><dd>None. It’s politics</dd></div></dl></div>
    </div>
    {mate&&g.missing.length>0&&<section className="dtPair"><h2>Buy it with</h2><div><a {...link(k)}><Pack k={k}/></a><i>+</i><a {...link(mate.key)}><Pack k={mate.key}/></a><p><b>{titles[mate.key]} State Pack</b><br/>Only {mate.missing.length} missing<br/>Total: <b>{tokens(2*PACK)}</b></p><button className="dtBuy" onClick={e=>add([k,mate.key],e.currentTarget)}>Add Both to Cart</button></div></section>}
-   {rest.length>0&&<section className="dtRow"><h2>{want.length?name+' cards you’re missing':'Your '+name+' cards'}</h2><div ref={strip}>{rest.map((c,i)=><figure key={c.id}><span className="dtMini mini" data-card={c.id}><TradingCard card={face(c)} album={album} open={()=>look({items:rest,index:i})}/></span><figcaption>{album.owned.has(c.id)?'In your binder':ticketFor(c,album)?<b>Ready to play</b>:c.seat?'Needs a leader':'Needs a candidate'}</figcaption></figure>)}</div></section>}
+   {rest.length>0&&<section className="dtRow"><h2>{want.length?name+' cards you’re missing':'Your '+name+' cards'}</h2><div ref={strip}>{rest.map((c,i)=><figure key={c.id}><span className="dtMini mini" data-card={c.id}><TradingCard card={face(c)} album={album} open={()=>look({items:rest,index:i})}/></span><figcaption>{album.owned.has(c.id)?'In your binder':ticketFor(c,album)?<b>Playable as soon as you find it</b>:c.seat?'Needs a leader':'Needs a candidate'}</figcaption></figure>)}</div></section>}
   </div>
  }
  const basket=<div className="dtCartPage"><section><h1>Shopping Cart</h1>{size?<ul>{shelves.filter(k=>cart[k]).map(k=><li key={k}><a {...link(k)} tabIndex={-1} aria-hidden="true"><Pack k={k}/></a><div><h3><a {...link(k)}>{titles[k]} State Pack, 3 Candidates + 1 Leader</a></h3><p className="dtStock">In stock</p><p className="dtSmall">{of(k).missing.length?of(k).missing.length+' cards still missing':'You have every card'}</p>
     <div className="dtQty"><span><button aria-label={cart[k]===1?'Remove '+titles[k]:'One fewer '+titles[k]} onClick={()=>put(k,cart[k]-1)}>{cart[k]===1?'×':'−'}</button><b aria-live="polite">{cart[k]}</b><button aria-label={'One more '+titles[k]} onClick={()=>put(k,cart[k]+1)}>+</button></span><button className="dtLink" onClick={()=>put(k,0)}>Delete</button></div></div><Price n={cart[k]*PACK}/></li>)}</ul>:<div className="dtEmpty"><h2>Your cart is empty</h2><p>Pick a state and see who turns up.</p><button className="dtBuy" onClick={()=>list('missing')}>Shop State Packs</button></div>}</section>
   {size>0&&<aside className="dtBox"><p className="dtSum">Subtotal ({packs(size)}): <b>{tokens(size*PACK)}</b></p><p className="dtSmall">You have {tokens(album.tokens)}. A token is only spent when you tear a pack.</p>
-   <button className="dtBuy" disabled={!!album.opening||album.tokens<PACK||done} onClick={()=>open(queue.slice(0,Math.floor(album.tokens/PACK)))}>{blocked||(over>0?'Open '+packs(Math.floor(album.tokens/PACK))+' Now':'Proceed to Checkout')}</button>{over>0&&!blocked&&<p className="dtSmall">The other {over===1?'pack waits':over+' packs wait'} in your cart.</p>}</aside>}</div>
+   <button className="dtBuy" disabled={!album.opening&&(album.tokens<PACK||done)} onClick={()=>open(queue.slice(0,Math.floor(album.tokens/PACK)))}>{blocked||(over>0?'Open '+packs(Math.floor(album.tokens/PACK))+' Now':'Proceed to Checkout')}</button>{over>0&&!blocked&&<p className="dtSmall">The other {over===1?'pack waits':over+' packs wait'} in your cart.</p>}</aside>}</div>
  const account=<div className="dtAccountPage"><h1>Your Account</h1><div><section><h2>Balances</h2><dl><div><dt>Pack tokens</dt><dd>{album.tokens}</dd></div><div><dt>Card Dust</dt><dd>{album.dust.toLocaleString()}</dd></div><div><dt>Cards</dt><dd>{all.filter(c=>album.owned.has(c.id)).length} of {all.length}</dd></div></dl><button className="dtBuy" onClick={()=>leave(binder)}>Open Your Binder</button></section>
   <section><h2>How to earn</h2><dl><div><dt>Finish a campaign</dt><dd>{income.tokens} tokens, {income.finish} Dust</dd></div><div><dt>Win</dt><dd>+{income.winTokens} tokens, {income.win} Dust</dd></div><div><dt>Meet your target</dt><dd>+{income.goalTokens} tokens, {income.goal} Dust</dd></div></dl><p>Spend Dust in your binder. Any gap with a price on it can be bought outright.</p></section></div></div>
 
@@ -174,7 +174,8 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
    <button className="dtMe" onClick={()=>go({at:'account'})}>Hello, Candidate<b>{tokens(album.tokens)}<i> · {album.dust.toLocaleString()} Dust</i></b></button>
    <button className="dtBag" ref={bag} aria-label={'Cart, '+packs(size)} onClick={()=>go({at:'cart'})}><em key={size}>{size}</em><CartIcon/><span>Cart</span></button>
   </div>
-  <nav className="dtNav" aria-label="Shop"><button onClick={()=>{setGaps(false);list('missing')}}>State Packs</button><button onClick={()=>list('ready')}>Ready to Play</button><button onClick={()=>leave(binder)}>Your Binder</button><button onClick={()=>go({at:'account'})}>Earn Tokens</button><span>Finish a campaign, earn {income.tokens} tokens</span></nav>
+  <nav className="dtNav" aria-label="Shop"><button onClick={()=>{setGaps(false);list('missing')}}>State Packs</button><button onClick={()=>list('ready')}>Play Straight Away</button><button onClick={()=>leave(binder)}>Your Binder</button><button onClick={()=>go({at:'account'})}>Earn Tokens</button><span>Finish a campaign, earn {income.tokens} tokens</span></nav>
+  {album.opening&&<button className="dtOpen" onClick={()=>open([])}>Your {titles[album.opening.key]} pack is half open. <b>Finish it</b></button>}
   <div role="main" className="dtMain" key={loading}>{view.at==='home'?home:view.at==='list'?<>{!laptop&&<div className="dtSorts">{options}</div>}{listing}</>:view.at==='item'?item(view.key!):view.at==='cart'?basket:account}</div>
   <div className="dtFoot"><button onClick={()=>page.current?.scrollTo({top:0,behavior:pace?'smooth':'auto'})}>Back to top</button><p><Leaf/>daintree</p><small>From the oldest rainforest to your desk.</small></div>
  </div>

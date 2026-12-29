@@ -47,3 +47,6 @@
  .packDialog .pk-ov.revealed .pk-stage{padding-block:6px}
  .packDialog .pk-ov.revealed .packFoot{gap:8px}
 }
+.cdesk dialog.packStage,dialog.packStage.packStage{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0c0f14;overflow:hidden}
+.packStage iframe{display:block;width:100%;height:100%;border:0;background:#0c0f14}
+:root[data-pace]:not([data-pace="0"]) .packStage[open]{animation:stageUp .28s ease-out}@keyframes stageUp{from{opacity:0}}

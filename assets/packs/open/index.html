@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open a pack</title>
+<style>
+@font-face{font-family:Head;src:url(fraunces.woff2) format("woff2");font-weight:900;font-display:block}
+@font-face{font-family:Body;src:url(text.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Stamp;src:url(bebas.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#0c0f14;color:#fff;font:500 16px/1.35 Body,system-ui,sans-serif;color-scheme:dark;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}canvas.held{cursor:grabbing}
+.top{position:fixed;top:0;left:0;right:0;padding:max(14px,env(safe-area-inset-top)) 16px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.top>*{pointer-events:auto}
+button{font:650 16px/1 Body,system-ui,sans-serif;color:#fff;border:0;min-height:44px;border-radius:22px;padding:0 18px;background:#ffffff1c;cursor:pointer}
+button:focus-visible{outline:2px solid #ffd978;outline-offset:3px}
+#mute{width:44px;padding:0;display:grid;place-items:center}#mute svg{width:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mute[aria-pressed=true] .on{display:none}#mute:not([aria-pressed=true]) .off{display:none}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:0 16px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;pointer-events:none}
+.foot button{pointer-events:auto}
+#say{min-height:62px;transition:opacity .28s,transform .38s cubic-bezier(.2,.8,.3,1)}#say.out{opacity:0;transform:translateY(8px)}
+#say h1{font:900 clamp(25px,6.4vw,34px)/1.08 Head,Georgia,serif;letter-spacing:-.005em}#say p{margin-top:5px;color:#ffffffc4;font-size:16px}#say b{color:#ffd978;font-weight:700}
+.acts{display:flex;gap:10px;min-height:48px}.acts button{min-height:48px;border-radius:24px;padding:0 24px;transition:opacity .2s,transform .12s,background .2s}.acts button:active{transform:scale(.96)}.acts .main{background:#ffd978;color:#241a04}.acts button[hidden]{display:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0c0f14;transition:opacity .6s;font:900 26px/1 Head,Georgia,serif}#load.gone{opacity:0;pointer-events:none}
+
+@media(max-height:560px){#say{min-height:0}#say p{display:none}#say h1{font-size:22px}.foot{gap:6px;padding-bottom:10px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="A foil card pack. Drag across the top to tear it open."></canvas>
+<div class="top"><button id="shut" aria-label="Close">‹ Back</button>
+<button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button></div>
+<div class="foot"><div id="say" aria-live="polite"><h1></h1><p></p></div><div class="acts"><button id="second" hidden></button><button id="main" class="main"></button></div></div>
+<div id="load"><div>Fetching Your Pack</div></div>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

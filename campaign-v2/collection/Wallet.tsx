@@ -62,7 +62,7 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
    <small>CAMPAIGN ’28</small><h2 id="albumTitle">My Collection</h2>
    <div className="albumNav">
    {value&&<button className="albumSwitch" onClick={()=>openBinder()}>Card Binder →</button>}
-   {value&&(shop?<div className="packPick"><button onClick={shop}>{value.opening?'Resume '+value.opening.key+' Pack':'Pack Store →'}</button></div>:
+   {value&&(shop?<div className="packPick"><button onClick={shop}>Pack Store →</button></div>:
     <Packs play={ticket=>{dialog.current?.close();play(ticket)}} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={openBinder}/>)}
    </div>
       {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div>{value.legends.size>0&&<div><b>{value.legends.size}</b>Vault {value.legends.size===1?'Legend':'Legends'}</div>}<div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>

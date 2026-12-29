@@ -7,7 +7,7 @@ with sync_playwright() as w:
   for mode in ['national','local']:
    page=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
    page.set_default_timeout(9000)
-   page.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+   page.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=0')
    page.evaluate("""()=>{
     localStorage.setItem('campaign_national_1_ALP_tight',JSON.stringify({party:'ALP',scenario:'tight',seed:0,orders:[]}))
     localStorage.setItem('campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:0,redraw:false}))

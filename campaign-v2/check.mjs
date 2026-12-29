@@ -30,5 +30,5 @@ if(!has('--list')){
  // Styles alone don't need it: look at the page instead. Needs the repo root served on 4917. A phone and a computer, or all six sizes for everything.
  if(room||rules||all)step('Party room in a browser, '+(all?'six sizes':'phone and computer'),'python3',['party-room-browser.py','4917',...(all?[]:['--sizes','1440,390'])])
  // Each collection screen has a short check of its own (10 to 40 seconds).
- for(const [file,script] of [['Packs','packs'],['Store','store'],['Binder','binder'],['(TradingCard|cardDossiers|leaderDossiers)','cardfaces'],['(ProfilePanel|Wallet)','collection']])if(all||names.some(n=>new RegExp('^collection/'+file+'\\.tsx?$').test(n)))step('Browser: '+script,'python3',[script+'-browser.py','4917'])
+ for(const [file,script] of [['Packs','packs'],['(PackStage|stage)','stage'],['Store','store'],['Binder','binder'],['(TradingCard|cardDossiers|leaderDossiers)','cardfaces'],['(ProfilePanel|Wallet)','collection']])if(all||names.some(n=>new RegExp('^collection/'+file+'\\.tsx?$|^../assets/packs/'+(script==='stage'?'open':'-')).test(n)))step('Browser: '+script,'python3',[script+'-browser.py','4917'])
 }

@@ -14,7 +14,7 @@ with sync_playwright() as w:
    if(this.matches('.handSlot'))deals.push(this.querySelector('[data-card]').dataset.card)
    return animate.apply(this,args)
   }""")
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=0')
   p.evaluate("""localStorage.setItem('campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:0,redraw:false}))""")
   def enter():
    for selector in ['.team .commit','[data-nominee]','[data-leader]']:

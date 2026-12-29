@@ -9,7 +9,7 @@ with sync_playwright() as w:
   p.set_default_timeout(5000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=0')
   nominee='ali_france' if width==1280 else 'tanya_plibersek'
   def pick_candidate():
    p.locator('.leadPick select >> nth=0').select_option('Dickson' if width==1280 else 'Sydney')

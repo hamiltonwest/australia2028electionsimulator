@@ -4,6 +4,8 @@ with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width in [1366,390,320,800]:
   p=b.new_page(viewport={'width':width,'height':800},has_touch=width<980,reduced_motion='reduce' if width==320 else 'no-preference')
+  # The flat opening, for browsers that can't draw the 3D pack. stage-browser.py plays that one.
+  p.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:g.call(this,t,...a)}")
   p.set_default_timeout(8500)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))

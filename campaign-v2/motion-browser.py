@@ -13,7 +13,7 @@ with sync_playwright() as w:
    if(this.matches('.handSlot'))deals++
    return animate.apply(this,args)
   }""")
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=0')
   def enter():
    p.locator('.nationalStart').click()
    p.locator('[data-role=ALP] button').click()

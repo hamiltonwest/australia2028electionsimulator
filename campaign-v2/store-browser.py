@@ -7,6 +7,8 @@ with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width in (1366,390,320,800):
   p=b.new_page(viewport={'width':width,'height':800},has_touch=width<980,reduced_motion='reduce')
+  # The flat opening, for browsers that can't draw the 3D pack. stage-browser.py plays that one.
+  p.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:g.call(this,t,...a)}")
   p.set_default_timeout(9000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
@@ -26,7 +28,7 @@ with sync_playwright() as w:
   find.press('Enter');assert p.locator('.dtTile').count()==1 and 'Queensland' in p.locator('.dtTile').inner_text()
   find.fill('Bjelke');find.press('Enter');assert 'No results' in p.locator('.dtMain').inner_text()
   find.fill('queensland');find.press('Enter');p.locator('.dtTile h3 a').click()
-  assert 'Ready to play' in p.locator('.dtRow').inner_text()
+  assert 'Playable as soon as you find it' in p.locator('.dtRow').inner_text()
   p.locator('.dtRow .tcard').first.click();p.locator('.inspectCard[open] .tcard').click();p.keyboard.press('Escape');p.locator('.inspectCard').wait_for(state='detached')
   # Candidates keep their corkboard. Only leaders carry a full photo.
   assert p.evaluate("[...document.querySelectorAll('.storeDesk .tcard')].every(c=>/Leader|Adviser/.test(c.querySelector('.tc-foot').textContent)||c.querySelector('.cork'))")

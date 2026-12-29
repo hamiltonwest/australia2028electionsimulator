@@ -2,6 +2,7 @@ import {useRef,useState,useEffect,useLayoutEffect,type CSSProperties} from 'reac
 import {palette,saveCart,savedCart,Store,type Cart} from './Store'
 import {ticketFor,type Ticket} from './store'
 import {byId,type Edition} from './catalogue'
+import {canStage,PackStage,warmStage} from './PackStage'
 import {tear,finishPack,type Profile} from './profile'
 import {PACK} from './rewards'
 import {legendKinds,legendOf} from './legends'
@@ -22,9 +23,10 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const [inspect,view]=useState<number>()
  const dialog=useRef<HTMLDialogElement>(null),overlay=useRef<HTMLDivElement>(null),row=useRef<HTMLDivElement>(null)
  const busy=useRef(false),drag=useRef<number|null>(null)
- const [shop,visit]=useState(false),[cart,fill]=useState<Cart>(savedCart),[queue,line]=useState<string[]>([])
+ const [shop,visit]=useState(false),[cart,fill]=useState<Cart>(savedCart),[queue,line]=useState<string[]>([]),[staged,stage]=useState<string[]>()
  const setCart=(c:Cart)=>{fill(c);saveCart(c)}
  const receipt=album.opening
+ useEffect(()=>{if(shop&&canStage())warmStage(Object.keys(cart))},[shop])
  const {key}=receipt??selection
  const price=PACK+' token'
  const items=receipt?.items??[],legend=legendOf.get(items[3]?.id??''),number=legend?album.legends.get(legend.key)??1:0
@@ -77,7 +79,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
   }
   const fresh=items.filter(i=>!i.dust).map(i=>i.id)
   dialog.current?.close();line([])
-  if(toBinder||ticket||!complete&&receipt)visit(false)
+  if(toBinder||ticket)visit(false)
   if(toBinder)binder(legend||special&&fresh.includes(items[3].id)?[...fresh.slice(-1),...fresh.slice(0,-1)]:fresh)
   if(ticket)play(ticket)
  }
@@ -89,13 +91,21 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
   catch{warn('Could not save dismissal. Please retry.')}
   finally{busy.current=false}
  }
- const launch=()=>receipt?open():visit(true)
+ const show3D=canStage()
+ const launch=()=>visit(true)
+ const used=(k:string)=>{const now=savedCart(),{[k]:n,...rest}=now;if(n)setCart(n>1?{...rest,[k]:n-1}:rest)}
  const best=legend||special?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
   {launcher?launcher(launch):<div className="packPick">
-   <button onClick={launch}>{receipt?'Resume '+key+' Pack':'Pack Store →'}</button>
+   <button onClick={launch}>Pack Store →</button>
   </div>}
-  {shop&&<Store album={album} cart={cart} setCart={setCart} face={face} close={()=>visit(false)} binder={()=>binder()} open={keys=>{if(!receipt)choose({key:keys[0]});line(keys.slice(1));open()}}/>}
+  {shop&&<Store album={album} cart={cart} setCart={setCart} face={face} close={()=>visit(false)} binder={()=>binder()} open={keys=>{if(show3D)return stage(receipt?[receipt.key]:keys);if(!receipt)choose({key:keys[0]});line(keys.slice(1));open()}}/>}
+  {staged&&<PackStage packs={staged} spent={used} refresh={refresh} leave={(how,opening)=>{
+   stage(undefined)
+   const got=opening?.items??[],fresh=got.filter(i=>!i.dust).map(i=>i.id)
+   if(how==='binder'){visit(false);const special=fresh.includes(got[3]?.id??'')&&(legendOf.has(got[3].id)||seriesOf(got[3].id)?.series.tier!=='every');binder(special?[...fresh.slice(-1),...fresh.slice(0,-1)]:fresh)}
+   else if(typeof how==='object'){const l=legendOf.get(how.build),c=byId.get(l?'leader:'+l.who[0]:how.build),ticket=c&&ticketFor(c,album);visit(false);if(ticket)play(ticket)}
+  }}/>}
   <dialog className="packDialog cmp" ref={dialog} aria-label="Open campaign pack" onCancel={e=>{e.preventDefault();close()}}>
    <div ref={overlay} className={'pk-ov pk3 r-'+best+(receipt?' torn':'')+(up?' out up':'')+(complete?' revealed':'')} style={{'--packColour':palette[key]} as CSSProperties}>
     <div className="pk-stage">

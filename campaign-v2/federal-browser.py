@@ -7,7 +7,7 @@ with sync_playwright() as w:
   p.set_default_timeout(7000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=0')
   def enter():
    p.locator('.nationalStart').click()
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

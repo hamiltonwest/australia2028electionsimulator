@@ -1,10 +1,9 @@
 import {useEffect,useRef,type CSSProperties} from 'react'
+import {legendStamps as front} from './stage'
 import {legendKinds,pieceOf,type Legend} from './legends'
 import './legend.css'
 
 const at='../assets/legends/'
-/** Where the number is printed on the front, as a share of the card. The others carry it on the back. */
-const front:Record<string,[top:number,colour?:string]>={hawke:[77.4],rudd:[39.9],abbott:[95.7],steps:[95.8,'#f2d891'],palace:[95.8,'#f2d891']}
 /** A Vault Legend lying flat, with the player's own number. */
 export function LegendCard({legend,number,open}:{legend:Legend,number:number,open?:()=>void}){
  const spot=front[legend.key],face=<>

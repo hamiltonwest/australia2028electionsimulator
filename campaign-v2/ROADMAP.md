@@ -37,7 +37,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 **Vault Legends, what's left**
 
 1. Bring over the original’s unlockable borders, bought with Dust in the binder. [Prices](#dust-prices).
-2. New pack opening, with a bigger moment for Vault Legends. A playable 3D draft is with the owner: foil state packs, a tear that follows the finger, cards pulled out and turned over one by one.
+2. A real iPhone check of the new pack opening, then bigger photos for the packs (Julie Collins for Tasmania).
 3. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
 4. Candidate cards for the 59 series leaders without one, found separately from the leader card. 17 have perks written in `candidateTraits.ts` and 42 don’t.
 5. Finish the fact check on the leader series. [Notes](#leader-series).
@@ -970,6 +970,14 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 | About 1 pack in 5 | Cabinet-in-Confidence, Upper House, Lower House, State Heroes | 250 |
 | About 1 pack in 15 | The Concession, Acting PM | 250 |
 | Owned from the start | The Dispatch Box, plus Marles as a candidate | Not numbered |
+
+**Pack opening in 3D (29 December, in beta).** Eight foil packs, one for each state and territory, with a well-known federal politician on each. Drag across the top to tear it, pull the cards up, then turn them over one by one, leader last. The light from the tear hints at what is inside. Sounds are made in the browser. The token is spent on the first bit of tear, and a pack left half open comes back torn with the same cards.
+
+- The scene is in `assets/packs/open`. It never touches the wallet. `collection/PackStage.tsx` and `stage.ts` hand it the real draw.
+- The cards are drawn ahead with the same run of chance, so their pictures are ready before the tear. Nothing is saved until then.
+- Candidate pictures are photographs of the real cards. After changing what a card says, run `card-pictures.py` then `card-pictures.mjs`. A test fails when one is out of date. `pack-pictures.py` redraws the shop's packs.
+- The odds are printed on the back of the foil, so changing them means redrawing it.
+- Browsers without WebGL 2 keep the flat opening.
 
 **Checklist.** The binder opens with a summary page, then two checklist pages printed on the same paper: every candidate and leader with a tick box, one picture for each series, and all the odds. Tap a page to read it up close. The odds and print runs come from the rules, so they can't fall out of step (`collection/Checklist.tsx`).
 

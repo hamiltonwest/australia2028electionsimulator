@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Pack pictures</title><body style="margin:0;background:none"><canvas id="c" width="800" height="1180"></canvas>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script><script type="module">
+// Draws each pack on a clear background for the shop. Run by pack-pictures.py.
+import * as T from 'three'
+import {Pack} from './pack.js'
+const R=new T.WebGLRenderer({canvas:document.querySelector('#c'),alpha:true,antialias:true,preserveDrawingBuffer:true});R.setSize(800,1180,false);R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.12
+const s=new T.Scene(),cam=new T.PerspectiveCamera(14,800/1180,.1,60);cam.position.set(0,0,12.9)
+{const room=new T.Scene(),box=(w,h,x,y,z,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m)};room.background=new T.Color('#4a505c')
+box(9,3,0,8,3,'#fff6e8',7);box(1.3,9,-7,1,3.5,'#fff',8);box(.7,8,-5,0,7,'#dfeaff',5);box(1.6,8,7.5,2,1.5,'#fff1dc',6);box(.5,7,4.6,-1,7.5,'#fff',5);box(9,2,0,-7,4,'#c6d4ec',2.6);box(7,2.6,-1,3.4,9,'#fff8ee',2.4);box(9,3,1,-3.5,9,'#dfe8f7',1.1);s.environment=new T.PMREMGenerator(R).fromScene(room,.018).texture}
+const k=new T.DirectionalLight('#fff4e2',1.7);k.position.set(-2.5,4,6);s.add(k,new T.AmbientLight('#fff',.75));const p=new Pack();s.add(p.g);const l=new T.TextureLoader()
+window.take=async n=>{const [front,frontMask,frontBump]=await Promise.all(['f','fm','fn'].map(e=>l.loadAsync('../foil/'+n+'-'+e+'.webp')));front.colorSpace=T.SRGBColorSpace;front.anisotropy=8;p.skin({front,frontMask,frontBump});p.g.rotation.set(-.03,.1,0);R.render(s,cam);return document.querySelector('#c').toDataURL('image/png')}
+</script>
