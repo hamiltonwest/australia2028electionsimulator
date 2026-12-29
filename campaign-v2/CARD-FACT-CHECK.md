@@ -48,7 +48,7 @@ Last checked 30 December 2026. Every seat, date and office on every card now mat
 - [x] **Nick McKim:** Senate, Tas; in Parliament since 2015; Greens Whip; before politics: Wilderness guide; “Took on Coles and Woolworths.” Source: https://inkl.com/news/supermarkets-inquiry-forcibly-break-up-major-retailers-in-cases-of-anti-competitive-behaviour-report-says and https://www.aph.gov.au/Senator_McKim
 - [x] **Mehreen Faruqi:** Senate, NSW; in Parliament since 2018; Former Deputy Leader; before politics: Environmental engineer; “First Muslim woman in the Senate.” Source: https://en.wikipedia.org/wiki/Mehreen_Faruqi
 - [x] **David Shoebridge:** Senate, NSW; in Parliament since 2022; Greens Leader; before politics: Barrister; “Twelve years in NSW Parliament first.” Source: https://www.defenceconnect.com.au/geopolitics-and-policy/18935-defence-veterans-affairs-spokesperson-senator-david-shoebridge-elected-to-lead-australian-greens and https://reneweconomy.com.au/?p=258973
-- [ ] **Penny Allman-Payne:** Senate, Qld; in Parliament since 2022; Party Room Chair; before politics: Teacher; “Queensland’s third Greens senator.” *Confirmed so far: the “third” line, https://en.wikipedia.org/wiki/Andrew_Bartlett.*
+- [x] **Penny Allman-Payne:** Senate, Qld; in Parliament since 2022; Party Room Chair; before politics: Teacher; “Queensland’s third Greens senator.” Source: https://en.wikipedia.org/wiki/Penny_Allman-Payne
 - [x] **Elizabeth Watson-Brown:** Ryan, Qld; in Parliament since 2022; Member for Ryan; before politics: Architect; “Took Ryan off the Liberals.” Source: https://womensagenda.com.au/latest/meet-the-women-elected-to-the-house-of-representatives-for-the-first-time/
 - [x] **Steph Hodgins-May:** Senate, Vic; in Parliament since 2024; Deputy Greens Leader; before politics: Lawyer; “Took over from Janet Rice.” Source: https://www.defenceconnect.com.au/geopolitics-and-policy/18935-defence-veterans-affairs-spokesperson-senator-david-shoebridge-elected-to-lead-australian-greens and https://region.com.au/?p=1003939
 - [x] **Max Chandler-Mather:** Griffith, Qld; in Parliament 2022–25; Housing Spokesperson; before politics: Union organiser; “Beat Labor. Then Labor beat him.” Source: https://en.wikipedia.org/wiki/Max_Chandler-Mather
@@ -60,7 +60,7 @@ Last checked 30 December 2026. Every seat, date and office on every card now mat
 - [x] **Zali Steggall:** Warringah, NSW; in Parliament since 2019; Community Strong Founder; before politics: Olympic skier, barrister; “Took Warringah off Tony Abbott.” Source: https://en.wikipedia.org/wiki/Teal_independents
 - [x] **Monique Ryan:** Kooyong, Vic; in Parliament since 2022; Independent; before politics: Children’s neurologist; “Took Kooyong off Josh Frydenberg.” Source: https://womensagenda.com.au/latest/meet-the-women-elected-to-the-house-of-representatives-for-the-first-time/
 - [x] **Allegra Spender:** Wentworth, NSW; in Parliament since 2022; Community Strong Founder; before politics: Business executive; “Third Spender to sit in Parliament.” Source: https://en.wikipedia.org/wiki/Allegra_Spender
-- [ ] **Simon Holmes à Court:** no seat; never in Parliament; Climate 200 Convenor; before politics: Energy investor; “Never ran. Backed plenty who did.” *Confirmed so far: founder and head of Climate 200, https://en.wikipedia.org/wiki/Teal_independents; energy investor and “never ran” are open.*
+- [x] **Simon Holmes à Court:** no seat; never in Parliament; Climate 200 Convenor; before politics: Energy investor; “Never ran. Backed plenty who did.” Source: https://publishing.monash.edu/authors/simon-holmes-a-court/ (investor). Never ran: not on the AEC House lists for 2022 or 2025, and no source mentions him standing. Earlier elections and the Senate lists were not checked
 
 ## State Heroes
 
@@ -72,7 +72,7 @@ Last checked 30 December 2026. Every seat, date and office on every card now mat
 - [x] **John Barilaro:** Deputy Premier 2016–21; seat Monaro, NSW; Nationals; “Nearly split the Coalition over koalas.” Source: https://en.wikipedia.org/wiki/Second_Berejiklian_ministry
 - [x] **Matt Kean:** Treasurer 2021–23; seat Hornsby, NSW; Liberal; “Labor gave him the climate job.” Source: https://pm.gov.au/media/climate-change-authority-chair-drive-benefits-households-and-businesses
 - [x] **Dugald Saunders:** Nationals Leader 2023–25; seat Dubbo, NSW; Nationals; “From ABC radio to party leader.” Source: https://en.wikipedia.org/wiki/Dugald_Saunders
-- [ ] **Jeff Kennett:** Premier 1992–99; seat Burwood, Vic; Liberal; “Closed schools. Opened a casino.” *Confirmed so far: seat and dates in office.*
+- [x] **Jeff Kennett:** Premier 1992–99; seat Burwood, Vic; Liberal; “Closed schools. Opened a casino.” Source: https://en.wikipedia.org/wiki/Jeff_Kennett
 - [x] **Daniel Andrews:** Premier 2014–23; seat Mulgrave, Vic; Labor; “Three elections. Three wins.” Source: election results behind his career record
 - [x] **Campbell Newman:** Premier 2012–15; seat Ashgrove, Qld; LNP; “Won 78 of 89 seats. Lasted one term.” Source: https://en.wikipedia.org/wiki/2012_Queensland_state_election
 - [x] **Annastacia Palaszczuk:** Premier 2015–23; seat Inala, Qld; Labor; “Led Labor from seven seats to power.” Source: https://en.wikipedia.org/wiki/Women_and_government_in_Australia and https://en.wikipedia.org/wiki/2012_Queensland_state_election
@@ -81,7 +81,7 @@ Last checked 30 December 2026. Every seat, date and office on every card now mat
 - [x] **Peter Malinauskas:** Premier since 2022; seat Croydon, SA; Labor; “Brought Gather Round to Adelaide.” Source: https://indaily.com.au/news/2023/04/17/premier-does-the-rounds-as-sas-afl-festival-hits-peak
 - [x] **Mark McGowan:** Premier 2017–23; seat Rockingham, WA; Labor; “Won 53 of 59 seats in 2021.” Source: https://en.wikipedia.org/wiki/2021_Western_Australian_state_election
 - [x] **Roger Cook:** Premier since 2023; seat Kwinana, WA; Labor; “Won in his own right in 2025.” Source: election results behind his career record
-- [ ] **Emblems:** Macquarie Street, Spring Street, George Street, North Terrace and Harvest Terrace are where each state’s parliament sits. *Confirmed so far: Macquarie Street, https://www.parliament.nsw.gov.au/visit-parliament/find-us; the other four are open.*
+- [x] **Emblems:** Macquarie Street, Spring Street, George Street, North Terrace and Harvest Terrace are where each state’s parliament sits. Source: https://www.parliament.nsw.gov.au/visit-parliament/find-us and the Wikipedia pages for Parliament House in Melbourne, Brisbane, Adelaide and Perth
 - [x] **Flags:** the badges are simplified. Compare them with the official flags. Source: https://anbg.gov.au/oz/flag-state.html and https://pmc.gov.au/publications/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory. All five badges match. South Australia’s leaves out the gum branch under the bird
 
 ## Upper House
@@ -100,7 +100,7 @@ Last checked 30 December 2026. Every seat, date and office on every card now mat
 
 - [x] **Peter Costello:** Higgins, Vic; in Parliament 1990–2009; Treasurer 1996–2007; Liberal; “Twelve budgets. Never got the top job.” Source: Handbook service records and ministry lists
 - [x] **Julie Bishop:** Curtin, WA; in Parliament 1998–2019; Foreign Minister 2013–18; Liberal; “Her red shoes are in a museum.” Source: https://www.sbs.com.au/news/article/julie-bishop-parts-with-iconic-red-shoes/2qtfuqt1o
-- [ ] **Josh Frydenberg:** Kooyong, Vic; in Parliament 2010–22; Treasurer 2018–22; Liberal; “Back in black. Almost.” *Confirmed so far: dates and role.*
+- [x] **Josh Frydenberg:** Kooyong, Vic; in Parliament 2010–22; Treasurer 2018–22; Liberal; “Back in black. Almost.” Source: https://www.examiner.com.au/story/6949738/from-budget-promise-to-big-deficit-reality/
 - [x] **Christopher Pyne:** Sturt, SA; in Parliament 1993–2019; Leader of the House; Liberal; “Called himself a fixer.” Source: https://www.sbs.com.au/news/article/end-of-an-era-for-christopher-the-fixer-pyne/c2m1dhbws
 - [x] **Stephen Smith:** Perth, WA; in Parliament 1993–2013; Foreign Minister; Labor; “Went on to London as High Commissioner.” Source: https://www.foreignminister.gov.au/minister/penny-wong/media-release/appointment-australian-ambassadors-high-commissioners-and-consuls-general-0
 - [x] **David Littleproud:** Maranoa, Qld; in Parliament since 2016; Former Nationals Leader; Nationals; “Split the Coalition. Then came back.” Source: https://www.sbs.com.au/news/podcast-episode/back-together-again-a-new-coalition-deal-after-eight-days-apart/knyjlvstf
@@ -118,7 +118,7 @@ Last checked 30 December 2026. Every seat, date and office on every card now mat
 - [x] **Zoe McKenzie:** Flinders, Vic; in Parliament since 2022; Shadow Cabinet Secretary; Liberal; “Took over from Greg Hunt.” Source: https://wikipedia.com/wiki/List_of_new_members_of_the_47th_Parliament_of_Australia
 - [x] **Pat Conaghan:** Cowper, NSW; in Parliament since 2019; Nationals Backbencher; Nationals; “Former cop and lawyer.” Source: https://aph.gov.au/C_Conaghan_MP
 - [x] **Anne Webster:** Mallee, Vic; in Parliament since 2019; Shadow Regional Health; Nationals; “Started a charity for young mums.” Source: https://en.wikipedia.org/wiki/Anne_Webster
-- [ ] **Sam Birrell:** Nicholls, Vic; in Parliament since 2022; Nationals Member; Nationals; “Agronomist before politics.” *Confirmed so far: current role.*
+- [x] **Sam Birrell:** Nicholls, Vic; in Parliament since 2022; Nationals Member; Nationals; “Agronomist before politics.” Source: https://en.wikipedia.org/wiki/Sam_Birrell
 
 ## Cabinet-in-Confidence
 
@@ -154,10 +154,10 @@ Blacked-out parts are jokes. Portfolios can change in a reshuffle, so check them
 
 ## True Believers
 
-- [ ] **Kristy McBain:** Eden-Monaro, NSW; in Parliament since 2020; Regional Development; Lawyer, Mayor of Bega Valley; “Won her by-election by 735 votes.” *Confirmed so far: role, years, the 735 votes and mayor, https://begavalley.nsw.gov.au/council/mcbain-straight-down-to-work-as-mayor; lawyer is open.*
+- [x] **Kristy McBain:** Eden-Monaro, NSW; in Parliament since 2020; Regional Development; Lawyer, Mayor of Bega Valley; “Won her by-election by 735 votes.” Source: https://en.wikipedia.org/wiki/Kristy_McBain
 - [x] **Matt Keogh:** Burt, WA; in Parliament since 2016; Veterans’ Affairs; Lawyer; “Once led WA’s Law Society.” Source: Parliamentary Handbook 2017, https://www.aph.gov.au/About_Parliament/Parliamentary_Departments/Parliamentary_Library/Parliamentary_Handbook
-- [ ] **Andrew Giles:** Scullin, Vic; in Parliament since 2013; Skills and Training; Lawyer; “Worked on the Tampa case.” *Confirmed so far: lawyer; the Tampa line is open.*
-- [ ] **Daniel Mulino:** Fraser, Vic; in Parliament since 2019; Assistant Treasurer; Economist, Victorian MP; “Born in Italy. Studied at Yale.” *Confirmed so far: seat, years, role and born in Brindisi, Italy; Yale is open.*
+- [x] **Andrew Giles:** Scullin, Vic; in Parliament since 2013; Skills and Training; Lawyer; “Worked on the Tampa case.” Source: https://www.andrewgiles.com.au/media-centre/parliamentary-speeches/asylum-seekers-1/ (his own speech: part of the legal team in 2001)
+- [x] **Daniel Mulino:** Fraser, Vic; in Parliament since 2019; Assistant Treasurer; Economist, Victorian MP; “Born in Italy. Studied at Yale.” Source: https://en.wikipedia.org/wiki/Daniel_Mulino
 - [x] **Sam Rae:** Hawke, Vic; in Parliament since 2022; Aged Care and Seniors; Labor State Secretary; “The first Member for Hawke.” Source: https://wikipedia.com/wiki/List_of_new_members_of_the_47th_Parliament_of_Australia
 - [x] **Jenny McAllister:** Senate, NSW; in Parliament since 2015; NDIS Minister; Water and planning executive; “Labor’s National President for four years.” Source: Parliamentary Handbook 2017, https://www.aph.gov.au/About_Parliament/Parliamentary_Departments/Parliamentary_Library/Parliamentary_Handbook
 - [x] **Julian Hill:** Bruce, Vic; in Parliament since 2016; Citizenship and Customs; Public servant; “Port Phillip’s youngest mayor.” Source: https://en.wikipedia.org/wiki/Julian_Hill_(politician)

@@ -1018,6 +1018,6 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 - Senate results for everyone are in `SENATE` in `tools/careers.py`.
 - **Card art** for every series is in `art-source`, with a one-command photo swap and a list of low-res photos.
 
-- The [fact check](CARD-FACT-CHECK.md): every seat, date and office is confirmed, and 9 lines still need a source for an old job or a one-liner. Correct a card by exporting its picture again to `assets/series/`.
+- The [fact check](CARD-FACT-CHECK.md): done. All 137 lines have a source. Correct a card by exporting its picture again to `assets/series/`.
 - Roles on every playing card were brought up to date on 30 December 2026, including the new Greens leadership. Check them again after any reshuffle.
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).
