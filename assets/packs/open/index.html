@@ -21,6 +21,8 @@ button:focus-visible{outline:2px solid #ffd978;outline-offset:3px}
 #say{min-height:62px;transition:opacity .28s,transform .38s cubic-bezier(.2,.8,.3,1)}#say.out{opacity:0;transform:translateY(8px)}
 #say h1{font:900 clamp(25px,6.4vw,34px)/1.08 Head,Georgia,serif;letter-spacing:-.005em}#say p{margin-top:5px;color:#ffffffc4;font-size:16px}#say b{color:#ffd978;font-weight:700}
 .acts{display:flex;gap:10px;min-height:48px}.acts button{min-height:48px;border-radius:24px;padding:0 24px;transition:opacity .2s,transform .12s,background .2s}.acts button:active{transform:scale(.96)}.acts .main{background:#ffd978;color:#241a04}.acts button[hidden]{display:none}
+.tag{position:fixed;left:0;top:0;display:flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:15px;background:#ffd978;color:#241a04;font-size:15px;font-weight:650;line-height:1;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0008;animation:tag .32s cubic-bezier(.2,.9,.3,1.25)}.tag[hidden]{display:none}.tag b{font-weight:800}.tag.dbl{background:#e4e7ec;color:#22262e}
+@keyframes tag{from{opacity:0;scale:.6}}@media(prefers-reduced-motion:reduce){.tag{animation:none}}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#0c0f14;transition:opacity .6s;font:900 26px/1 Head,Georgia,serif}#load.gone{opacity:0;pointer-events:none}
 
 @media(max-height:560px){#say{min-height:0}#say p{display:none}#say h1{font-size:22px}.foot{gap:6px;padding-bottom:10px}}

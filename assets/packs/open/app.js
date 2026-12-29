@@ -158,10 +158,10 @@ function unveil(c){
 }
 function shown(c){
  const i=c.info,lead=top===3;c.sweep=-.35;if(c.spare){c.own(c.spare);c.spare=undefined}job.seen?.(top)
- if(lead&&grand)unveil(c);else if(lead){S.reveal(i.tier);buzz(i.tier==='every'?20:[30,40,60]);shake=i.tier==='every'?.5:1.5;halo_.d+=i.tier==='every'?1.5:5;const at=new T.Vector3(0,H*.02,.6);if(i.tier!=='every')scatter(i.tier==='legend'?80:44,at,tiers[i.tier],i.tier==='legend'?3.4:2.6);if(i.tier==='legend')wallU.l.value=2.4}
- else if('AP'.includes(i.grade))S.nice()
+ c.told=time;if(lead&&grand)unveil(c);else if(lead&&i.dust){S.double?.();buzz([6,40,6]);halo_.t=.12}else if(lead){S.reveal(i.tier);buzz(i.tier==='every'?20:[30,40,60]);shake=i.tier==='every'?.5:1.5;halo_.d+=i.tier==='every'?1.5:5;const at=new T.Vector3(0,H*.02,.6);if(i.tier!=='every')scatter(i.tier==='legend'?80:44,at,tiers[i.tier],i.tier==='legend'?3.4:2.6);if(i.tier==='legend')wallU.l.value=2.4}
+ else if(i.dust){S.double?.();buzz([6,40,6])}else if('AP'.includes(i.grade))S.nice()
  const no=i.no?'Number '+i.no.toLocaleString()+' of '+i.run.toLocaleString()+' · ':''
- const name=()=>tell(i.name,i.line+' · '+no+(i.dust?'Double, +'+i.dust+' Dust':'*New*'),lead?'See All Four':'Next Card')
+ const name=()=>tell(i.name,i.dust?'You already have this one · *+'+i.dust+' Dust*':i.line+' · '+no+'*New*',lead?'See All Four':'Next Card')
  // The card has the room to itself for a second before anything is said about it.
  if(lead&&grand){const mine=job;setTimeout(()=>{if(job===mine&&held===c&&mode==='reveal')name()},950)}else name()
 }
@@ -298,15 +298,28 @@ function draw(){
  dust.rotation.y=time*.02;dust.position.y=Math.sin(time*.2)*.2
  wallU.c.value.lerp(bg,.06);wallU.l.value=damp(wallU.l.value,.25+.75*dim,3,.016);key.intensity=1.7*dim;fill.intensity=.75*dim;scene.environmentIntensity=dim;R.toneMappingExposure=1.02+flare*flare*.42;push=damp(push,pushT,3.5,.016);const j=calm?0:shake*.008;cam.position.set(rnd(-j,j),-H*.055+rnd(-j,j),D*(1-push));R.render(scene,cam)
 }
+/** A tag on every turned card: gold for new, grey for a double, with the Dust it became. A double also fades to a print of itself. */
+const tags=[0,1,2,3].map(()=>{const e=document.createElement('div');e.className='tag';e.hidden=true;document.body.append(e);return e}),spot=new T.Vector3(),plain=new T.Color('#fff'),worn_=new T.Color('#8f9299')
+function label(dt){
+ for(const [i,e] of tags.entries()){
+  const c=cards[i],i_=c?.info,on=c&&c.g.visible&&c.told!==undefined&&(mode==='reveal'?i===top&&c.turned===1:mode==='spread')&&Math.cos(c.p.ry)>.2&&(inspect<0||inspect===i)&&!(i===3&&i_.tier==='legend'&&mode==='reveal')
+  if(c?.f)c.f.color.lerp(i_.dust&&c.told!==undefined&&inspect!==i&&time-c.told>.25?worn_:plain,Math.min(1,dt*5))
+  if(e.hidden===!!on)e.hidden=!on
+  if(!on){e.dataset.id='';continue}
+  if(e.dataset.id!==i_.id){e.dataset.id=i_.id;e.className='tag'+(i_.dust?' dbl':'');e.textContent='';const b=document.createElement('b');b.textContent=i_.dust?'Double':'New';e.append(b);if(i_.dust)e.append('+'+i_.dust+' Dust')}
+  spot.set(0,CH/2,0).applyMatrix4(c.g.matrixWorld).project(cam)
+  e.style.transform=`translate(${((spot.x+1)/2*innerWidth).toFixed(1)}px,${((1-spot.y)/2*innerHeight).toFixed(1)}px) translate(-50%,${mode==="spread"&&inspect<0?-78:-50}%)`
+ }
+}
 const half=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),PI)
 function frame(now){
  if(!running)return;requestAnimationFrame(frame);const gap=Math.min(.05,(now-last)/1000||.016);last=now
  let left=gap;while(left>.0001){const d=Math.min(left,1/120);sim(d);left-=d}
- draw()
+ draw();label(gap)
  // Phones saving power hold a page to 30 frames a second. That isn't struggling, so only a real crawl lowers the detail.
  if(mode!=='load'&&!document.hidden){slowFor=gap>.044?slowFor+1:Math.max(0,slowFor-1);if(slowFor>50&&dpr>floor){dpr=Math.max(floor,dpr-.5);slowFor=0;fit()}}
 }
-window.scene3d={get grand(){return grand?.s},get mode(){return mode},tear,pose,pull,turn:()=>turn(1),next,out,startTear,finishTear,cards:()=>cards,look,sim:t=>{for(let i=0;i<t*120;i++)sim(1/120);draw()}}
+window.scene3d={get grand(){return grand?.s},get mode(){return mode},tear,pose,pull,turn:()=>turn(1),next,out,startTear,finishTear,cards:()=>cards,look,sim:t=>{for(let i=0;i<t*120;i++)sim(1/120);draw();label(t)}}
 
 // ——— The game's side ———
 pack=new Pack();scene.add(pack.g)

@@ -32,7 +32,7 @@ const Pin=()=><svg className="dtPin" viewBox="0 0 24 24" aria-hidden="true"><pat
 const Pack=({k}:{k:string})=><img className="dtPack" src={'../assets/img/packs/'+k.toLowerCase()+'.webp'} alt="" draggable={false}/>
 const Price=({n=PACK}:{n?:number})=><p className="dtPrice"><b>{n}</b><sup>{n===1?'token':'tokens'}</sup></p>
 
-type Props={album:Profile,cart:Cart,setCart:(c:Cart)=>void,close:()=>void,open:(keys:string[])=>void,binder:()=>void,face:(c:Edition)=>Face}
+type Props={album:Profile,cart:Cart,setCart:(c:Cart|((now:Cart)=>Cart))=>void,close:()=>void,open:(keys:string[])=>void,binder:()=>void,face:(c:Edition)=>Face}
 let visited=false
 export function Store({album,cart,setCart,close,open,binder,face}:Props){
  const dialog=useRef<HTMLDialogElement>(null),page=useRef<HTMLDivElement>(null),bag=useRef<HTMLButtonElement>(null),strip=useRef<HTMLDivElement>(null)
@@ -78,23 +78,26 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
   .sort((a,b)=>sort==='az'?titles[a.key].localeCompare(titles[b.key]):sort==='ready'?b.playable.length-a.playable.length:b.missing.length-a.missing.length)
 
  // ——— The cart ———
- function put(k:string,n:number){const next={...cart};if(n>0)next[k]=Math.min(20,n);else delete next[k];setCart(next)}
+ function put(k:string,n:number){setCart(now=>{const next={...now};if(n>0)next[k]=Math.min(20,n);else delete next[k];return next})}
  function add(keys:string[],from?:HTMLElement|null){
-  const next={...cart};for(const k of keys)next[k]=Math.min(20,(next[k]??0)+1)
+  // Every tap counts at once. The flying pack only follows it.
+  setCart(now=>{const next={...now};for(const k of keys)next[k]=Math.min(20,(next[k]??0)+1);return next})
   const img=from?.closest('[data-buy]')?.querySelector<HTMLElement>('.dtPack'),to=bag.current,host=dialog.current
-  if(!pace||!img||!to||!host?.animate){setCart(next);return}
+  if(!pace||!img||!to||!host?.animate||host.querySelectorAll('.dtGhost').length>5)return
   // The pack hops into the cart.
   const a=img.getBoundingClientRect(),b=to.getBoundingClientRect(),ghost=img.cloneNode() as HTMLElement
+  ghost.classList.add('dtGhost')
   Object.assign(ghost.style,{position:'fixed',zIndex:'99',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:'0',pointerEvents:'none',transform:'none'})
   host.append(ghost)
   const dx=b.left+b.width*.34-a.left-a.width/2,dy=b.top+b.height*.4-a.top-a.height/2,small=Math.min(.3,26/a.width)
   const fly=ghost.animate([{transform:'none'},{transform:`translate(${dx*.42}px,${Math.min(dy*.42,0)-46}px) scale(.62) rotate(${dx>0?9:-9}deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(${small}) rotate(${dx>0?22:-22}deg)`,opacity:.9}],{duration:560*pace,easing:'cubic-bezier(.45,.05,.4,1)'})
-  const land=()=>{ghost.remove();setCart(next);playCue('cart',soundPref());to.animate([{transform:'none'},{transform:'translateY(3px) scale(1.12,.92)'},{transform:'translateY(-4px) scale(.97,1.06)'},{transform:'none'}],{duration:340*pace,easing:'ease-out'})}
+  const land=()=>{ghost.remove();playCue('cart',soundPref());to.animate([{transform:'none'},{transform:'translateY(3px) scale(1.12,.92)'},{transform:'translateY(-4px) scale(.97,1.06)'},{transform:'none'}],{duration:340*pace,easing:'ease-out'})}
   fly.finished.then(land,land)
  }
  const queue=shelves.flatMap(k=>Array<string>(cart[k]??0).fill(k)),over=size*PACK-album.tokens
  const buyNow=(k:string)=>open([k])
  const blocked=album.opening?'Finish Your Open Pack':done?'Collection Complete':album.tokens<PACK?'Need 1 More Token':''
+ // Called, not mounted, so the button under the finger is never swapped for a new one.
  const Buy=({k}:{k:string})=><button className="dtBuy" disabled={done} onClick={e=>add([k],e.currentTarget)}>{done?'Complete':cart[k]?'Add Another':'Add to Cart'}</button>
  const link=(k:string)=>({href:'#',onClick:(e:React.MouseEvent)=>{e.preventDefault();go({at:'item',key:k})}})
 
@@ -107,7 +110,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
     <div className="dtBar"><i style={{width:got/g.editions.length*100+'%'}}/></div>
     <p className="dtSmall">{g.missing.length?<><b>{g.missing.length} missing</b> of {g.editions.length}{g.playable.length>0&&', '+g.playable.length+' you could play straight away'}</>:'✓ You have all '+g.editions.length}</p>
     {inPack.length>0&&<p className="dtHas">Holds {inPack.slice(0,2).map(c=>c.name).join(' and ')}{inPack.length>2&&' and '+(inPack.length-2)+' more'}</p>}
-    <Price/><p className="dtDel">FREE delivery <b>to your desk, now</b></p><Buy k={k}/></div>
+    <Price/><p className="dtDel">FREE delivery <b>to your desk, now</b></p>{Buy({k})}</div>
   </li>
  }
  const quad=(title:string,items:{key:string,label:string,node:React.ReactNode,go:()=>void}[],more:string,act:()=>void)=><section className="dtQuad"><h2>{title}</h2><div>{items.map(i=><button key={i.key} onClick={i.go}><span>{i.node}</span>{i.label}</button>)}</div><a href="#" onClick={e=>{e.preventDefault();act()}}>{more}</a></section>
@@ -148,7 +151,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
      <div className="dtHave"><b>You have {got} of {g.editions.length} {k} cards</b><div className="dtBar"><i style={{width:got/g.editions.length*100+'%'}}/></div><p className="dtSmall">{g.missing.length?<><b>{g.missing.length} missing</b>{g.playable.length>0&&', '+g.playable.length+' you could play straight away'}</>:'✓ Finished. Extra cards become Dust.'}</p></div>
      <h3>About this item</h3><ul><li>{away?(3-away)+(away===2?' candidate':' candidates')+' from '+name+' and '+away+' from elsewhere':'Three '+name+' candidates'}, at least one of them new while any are missing</li><li>One leader card: Green Wave, Please Explain or The Crossbench</li><li>About 1 pack in 5 has Cabinet-in-Confidence, Upper House, Lower House or State Heroes instead, often from {name}</li><li>About 1 in 15 has The Concession or Acting PM instead</li><li>40 Dust in every pack, plus 50–360 for each double</li><li>Very rarely, something else takes the leader’s place</li></ul></div>
     <div className="dtBox"><Price/><p className="dtDel">FREE delivery <b>to your desk, now</b></p><p className="dtTo"><Pin/>Deliver to Parliament House 2600</p><p className="dtStock">In stock</p>
-     <Buy k={k}/><button className="dtNow" disabled={!!blocked&&!album.opening} onClick={()=>buyNow(k)}>{blocked||'Buy Now'}</button>
+     {Buy({k})}<button className="dtNow" disabled={!!blocked&&!album.opening} onClick={()=>buyNow(k)}>{blocked||'Buy Now'}</button>
      <dl><div><dt>You have</dt><dd>{tokens(album.tokens)}</dd></div><div><dt>Ships from</dt><dd>Daintree</dd></div><div><dt>Returns</dt><dd>None. It’s politics</dd></div></dl></div>
    </div>
    {mate&&g.missing.length>0&&<section className="dtPair"><h2>Buy it with</h2><div><a {...link(k)}><Pack k={k}/></a><i>+</i><a {...link(mate.key)}><Pack k={mate.key}/></a><p><b>{titles[mate.key]} State Pack</b><br/>Only {mate.missing.length} missing<br/>Total: <b>{tokens(2*PACK)}</b></p><button className="dtBuy" onClick={e=>add([k,mate.key],e.currentTarget)}>Add Both to Cart</button></div></section>}

@@ -102,7 +102,7 @@ dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border
 .dtSmall{font-size:13px;color:#565959}.dtSmall b{color:#0f1111}.dtHas{font-size:13px;color:#007600;margin-top:3px;font-weight:600}
 .dtPrice{margin:9px 0 3px;font-size:27px;line-height:1;letter-spacing:-.02em;display:flex}.dtPrice b{font-weight:500}.dtPrice sup{font-size:13px;margin:3px 0 0 4px;letter-spacing:0;line-height:1}
 .dtDel{font-size:13.5px}.dtDel b{font-weight:700}
-.dtBuy,.dtNow{display:block;width:100%;min-height:38px;margin-top:11px;padding:0 14px;border:0;border-radius:20px;background:#ffd814;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,transform .1s}.dtTile .dtBuy{margin-top:auto;translate:0 4px}.dtTile .dtDel{margin-bottom:12px}
+.dtBuy,.dtNow{touch-action:manipulation;-webkit-user-select:none;user-select:none;display:block;width:100%;min-height:38px;margin-top:11px;padding:0 14px;border:0;border-radius:20px;background:#ffd814;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,transform .1s}.dtTile .dtBuy{margin-top:auto;translate:0 4px}.dtTile .dtDel{margin-bottom:12px}
 .dtBuy:hover{background:#f7ca00}.dtNow{background:#ffa41c}.dtNow:hover{background:#fa8900}:is(.dtBuy,.dtNow):active{transform:scale(.97)}:is(.dtBuy,.dtNow):disabled{background:#e7e9ec;color:#565959;cursor:default}
 
 .dtResults{align-content:start;display:grid;grid-template-columns:206px minmax(0,1fr);gap:16px 22px;min-height:70vh;padding:0 20px 24px;background:#fff}

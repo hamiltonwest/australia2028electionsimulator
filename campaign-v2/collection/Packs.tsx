@@ -24,7 +24,9 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const dialog=useRef<HTMLDialogElement>(null),overlay=useRef<HTMLDivElement>(null),row=useRef<HTMLDivElement>(null)
  const busy=useRef(false),drag=useRef<number|null>(null)
  const [shop,visit]=useState(false),[cart,fill]=useState<Cart>(savedCart),[queue,line]=useState<string[]>([]),[staged,stage]=useState<string[]>()
- const setCart=(c:Cart)=>{fill(c);saveCart(c)}
+ // Quick taps land before the screen redraws, so each change builds on the latest cart, not the one on screen.
+ const latest=useRef(cart)
+ const setCart=(c:Cart|((now:Cart)=>Cart))=>{latest.current=typeof c==='function'?c(latest.current):c;fill(latest.current);saveCart(latest.current)}
  const receipt=album.opening
  useEffect(()=>{if(shop&&canStage())warmStage(Object.keys(cart))},[shop])
  const {key}=receipt??selection

@@ -42,6 +42,8 @@ export function reveal(tier){
  sets.forEach((f,i)=>bell(f,i*.065,1.3+i*.22,.085,(i%2?1:-1)*.12*i/2))
  if(tier==='legend'){thump(41,1.4,.55,.02);[587,880,1175,1760].forEach((f,i)=>bell(f,.72+i*.05,2.4,.05,(i-1.5)*.4))}
 }
+/** One you already have: a flat card on the table, then a pinch of Dust. */
+export function double(){thump(118,.12,.2);burst(0,.05,.16,'lowpass',1200,600);for(let i=0;i<5;i++)burst(.12+i*.045,.09,.035,'bandpass',4200+i*500,undefined,3,(i-2)*.12)}
 /** The room goes quiet and there is only this. */
 export function heart(){thump(46,.26,.42);thump(40,.32,.3,.21)}
 /** The held breath before a rare one. */
