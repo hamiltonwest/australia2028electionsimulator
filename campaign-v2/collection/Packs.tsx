@@ -1,5 +1,5 @@
 import {useRef,useState,useEffect,useLayoutEffect,type CSSProperties} from 'react'
-import {Store,palette} from './Store'
+import {palette,saveCart,savedCart,Store,type Cart} from './Store'
 import {ticketFor,type Ticket} from './store'
 import {byId,type Edition} from './catalogue'
 import {tear,finishPack,type Profile} from './profile'
@@ -13,14 +13,15 @@ import './packs.css'
 const strip=<span className="pk-strip-in"><span className="pk-crimp t"/><i>Tear here</i></span>
 const star=<svg viewBox="22 19 76 76"><path d="M60 25L67.86 49.18L93.29 49.18L73 64L81 88L60 73L39 88L47 64L27 49L52 49Z"/></svg>
 const locked=<T,>(action:()=>T)=>navigator.locks?navigator.locks.request('campaign-28-wallet',action):Promise.resolve().then(action)
-type Props={launcher?:(show:()=>void)=>React.ReactNode,play:(ticket:Ticket)=>void,album:Profile,refresh:()=>void,face:(c:Edition)=>Face,binder:()=>void}
+type Props={launcher?:(show:()=>void)=>React.ReactNode,play:(ticket:Ticket)=>void,album:Profile,refresh:()=>void,face:(c:Edition)=>Face,binder:(fresh?:string[])=>void}
 export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const [selection,choose]=useState<{key:string}>({key:'VIC'}),[error,warn]=useState('')
  const [shown,show]=useState<number[]>([]),[up,rise]=useState(false)
  const [inspect,view]=useState<number>()
  const dialog=useRef<HTMLDialogElement>(null),overlay=useRef<HTMLDivElement>(null),row=useRef<HTMLDivElement>(null)
  const busy=useRef(false),drag=useRef<number|null>(null)
- const store=useRef<HTMLDialogElement>(null)
+ const [shop,visit]=useState(false),[cart,fill]=useState<Cart>(savedCart),[queue,line]=useState<string[]>([])
+ const setCart=(c:Cart)=>{fill(c);saveCart(c)}
  const receipt=album.opening
  const {key}=receipt??selection
  const price=PACK+' token'
@@ -59,7 +60,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  async function spend(){
   if(receipt||busy.current)return
   busy.current=true
-  try{await locked(()=>tear(localStorage,key,serial.current));refresh()}
+  try{await locked(()=>tear(localStorage,key,serial.current));if(cart[key]){const {[key]:n,...rest}=cart;setCart(n>1?{...rest,[key]:n-1}:rest)}refresh()}
   catch(e){warn(e instanceof Error?e.message:'Could not open pack.');refresh()}
   finally{busy.current=false}
  }
@@ -71,18 +72,27 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
    catch{warn('Could not save dismissal. Please retry.');return}
    finally{busy.current=false}
   }
-  dialog.current?.close()
-  if(toBinder||ticket||!complete&&receipt)store.current?.close()
-  if(toBinder)binder()
+  const fresh=items.filter(i=>!i.dust).map(i=>i.id)
+  dialog.current?.close();line([])
+  if(toBinder||ticket||!complete&&receipt)visit(false)
+  if(toBinder)binder(legend?[...fresh.slice(-1),...fresh.slice(0,-1)]:fresh)
   if(ticket)play(ticket)
  }
- const launch=()=>receipt?open():store.current?.showModal()
+ /** The next pack from the same order slides onto the desk. */
+ async function another(){
+  if(busy.current||!receipt)return
+  busy.current=true
+  try{await locked(()=>finishPack(localStorage,receipt.serial));serial.current=receipt.serial;choose({key:queue[0]});line(queue.slice(1));refresh()}
+  catch{warn('Could not save dismissal. Please retry.')}
+  finally{busy.current=false}
+ }
+ const launch=()=>receipt?open():visit(true)
  const best=legend?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
   {launcher?launcher(launch):<div className="packPick">
    <button onClick={launch}>{receipt?'Resume '+key+' Pack':'Pack Store →'}</button>
   </div>}
-  <Store dialog={store} album={album} face={face} open={key=>{choose({key});open()}}/>
+  {shop&&<Store album={album} cart={cart} setCart={setCart} face={face} close={()=>visit(false)} binder={()=>binder()} open={keys=>{if(!receipt)choose({key:keys[0]});line(keys.slice(1));open()}}/>}
   <dialog className="packDialog cmp" ref={dialog} aria-label="Open campaign pack" onCancel={e=>{e.preventDefault();close()}}>
    <div ref={overlay} className={'pk-ov pk3 r-'+best+(receipt?' torn':'')+(up?' out up':'')+(complete?' revealed':'')} style={{'--packColour':palette[key]} as CSSProperties}>
     <div className="pk-stage">
@@ -138,7 +148,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
       <div role="status">{error||(!receipt?'Swipe across the foil to open':complete?legend?legendKinds[legend.kind].name+' '+number+' of '+legend.run+' · '+legend.name+' can now lead and stand':items.filter(i=>!i.dust).length+' new · +'+receipt.total+' Dust including '+receipt.seal+' seal bonus':shown.length+' / 4 revealed · Tap each card')}</div>
       <div>
        <button onClick={()=>close()}>{complete?'Done':receipt?'Finish Later':'Cancel'}</button>
-       {!receipt?<button onClick={spend}>Open · {price}</button>:complete?<button onClick={()=>close(true)}>Open Binder</button>:<button disabled={!up} onClick={()=>show(items.map((_,i)=>i))}>Reveal All</button>}
+       {!receipt?<button onClick={spend}>Open · {price}</button>:complete?<>{queue.length>0&&album.tokens>=PACK&&<button onClick={another}>Next Pack · {queue.length} Left</button>}<button onClick={()=>close(true)}>Open Binder</button></>:<button disabled={!up} onClick={()=>show(items.map((_,i)=>i))}>Reveal All</button>}
       </div>
       {complete&&<div className="packPlay">{[...results,...(legend?legend.who.slice(0,1).flatMap(id=>byId.get('leader:'+id)??[]):[])].slice(-4).map((c,i)=>{
        const ticket=ticketFor(c,album)

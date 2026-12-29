@@ -26,15 +26,20 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 - **One kind of pack (29 December).** Eight state packs, 1 token each, holding three candidates and a leader. Half the time the leader is from the pack’s own state. Leader packs and Dust Vault packs are gone. A Vault Legend can take the leader’s place: Portrait 1 in 20, Signed Portrait 1 in 40, The Dismissal 1 in 80, Leadership Spill 1 in 120, and always one by the 25th pack without. Each has a random print number, kept for good. The pack shows only the special card, and the plain leader and candidate cards of everyone on it unlock behind the scenes. Rudd, Gillard, Abbott, Turnbull and Morrison now come only from their signature cards. Tap a Vault Legend to tilt, spin and flip it, with real thickness. Rules are in `collection/legends.ts` and `draw.ts`. `collection-balance.mjs`: a typical player finds the first by pack 7, every regular card by 141 and all 19 by 273.
 
+**Live: the binder and Daintree**
+
+- The binder is a ring binder on the desk. The cover swings open, pages turn in 3D (swipe, buttons, arrow keys or state tabs), and new cards slide into their sleeves. Sleeves take the card's own shape. Gaps show the Dust price, and buying one fills the sleeve.
+- Daintree is the pack shop, on the desk laptop or full screen on a phone. Search, item pages, a cart and checkout. Tokens are still spent only when a pack is torn. A parody with its own name and logo: no Amazon name, logo or smile, and no made-up reviews.
+- Candidate cards always use the corkboard (`Cork.tsx`), including in the nightly results. Only leaders carry a full photo.
+
 **Next, in order**
 
 **Vault Legends, what's left**
 
-1. New looks for the Pack Store and the binder. Drafts first.
-2. Buy candidates from the binder with Dust, and bring over the original’s unlockable borders. [Prices](#dust-prices).
-3. A bigger moment when a Vault Legend is pulled.
-4. Photo credits for the 19 cards in My Collection. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-5. Later: special cards for more leaders. Add them to `legends.ts`, and mark the plain leader hidden in `generate.mjs`.
+1. Bring over the original’s unlockable borders, bought with Dust in the binder. [Prices](#dust-prices).
+2. A bigger moment when a Vault Legend is pulled.
+3. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
+4. Later: special cards for more leaders. Add them to `legends.ts`, and mark the plain leader hidden in `generate.mjs`.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
@@ -941,7 +946,7 @@ New pictures come from the site’s own library, public domain or Creative Commo
 
 ## Dust prices
 
-Planned, not built. Dust buys candidate cards and borders, never packs, leaders or Vault Legends.
+Buying candidates is live in the binder. Borders are next. Dust buys candidate cards and borders, never packs, leaders or Vault Legends.
 
 | Candidate, by border | Dust |
 | --- | --- |

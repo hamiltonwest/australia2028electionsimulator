@@ -161,6 +161,20 @@ export function tear(store:Store,key:string,serial:number,random=Math.random){
  store.setItem(keys.cards,JSON.stringify(state))
  return state.betaOpening
 }
+/** What each border costs in Dust when a candidate is bought outright. Dear on purpose: packs are the way to play. */
+export const dustPrice:Record<string,number>={E:1000,D:1500,C:2500,B:4000,A:6500,P:10000}
+export const priceOf=(id:string)=>{const c=byId.get(id);return c?.kind==='candidate'&&!c.hidden?dustPrice[c.grade]??dustPrice.E:undefined}
+/** Buy one candidate card. The card and the Dust change in one write. */
+export function buy(store:Store,id:string){
+ const price=priceOf(id)
+ if(!price)throw Error('Only candidate cards can be bought.')
+ const {state}=wallet(store)
+ if(profile(store).owned.has(id))return
+ if(state.dust<price)throw Error('Not enough Dust.')
+ state.dust-=price
+ state.betaCards=[...new Set([...(state.betaCards??[]),id])]
+ store.setItem(keys.cards,JSON.stringify(state))
+}
 export function finishPack(store:Store,serial:number){
  const {state}=wallet(store)
  if(state.betaOpening?.serial!==serial)return

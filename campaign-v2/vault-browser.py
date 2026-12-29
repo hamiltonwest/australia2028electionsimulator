@@ -11,7 +11,7 @@ with sync_playwright() as w:
   wallet=lambda:p.evaluate("JSON.parse(localStorage.es2028_campaign_cards_v1)")
   def show():
    p.locator('.albumBalance').click();p.locator('.packPick button').click()
-  show();p.locator('.storeView').click();p.locator('.packFoot button').nth(1).click();p.locator('.pk3.up').wait_for()
+  show();p.locator('.dtShelf .dtTile h3 a').first.click();p.locator('.dtNow').click();p.locator('.packFoot button').nth(1).click();p.locator('.pk3.up').wait_for()
   state=wallet();pulled=state['betaOpening']['items'][3]['id'];assert pulled.startswith('legend:'),pulled
   key=pulled[7:];number=state['legendNo'][key];assert state['legendDry']==0
   p.reload();show();p.get_by_text('Reveal All',exact=True).click();p.wait_for_timeout(1300)
@@ -23,8 +23,8 @@ with sync_playwright() as w:
   assert frame.locator('.wall').count()>20
   frame.locator('#card').click();p.wait_for_timeout(1600);assert 'back' in frame.locator('#card').get_attribute('aria-label');p.screenshot(path=f'/tmp/legendback-{width}.png')
   frame.locator('#card').press('Escape');p.locator('.legendViewer').wait_for(state='detached')
-  p.locator('.packFoot button').nth(1).click();p.locator('.packDialog[open]').wait_for(state='detached')
-  p.locator('.binderKinds button',has_text='Vault Legends').click();assert p.locator('.legendGrid .legendCard').count()==1;p.wait_for_timeout(500);p.screenshot(path=f'/tmp/legendbinder-{width}.png')
+  p.get_by_text('Open Binder',exact=True).click();p.locator('.packDialog[open]').wait_for(state='detached')
+  p.locator('.binderDesk[open]').wait_for();p.wait_for_timeout(2600);assert 'Vault Legends' in p.locator('.bdTop h2').inner_text();assert p.locator('.side:not([inert]) .legendCard').count()==1;p.wait_for_timeout(500);p.screenshot(path=f'/tmp/legendbinder-{width}.png')
   assert not errors,errors
   print(width,'Vault OK',key,number,flush=True);p.close()
  b.close()

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {profile,backup,restore,packsKey,favouritesKey} from './collection/profile.ts'
+import {buy,priceOf,profile,backup,restore,packsKey,favouritesKey} from './collection/profile.ts'
 import {progressKey} from './progress.ts'
 import {honours} from './collection/catalogue.ts'
 const cards='es2028_campaign_cards_v1',ach='es2028_campaign_achievements_v1',hof='es2028_campaign_hof_v1'
@@ -212,4 +212,14 @@ test('P4.9 · malformed counters cannot be restored, failed writes leave both re
  const snapshot=JSON.parse(backup(s))
  snapshot.records.cards.betaMastery[id].wins=2
  assert.throws(()=>restore(memory(),JSON.stringify(snapshot)),/careers/)
+})
+
+test('buying a candidate with Dust pays its border price once, and leaders are never for sale',()=>{
+ const m=new Map([['es2028_campaign_cards_v1',JSON.stringify({owned:{},dust:12000,dustCredited:1})]]),s={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}
+ const id='candidate:anthony_albanese',before=profile(s).dust,price=priceOf(id)
+ buy(s,id);assert.equal(profile(s).dust,before-price);assert.ok(profile(s).owned.has(id))
+ buy(s,id);assert.equal(profile(s).dust,before-price)
+ assert.throws(()=>buy(s,'candidate:tanya_plibersek'),/Not enough Dust/)
+ assert.throws(()=>buy(s,'leader:peter_dutton'),/Only candidate/)
+ assert.equal(priceOf('candidate:gough_whitlam'),undefined)
 })

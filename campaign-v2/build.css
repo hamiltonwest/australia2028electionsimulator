@@ -308,55 +308,10 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-role button{font-size:13px;padding:0 6px}
 }
 @media (max-width:380px){.bd-emblem{width:36px;height:28px}.bd-brand{gap:6px}.bd .bd-brand .albumBalance b{font-size:16px}.bd-role button{padding:0 5px}}
-
-/* ——— Corkboard art for candidates and sitting members ——— */
-.tc-art.cork{container-type:inline-size;overflow:hidden;
- background:
-  radial-gradient(circle at 20% 30%,#ffffff12 0 1px,transparent 1.6px) 0 0/7px 7px,
-  radial-gradient(circle at 60% 70%,#3a210d2e 0 1px,transparent 1.7px) 0 0/5px 6px,
-  radial-gradient(circle at 40% 40%,#0000001f 0 1.2px,transparent 2px) 2px 3px/9px 8px,
-  radial-gradient(120% 90% at 50% 40%,#c99a63,#a87842 70%,#8d6134);
- box-shadow:inset 0 0 0 3px #6b4a26,inset 0 0 0 5px #8b6436,inset 0 6px 14px -4px #0008,inset 0 -4px 12px -6px #0006}
-.ck{position:absolute;inset:0}
-.ck-photo{position:absolute;left:5%;top:5.5%;width:35%;padding:2.8cqw 2.8cqw 8.4cqw;background:linear-gradient(170deg,#fffefa,#f2eee4);rotate:-5deg;box-shadow:0 1px 1px #0004,0 2.4cqw 4cqw -1.4cqw #0009;z-index:2}
-.tc-art.cork .ck-photo img{position:static;display:block;width:100%;height:auto;max-height:none;border-radius:0;aspect-ratio:4/5;object-fit:cover;object-position:50% 14%;filter:contrast(1.04) saturate(1.05);box-shadow:inset 0 0 0 1px #0002}
-.ck-photo b{position:absolute;left:0;right:0;bottom:2.3cqw;text-align:center;font:600 italic clamp(2.4cqw,calc(54cqw / var(--n)),4.4cqw)/1 var(--display,Georgia);color:#22201c;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2cqw}
-.ck-pin{position:absolute;left:50%;top:-1.6cqw;width:5.2cqw;height:5.2cqw;translate:-50% 0;border-radius:50%;z-index:3;
- background:radial-gradient(circle at 35% 30%,#fff9 0 12%,transparent 30%),radial-gradient(circle at 50% 50%,var(--pc),color-mix(in srgb,var(--pc) 55%,#000));
- box-shadow:0.8cqw 1.4cqw 1.2cqw -0.2cqw #0008}
-.ck-pin.small{left:6.5%;width:4.2cqw;height:4.2cqw;top:-1.2cqw}
-.ck-note{position:absolute;right:7%;top:5%;width:35%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;padding:3.6cqw 2.8cqw 2.4cqw;rotate:5deg;z-index:1;
- background:linear-gradient(135deg,#fff7b0,#fdeb7d 70%),#fdeb7d;
- box-shadow:0 1px 1px #0003,0 2.6cqw 4cqw -2cqw #0008;
- clip-path:polygon(0 0,100% 0,100% 88%,88% 100%,0 100%)}
-.ck-note:after{content:"";position:absolute;right:0;bottom:0;width:12%;height:12%;background:linear-gradient(135deg,#e5cf5e 50%,transparent 50%);box-shadow:-1px -1px 2px #0002}
-.ck-tape{position:absolute;left:50%;top:-1.6cqw;width:46%;height:5.6cqw;translate:-50% 0;rotate:-6deg;background:linear-gradient(#ffffffa6,#f3ecd9b8);box-shadow:0 1px 1px #0002;opacity:.85}
-.ck-note svg{flex:1;min-height:0;width:100%;overflow:visible}
-.ck-note path{fill:color-mix(in srgb,var(--pc) 26%,#fff8);stroke:var(--pc);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ck-note b{margin-top:1.2cqw;font:700 italic min(4.9cqw,calc(50cqw / var(--n,10)))/1 var(--display,Georgia);color:#2b2516;white-space:nowrap}
-.ck-blank{flex:1}
-.ck-card{--L:5.3cqw;position:absolute;right:4%;bottom:5%;width:50%;display:flex;flex-direction:column;padding:1.1cqw 2.4cqw 1.4cqw 6.2cqw;rotate:-3deg;z-index:2;
- background:
-  linear-gradient(90deg,transparent 4.5cqw,#e8858a 4.5cqw 4.8cqw,transparent 4.8cqw),
-  repeating-linear-gradient(transparent 0 calc(var(--L) - 1px),#9bb7d8 calc(var(--L) - 1px) var(--L)) 0 1.1cqw/100% calc(var(--L) * 3) no-repeat,
-  #fffdf6;
- box-shadow:0 1px 1px #0003,0 2.6cqw 4cqw -2cqw #0009}
-.ck-l{display:block;height:var(--L);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 min(3.4cqw,calc(80cqw / var(--n,20))) var(--text,system-ui);line-height:calc(var(--L) + .7cqw);color:#3f392e}
-.ck-l.ck-h{font-weight:800;font-size:min(3.2cqw,calc(54cqw / var(--n,10)));letter-spacing:.05em;text-transform:uppercase;color:#5a5243}
-.ck-l.ck-b{font-weight:800;font-size:min(4cqw,calc(74cqw / var(--n,18)));color:#1a1814}
-.tc-art.cork .lt-badge{z-index:4}
-.tc-art.cork .tc-holo{display:none}
-.tcard:hover .tc-art.cork .ck-note{translate:0 -1.2cqw;rotate:3deg}
-.tcard:hover .tc-art.cork .ck-photo{translate:0 -1cqw;rotate:-3deg}
-.ck-note,.ck-photo,.ck-card{transition:translate .35s var(--settle,ease),rotate .35s var(--settle,ease)}
 :root[data-pace]:not([data-pace="0"]) .bd-card .ck-photo{animation:ckDrop .55s cubic-bezier(.2,1.3,.4,1) .35s both}
 :root[data-pace]:not([data-pace="0"]) .bd-card .ck-note{animation:ckSlap .5s cubic-bezier(.2,1.4,.4,1) .55s both}
 :root[data-pace]:not([data-pace="0"]) .bd-card .ck-card{animation:ckSlide .5s cubic-bezier(.2,1.2,.4,1) .7s both}
 :root[data-pace]:not([data-pace="0"]) .bd-card .ck-pin{animation:ckPin .3s cubic-bezier(.3,1.6,.5,1) .85s both}
-@keyframes ckDrop{from{opacity:0;transform:translateY(-14cqw) rotate(-14deg) scale(1.08)}}
-@keyframes ckSlap{from{opacity:0;transform:scale(1.25) rotate(10deg)}}
-@keyframes ckSlide{from{opacity:0;transform:translate(12cqw,6cqw) rotate(8deg)}}
-@keyframes ckPin{from{opacity:0;transform:translateY(-4cqw) scale(1.6)}}
 
 /* Beta rarity by years in Parliament: Common is plain card stock, Prism a rainbow foil with a gold edge and glow */
 :is(.bd-stage,.packDialog,.betaAbilityStage) .tcard.r-E{--foil:linear-gradient(150deg,#ece6d9,#c4bcab 55%,#e2dccd);--rk:#8a8170}

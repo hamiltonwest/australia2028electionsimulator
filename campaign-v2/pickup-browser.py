@@ -18,15 +18,18 @@ with sync_playwright() as w:
   }""")
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
   p.get_by_role('button',name='Binder',exact=True).click()
-  face=p.locator('.binderFace').first
+  p.wait_for_timeout(1300)
+  p.locator('.bdTabs button').first.click()
+  p.wait_for_timeout(1500)
+  face=p.locator('.side:not([inert]) .pocket.mini .tcard').first
   def pick():
    if width<980:face.tap()
    else:face.click()
   pick()
   viewer=p.locator('.inspectCard[open]')
   viewer.wait_for()
-  assert viewer.locator('button:not(.tcard)').count()==0
-  assert p.locator('.binderSlot:has([data-lifted])').evaluate('e=>getComputedStyle(e).opacity==="0"')
+  assert viewer.locator('button:not(.tcard)').count()==1
+  assert p.locator('.pocket .interactiveCard[data-lifted]').evaluate('e=>getComputedStyle(e).opacity==="0"')
   p.wait_for_timeout(400)
   assert viewer.evaluate('''e=>{
    const face=e.querySelector('.tc-front')

@@ -1,6 +1,6 @@
 // Covers the board while its map is drawn, then lifts to show the cards being dealt.
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
-import {loadShapes} from './Build'
+import {loadShapes} from './Cork'
 import {Emblem} from './Emblem'
 import {mapStages,onMapStage,type Stage} from './mapReady'
 import {animationPace} from './motion'

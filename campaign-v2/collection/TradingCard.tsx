@@ -150,7 +150,7 @@ export function Ticket({cards,album}:{cards:Face[],album:Profile|null}){
  </>
 }
 
-export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(index:number)=>Element|null|undefined,onSelect?:(index:number)=>void,cards:Face[],album:Profile|null,start:number,close:()=>void}){
+export function Inspector({cards,album,start,close,origin,onSelect,foot}:{/** Something small to do with the card in hand. */foot?:(card:Face)=>React.ReactNode,origin:(index:number)=>Element|null|undefined,onSelect?:(index:number)=>void,cards:Face[],album:Profile|null,start:number,close:()=>void}){
  const [index,setIndex]=useState(start)
  const stepDir=useRef(1)
  const lifted=useRef<HTMLElement|null>(null)
@@ -251,9 +251,9 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
  }
  return <dialog ref={dialog} className="inspectCard cmp bd-stage" aria-label="Inspect campaign card" onClose={()=>{if(lifted.current){delete lifted.current.dataset.lifted;lifted.current=null};close()}}
    onCancel={e=>{e.preventDefault();dismiss()}}
-   onPointerDown={e=>{outsideDown.current=!(e.target as Element).closest('.tcard')}}
+   onPointerDown={e=>{outsideDown.current=!(e.target as Element).closest('.tcard,.inspectFoot')}}
    onClick={e=>{
-    const outside=outsideDown.current&&!(e.target as Element).closest('.tcard')
+    const outside=outsideDown.current&&!(e.target as Element).closest('.tcard,.inspectFoot')
     outsideDown.current=true
     if(outside)dismiss()
    }}
@@ -267,5 +267,6 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
    <div ref={inner} className="inspectInner">
     <div ref={lift} className="inspectLift"><TradingCard key={current.id+index} card={current} album={album} next={next}/></div>
    </div>
+   {foot&&<div className="inspectFoot">{foot(current)}</div>}
   </dialog>
 }

@@ -12,7 +12,8 @@ with sync_playwright() as w:
   def show():
    p.locator('.albumBalance').click()
    p.locator('.packPick button').click()
-   if p.locator('.storeDesk[open]').count():p.locator('.storeView').click()
+   if p.locator('.storeDesk[open]').count():
+    p.locator('.dtShelf .dtTile h3 a').first.click();p.locator('.dtNow').click()
   show()
   pack=p.locator('.pk-pack')
   p.wait_for_timeout(800)
@@ -43,10 +44,11 @@ with sync_playwright() as w:
   p.locator('.inspectCard[open] .tcard').click()
   assert p.locator('.inspectCard .flipped').count()==1
   p.keyboard.press('Escape')
-  p.locator('.packFoot button').nth(1).click()
+  p.get_by_text('Open Binder',exact=True).click()
   p.locator('.packDialog[open]').wait_for(state='detached')
   assert 'betaOpening' not in wallet() and wallet()['opened']==1
-  p.locator('.albumX').click()
+  p.locator('.binderDesk[open]').wait_for();p.wait_for_timeout(3000);p.screenshot(path=f'/tmp/try/pk{width}.png');assert p.locator('.side:not([inert]) .pocket.mini').count()
+  p.get_by_role('button',name='Close binder').click();p.wait_for_timeout(500);p.locator('.albumX').click()
   assert p.locator('.bd-ticket.ready').count()>=2
   assert not errors
   print(width,'OK',flush=True)

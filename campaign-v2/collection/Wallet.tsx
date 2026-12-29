@@ -25,7 +25,7 @@ function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
 }
 export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:()=>void,shop:()=>void)=>React.ReactNode,play:(ticket:Ticket)=>void,refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){
  const [inspect,show]=useState<{items:Edition[],index:number}>()
- const [binder,setBinder]=useState(false)
+ const [binder,setBinder]=useState<string[]|false>(false)
  const [selection,select]=useState('')
  const cards=known(value?.owned??new Set()),owned=cards.filter(c=>value?.owned.has(c.id))
 
@@ -51,25 +51,21 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
    location.reload()
   }catch(e){report(e instanceof Error?e.message:'Could not restore this collection.')}
  }
- function openBinder(){
-  setBinder(!!value)
-  if(!dialog.current?.open)dialog.current?.showModal()
-  dialog.current?.scrollTo(0,0)
- }
+ // The binder has the desk to itself. Anything just pulled from a pack slides into its sleeve.
+ const openBinder=(fresh:string[]=[])=>value?setBinder(fresh):dialog.current?.showModal()
  const contents=(shop?:()=>void)=><>
-  {launcher?launcher(openBinder,shop??openBinder):<button className="albumBalance" aria-label="My collection and balances" onClick={()=>{report('');dialog.current?.showModal()}}>
+  {launcher?launcher(()=>openBinder(),shop??(()=>openBinder())):<button className="albumBalance" aria-label="My collection and balances" onClick={()=>{report('');dialog.current?.showModal()}}>
    <b>Campaign ’28</b><span>{value?<>{value.owned.size} cards <i/> {value.tokens} {value.tokens===1?'token':'tokens'} <i/> {value.dust.toLocaleString()} Dust</>:'My Collection'} <strong>›</strong></span>
   </button>}
-  <dialog onClose={e=>{if(e.target===e.currentTarget)setBinder(false)}} className={'albumWallet'+(binder?' expanded':'')} ref={dialog} aria-labelledby="albumTitle">
+  <dialog className="albumWallet" ref={dialog} aria-labelledby="albumTitle">
    <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection">×</button>
-   <small>CAMPAIGN ’28</small><h2 id="albumTitle">{binder?'Card Binder':'My Collection'}</h2>
+   <small>CAMPAIGN ’28</small><h2 id="albumTitle">My Collection</h2>
    <div className="albumNav">
-   {value&&<button className="albumSwitch" onClick={()=>{setBinder(!binder);dialog.current?.scrollTo(0,0)}}>{binder?'‹ Balances':'Card Binder →'}</button>}
+   {value&&<button className="albumSwitch" onClick={()=>openBinder()}>Card Binder →</button>}
    {value&&(shop?<div className="packPick"><button onClick={shop}>{value.opening?'Resume '+value.opening.key+' Pack':'Pack Store →'}</button></div>:
     <Packs play={ticket=>{dialog.current?.close();play(ticket)}} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={openBinder}/>)}
    </div>
-   {value&&binder?<Binder album={value} inspect={(items,index)=>show({items,index})}/>:<>
-   {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div>{value.legends.size>0&&<div><b>{value.legends.size}</b>Vault {value.legends.size===1?'Legend':'Legends'}</div>}<div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
+      {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div>{value.legends.size>0&&<div><b>{value.legends.size}</b>Vault {value.legends.size===1?'Legend':'Legends'}</div>}<div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
     {(['candidate','leader'] as const).map((kind,i)=>{
      const group=cards.filter(c=>c.kind===kind),n=group.filter(c=>value.owned.has(c.id)).length
      return <div className="albumRow" key={kind}><b>{['Candidates','Party Leaders'][i]}</b><span>{n} / {group.length}</span><progress value={n} max={group.length}/></div>
@@ -94,9 +90,10 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
      <label>Restore Backup<input type="file" accept=".json" onChange={e=>{recover(e.target.files?.[0]);e.target.value=''}}/></label></div></>:
     <p role="alert">Collection unavailable. Your stored records have been left untouched.</p>}
    {message&&<p role="alert">{message}</p>}
-   <a href="../index.html">Classic Collection and Simulator ↗</a></>}
+   <a href="../index.html">Classic Collection and Simulator ↗</a>
   </dialog>
-  {inspect&&<Inspector origin={i=>binder?dialog.current?.querySelectorAll('.binderFace')[i]:dialog.current?.querySelector('.albumBrowse button')} cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}
+  {value&&binder&&<Binder album={value} face={c=>archiveFace(c,render)} refresh={refresh} focus={binder} close={()=>setBinder(false)} shop={shop}/>}
+  {inspect&&<Inspector origin={()=>dialog.current?.querySelector('.albumBrowse button')} cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}
  </>
  // From the title screen, the store and binder are sibling dialogs sharing one pack transaction.
  return launcher&&value?<Packs launcher={contents} play={play} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={openBinder}/>:contents()

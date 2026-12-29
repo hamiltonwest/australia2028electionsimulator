@@ -1,20 +1,20 @@
 /* Canonical Classic 63 × 88 mm trading card (340 × 475 px), scaled uniformly when space is tight. */
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage){--card-w:340px;--card-h:475px}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .cardSlot{display:block;width:var(--card-w);height:var(--card-h);overflow:visible}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) :is(.cardSlot>details,.selectRole){display:none}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .cmp-ltile.tcard{position:relative;display:flex;flex-direction:column;width:var(--card-w);height:var(--card-h);min-width:var(--card-w);max-width:var(--card-w);margin:0;padding:0;box-sizing:border-box;text-align:left;overflow:visible}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tcard .tc-3d{flex:none;width:100%;height:var(--card-h);min-height:0;max-height:var(--card-h);display:grid;overflow:visible}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tcard .tc-flip{width:100%;height:100%;min-height:0;max-height:100%;box-sizing:border-box;overflow:visible}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tcard .tc-face{width:100%;height:100%;min-height:0;max-height:100%;box-sizing:border-box;overflow:hidden}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-front .tc-top{flex:none}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-front .lt-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,calc(344px / var(--nl,16)),17px)}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-front .tc-art{display:block;flex:none;height:192px;min-height:0;aspect-ratio:auto}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-front :is(.tc-type,.tc-type small){flex:none;font-size:12px}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) :is(.tc-type small,.tc-bhead small){display:block}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) :is(.tc-type small,.tc-bhead small)::before,:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) :is(.tc-type small,.tc-bhead small)::after{display:none}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-front .tc-moves{flex:1 1 auto;align-content:start;min-height:0;gap:5px;padding:7px 9px;overflow-y:auto;scrollbar-width:thin}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-front .tc-moves .pk{font-size:12.5px;line-height:1.34}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-front .tc-foot{flex:none;margin:6px 8px 2px;padding-top:4px;font-size:12px;letter-spacing:.04em}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini){--card-w:340px;--card-h:475px}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .cardSlot{display:block;width:var(--card-w);height:var(--card-h);overflow:visible}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) :is(.cardSlot>details,.selectRole){display:none}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .cmp-ltile.tcard{position:relative;display:flex;flex-direction:column;width:var(--card-w);height:var(--card-h);min-width:var(--card-w);max-width:var(--card-w);margin:0;padding:0;box-sizing:border-box;text-align:left;overflow:visible}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tcard .tc-3d{flex:none;width:100%;height:var(--card-h);min-height:0;max-height:var(--card-h);display:grid;overflow:visible}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tcard .tc-flip{width:100%;height:100%;min-height:0;max-height:100%;box-sizing:border-box;overflow:visible}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tcard .tc-face{width:100%;height:100%;min-height:0;max-height:100%;box-sizing:border-box;overflow:hidden}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-top{flex:none}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .lt-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,calc(344px / var(--nl,16)),17px)}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-art{display:block;flex:none;height:192px;min-height:0;aspect-ratio:auto}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front :is(.tc-type,.tc-type small){flex:none;font-size:12px}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) :is(.tc-type small,.tc-bhead small){display:block}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) :is(.tc-type small,.tc-bhead small)::before,:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) :is(.tc-type small,.tc-bhead small)::after{display:none}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-moves{flex:1 1 auto;align-content:start;min-height:0;gap:5px;padding:7px 9px;overflow-y:auto;scrollbar-width:thin}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-moves .pk{font-size:12.5px;line-height:1.34}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-foot{flex:none;margin:6px 8px 2px;padding-top:4px;font-size:12px;letter-spacing:.04em}
 
 .bd-stage .cmp-ltile.tcard.interactiveCard{cursor:zoom-in;user-select:none;-webkit-touch-callout:none}
 .interactiveCard .tc-face>.tc-shine{position:absolute;inset:7px;border-radius:9px}
@@ -68,3 +68,8 @@
 
 :root[data-pace=".4"] .cdesk dialog.inspectCard,:root[data-pace="0.4"] .cdesk dialog.inspectCard{--fade:80ms}
 :root[data-pace="0"] .cdesk dialog.inspectCard{--fade:0ms}
+
+.inspectFoot{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.cdesk .inspectFoot button{pointer-events:auto;min-height:44px;padding:0 18px;border-radius:23px;border:1px solid #8a7340;background:#0c1413e6;color:#f3efe2;font:650 15px/1 var(--text);cursor:pointer}
+.cdesk .inspectFoot button[aria-pressed=true]{color:#ffd778}
+@media(max-height:560px){.inspectFoot{left:auto;right:12px}}

@@ -1,7 +1,8 @@
 // The campaign wall: a graph and a map that follow the campaign. They hang in the office and open full size in the Campaign Wall tab.
 import {useEffect,useState,type ReactNode} from 'react'
 import {areasOf} from './areas'
-import {loadShapes,officeOf} from './Build'
+import {officeOf} from './Build'
+import {loadShapes} from './Cork'
 import {DAYS,earlyVoting} from './days'
 import {spotsOf} from './places'
 import {solid,tint} from './partyColours'

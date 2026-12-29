@@ -43,11 +43,29 @@ function tone(freq:number,delay:number,duration:number,type:OscillatorType='tria
  }catch{}
 }
 
-export type Cue='dial'|'ring'|'magnet'|'stamp'|'pin'|'release'|'deal'|'card-0'|'card-1'|'card-2'|'combo'|'issue'|'repeat'|'candidate'|'leader'|'risk-ok'|'risk-bad'|'rival'|'poll-up'|'poll-down'|'milestone-good'|'milestone-bad'|'press'
+export type Cue='dial'|'ring'|'magnet'|'stamp'|'pin'|'release'|'deal'|'card-0'|'card-1'|'card-2'|'combo'|'issue'|'repeat'|'candidate'|'leader'|'risk-ok'|'risk-bad'|'rival'|'poll-up'|'poll-down'|'milestone-good'|'milestone-bad'|'press'|'page'|'thud'|'slide'|'lid'|'cart'
+
+/** A soft rush of air: paper turning, plastic sliding. */
+function hiss(delay:number,length:number,gain:number,from:number,to=from){
+ try{
+  const ac=audio()
+  if(!ac)return
+  const n=ac.sampleRate*length|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0)
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime+delay
+  s.buffer=b;f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+length);v.gain.value=gain
+  s.connect(f);f.connect(v);v.connect(ac.destination);s.start(t)
+ }catch{}
+}
 
 export function playCue(cue:Cue,enabled:boolean):void{
  if(!enabled)return
  switch(cue){
+  case 'page':hiss(0,.34,.1,1500,3600);hiss(.3,.07,.12,900);break
+  case 'thud':hiss(0,.09,.4,260);tone(88,0,.12,'sine',.07);break
+  case 'slide':hiss(0,.24,.09,3800,2200);tone(1180,.22,.04,'sine',.014);break
+  case 'lid':hiss(0,.2,.05,700,1400);tone(196,.34,.4,'sine',.02);tone(392,.44,.5,'sine',.018);break
+  case 'cart':tone(620,0,.06,'triangle',.03);tone(930,.07,.1,'triangle',.034);break
   case 'dial':for(let i=0;i<7;i++)tone(1500-(i%2)*260,i*.045,.02,'square',.006);break
   case 'ring':for(let k=0;k<2;k++)for(let i=0;i<9;i++)tone(i%2?860:690,k*.55+i*.04,.045,'sine',.03);break
   case 'magnet':tone(210,0,.05,'square',.02);tone(1240,.012,.03,'sine',.018);break
