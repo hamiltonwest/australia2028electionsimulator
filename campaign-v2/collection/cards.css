@@ -73,3 +73,30 @@
 .cdesk .inspectFoot button{pointer-events:auto;min-height:44px;padding:0 18px;border-radius:23px;border:1px solid #8a7340;background:#0c1413e6;color:#f3efe2;font:650 15px/1 var(--text);cursor:pointer}
 .cdesk .inspectFoot button[aria-pressed=true]{color:#ffd778}
 @media(max-height:560px){.inspectFoot{left:auto;right:12px}}
+
+/* The border drawer */
+.inspectFoot{gap:10px}
+@property --cs{syntax:'<number>';inherits:true;initial-value:1}
+.cdesk dialog.inspectCard{box-sizing:border-box;padding-bottom:var(--room,0px);transition:padding .26s cubic-bezier(.2,.88,.28,1)}
+.inspectInner{transition:--cs .26s cubic-bezier(.2,.88,.28,1)}
+:root[data-pace="0"] :is(.inspectInner,dialog.inspectCard){transition:none!important}
+.inspectFoot:has(.borderTray){bottom:0;left:0;right:0}
+.borderTray{pointer-events:auto;box-sizing:border-box;width:min(100%,520px);height:184px;display:grid;grid-template-rows:auto auto 1fr;gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:#0c1413f2;border:1px solid #4a4334;border-bottom:0;border-radius:16px 16px 0 0}
+.btRow{display:flex;justify-content:center;gap:8px}
+.cdesk .inspectFoot .btPick{flex:0 1 72px;min-width:0;height:72px;min-height:0;padding:4px 0;display:grid;justify-items:center;align-content:space-between;border:0;border-radius:9px;background:none;color:#d9d1bb}
+.cdesk .inspectFoot .btPick[aria-pressed=true]{background:#ffffff1c;color:#fff6dc}
+.btPick i{box-sizing:border-box;width:32px;height:43px;border-radius:5px;background:linear-gradient(#fbf6ea,#fbf6ea) content-box,var(--bt);padding:4px;box-shadow:0 1px 4px #000a}
+.cdesk .inspectFoot .btPick small{display:block;font:650 13px/16px var(--text)}
+.btPick{--bt:linear-gradient(135deg,#6f6a5e,#f0ebdd 45%,#8a8474)}
+.btPick[data-grade=A]{--bt:linear-gradient(135deg,#7fd6c2,#d8b4f0 50%,#f0d58a)}.btPick[data-grade=B]{--bt:linear-gradient(135deg,#8a6414,#f7dd8c 45%,#a07418)}.btPick[data-grade=D]{--bt:linear-gradient(135deg,#6e3d1c,#dda271 45%,#7f4a24)}.btPick[data-grade=P]{--bt:linear-gradient(135deg,#1a1814,#e9c262 50%,#1a1814)}
+.btPick.b-f1{--bt:linear-gradient(128deg,#475567,#e5eef7 20%,#7a8ca1 38%,#fff 52%,#57677a 70%,#d4e1ef)}
+.btPick.b-f2{--bt:linear-gradient(125deg,#5fe0f7,#a78bfa 25%,#f989c6 50%,#7ef1c8 75%,#6ec8ff)}
+.btPick.b-set{--bt:linear-gradient(135deg,color-mix(in srgb,var(--setc) 60%,#000),var(--setc) 35%,color-mix(in srgb,var(--setc) 55%,#fff) 55%,var(--setc))}
+.btSay{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:14px/18px var(--text);color:#d9d1bb}.btSay b{font:750 15px/18px var(--text);color:#fff6dc}.btSay span{text-align:right}
+.btDo{display:flex;gap:10px;align-items:end}
+.cdesk .inspectFoot .btDo button{text-align:center;justify-content:center;flex:1 1 0;border-radius:10px;padding:0 10px}
+.cdesk .inspectFoot .btDo .btBuy{flex:2 1 0;background:#f3c33c;border-color:#b9912f;color:#231a05}
+.cdesk .inspectFoot .btDo .btBuy:disabled{background:#2a2f2c;border-color:#4a4334;color:#d9d1bb;cursor:default}
+/* Set frames keep the stats back on card stock, so it reads like every other card. */
+.tcard.set-done .tc-back.cr{color:#1c1a16}
+.tcard.set-done .tc-back.cr .cr-sheet{background:linear-gradient(145deg,#fffdf6,#f7f0de);border-radius:5px}

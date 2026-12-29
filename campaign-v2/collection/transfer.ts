@@ -77,6 +77,7 @@ function mergedWallet(local:Wallet,incoming:Wallet):Wallet{
  merged.seriesNo={...incoming.seriesNo,...local.seriesNo}
  merged.legendNo={...incoming.legendNo,...local.legendNo}
  merged.legendDry=Math.max(local.legendDry??0,incoming.legendDry??0)
+ merged.betaBorders=Object.fromEntries([...new Set([...Object.keys(incoming.betaBorders??{}),...Object.keys(local.betaBorders??{})])].map(id=>{const a=local.betaBorders?.[id],b=incoming.betaBorders?.[id];return [id,{own:union(a?.own,b?.own),use:(a??b)!.use}]}))
  merged.betaMastery={...local.betaMastery}
  for(const [id,c] of Object.entries(incoming.betaMastery??{})){
   const old=merged.betaMastery[id]

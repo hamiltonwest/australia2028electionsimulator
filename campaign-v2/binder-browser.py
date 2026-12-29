@@ -31,7 +31,7 @@ with sync_playwright() as w:
   assert page.locator('.pocket.mini .tc-art.cork').count()==1
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   p.screenshot(path=f'/tmp/binder{width}.png')
-  page.locator('.pocket.mini .tcard').first.click();p.locator('.inspectFoot button').click();p.keyboard.press('Escape')
+  page.locator('.pocket.mini .tcard').first.click();p.locator('.inspectFoot button[aria-pressed]').click();p.keyboard.press('Escape')
   assert page.locator('.starStick').count()==1
   p.get_by_role('button',name='Find').click()
   p.locator('[aria-label="Collection status"]').select_option('stars')

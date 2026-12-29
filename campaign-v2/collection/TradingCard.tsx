@@ -4,13 +4,13 @@ import {Portrait} from '../Leaders'
 import {byId} from './catalogue'
 import {CareerBack,StateTag} from './Career'
 import {packName} from './access'
+import {setOf} from './borders'
 import {candidateDossier,leaderDossier} from './cardDossiers'
 import {progress,type Career} from './mastery'
 import type {Profile} from './profile'
 import './cards.css'
 
 export type Face=Omit<ComponentProps<typeof Portrait>,'label'|'choose'|'interaction'>&{id:string}
-const frameColours:Record<string,string>={labpm:'#c8102e',coapm:'#1c4f9c',nats:'#2f7d4f',greens:'#10a043',premiers:'#8a5a00',treas:'#6b4fa0',crossbench:'#00a3ad'}
 
 // Original campaign-ui.js pointer geometry and foil variables. One pending frame per active card.
 function sweepShine(root:ParentNode|null|undefined){
@@ -88,7 +88,7 @@ function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,rever
   <span className="cr-sheet">
    <span className="cr-head"><span><b>{card.person.name}</b>{dossier.subtitle}</span><span className="cr-no">{c&&<b><span className="srOnly">Card number </span>{c.number}</b>}<StateTag name={card.person.name}/></span></span>
    <CareerBack name={card.person.name} party={c?.party??c?.pool} about={dossier.about??(home?candidateDossier(home).about:undefined)}/>
-   <span className="cr-end">{!c||owned?<><span aria-label={'Card mastery, '+stars+' of 5 stars'}>Card Mastery {'★'.repeat(stars)}{'☆'.repeat(5-stars)}</span>{c&&<span>{career?.runs?career.runs+(career.runs===1?' campaign · ':' campaigns · ')+career.wins+(career.wins===1?' win':' wins'):'Collected'}{finish==='f2'?' · Prism':finish==='f1'?' · Platinum':finish.startsWith('set:')?' · Set frame':''}</span>}</>:<span>Uncollected · {packName(c)}</span>}</span>
+   <span className="cr-end">{!c||owned?<><span aria-label={'Card mastery, '+stars+' of 5 stars'}>Card Mastery {'★'.repeat(stars)}{'☆'.repeat(5-stars)}</span>{c&&<span>{career?.runs?career.runs+(career.runs===1?' campaign · ':' campaigns · ')+career.wins+(career.wins===1?' win':' wins'):'Collected'}{finish==='f2'?' · Prism':finish==='f1'?' · Platinum':setOf(finish)?' · '+setOf(finish)!.name:''}</span>}</>:<span>Uncollected · {packName(c)}</span>}</span>
   </span>
  </span>
 }
@@ -98,7 +98,7 @@ export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null
  const timer=useRef(0)
  useEffect(()=>()=>clearTimeout(timer.current),[])
  const events=useCardMotion(!open,next)
- const finish=album?.finishes.get(card.id)??'std',colour=frameColours[finish.slice(4)]
+ const finish=album?.finishes.get(card.id)??'std',colour=setOf(finish)?.colour
  const classes=' interactiveCard'+(finish==='f2'?' foil-2':finish==='f1'?' foil-1':colour?' set-done':'')+(reverse?' flipped':'')+(flipping?' flipping':'')
  function flip(e?:React.MouseEvent<HTMLButtonElement>){
   const btn=e?.currentTarget
@@ -150,7 +150,7 @@ export function Ticket({cards,album}:{cards:Face[],album:Profile|null}){
  </>
 }
 
-export function Inspector({cards,album,start,close,origin,onSelect,foot}:{/** Something small to do with the card in hand. */foot?:(card:Face)=>React.ReactNode,origin:(index:number)=>Element|null|undefined,onSelect?:(index:number)=>void,cards:Face[],album:Profile|null,start:number,close:()=>void}){
+export function Inspector({cards,album,start,close,origin,onSelect,foot,room=0}:{/** Space at the bottom of the screen that belongs to something else. */room?:number,/** Something small to do with the card in hand. */foot?:(card:Face)=>React.ReactNode,origin:(index:number)=>Element|null|undefined,onSelect?:(index:number)=>void,cards:Face[],album:Profile|null,start:number,close:()=>void}){
  const [index,setIndex]=useState(start)
  const stepDir=useRef(1)
  const lifted=useRef<HTMLElement|null>(null)
@@ -179,13 +179,13 @@ export function Inspector({cards,album,start,close,origin,onSelect,foot}:{/** So
    const box=inner.current
    if(!box)return
    // Reserve headroom for the 3D perspective flip (475 * 1100 / 930 ≈ 562 px) so top and bottom never clip.
-   const cs=Math.max(.36,Math.min(1,(innerWidth-32)/CARD_W,(innerHeight-28)/(CARD_H+96)))
+   const cs=Math.max(.36,Math.min(1,(innerWidth-32)/CARD_W,(innerHeight-28-room)/(CARD_H+(room?34:96))))
    box.style.setProperty('--cs',cs.toFixed(4))
   }
   fit()
   window.addEventListener('resize',fit)
   return ()=>window.removeEventListener('resize',fit)
- },[])
+ },[room])
 
  // Measure in viewport coordinates before hiding the resting source card.
  function restingPose(source?:Element|null){
@@ -249,11 +249,11 @@ export function Inspector({cards,album,start,close,origin,onSelect,foot}:{/** So
   ],{duration:235*pace,easing:'cubic-bezier(.4,0,.45,1)',fill:'forwards'})
   down.finished.then(release,release)
  }
- return <dialog ref={dialog} className="inspectCard cmp bd-stage" aria-label="Inspect campaign card" onClose={()=>{if(lifted.current){delete lifted.current.dataset.lifted;lifted.current=null};close()}}
+ return <dialog ref={dialog} style={{'--room':room+'px'} as CSSProperties} className="inspectCard cmp bd-stage" aria-label="Inspect campaign card" onClose={()=>{if(lifted.current){delete lifted.current.dataset.lifted;lifted.current=null};close()}}
    onCancel={e=>{e.preventDefault();dismiss()}}
-   onPointerDown={e=>{outsideDown.current=!(e.target as Element).closest('.tcard,.inspectFoot')}}
+   onPointerDown={e=>{outsideDown.current=!(e.target as Element).closest('.tcard,.inspectFoot,.borderTray')}}
    onClick={e=>{
-    const outside=outsideDown.current&&!(e.target as Element).closest('.tcard,.inspectFoot')
+    const outside=outsideDown.current&&!(e.target as Element).closest('.tcard,.inspectFoot,.borderTray')
     outsideDown.current=true
     if(outside)dismiss()
    }}

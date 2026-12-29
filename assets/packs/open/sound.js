@@ -42,5 +42,7 @@ export function reveal(tier){
  sets.forEach((f,i)=>bell(f,i*.065,1.3+i*.22,.085,(i%2?1:-1)*.12*i/2))
  if(tier==='legend'){thump(41,1.4,.55,.02);[587,880,1175,1760].forEach((f,i)=>bell(f,.72+i*.05,2.4,.05,(i-1.5)*.4))}
 }
+/** The room goes quiet and there is only this. */
+export function heart(){thump(46,.26,.42);thump(40,.32,.3,.21)}
 /** The held breath before a rare one. */
 export function rise(len){if(!ac)return;burst(0,len,.075,'bandpass',260,2600,1.6,0,len*.9);const t=ac.currentTime;for(const f of [110,164.8,220]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+len*.95);g.gain.exponentialRampToValueAtTime(.0001,t+len+.12);o.connect(g);g.connect(out);g.connect(room);o.start(t);o.stop(t+len+.15)}}

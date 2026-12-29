@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {buy,priceOf,profile,backup,restore,packsKey,favouritesKey} from './collection/profile.ts'
+import {wearBorder,buy,priceOf,profile,backup,restore,packsKey,favouritesKey} from './collection/profile.ts'
 import {progressKey} from './progress.ts'
 import {honours} from './collection/catalogue.ts'
 const cards='es2028_campaign_cards_v1',ach='es2028_campaign_achievements_v1',hof='es2028_campaign_hof_v1'
@@ -220,4 +220,21 @@ test('buying a candidate with Dust pays its border price once, and leaders are n
  assert.throws(()=>buy(s,'candidate:tanya_plibersek'),/Not enough Dust/)
  assert.throws(()=>buy(s,'leader:peter_dutton'),/Only candidate/)
  assert.equal(priceOf('candidate:gough_whitlam'),undefined)
+})
+test('borders are bought once with Dust, swapped freely, and set frames wait for the whole set',()=>{
+ const s=memory()
+ const id='leader:larissa_waters',set='bob_brown christine_milne richard_di_natale adam_bandt larissa_waters'.split(' ')
+ const put=v=>s.setItem(cards,JSON.stringify({dust:0,owned:{},opened:0,...v}))
+ put({dust:3900,dustCredited:1,betaCards:[id,'candidate:anthony_albanese']})
+ const dust=()=>JSON.parse(s.getItem(cards)).dust,on=c=>profile(s).finishes.get(c)
+ wearBorder(s,id,'f1');assert.equal(dust(),3400);assert.equal(on(id),'f1')
+ wearBorder(s,'candidate:anthony_albanese','f1');assert.notEqual(on('leader:anthony_albanese'),'f1','candidate and leader cards are separate')
+ wearBorder(s,id,'std');wearBorder(s,id,'f1');assert.equal(dust(),2900,'swapping is free')
+ wearBorder(s,id,'f2');assert.equal(dust(),1400)
+ assert.throws(()=>wearBorder(s,id,'set:greens'),/whole set/)
+ assert.throws(()=>wearBorder(s,id,'set:nats'),/fit/)
+ assert.throws(()=>wearBorder(s,'leader:bob_brown','f1'),/fit/)
+ const w=JSON.parse(s.getItem(cards));w.betaCards=[...w.betaCards,...set.slice(0,4).map(p=>'leader:'+p)];put(w)
+ wearBorder(s,id,'set:greens');assert.equal(dust(),400);assert.equal(on(id),'set:greens')
+ const before=s.getItem(cards);assert.throws(()=>wearBorder(s,'leader:bob_brown','f1'),/Dust/);assert.equal(s.getItem(cards),before)
 })

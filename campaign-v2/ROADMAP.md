@@ -36,11 +36,10 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Vault Legends, what's left**
 
-1. Bring over the original’s unlockable borders, bought with Dust in the binder. [Prices](#dust-prices).
-2. A real iPhone check of the new pack opening, then bigger photos for the packs (Julie Collins for Tasmania).
-3. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-4. Candidate cards for the 59 series leaders without one, found separately from the leader card. 17 have perks written in `candidateTraits.ts` and 42 don’t.
-5. Finish the fact check on the leader series. [Notes](#leader-series).
+1. A real iPhone check of the pack opening, the Vault Legend reveal and the border drawer, then bigger photos for the packs (Julie Collins for Tasmania).
+2. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
+3. Candidate cards for the 59 series leaders without one, found separately from the leader card. 17 have perks written in `candidateTraits.ts` and 42 don’t.
+4. Finish the fact check on the leader series. [Notes](#leader-series).
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
@@ -947,7 +946,7 @@ New pictures come from the site’s own library, public domain or Creative Commo
 
 ## Dust prices
 
-Buying candidates is live in the binder. Borders are next. Dust buys candidate cards and borders, never packs, leaders or Vault Legends.
+Buying candidates and borders is live in the binder. Dust buys candidate cards and borders, never packs, leaders or Vault Legends.
 
 | Candidate, by border | Dust |
 | --- | --- |
@@ -958,7 +957,7 @@ Buying candidates is live in the binder. Borders are next. Dust buys candidate c
 | Holo Rare | 6,500 |
 | Prism | 10,000 |
 
-Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, and set frames 1,000 a card once the set is complete.
+Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, and set frames 1,000 a card once the set is complete. Tap a card you own, then Borders, to try each one on. A bought border stays with that card and swaps freely. Borders bought in the original game carry over.
 
 ## Leader series
 

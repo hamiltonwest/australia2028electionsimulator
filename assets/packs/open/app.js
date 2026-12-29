@@ -19,19 +19,22 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,60),max=Math.min(8
  box(9,3,0,8,3,'#fff6e8',7);box(1.3,9,-7,1,3.5,'#ffffff',8);box(.7,8,-5,0,7,'#dfeaff',5);box(1.6,8,7.5,2,1.5,'#fff1dc',6);box(.5,7,4.6,-1,7.5,'#ffffff',5);box(9,2,0,-7,4,'#c6d4ec',2.6);box(7,2.6,-1,3.4,9,'#fff8ee',2.4);box(9,3,1,-3.500,9,'#dfe8f7',1.1);box(10,5,0,0,-9,'#5b6472',1)
  const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(room,.018).texture;g.dispose()
 }
-const key=new T.DirectionalLight('#fff4e2',1.7);key.position.set(-2.5,4,6);scene.add(key,new T.AmbientLight('#ffffff',.75))
+const key=new T.DirectionalLight('#fff4e2',1.7);key.position.set(-2.5,4,6);const fill=new T.AmbientLight('#ffffff',.75);scene.add(key,fill)
 const add=(frag,uniforms,extra={})=>new T.ShaderMaterial({uniforms,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;'+frag,transparent:true,depthWrite:false,...extra})
 const wallU={c:{value:new T.Color(walls.VIC)},l:{value:1}},wall=new T.Mesh(new T.PlaneGeometry(60,40),add('uniform vec3 c;uniform float l;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);}void main(){vec2 p=(u-vec2(.5,.52))*vec2(6.,4.);float d=length(p);vec3 k=mix(c*2.1+.03,c*.22+.008,smoothstep(0.,1.,d));gl_FragColor=vec4(k*l+(h(gl_FragCoord.xy)-.5)*.009,1.);}',wallU,{transparent:false}))
 wall.position.z=-7;wall.renderOrder=-5;scene.add(wall)
 const shadeU={a:{value:.55}},shade=new T.Mesh(new T.PlaneGeometry(1,1),add('uniform float a;void main(){vec2 q=abs(u-.5)*2.;q=max(q-vec2(.42,.5),0.)/vec2(.58,.5);float d=length(q);gl_FragColor=vec4(0.,0.,0.,a*pow(max(0.,1.-d),2.2));}',shadeU));shade.renderOrder=-3;scene.add(shade)
 // Light from inside the pack, and the halo behind a special card.
 const beamU={c:{value:new T.Color()},f:{value:-1},d:{value:1},a:{value:0},t:{value:0}},beam=new T.Mesh(new T.PlaneGeometry(2,2.6),add('uniform vec3 c;uniform float f,d,a,t;void main(){float x=u.x*2.-1.,s=smoothstep(0.,.35,f-x*d)*(1.-pow(abs(x),6.)),y=u.y;float r=.78+.13*sin(x*9.+t*1.1)+.09*sin(x*23.-t*1.6);gl_FragColor=vec4(c*r,1.)*a*s*pow(1.-y,2.3)*smoothstep(0.,.02,y);}',beamU,{blending:T.AdditiveBlending,side:T.DoubleSide}));beam.renderOrder=4
-const haloU={c:{value:new T.Color()},a:{value:0},t:{value:0},r:{value:0}},halo=new T.Mesh(new T.PlaneGeometry(9,9),add('uniform vec3 c;uniform float a,t,r;void main(){vec2 p=u*2.-1.;float d=length(p),g=atan(p.y,p.x);float y=.5+.5*sin(g*11.+t*.35);y*=.5+.5*sin(g*7.-t*.22);float v=exp(-d*d*5.5)*.8+y*r*exp(-d*3.2)*.95;gl_FragColor=vec4(c,1.)*a*v*smoothstep(1.,.72,d);}',haloU,{blending:T.AdditiveBlending}));halo.renderOrder=-2;scene.add(halo)
+const haloU={c:{value:new T.Color()},a:{value:0},t:{value:0},r:{value:0},w:{value:9}},halo=new T.Mesh(new T.PlaneGeometry(9,9),add('uniform vec3 c;uniform float a,t,r,w;void main(){vec2 p=u*2.-1.;float d=length(p),g=atan(p.y,p.x);float y=.5+.5*sin(g*11.+t*.35);y*=.5+.5*sin(g*7.-t*.22);float v=exp(-d*d*5.5)*.8+y*r*exp(-d*3.2)*.95+exp(-pow((d-w)*13.,2.))*max(0.,1.-w)*.55;gl_FragColor=vec4(c,1.)*a*v*smoothstep(1.,.72,d);}',haloU,{blending:T.AdditiveBlending}));halo.renderOrder=-2;scene.add(halo)
 // Dust in the light, and scraps of foil.
 const dustN=70,dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(Array.from({length:dustN*3},(_,i)=>rnd(-1,1)*[5,5,2.5][i%3]),3)),new T.PointsMaterial({color:'#ffe9c4',size:.022,transparent:true,opacity:.38,depthWrite:false,blending:T.AdditiveBlending}));scene.add(dust)
-const FN=110,scraps=new T.InstancedMesh(new T.PlaneGeometry(.05,.034),new T.MeshStandardMaterial({metalness:.75,roughness:.3,side:T.DoubleSide,envMapIntensity:3}),FN),bits=Array.from({length:FN},()=>({life:0,p:new T.Vector3(),v:new T.Vector3(),r:new T.Euler(),w:new T.Vector3(),s:1})),dummy=new T.Object3D();scraps.frustumCulled=false;scene.add(scraps);let nextBit=0
+const FN=110,scraps=new T.InstancedMesh(new T.PlaneGeometry(.05,.034),new T.MeshStandardMaterial({metalness:.75,roughness:.3,side:T.DoubleSide,envMapIntensity:3}),FN),bits=Array.from({length:FN},()=>({life:0,g:3.2,p:new T.Vector3(),v:new T.Vector3(),r:new T.Euler(),w:new T.Vector3(),s:1})),dummy=new T.Object3D();scraps.frustumCulled=false;scene.add(scraps);let nextBit=0
 for(let i=0;i<FN;i++)scraps.setColorAt(i,new T.Color('#fff'))
-function scatter(n,at,col,power,up=1){if(calm)return;const c=new T.Color(col);while(n--){const i=nextBit++%FN,b=bits[i];b.life=rnd(1.1,2.3);b.p.copy(at).add(new T.Vector3(rnd(-.06,.06),rnd(-.05,.05),rnd(-.03,.1)));b.v.set(rnd(-1,1)*power,rnd(.2,1.2)*power*up,rnd(-.2,1)*power);b.w.set(rnd(-14,14),rnd(-14,14),rnd(-9,9));b.r.set(rnd(0,6),rnd(0,6),0);b.s=rnd(.5,1.5);scraps.setColorAt(i,c.clone().multiplyScalar(rnd(.8,1.3)))}scraps.instanceColor.needsUpdate=true}
+function scatter(n,at,col,power,up=1){if(calm)return;const c=new T.Color(col);while(n--){const i=nextBit++%FN,b=bits[i];b.life=rnd(1.1,2.3);b.g=3.2;b.p.copy(at).add(new T.Vector3(rnd(-.06,.06),rnd(-.05,.05),rnd(-.03,.1)));b.v.set(rnd(-1,1)*power,rnd(.2,1.2)*power*up,rnd(-.2,1)*power);b.w.set(rnd(-14,14),rnd(-14,14),rnd(-9,9));b.r.set(rnd(0,6),rnd(0,6),0);b.s=rnd(.5,1.5);scraps.setColorAt(i,c.clone().multiplyScalar(rnd(.8,1.3)))}scraps.instanceColor.needsUpdate=true}
+
+/** One flake of gold leaf, drifting down from above. */
+function leaf(){const i=nextBit++%FN,b=bits[i];b.life=rnd(3.2,4.6);b.g=.75;b.p.set(rnd(-.55,.55)*Math.max(W,2.4),H*rnd(.42,.56),rnd(-.7,1));b.v.set(rnd(-.25,.25),rnd(-.3,-.1),0);b.w.set(rnd(-3,3),rnd(-4,4),rnd(-3,3));b.r.set(rnd(0,6),rnd(0,6),0);b.s=rnd(.5,1.25);scraps.setColorAt(i,new T.Color(tiers.legend).multiplyScalar(rnd(.8,1.3)));scraps.instanceColor.needsUpdate=true}
 
 // ——— Loading ———
 const files=new Map(),loader=new T.TextureLoader(),beat=()=>new Promise(ok=>requestAnimationFrame(ok))
@@ -63,6 +66,8 @@ const pose={rx:0,ry:0,rz:0,y:0,x:0,z:0,vx:0,vy:0,trx:0,try:0,s:1},spring=(v=0,k=
 const open=spring(0,190,11),peek=spring(0,150,12),halo_=spring(0,40,11),press=spring(0,320,14),tear={on:false,target:-1.3,F:-1.3,next:0,speed:0,auto:false},pull={q:0,held:false,from:0}
 const slip={t:0,r:0,from:0,y:0},pointer={x:0,y:0,down:false,id:-1,sx:0,sy:0,lx:0,ly:0,vx:0,vy:0,at:0,moved:false,job:''},hover={x:0,y:0}
 let inside_=false,fly,leaving,held,inspect=-1
+/** A Vault Legend gets the room to itself: `wait` with the lights down, `lift` to its edge, then `out` as they come back up. */
+let grand,dim=1,flare=0
 
 function fit(){
  const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h
@@ -98,7 +103,7 @@ async function load(list){
 /** Fetches each card's own back once the pack is torn. It goes on after the card is turned, so the stack gives nothing away. */
 function backs(){for(const c of cards)if(!c.asked){c.asked=true;const i=c.info;pic(i.back).then(img=>{const t=print(img,{code:i.code,no:i.no,run:i.run,stamp:i.backStamp,stars:i.stars});R.initTexture(t);if(c.turned&&c.up)c.own(t);else c.spare=t},()=>{})}}
 function clean(){
- pack.reset();held=undefined;halo_.t=halo_.v=0;pushT=0;tear.on=tear.auto=false;tear.F=tear.target=-1.3;open.v=open.t=open.d=0;peek.v=peek.t=peek.d=0;pull.q=0;inspect=-1;spent=false
+ pack.reset();held=undefined;halo_.t=halo_.v=0;pushT=0;tear.on=tear.auto=false;tear.F=tear.target=-1.3;open.v=open.t=open.d=0;peek.v=peek.t=peek.d=0;pull.q=0;inspect=-1;spent=false;grand=undefined;dim=1;flare=0;haloU.w.value=9;for(const b of bits)b.life=0
  Object.assign(pose,{rx:0,ry:0,rz:0,x:0,y:-H*.95,z:0,trx:0,try:0,vx:0,vy:0});fly=leaving=undefined;inside_=false;for(const c of cards)c.g.visible=false
 }
 const seal=()=>tell('Tear Across the Top','Drag along the dotted line, or spin it first','Tear It For Me')
@@ -128,8 +133,8 @@ function clear(){
 }
 function ready(){
  const c=cards[top];held=c;if(!c)return
- if(top===3){const t=c.info.tier;halo_.t=t==='every'?.5:t==='fifth'?.85:1.15;haloU.r.value=t==='every'?0:t==='fifth'?.35:t==='rare'?.7:1;pushT=t==='every'?.03:.07;bg.set(t==='legend'?'#171208':walls[job.key]);if(t!=='every')S.rise(t==='legend'?1.7:1.1)
-  tell('Your Leader',{every:'Turn it over',fifth:'There’s a glow to this one',rare:'Something rare is under here',legend:'Take your time with this one'}[t],'Turn It Over')}
+ if(top===3){const t=c.info.tier;halo_.t=t==='every'?.5:t==='fifth'?.85:1.15;haloU.r.value=t==='every'?0:t==='fifth'?.35:t==='rare'?.7:1;pushT=t==='every'?.03:.07;bg.set(t==='legend'?'#171208':walls[job.key]);if(t==='legend'&&!calm){grand={s:'wait',t:0,beat:.35};halo_.t=.55;haloU.r.value=.15}else if(t!=='every')S.rise(1.1)
+  tell('Your Leader',{every:'Turn it over',fifth:'There’s a glow to this one',rare:'Something rare is under here',legend:'Something from the Vault'}[t],'Turn It Over')}
  else tell(top?['','Next One','One More Candidate'][top]:'Turn It Over','Swipe the card or tap it','Turn It Over')
 }
 /** Turns the top card over. `way` keeps the spin going the way the finger went. */
@@ -137,15 +142,28 @@ function turn(way=1){
  const c=held;if(!c||mode!=='reveal')return
  if(c.turned===1){c.t.ry+=way*PI;c.k=92;c.c=12.5;S.flip();buzz(7);return}
  if(c.up)return
+ if(grand)return grand.s==='wait'?lift(c,way):grand.s==='lift'&&over(c)
  const lead=top===3,t=c.info.tier,slow=lead&&t!=='every';c.t.ry=(Math.floor(c.p.ry/PI+ (way>0?1:0)))*PI;if(Math.cos(c.t.ry)<0)c.t.ry+=way>0?PI:-PI
  c.k=slow?46:92;c.c=slow?9.5:12.5;c.v.z+=slow?3.4:2.2;c.t.z=.75;c.turned=0;S.flip(slow);buzz(slow?[10,60,22]:9)
 }
+/** Up toward the light, and round to its thinnest edge. */
+function lift(c,way){
+ let end=Math.floor(c.p.ry/PI+(way>0?1:0))*PI;if(Math.cos(end)<0)end+=way>0?PI:-PI
+ Object.assign(grand,{s:'lift',t:0,end,way});c.t.ry=end-way*PI*.545;c.t.rx=0;c.t.z=.6;c.t.y=H*.02;c.k=13;c.c=6.4;halo_.t=1.25;pushT=.1;S.rise(1.25);buzz([8,90,10,70,12,50,16]);tell('')
+}
+/** And over it goes. */
+function over(c){grand.s='over';c.k=120;c.c=13;c.t.ry=grand.end;c.t.z=.6;c.t.y=H*.02;c.v.ry+=grand.way*5;S.flip()}
+function unveil(c){
+ grand.s='out';grand.t=0;grand.leaf=0;flare=1;shake=1.4;haloU.w.value=.12;haloU.r.value=1;halo_.t=1.15;halo_.d+=1.5;pushT=.06;wallU.l.value=2.6;S.reveal('legend');buzz([45,50,90]);scatter(46,new T.Vector3(0,H*.02,.6),tiers.legend,3.2)
+}
 function shown(c){
  const i=c.info,lead=top===3;c.sweep=-.35;if(c.spare){c.own(c.spare);c.spare=undefined}job.seen?.(top)
- if(lead){S.reveal(i.tier);buzz(i.tier==='every'?20:[30,40,60]);shake=i.tier==='every'?.5:1.5;halo_.d+=i.tier==='every'?1.5:5;const at=new T.Vector3(0,H*.02,.6);if(i.tier!=='every')scatter(i.tier==='legend'?80:44,at,tiers[i.tier],i.tier==='legend'?3.4:2.6);if(i.tier==='legend')wallU.l.value=2.4}
+ if(lead&&grand)unveil(c);else if(lead){S.reveal(i.tier);buzz(i.tier==='every'?20:[30,40,60]);shake=i.tier==='every'?.5:1.5;halo_.d+=i.tier==='every'?1.5:5;const at=new T.Vector3(0,H*.02,.6);if(i.tier!=='every')scatter(i.tier==='legend'?80:44,at,tiers[i.tier],i.tier==='legend'?3.4:2.6);if(i.tier==='legend')wallU.l.value=2.4}
  else if('AP'.includes(i.grade))S.nice()
  const no=i.no?'Number '+i.no.toLocaleString()+' of '+i.run.toLocaleString()+' · ':''
- tell(i.name,i.line+' · '+no+(i.dust?'Double, +'+i.dust+' Dust':'*New*'),lead?'See All Four':'Next Card')
+ const name=()=>tell(i.name,i.line+' · '+no+(i.dust?'Double, +'+i.dust+' Dust':'*New*'),lead?'See All Four':'Next Card')
+ // The card has the room to itself for a second before anything is said about it.
+ if(lead&&grand){const mine=job;setTimeout(()=>{if(job===mine&&held===c&&mode==='reveal')name()},950)}else name()
 }
 function next(way=-1,vy=0){
  const c=held;if(!c||mode!=='reveal'||c.turned!==1)return
@@ -155,7 +173,7 @@ function next(way=-1,vy=0){
 }
 const slots=()=>{const tall=W/H<.85,w=tall?Math.min(W*.43,H*.61/2/(CH/CW)):Math.min(W*.215,H*.6/(CH/CW)),h=w*CH/CW,g=w*.075;return cards.map((_,i)=>tall?{x:(i%2-.5)*(w+g),y:(.5-(i>>1))*(h+g)+H*.03,s:w/CW}:{x:(i-1.5)*(w+g),y:H*.03,s:w/CW})}
 function spread(){
- const first=mode!=='spread';mode='spread';held=undefined;inspect=-1;pushT=0;halo_.t=.34
+ const first=mode!=='spread';mode='spread';grand=undefined;held=undefined;inspect=-1;pushT=0;halo_.t=.34
  slots().forEach((s,i)=>{const c=cards[i];c.k=88;c.c=13.5;const go=()=>{if(mode!=='spread'||inspect===i)return;Object.assign(c.t,{...s,z:.1+i*.01,rx:0,ry:Math.round(c.p.ry/(2*PI))*2*PI,rz:0});if(first&&i<3)S.slide((i-1.5)*.4)};first?setTimeout(go,i===3?0:120+i*95):go()})
 
  const n=cards.filter(c=>!c.info.dust).length;tell(n===4?'All New':n?n+' New '+(n===1?'Card':'Cards'):'All Doubles',job.total(),job.left?'Next Pack, '+job.left+' Left':'See in Binder','Done')
@@ -188,6 +206,7 @@ canvas.onpointerdown=e=>{
   if(front&&p.y>.93&&p.y<1.85&&Math.abs(p.x)<1.35){pointer.job='tear';pointer.px=p.x}
   else{pointer.job='spin';if(Math.abs(p.x)<1&&Math.abs(p.y)<1.5){pack.U.uPp.value.set(clamp(p.x,-.7,.7),clamp(p.y,-1,.9));press.t=1;S.crinkle(.6,p.x*.4);buzz(5)}}
  }else if(mode==='pull'){pointer.job='pull';pull.held=true;pull.from=pull.q}
+ else if(mode==='reveal'&&held&&grand?.s==='lift')over(held)
  else if(mode==='reveal'&&held){pointer.job='card';pointer.r0=held.p.ry;pointer.up=held.turned===1;pointer.hit=inside(held,e.clientX,e.clientY)}
  else if(mode==='spread'){pointer.hit=inspect>=0?(inside(cards[inspect],e.clientX,e.clientY)?inspect:-1):cards.findIndex(c=>inside(c,e.clientX,e.clientY));pointer.job='desk';if(inspect>=0)pointer.r0=cards[inspect].t.ry}
 }
@@ -201,7 +220,7 @@ canvas.onpointermove=e=>{
  if(pointer.job==='tear'&&tear.on){const p=on(pack.g,e.clientX,e.clientY,.1);tear.target=Math.max(tear.target,clamp(p.x*pack.U.uDir.value,-1.06,1.12))}
  else if(pointer.job==='spin'){pose.try+=dx*unit()*.95;pose.trx=clamp(pose.trx+dy*unit()*.6,-.75,.75)}
  else if(pointer.job==='pull')pull.q=clamp(pull.from-Y*unit()/1.7,0,1)
- else if(pointer.job==='card'){const c=held;if(!pointer.up){c.t.ry=c.p.ry=pointer.r0+X*unit()/(CW*c.t.s)*PI*.8;c.v.ry=0;c.t.rx=clamp(Y*unit()*.12,-.3,.3)}else{c.t.x=X*unit();c.t.y=H*.02-Y*unit()*.5;c.t.rz=-X*unit()*.07;c.t.ry=Math.round(pointer.r0/PI)*PI+clamp(X*unit()*.22,-.5,.5);c.k=260;c.c=26}}
+ else if(pointer.job==='card'){const c=held;if(!pointer.up){let by=X*unit()/(CW*c.t.s)*PI*.8;if(grand)by=1.15*Math.tanh(by/1.9);c.t.ry=c.p.ry=pointer.r0+by;c.v.ry=0;c.t.rx=clamp(Y*unit()*.12,-.3,.3)}else{c.t.x=X*unit();c.t.y=H*.02-Y*unit()*.5;c.t.rz=-X*unit()*.07;c.t.ry=Math.round(pointer.r0/PI)*PI+clamp(X*unit()*.22,-.5,.5);c.k=260;c.c=26}}
  else if(pointer.job==='desk'&&inspect>=0){const c=cards[inspect];c.t.ry=pointer.r0+X*unit()*.9;c.t.rx=clamp(Y*unit()*.35,-.8,.8)}
 }
 const drop=e=>{
@@ -210,7 +229,7 @@ const drop=e=>{
  if(pointer.job==='tear'){tear.on=false;if(tear.target>.2||fast&&tear.F>-.75&&Math.sign(pointer.vx)===pack.U.uDir.value)finishTear();else if(tear.F>-1.2)tell('Keep Going','Drag the rest of the way across','Tear It For Me')}
  else if(pointer.job==='spin'){const end=pose.try+pointer.vx*unit()*260;pose.try=Math.round(end/PI)*PI;pose.trx=0;if(Math.cos(pose.try)<0)tell('The Odds','Everything that can turn up in the leader slot','Tear It For Me');else if(tear.F<-1.2)tell('Tear Across the Top','Drag along the dotted line, or spin it first','Tear It For Me')}
  else if(pointer.job==='pull'){pull.held=false;if(tap||pull.q>.34||pointer.vy<-.4)out()}
- else if(pointer.job==='card'){const c=held;c.t.rx=0;if(!pointer.up){const by=c.p.ry-pointer.r0;if(tap){if(pointer.hit)turn(1)}else if(Math.abs(by)>1.05||fast&&Math.abs(by)>.25){c.t.ry=pointer.r0;turn(Math.sign(by))}else{c.t.ry=pointer.r0;c.k=120;c.c=13}}
+ else if(pointer.job==='card'){const c=held;c.t.rx=0;if(!pointer.up){const by=c.p.ry-pointer.r0;if(tap){if(pointer.hit)turn(1)}else if(Math.abs(by)>(grand?.62:1.05)||fast&&Math.abs(by)>.25){c.t.ry=pointer.r0;turn(Math.sign(by))}else{c.t.ry=pointer.r0;c.k=120;c.c=13}}
   else{if(tap){Object.assign(c.t,{x:0,y:H*.02,rz:0});pointer.hit?turn(1):next()}else if(Math.abs(X)*unit()>W*.16||fast)next(Math.sign(X)||-1,-pointer.vy);else{Object.assign(c.t,{x:0,y:H*.02,rz:0,ry:Math.round(pointer.r0/PI)*PI});c.k=110;c.c=13}}}
  else if(pointer.job==='desk'){if(tap){if(inspect>=0)pointer.hit>=0?(cards[inspect].t.ry+=PI,S.flip()):look(inspect);else if(pointer.hit>=0)look(pointer.hit)}else if(inspect>=0){const c=cards[inspect];c.t.ry=Math.round((c.t.ry+pointer.vx*unit()*200)/PI)*PI;c.t.rx=0}}
  pointer.job=''
@@ -250,7 +269,15 @@ function sim(dt){
   if(mode==='reveal'&&i===top&&c.turned===0&&Math.cos(c.p.ry)>.35){c.turned=1;c.t.z=.5;shown(c)}
   if(c.sweep!==undefined){c.sweep+=dt*1.75;c.U.uSweep.value=c.sweep;if(c.sweep>1.8){c.sweep=undefined;c.U.uSweep.value=-1}}
  }
- for(const b of bits)if(b.life>0){b.life-=dt;b.v.y-=3.2*dt;b.v.multiplyScalar(1-1.5*dt);b.p.addScaledVector(b.v,dt);b.r.x+=b.w.x*dt;b.r.y+=b.w.y*dt;b.r.z+=b.w.z*dt}
+ if(grand&&held){
+  const g=grand;g.t+=dt
+  if(g.s==='wait'&&g.t>g.beat){g.beat=g.t+1.25;S.heart?.();buzz([9,150,6]);halo_.d+=2.6}
+  if(g.s==='lift'&&g.t>1.3)over(held)
+  if(g.s==='out'){g.leaf+=dt*(g.t<2.4?15:g.t<4?5:0);while(g.leaf>1){g.leaf--;leaf()}}
+ }
+ haloU.w.value+=dt*(.35+1.1*Math.max(0,1-haloU.w.value));flare=Math.max(0,flare-dt*1.5)
+ dim=damp(dim,!grand||grand.s==='out'?1:grand.s==='wait'?.34:.2,grand?.s==='out'?14:3.2,dt)
+ for(const b of bits)if(b.life>0){b.life-=dt;b.v.y-=b.g*dt;b.v.multiplyScalar(1-1.5*dt);b.p.addScaledVector(b.v,dt);b.r.x+=b.w.x*dt;b.r.y+=b.w.y*dt;b.r.z+=b.w.z*dt}
 }
 function draw(){
  {
@@ -269,7 +296,7 @@ function draw(){
  if(mode==='spread')shade.visible=false;else if(sh){shade.position.set(sh.p.x+.12,sh.p.y-.3,-1);shade.scale.set(CW*sh.p.s*(.5+1.25*Math.abs(Math.cos(sh.p.ry))),CH*sh.p.s*1.5,1);shadeU.a.value=.5}else{const p=pack.g;shade.position.set(p.position.x+.14,p.position.y-.34,-2.6);shade.scale.set(3.7,4.6,1);shadeU.a.value=.5}
  bits.forEach((b,i)=>{dummy.position.copy(b.p);dummy.rotation.copy(b.r);dummy.scale.setScalar(b.life>0?b.s*Math.min(1,b.life*2):0);dummy.updateMatrix();scraps.setMatrixAt(i,dummy.matrix)});scraps.instanceMatrix.needsUpdate=true
  dust.rotation.y=time*.02;dust.position.y=Math.sin(time*.2)*.2
- wallU.c.value.lerp(bg,.06);wallU.l.value=damp(wallU.l.value,1,3,.016);push=damp(push,pushT,3.5,.016);const j=calm?0:shake*.008;cam.position.set(rnd(-j,j),-H*.055+rnd(-j,j),D*(1-push));R.render(scene,cam)
+ wallU.c.value.lerp(bg,.06);wallU.l.value=damp(wallU.l.value,.25+.75*dim,3,.016);key.intensity=1.7*dim;fill.intensity=.75*dim;scene.environmentIntensity=dim;R.toneMappingExposure=1.02+flare*flare*.42;push=damp(push,pushT,3.5,.016);const j=calm?0:shake*.008;cam.position.set(rnd(-j,j),-H*.055+rnd(-j,j),D*(1-push));R.render(scene,cam)
 }
 const half=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),PI)
 function frame(now){
@@ -279,7 +306,7 @@ function frame(now){
  // Phones saving power hold a page to 30 frames a second. That isn't struggling, so only a real crawl lowers the detail.
  if(mode!=='load'&&!document.hidden){slowFor=gap>.044?slowFor+1:Math.max(0,slowFor-1);if(slowFor>50&&dpr>floor){dpr=Math.max(floor,dpr-.5);slowFor=0;fit()}}
 }
-window.scene3d={get mode(){return mode},tear,pose,pull,turn:()=>turn(1),next,out,startTear,finishTear,cards:()=>cards,look,sim:t=>{for(let i=0;i<t*120;i++)sim(1/120);draw()}}
+window.scene3d={get grand(){return grand?.s},get mode(){return mode},tear,pose,pull,turn:()=>turn(1),next,out,startTear,finishTear,cards:()=>cards,look,sim:t=>{for(let i=0;i<t*120;i++)sim(1/120);draw()}}
 
 // ——— The game's side ———
 pack=new Pack();scene.add(pack.g)

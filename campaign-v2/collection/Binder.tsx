@@ -6,7 +6,9 @@ import {foundIn,seriesCards,seriesList,seriesOf,type SeriesCard as SCard} from '
 import {SeriesCard,SeriesViewer} from './SeriesCard'
 import {Checklist,ChecklistViewer,type ChecklistPage} from './Checklist'
 import {LegendCard,LegendViewer} from './LegendCard'
-import {buy,favouritesKey,priceOf,type Profile} from './profile'
+import {buy,favouritesKey,priceOf,wearBorder,type Profile} from './profile'
+import {BorderTray} from './BorderTray'
+import type {BorderKey} from './borders'
 import {progress} from './mastery'
 import {packName} from './access'
 import {CARD_H,CARD_W,Inspector,TradingCard,type Face} from './TradingCard'
@@ -282,6 +284,16 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
    setStars(next)
   }catch{warn('Could not save favourite.')}
  }
+ const [tray,setTray]=useState(false),[trying,tryOn]=useState<{id:string,key:BorderKey}>(),[trayProblem,trayWarn]=useState('')
+ async function wear(id:string,key:BorderKey){
+  try{
+   const pay=()=>wearBorder(localStorage,id,key)
+   await (navigator.locks?navigator.locks.request('campaign-28-wallet',pay):pay())
+   tryOn(undefined);trayWarn('');refresh()
+  }catch(e){trayWarn(e instanceof Error?e.message:'Could not change the border.')}
+ }
+ // What the card in hand looks like with the border being tried on.
+ const inHand=useMemo(()=>trying?{...album,finishes:new Map(album.finishes).set(trying.id,trying.key)}:album,[album,trying])
  async function purchase(c:Edition){
   try{
    const pay=()=>buy(localStorage,c.id)
@@ -386,7 +398,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
   <span className="seriesDo"><button type="button" onClick={()=>{const items=lifted.who.flatMap(p=>byId.get('leader:'+p)??[]);lift(undefined);view({items,index:0})}}>See Playing Card</button></span>
  </SeriesViewer>}
  {held&&<LegendViewer legend={held} number={album.legends.get(held.key)!} close={()=>hold(undefined)}/>}
- {inspect&&<Inspector origin={i=>dialog.current?.querySelector('.side:not([inert]) [data-card="'+inspect.items[i]?.id+'"] .interactiveCard')} cards={inspect.items.map(face)} start={inspect.index} album={album} close={()=>view(undefined)}
-  foot={c=>album.owned.has(c.id)&&<button aria-pressed={stars.has(c.id)} onClick={()=>favourite(c.id)}>{stars.has(c.id)?'★ Favourite':'☆ Add to Favourites'}</button>}/>}
+ {inspect&&<Inspector origin={i=>dialog.current?.querySelector('.side:not([inert]) [data-card="'+inspect.items[i]?.id+'"] .interactiveCard')} cards={inspect.items.map(face)} start={inspect.index} album={inHand} room={tray?190:0} onSelect={()=>{tryOn(undefined);trayWarn('')}} close={()=>{view(undefined);setTray(false);tryOn(undefined);trayWarn('')}}
+  foot={c=>album.owned.has(c.id)&&(tray?<BorderTray card={c} album={album} trying={trying?.id===c.id?trying.key:undefined} tryOn={key=>{trayWarn('');tryOn(key&&{id:c.id,key})}} wear={key=>wear(c.id,key)} close={()=>{setTray(false);tryOn(undefined);trayWarn('')}} problem={trayProblem}/>:<><button aria-pressed={stars.has(c.id)} onClick={()=>favourite(c.id)}>{stars.has(c.id)?'★ Favourite':'☆ Add to Favourites'}</button><button onClick={()=>setTray(true)}>Borders</button></>)}/>}
  </>
 }
