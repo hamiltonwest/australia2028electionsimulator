@@ -17,7 +17,7 @@ import './binder.css'
 
 export const gradeNames:Record<string,string>={P:'Prism',A:'Holo Rare',B:'Gold',C:'Silver',D:'Bronze',E:'Common',F:'Unnumbered'}
 export const stateColours:Record<string,string>={VIC:'#34317c',NSW:'#246892',QLD:'#873051',WA:'#8a6217',SA:'#96333b',TAS:'#246757',ACT:'#355c91',NT:'#a24c28','♛':'#5a4632','☑':'#b98a10','★':'#8a6a1c'}
-const TURN=620,STAGGER=70
+const TURN=620,FLICK=.06,STAGGER=70
 type Page={key:string,section:string,kind:'contents'|'cards'|'vault'|'series'|'checks',sheet?:ChecklistPage,series?:SCard[],title?:string,cards:Edition[],legends:Legend[]}
 type Section={key:string,title:string,have:number,of:number}
 function favourites(){
@@ -27,15 +27,15 @@ function favourites(){
 function measure(){
  const W=innerWidth,H=innerHeight,short=H<560,two=!short&&W>=900&&W>H*1.15
  const cols=short&&W>700?5:3,rows=short?1:3,top=two?56:short?48:56,chips=two?0:short?42:50,foot=two?12:short?8:70
- const gap=two?100:44,edge=two?22:10,edgeY=two?20:12,ring=two?38:24,outer=two?14:8,g=two?8:6,m=two?5:4
- const wide=two?(W-108-gap-2*edge)/2:W-gap/2-edge-(short?96:4),high=H-top-chips-foot-2*edgeY-(two?18:10)
+ const r=two?40:21,hole=two?17:10,gap=2*(r-hole),edge=two?22:10,edgeY=two?20:12,ring=two?44:26,outer=two?14:8,g=two?8:6,m=two?5:4
+ const wide=two?(W-108-gap-2*edge)/2:W-gap/2-edge-(short?96:8),high=H-top-chips-foot-2*edgeY-(two?18:10)
  const inner=(pw:number)=>(pw-ring-outer-(cols-1)*g)/cols-2*m,tall=(high-2*12-(rows-1)*g)/rows-2*m
  const cw=Math.floor(Math.min(inner(wide),tall*CARD_W/CARD_H,CARD_W)*100)/100,ch=cw*CARD_H/CARD_W
  const pw=cols*(cw+2*m)+(cols-1)*g+ring+outer,ph=rows*(ch+2*m)+(rows-1)*g+24
- const x=two?W/2:Math.max((W-pw-gap/2-edge)/2,-gap/2+20),y=top+chips+(H-top-chips-foot-ph)/2
+ const x=two?W/2:Math.max((W-pw-gap/2-edge)/2,short?-gap/2+20:6),y=top+chips+(H-top-chips-foot-ph)/2
  const sheet=Math.min((pw-ring-outer)/1000,(ph-20)/1310)
  return {two,short,cols,rows,per:cols*rows,phone:!two&&!short,
-  style:{'--cs':cw/CARD_W,'--cw':cw+'px','--ch':ch+'px','--m':m+'px','--g':g+'px','--pw':pw+'px','--ph':ph+'px','--gap':gap+'px','--edge':edge+'px','--edgeY':edgeY+'px','--ring':ring+'px','--outer':outer+'px','--x':x+'px','--y':y+'px',
+  style:{'--cs':cw/CARD_W,'--cw':cw+'px','--ch':ch+'px','--m':m+'px','--g':g+'px','--pw':pw+'px','--ph':ph+'px','--gap':gap+'px','--edge':edge+'px','--edgeY':edgeY+'px','--ring':ring+'px','--r':r+'px','--hole':hole+'px','--outer':outer+'px','--x':x+'px','--y':y+'px',
    '--sheet':sheet,'--sw':(pw-ring-outer)/sheet+'px','--sh0':(ph-20)/sheet+'px','--cols':cols} as CSSProperties,pw}
 }
 type Tools={album:Profile,face:(c:Edition)=>Face,stars:Set<string>,fresh:ReadonlySet<string>,pick:(c:Edition)=>void,order:(c:Edition)=>void,hold:(l:Legend)=>void,lift:(c:SCard)=>void,read:(p:ChecklistPage)=>void,visit:(section:string)=>void,sections:Section[]}
@@ -151,7 +151,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
   if(to===from)return
   if(!speed){at.current=to;setTurned(to);settle(to);return}
   moving.current=true
-  fly({from,to})
+  fly({from,to});ride()
   requestAnimationFrame(()=>requestAnimationFrame(()=>{at.current=to;setTurned(to);for(let i=0;i<Math.min(3,Math.abs(to-from));i++)later(()=>playCue('page',soundPref()),i*STAGGER*speed)}))
   later(land,(TURN+(Math.min(7,Math.abs(to-from))-1)*STAGGER)*speed+50)
  },[last])
@@ -160,6 +160,19 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
   const next=wanted.current;wanted.current=undefined
   if(next!==undefined&&next!==at.current)later(()=>goRef.current(next),0)
  }
+ // Each ring passes through the holes. It shows only on the near side of a turning page, so the page rides over it.
+ const rings=useRef<HTMLDivElement>(null),riding=useRef(0)
+ function ride(){
+  cancelAnimationFrame(riding.current);let still=0
+  const step=()=>{
+   let l=-1,r=1,busy=false
+   for(const el of leafs.current.values()){const c=new DOMMatrix(getComputedStyle(el).transform).m11;if(Math.abs(c)>.9995)continue;busy=true;if(Math.abs(c)<.045)continue;if(c>0)r=Math.min(r,c);else l=Math.max(l,c)}
+   rings.current?.style.setProperty('--from',((l+1)*50).toFixed(2)+'%');rings.current?.style.setProperty('--to',((1-r)*50).toFixed(2)+'%')
+   still=busy?0:still+1;if(still<12)riding.current=requestAnimationFrame(step)
+  }
+  riding.current=requestAnimationFrame(step)
+ }
+ useEffect(()=>()=>cancelAnimationFrame(riding.current),[])
  const goRef=useRef(go);goRef.current=go
  const visit=useCallback((key:string)=>{
   const page=pages.findIndex(p=>p.section===key)
@@ -212,44 +225,53 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
  },[arriving,turned])
 
  // ——— A finger or the mouse can take hold of the page ———
- const drag=useRef<{x:number,y:number,when:number,leaf:number,dir:number,f:number}|undefined>(undefined)
+ const drag=useRef<{x:number,y:number,when:number,leaf:number,dir:number,f:number,lx:number,at:number,v:number}|undefined>(undefined)
  function down(e:React.PointerEvent){
-  if(e.button||!e.isPrimary||moving.current||(e.target as Element).closest('.bdTabs'))return
-  drag.current={x:e.clientX,y:e.clientY,when:e.timeStamp,leaf:-1,dir:0,f:0}
+  if(e.button||!e.isPrimary||moving.current||(e.target as Element).closest('.bdTabs,.bdTop,.bdFind,.bdVeil,.orderSlip,.bdTurn'))return
+  drag.current={x:e.clientX,y:e.clientY,when:e.timeStamp,leaf:-1,dir:0,f:0,lx:e.clientX,at:e.timeStamp,v:0}
  }
- function pull(e:React.PointerEvent<HTMLDivElement>){
+ function pull(e:React.PointerEvent<HTMLElement>){
   const d=drag.current
   if(!d||!e.isPrimary)return
   const dx=e.clientX-d.x,dy=e.clientY-d.y
   if(!d.dir){
-   if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){drag.current=undefined;return}
-   if(Math.abs(dx)<10)return
+   // A thumb swings in an arc, so only a clearly downward stroke is let go.
+   if(Math.abs(dy)>30&&Math.abs(dy)>Math.abs(dx)*2.2){drag.current=undefined;return}
+   if(Math.abs(dx)<7)return
    d.dir=dx<0?1:-1;d.leaf=d.dir>0?at.current:at.current-1
    if(d.dir>0?at.current>=last:!at.current){drag.current=undefined;return}
    e.currentTarget.setPointerCapture(e.pointerId)
    if(pace)leafs.current.get(d.leaf)?.classList.add('held')
   }
-  d.f=Math.max(0,Math.min(1,-dx*d.dir/(box.pw*(two?1.7:1))))
+  d.v=d.v*.5+(e.clientX-d.lx)/Math.max(1,e.timeStamp-d.at)*.5;d.lx=e.clientX;d.at=e.timeStamp
+  // On a phone a short stroke of the thumb carries the page all the way.
+  d.f=Math.max(0,Math.min(1,-dx*d.dir/(box.pw*(two?1.5:.62))))
   const el=leafs.current.get(d.leaf)
   if(!el||!pace)return
   const angle=d.dir>0?d.f*180:180-d.f*180
-  el.style.setProperty('--a',-angle+'deg');el.style.setProperty('--sh',String(Math.sin(angle*Math.PI/180)))
+  ride();el.style.setProperty('--a',-angle+'deg');el.style.setProperty('--sh',String(Math.sin(angle*Math.PI/180)))
   el.style.setProperty('--z',String(angle>90?d.leaf+1:leaves-d.leaf))
  }
  function drop(e:React.PointerEvent){
   const d=drag.current;drag.current=undefined
   if(!d?.dir)return
-  const el=leafs.current.get(d.leaf),quick=d.f>.06&&e.timeStamp-d.when<260,turn=e.type==='pointerup'&&(d.f>.3||quick)
+  const el=leafs.current.get(d.leaf),flick=-d.v*d.dir,turn=e.type==='pointerup'&&(d.f>.3&&flick>-.1||Math.abs(e.clientX-d.x)>22&&flick>FLICK),rest=Math.max(.38,turn?1-d.f:d.f)*pace
   el?.classList.remove('held');el?.style.setProperty('--sh','0')
   const over=turn?d.dir>0:d.dir<0
   el?.style.setProperty('--a',over?'-180deg':'0deg');el?.style.setProperty('--z',String(over?d.leaf+1:leaves-d.leaf))
+  if(el&&pace){el.style.setProperty('--turn',TURN*rest+'ms');later(()=>el.style.removeProperty('--turn'),TURN*rest+60);ride()}
   if(!turn)return
   at.current+=d.dir;setTurned(at.current);playCue('page',soundPref())
   if(!pace)return settle(at.current)
   moving.current=true
-  later(land,TURN*pace+30)
+  later(land,TURN*rest+30)
  }
 
+ /** A tap turns one page. Holding an arrow keeps turning. */
+ const hold_=useRef(0),held_=useRef(false),press=(way:number)=>{
+  const turn=()=>goRef.current((wanted.current??at.current)+way),stop=()=>{clearInterval(hold_.current);clearTimeout(hold_.current)}
+  return {onClick:(e:React.MouseEvent)=>{if(e.detail===0||!held_.current)turn();held_.current=false},onPointerDown:()=>{held_.current=false;stop();hold_.current=window.setTimeout(()=>{held_.current=true;turn();hold_.current=window.setInterval(turn,430)},420)},onPointerUp:stop,onPointerCancel:stop,onPointerLeave:stop}
+ }
  function favourite(id:string){
   const next=favourites()
   if(next.has(id))next.delete(id)
@@ -289,11 +311,13 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
  }
  const near=(i:number,t:number)=>i>=t-2&&i<=t+1
  const filled=(i:number)=>near(i,settled)||near(i,turned)||!!flight&&(i===flight.to||i===flight.to-1)
+ /** Which rows of a leaf have cards in them, front or back. They make it thicker, and show at its edge. */
+ const cardRows=(...both:(Page|undefined)[])=>Array.from({length:box.rows},(_,r)=>both.some(p=>p&&Array.from({length:box.cols},(_,c)=>r*box.cols+c).some(k=>p.series?p.series[k]&&album.series.has(p.series[k].code):p.legends.length?p.legends[k]:p.cards[k]&&album.owned.has(p.cards[k].id))))
  const side=(p:Page|undefined,which:string,visible:boolean,full:boolean)=>
   <div className={'side '+which+(p?.kind==='vault'?' dark':'')+(p?.kind==='contents'?' paper':p?.kind==='checks'?' paper checks':'')} inert={!visible}>
    {p&&full&&<Sheet page={p} live={visible&&!flight&&settled===turned} per={per} tools={tools}/>}
    {p&&!full&&p.kind!=='contents'&&p.kind!=='checks'&&Array.from({length:per},(_,k)=><div key={k} className={p.kind==='vault'?'vaultCase bare':'pocket'}/>)}
-   <span className="shade"/></div>
+   <span className="shade"/><span className="holes" aria-hidden="true"><i/><i/><i/></span></div>
  const seriesTitle=[...new Set(shown.flatMap(p=>p.title??[]))].join(' · ')
  const inSeries=seriesCards.filter(c=>seriesTitle.split(' · ').includes(c.series.name))
  const total=cards.filter(c=>!c.hidden),have=total.filter(c=>album.owned.has(c.id)).length
@@ -305,6 +329,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
  const count=searching?pages.flatMap(p=>p.cards):[]
  return <>
  <dialog ref={dialog} className={'binderDesk cmp'+(two?' two':' one')+(box.short?' short':'')+(leaving?' leaving':'')} style={{...box.style,'--pace':pace,'--turn':TURN*pace+'ms'} as CSSProperties} aria-label="Card Binder"
+  onPointerDown={down} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}
   onClose={e=>{if(e.target===e.currentTarget)close()}}
   onCancel={e=>{e.preventDefault();if(e.target!==e.currentTarget)return;if(ordering)order(undefined);else if(panel)setPanel(false);else shut()}}
   onKeyDown={e=>{if((e.target as Element).matches('input,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go((wanted.current??at.current)+(e.key==='ArrowRight'?1:-1))}}}>
@@ -315,7 +340,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
    <div><span className="bdDust"><b>{album.dust.toLocaleString()}</b> Dust</span><button className="bdPill" aria-expanded={panel} onClick={()=>setPanel(v=>!v)}>Find{searching&&<i/>}</button></div>
   </header>
   {!two&&<div ref={chips} className="bdChips">{tabs}</div>}
-  <div className="book" onPointerDown={down} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}>
+  <div className="book">
    <div className="board right"/>
    {two&&tabs}
    <div className="board left"><div className="lining">{two&&<div className="masteryCard"><h3>Card Mastery</h3><p>Earn a point each time you finish, win, or meet your target with a card.</p><dl>{[1,3,6,10,15].map((n,i)=><div key={n}><dt>{'★'.repeat(i+1)}</dt><dd>{n} {n===1?'point':'points'}</dd></div>)}</dl><p>Stars are for show. They never change what a card does.</p></div>}</div>
@@ -324,18 +349,19 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
    {two&&a>0&&<div className="stack left" style={{'--n':Math.min(12,a)} as CSSProperties}/>}
    {b<leaves&&<div className="stack right" style={{'--n':Math.min(12,leaves-b)} as CSSProperties}/>}
    {mounted.map(({i,order})=>{
-    const over=i<turned,full=filled(i)
-    return <div key={i} ref={el=>{if(el)leafs.current.set(i,el);else leafs.current.delete(i)}} className={'leaf'+(over?' over':'')+(flight&&i>=a&&i<b?' turning':'')}
+    const over=i<turned,full=filled(i),rows=cardRows(pages[front(i)],pages[back(i)])
+    return <div key={i} ref={el=>{if(el)leafs.current.set(i,el);else leafs.current.delete(i)}} className={'leaf'+(rows.some(Boolean)?' full':'')+(over?' over':'')+(flight&&i>=a&&i<b?' turning':'')}
      style={{'--a':over?'-180deg':'0deg','--z':over?i+1:leaves-i,'--d':order*STAGGER*pace+'ms'} as CSSProperties}>
-     {side(pages[front(i)],'front',i===turned,full)}{side(pages[back(i)],'back',two&&i===turned-1,full)}
+     <div className="flex">{side(pages[front(i)],'front',i===turned,full)}{side(pages[back(i)],'back',two&&i===turned-1,full)}
+      {rows.length>0&&<><span className="edge out" aria-hidden="true">{rows.map((r,k)=><i key={k} className={r?'cards':undefined}/>)}</span><span className="edge top" aria-hidden="true"/><span className="edge base" aria-hidden="true"/></>}</div>
     </div>
    })}
-   <div className="rings" aria-hidden="true"><i/><i/><i/></div>
+   <div className="rings" ref={rings} aria-hidden="true"><i/><i/><i/></div>
   </div>
   {!pages.length&&<p className="bdNone">No matching cards.<button className="bdPill" onClick={clear}>Clear Search</button></p>}
-  <button className="bdTurn prev" aria-label="Previous page" disabled={!turned} onClick={()=>go((wanted.current??at.current)-1)}>‹</button>
+  <button className="bdTurn prev" aria-label="Previous page" disabled={!turned} {...press(-1)}>‹</button>
   {box.phone&&<span className="bdPage">{pageNo?<>Page {pageNo} of {inSection.length}<small>Swipe to turn</small></>:'Swipe to turn'}</span>}
-  <button className="bdTurn next" aria-label="Next page" disabled={turned>=last} onClick={()=>go((wanted.current??at.current)+1)}>›</button>
+  <button className="bdTurn next" aria-label="Next page" disabled={turned>=last} {...press(1)}>›</button>
   {panel&&<><div className="bdVeil" onClick={()=>setPanel(false)}/><aside className="bdFind" aria-label="Find cards">
    <div className="bdFindHead"><h3>Find Cards</h3><button aria-label="Close find" onClick={()=>setPanel(false)}>×</button></div>
    <input type="search" aria-label="Search binder" placeholder="Name, seat or number" value={query} onChange={e=>find(()=>search(e.target.value))}/>

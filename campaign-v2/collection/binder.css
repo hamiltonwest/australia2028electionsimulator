@@ -1,5 +1,6 @@
 /* A ring binder on the desk. All sizes come from measure() in Binder.tsx, so every sleeve keeps the card's true shape. */
 .cdesk dialog.binderDesk{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:clip;overscroll-behavior:contain;background:#2b190d;color:#f3efe2;font:15px/1.35 var(--text);text-align:left;user-select:none;-webkit-user-select:none}
+.binderDesk.binderDesk{touch-action:none}.bdFind,.bdChips,.bdFind *{touch-action:auto}
 .binderDesk::backdrop{background:#0c0805}
 .binderDesk *{box-sizing:border-box}
 .binderDesk[open]{animation:bdRoom calc(.3s*var(--pace)) ease both}
@@ -22,7 +23,7 @@
 @media(max-width:520px){.bdTop .bdDust{display:none}.bdTop h2{font-size:17px}}
 
 /* The covers */
-.book{position:absolute;left:var(--x);top:var(--y);width:0;height:var(--ph);perspective:2600px;perspective-origin:0 45%;touch-action:pan-y pinch-zoom;animation:bdLand calc(.62s*var(--pace)) cubic-bezier(.2,.85,.25,1) both}
+.book{position:absolute;left:var(--x);top:var(--y);width:0;height:var(--ph);perspective:2600px;perspective-origin:0 45%;animation:bdLand calc(.62s*var(--pace)) cubic-bezier(.2,.85,.25,1) both}
 .one .book{perspective:1500px;perspective-origin:180px 45%}
 @keyframes bdLand{from{transform:translate(calc(var(--pw)*-.35),46vh) rotate(-7deg) scale(1.12);opacity:0}30%{opacity:1}to{transform:none}}
 .board{position:absolute;top:calc(-1*var(--edgeY));height:calc(100% + 2*var(--edgeY));width:calc(var(--gap)/2 + var(--pw) + var(--edge));z-index:0}
@@ -39,8 +40,8 @@
 .masteryCard dl{margin:0}.masteryCard dl>div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #d8cfb8}.masteryCard dt{color:#96680e;letter-spacing:2px}.masteryCard dd{margin:0;font-weight:650}
 .spine{position:absolute;z-index:0;left:calc(var(--gap)/-2);width:var(--gap);top:calc(-1*var(--edgeY) + 5px);height:calc(100% + 2*var(--edgeY) - 10px);background:linear-gradient(90deg,#0007,#1a382f 14%,#2c5446 50%,#1a382f 86%,#0007);animation:bdRoom calc(.2s*var(--pace)) calc(.62s*var(--pace)) both}
 .stack{position:absolute;z-index:0;top:3px;height:calc(100% - 3px);width:var(--pw);border-radius:4px;background:#dfe2de}
-.stack.right{left:calc(var(--gap)/2);box-shadow:calc(var(--n)*.4px) calc(var(--n)*.22px) 0 #c9cec9,calc(var(--n)*.8px) calc(var(--n)*.44px) 0 #b5bbb5,calc(var(--n)*1px) 7px 10px #0009}
-.stack.left{right:calc(var(--gap)/2);box-shadow:calc(var(--n)*-.4px) calc(var(--n)*.22px) 0 #c9cec9,calc(var(--n)*-.8px) calc(var(--n)*.44px) 0 #b5bbb5,calc(var(--n)*-1px) 7px 9px #0008}
+.stack.right{left:calc(var(--gap)/2);box-shadow:1.5px 1px 0 #eef0ec,2px 1.4px 0 #8b948d,calc(2px + var(--n)*.45px) calc(1.4px + var(--n)*.25px) 0 #dfe3de,calc(2.5px + var(--n)*.45px) calc(1.8px + var(--n)*.25px) 0 #8b948d,calc(3px + var(--n)*.9px) calc(2px + var(--n)*.5px) 0 #cfd4ce,calc(3px + var(--n)*1.1px) 8px 10px #000a}
+.stack.left{right:calc(var(--gap)/2);box-shadow:-1.5px 1px 0 #eef0ec,-2px 1.4px 0 #8b948d,calc(-2px - var(--n)*.45px) calc(1.4px + var(--n)*.25px) 0 #dfe3de,calc(-2.5px - var(--n)*.45px) calc(1.8px + var(--n)*.25px) 0 #8b948d,calc(-3px - var(--n)*.9px) calc(2px + var(--n)*.5px) 0 #cfd4ce,calc(-3px - var(--n)*1.1px) 8px 9px #0009}
 
 /* The pages. Each leaf hangs on the rings and turns about the spine. */
 .leaf{position:absolute;left:calc(var(--gap)/2);top:0;width:var(--pw);height:var(--ph);z-index:var(--z);transform-origin:calc(var(--gap)/-2) 50%;transform-style:preserve-3d;transform:rotateY(var(--a));
@@ -50,24 +51,37 @@
 .one .leaf.held{opacity:1!important}
 .side{position:absolute;inset:0;border-radius:4px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;grid-template-columns:repeat(var(--cols),calc(var(--cw) + 2*var(--m)));grid-auto-rows:calc(var(--ch) + 2*var(--m));gap:var(--g);align-content:center;padding:0 var(--outer) 0 var(--ring);background:linear-gradient(100deg,#eef0ec,#d8dcd7);box-shadow:1px 1px 2px #0006}
 .side.front{box-shadow:inset 30px 0 34px -20px #0006,1px 1px 2px #0006}
-.side.back{transform:rotateY(180deg);padding:0 var(--ring) 0 var(--outer);box-shadow:inset -30px 0 34px -20px #0005,-1px 1px 2px #0006}
+.side.back{padding:0 var(--ring) 0 var(--outer);box-shadow:inset -30px 0 34px -20px #0005,-1px 1px 2px #0006}
 .side.dark{background:linear-gradient(100deg,#2b2a2b,#151415)}
 .shade{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:var(--sh,0);background:linear-gradient(90deg,#0000 10%,#0006)}
 .side.back .shade{background:linear-gradient(270deg,#fff2 10%,#0005)}
 .leaf.turning .shade{animation:bdShade var(--turn) ease-in-out var(--d) both}
 @keyframes bdShade{0%,100%{opacity:0}50%{opacity:1}}
-.leaf.turning .side.front{animation:bdBend var(--turn) ease-in-out var(--d)}
-@keyframes bdBend{0%,100%{transform:none}30%{transform:skewY(-1.3deg) scaleX(.985)}60%{transform:skewY(.5deg)}}
-.rings{position:absolute;z-index:99;left:calc(var(--gap)*-.64);width:calc(var(--gap)*1.28);top:0;bottom:0;pointer-events:none;animation:bdRoom calc(.2s*var(--pace)) calc(.62s*var(--pace)) both}
-.one .rings{width:calc(var(--gap)*1.2)}
-.rings i{position:absolute;left:0;right:0;height:14px;translate:0 -50%;border-radius:9px;background:linear-gradient(#fafaf7,#b9bdb9 26%,#6f7572 60%,#d4d8d4 82%,#6a6f6c);box-shadow:0 5px 5px #0008,0 0 0 .5px #333}
-.rings i:nth-child(1){top:13.5%}.rings i:nth-child(2){top:50%}.rings i:nth-child(3){top:86.5%}
+/* A leaf has thickness: two faces and a cut edge between them. Cards inside make it fatter. */
+.leaf{--t:2.5px}.leaf.full{--t:6.5px}.one .leaf{--t:2px}.one .leaf.full{--t:5px}
+.flex{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:var(--hole) 50%}
+.side.front{transform:translateZ(calc(var(--t)/2))}.side.back{transform:rotateY(180deg) translateZ(calc(var(--t)/2))}
+.leaf.turning .flex{animation:bdBend var(--turn) ease-in-out var(--d)}
+@keyframes bdBend{0%,100%{transform:none}28%{transform:skewY(-1.5deg) scaleX(.98)}50%{transform:skewY(-.3deg) scaleX(.992)}74%{transform:skewY(1deg) scaleX(.985)}}
+.edge{position:absolute;background:#c3c9c3}
+.edge.out{top:0;bottom:0;left:calc(100% - var(--t)/2);width:var(--t);transform:rotateY(90deg);display:flex;flex-direction:column;justify-content:space-between;padding:1.6% 0;background:linear-gradient(90deg,#9fa8a1,#eef1ed 22% 78%,#8f9891)}
+.edge.out i{height:29.5%}.edge.out i.cards{background:linear-gradient(90deg,#8f8468,#fffaf0 20%,#d9cba8 44%,#8a7d5d 50%,#fffaf0 56%,#d9cba8 82%,#877b5e)}
+.edge:is(.top,.base){left:0;right:0;height:var(--t);transform:rotateX(90deg);background:linear-gradient(#a7afa8,#eef1ed 50%,#99a29b)}.edge.top{top:calc(var(--t)/-2)}.edge.base{bottom:calc(var(--t)/-2)}
+.rings{position:absolute;z-index:99;left:calc(-1*var(--r));width:calc(2*var(--r));top:0;bottom:0;pointer-events:none;clip-path:inset(-20px var(--to,0%) -20px var(--from,0%));animation:bdRoom calc(.2s*var(--pace)) calc(.62s*var(--pace)) both}
+/* Seen from above, a ring is a bar that rises out of one hole, over the top and down into the other. */
+.rings i{position:absolute;left:0;right:0;height:var(--thick);translate:0 -50%;border-radius:calc(var(--thick)/2);background:linear-gradient(90deg,#000000a8,#0000 16%,#ffffff40 38% 60%,#0000 84%,#000000a8),linear-gradient(#f6f7f4,#d3d7d3 18%,#8b918e 46%,#5a605d 64%,#b9beba 86%,#7b817d);box-shadow:0 calc(var(--thick)*.55) 5px -1px #0007}
+.binderDesk{--thick:12px}.binderDesk.one{--thick:9px}
+.rings i:nth-child(1),.holes i:nth-child(1){top:13.5%}.rings i:nth-child(2),.holes i:nth-child(2){top:50%}.rings i:nth-child(3),.holes i:nth-child(3){top:86.5%}
+.holes{position:absolute;z-index:10;top:0;bottom:0;left:var(--hole);width:0;pointer-events:none}.side.back .holes{left:auto;right:var(--hole)}
+.holes i{position:absolute;left:0;width:calc(var(--thick)*1.7);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 50% 38%,#07110d 40%,#1c3a30 100%);box-shadow:inset 0 2px 3px #000c,0 0 0 1px #00000026,0 1px 0 1px #ffffffb0}
+.side.dark .holes i{box-shadow:inset 0 2px 3px #000,0 0 0 1px #000,0 1px 0 1px #ffffff30}
 
 /* Sleeves */
 .pocket{position:relative;min-width:0;border-radius:6px;box-shadow:0 0 0 1px #ffffffd9,0 0 0 2.5px #97a09a59,inset 0 0 0 1px #fff9,inset 2px 3px 6px #0002}
 .pocket::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;z-index:3;pointer-events:none;border-radius:6px 6px 0 0;background:linear-gradient(#fffc,#fff3 40%,#0000);clip-path:polygon(0 0,34% 0,40% 100%,60% 100%,66% 0,100% 0,100% 100%,0 100%)}
 .pocket::after{content:"";position:absolute;inset:0;border-radius:6px;z-index:4;pointer-events:none;background:linear-gradient(var(--ga),#fff0 var(--gp),#ffffff42 calc(var(--gp) + 1%),#ffffff1c calc(var(--gp) + 13%),#fff0 calc(var(--gp) + 13.5%)),linear-gradient(100deg,#ffffff24,#fff0 16% 88%,#ffffff20)}
-.fitCard{position:absolute;left:var(--m);top:var(--m);width:var(--cw);height:var(--ch);filter:drop-shadow(1px 2px 1.5px #0006)}
+.fitCard{position:absolute;left:var(--m);top:var(--m);width:var(--cw);height:var(--ch);border-radius:4.4%/3.2%;box-shadow:.7px 1px 0 #e6dcc3,1.3px 2px 0 #b3a686,2px 4px 5px #0007}
+.fitCard:has(.cut){box-shadow:none;filter:drop-shadow(.8px 1.4px 0 #b3a686) drop-shadow(1px 3px 2.5px #0006)}
 .fitCard>.cardSlot{transform:scale(var(--cs));transform-origin:0 0}
 .fitCard .tcard{cursor:pointer}
 @media(hover:hover){.binderDesk .pocket.mini:hover .fitCard{translate:0 -3px;transition:translate .18s ease}.fitCard{transition:translate .22s ease}}
@@ -116,10 +130,10 @@
 /* Turning buttons */
 .cdesk .bdTurn{position:absolute;z-index:20;bottom:22px;width:50px;height:50px;padding:0 0 3px;border-radius:50%;border:1px solid #8a7340;background:#0c1413ee;color:#f3efe2;font:500 28px/1 var(--text);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px #0008;transition:opacity .2s,scale .12s}
 .bdTurn.prev{left:max(4px,calc(var(--x) - var(--pw) - var(--gap)/2 - var(--edge) - 62px))}.bdTurn.next{right:max(4px,calc(var(--x) - var(--pw) - var(--gap)/2 - var(--edge) - 62px))}
-.one .bdTurn{bottom:12px}.one .bdTurn.prev{left:14px}.one .bdTurn.next{right:14px}
+.cdesk .one:not(.short) .bdTurn{bottom:max(12px,env(safe-area-inset-bottom));width:88px;height:58px;border-radius:29px;font-size:32px}.one:not(.short) .bdTurn.prev{left:calc(50% - 158px)}.one:not(.short) .bdTurn.next{right:calc(50% - 158px)}
 .short .bdTurn.prev{left:4px}.short .bdTurn.next{right:4px}
 .bdTurn:active{scale:.92}.bdTurn:disabled{opacity:.3;cursor:default}
-.bdPage{position:absolute;z-index:19;left:50%;bottom:14px;translate:-50% 0;padding:7px 16px;border-radius:18px;background:#0c1413cc;font:600 14px/1.2 var(--text);text-align:center;white-space:nowrap}.bdPage small{display:block;font:500 12.5px/1.2 var(--text);color:#d9d1bb}
+.bdPage{position:absolute;z-index:19;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;width:128px;height:58px;display:grid;align-content:center;padding:0;border-radius:29px;background:#0c1413cc;font:600 14px/1.2 var(--text);text-align:center;white-space:nowrap}.bdPage small{display:block;font:500 12.5px/1.2 var(--text);color:#d9d1bb}
 .bdNone{position:absolute;z-index:22;left:50%;top:45%;translate:-50% 0;margin:0;display:grid;gap:12px;justify-items:center;padding:20px 26px;border-radius:12px;background:#0d1213ee;font-size:17px;white-space:nowrap}
 
 /* Find, and the order slip */

@@ -979,6 +979,8 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 - The odds are printed on the back of the foil, so changing them means redrawing it.
 - Browsers without WebGL 2 keep the flat opening.
 
+**Binder pages (29 December).** Pages have punched holes and hang on the rings, swinging over them as they turn. Each has a real edge, thicker where it holds cards. On a phone, a short swipe from anywhere below the header turns the page, even in an arc, and holding an arrow keeps turning.
+
 **Checklist.** The binder opens with a summary page, then two checklist pages printed on the same paper: every candidate and leader with a tick box, one picture for each series, and all the odds. Tap a page to read it up close. The odds and print runs come from the rules, so they can't fall out of step (`collection/Checklist.tsx`).
 
 **Pack tokens.** Finishing a campaign pays 5, a win 2 more and meeting the target 2 more. Someone who wins and meets their target half the time owns everything, Vault Legends included, in about 46 campaigns. A strong player takes about 40 and a weak one about 54. These are simulated (`collection-balance.mjs`), so check them against real players.
