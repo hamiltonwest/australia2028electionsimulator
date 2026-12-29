@@ -30,7 +30,7 @@ import {DAYS,runLength} from './days'
 import {animationPace} from './motion'
 import {trial,trialPrefix} from './beta'
 import {careerOf} from './collection/Career'
-import {guests,isGuest,stands} from './guests'
+import {guests,isGuest,officialPortrait,stands} from './guests'
 import {isLegend} from './vault'
 import {memberService,leaderService,tierOf,partyOf,parties,byElections} from './service'
 import {baseCities,baseCityNames,type BaseCity} from './states'
@@ -188,14 +188,14 @@ function Cork({name,seat,party,photo,fallback,former}:{/** A former member's sta
  const inState=(n:string)=>rows.find(r=>r.name===n)?.state===former,state=former?shapes.filter(s=>inState(s.name)):[]
  const shape=shapes.find(s=>s.name===seat)??(state.length?{d:state.map(s=>s.d).join(''),box:[Math.min(...state.map(s=>s.box[0])),Math.min(...state.map(s=>s.box[1])),Math.max(...state.map(s=>s.box[2])),Math.max(...state.map(s=>s.box[3]))] as [number,number,number,number]}:undefined)
  const won=former?careerOf(name):undefined,last=won?.margins?.filter(m=>m[1]!==null).at(-1),ticket=won?.senate?.at(-1)
- const [src,setSrc]=useState(photo)
- useEffect(()=>setSrc(photo),[photo])
+ const best=officialPortrait(name)||photo,[src,setSrc]=useState(best)
+ useEffect(()=>setSrc(best),[best])
  const r=results(seat),[a,b]=r?.f??[],by=byElections[seat]
  let share=0
  if(r){let x=0,y=0;for(const k in r.t){x+=r.t[k][0];y+=r.t[k][1]}share=x/(x+y)*100}
  const pad=(box:[number,number,number,number])=>{const w=box[2]-box[0],h=box[3]-box[1],m=Math.max(w,h)*.12;return [box[0]-m,box[1]-m,w+2*m,h+2*m].map(v=>v.toFixed(2)).join(' ')}
  return <span className="ck" aria-hidden="true">
-  <span className="ck-photo" style={{'--n':Math.max(10,name.length*1.12)} as CSSProperties}><img src={src} alt="" style={src===photo?undefined:{objectPosition:fallback.pos}} onError={()=>setSrc('../'+fallback.src)}/><b>{name}</b><i className="ck-pin"/></span>
+  <span className="ck-photo" style={{'--n':Math.max(10,name.length*1.12)} as CSSProperties}><img src={src} alt="" style={src===best||src===photo?undefined:{objectPosition:fallback.pos}} onError={()=>setSrc(src===best&&best!==photo?photo:'../'+fallback.src)}/><b>{name}</b><i className="ck-pin"/></span>
   <span className="ck-note"><i className="ck-tape"/>
    {shape?<svg viewBox={pad(shape.box)} preserveAspectRatio="xMidYMid meet"><path d={shape.d} style={state.length&&!shapes.some(s=>s.name===seat)?{strokeOpacity:.25}:undefined}/></svg>:<span className="ck-blank"/>}
    <b style={{'--n':seat.length} as CSSProperties}>{seat}</b></span>

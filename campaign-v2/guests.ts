@@ -17,3 +17,6 @@ export const isGuest=(id:string|undefined):id is GuestId=>!!id&&Object.hasOwn(gu
 /** Whether a party of this name can run in the seat. */
 export const holds=(seat:string,party:string)=>party==='DEM'?partyOf(seat)==='IND':party==='LIB'||party==='NAT'?sideOf(seat)==='COA':partyOf(seat)===party
 export const stands=(seat:string,id:string)=>isGuest(id)&&holds(seat,guests[id][0])
+/** Official portraits the sandbox's Wikipedia pages already show, loaded from Wikimedia Commons the same way. The close crop in the member folder stands in when they can't load. */
+export const commons:Record<string,string>={'Harold Holt':'HaroldHolt.jpg','John McEwen':'Sir John McEwen.jpg','John Gorton':'Gorton.jpg','Malcolm Fraser':'Malcolm Fraser 1977 (cropped).jpg','Doug Anthony':'Doug Anthony 1974 (cropped).jpg','Tim Fischer':'Tim Fischer.jpg'}
+export const officialPortrait=(name:string)=>commons[name]&&'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(commons[name].replaceAll(' ','_'))+'?width=500'
