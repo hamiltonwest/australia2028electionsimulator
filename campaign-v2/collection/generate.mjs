@@ -6,6 +6,7 @@ import {collection} from '../collection.mjs'
 import {homes} from '../progress.ts'
 import {nominees,localTraits} from '../nominees.ts'
 import {leaders} from '../calendar.ts'
+import {imageOf} from '../data.ts'
 import {guests} from '../guests.ts'
 import {candidateWords} from '../candidateTraits.ts'
 import {partyOf,memberService,tierOf} from '../service.ts'
@@ -27,6 +28,7 @@ function inOrder(list,letter,year,from=0){
  for(const [i,c] of list.entries())c.number=letter+'–'+pad(from+i+1)
  return list
 }
+const directory='Parliamentary portrait from the simulator member directory.'
 const pad=n=>String(n).padStart(3,'0')
 const originals=legacy.leaders.map(l=>{
  const c=collection[l.id],kind='leader'
@@ -38,11 +40,11 @@ const candidates=Object.entries(homes).sort(([a],[b])=>a.localeCompare(b,'en-AU'
  const n=nominees[id],pool=window.SIM.DATA.seats.find(s=>s.n===seat).st
  return {id:'candidate:'+id,person:id==='katter_kennedy'?'bob_katter':id,kind:'candidate',pool,seat,
   number:'',name:n.name,party:partyOf(seat),grade:tierOf(memberService[seat][1]),
-  art:n.art,traits:localTraits[id],ticket:[],adapted:true}
+  art:{src:imageOf(n.name).slice(3),pos:'50% 15%',credit:directory},traits:localTraits[id],ticket:[],adapted:true}
 })
 // The board photo is a close crop of the leader card's own picture, or the portrait from the member directory.
 const cropped=new Set('john_mcewen john_gorton malcolm_fraser doug_anthony tim_fischer joh_bjelke_petersen don_chipp natasha_stott_despoja'.split(' '))
-const board=id=>({src:'assets/img/members/'+id.replaceAll('_','-')+'.jpg',pos:'50% 15%',credit:cropped.has(id)?nominees[id].art.credit:id==='harold_holt'?'Photo: Supplied archival photograph · Source and licence to be confirmed · Edit: cropped':'Parliamentary portrait from the simulator member directory.'})
+const board=id=>({src:'assets/img/members/'+id.replaceAll('_','-')+'.jpg',pos:'50% 15%',credit:cropped.has(id)?nominees[id].art.credit:id==='harold_holt'?'Photo: Supplied archival photograph · Source and licence to be confirmed · Edit: cropped':directory})
 // Printed numbers don't move. Former members follow on from the last one.
 const former=Object.entries(guests).map(([id,[party,pool,home]])=>({id:'candidate:'+id,person:id,kind:'candidate',pool,home,number:'',name:nominees[id].name,party,
  grade:tierOf(careers[id].years),art:board(id),traits:candidateWords(id),ticket:[],adapted:true,hidden:true}))

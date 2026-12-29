@@ -46,7 +46,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 **Smaller open items**
 
 - `local-leaders-browser.py` expects the words “Already Counted” in Canning, which the game no longer shows. Update or drop that line.
-- Harold Holt’s candidate photo needs its source confirmed.
+- Nine candidate cards still need their official parliamentary portrait: McEwen, Holt, Bjelke-Petersen, Gorton, Fraser, Anthony, Chipp, Fischer and Stott Despoja. Until then they use close crops. The owner is supplying them. Replace `assets/img/members/<name>.jpg` and update `board` in `collection/generate.mjs`.
 - Replace the 19 card pictures listed in [CARD-PICTURES](CARD-PICTURES.md).
 - Area names overlap in Lingiari's far north when zoomed right out.
 - Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.

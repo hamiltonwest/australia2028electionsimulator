@@ -4120,9 +4120,9 @@
    "party": "ALP",
    "grade": "P",
    "art": {
-    "src": "assets/img/cards/anthony-albanese.webp",
+    "src": "assets/img/members/anthony-albanese.jpg",
     "pos": "50% 15%",
-    "credit": "Photo: Not credited by the source · Source: The Nightly (Anthony Albanese confident Labor can form government at next election despite dismal polling) · Licence: Not stated · Edit: cropped"
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Local Organiser",
@@ -4144,9 +4144,9 @@
    "party": "ALP",
    "grade": "P",
    "art": {
-    "src": "assets/img/cards/tanya-plibersek.webp",
-    "pos": "50% 22%",
-    "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:Tanya_Plibersek_New_Colombo_2013.jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
+    "src": "assets/img/members/tanya-plibersek.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Neighbourhood Network",
@@ -4192,9 +4192,9 @@
    "party": "ALP",
    "grade": "A",
    "art": {
-    "src": "assets/img/cards/chris-bowen.webp",
-    "pos": "50% 50%",
-    "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:COP31_-_Chris_Bowen_02.jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
+    "src": "assets/img/members/chris-bowen.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Energy Minister",
@@ -4216,9 +4216,9 @@
    "party": "ALP",
    "grade": "A",
    "art": {
-    "src": "assets/img/cards/tony-burke.webp",
-    "pos": "50% 10%",
-    "credit": "Photo: Not credited by the source · Source: ABC News (Federal politics live blog, 13 July 2026) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/tony-burke.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Home Affairs Minister",
@@ -4336,9 +4336,9 @@
    "party": "ALP",
    "grade": "A",
    "art": {
-    "src": "assets/img/cards/mark-butler.webp",
-    "pos": "50% 50%",
-    "credit": "Photo: Not credited by the source · Source: RACGP newsGP (Mark Butler to stay on as health minister) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/mark-butler.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Medicare Messenger",
@@ -4360,9 +4360,9 @@
    "party": "ALP",
    "grade": "A",
    "art": {
-    "src": "assets/img/cards/jason-clare.webp",
+    "src": "assets/img/members/jason-clare.jpg",
     "pos": "50% 15%",
-    "credit": "Photo: Not credited by the source · Source: The Sydney Morning Herald (Political interference needs to end: minister to review university research grants) · Licence: Not stated · Edit: cropped"
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Education Minister",
@@ -4456,9 +4456,9 @@
    "party": "ALP",
    "grade": "A",
    "art": {
-    "src": "assets/img/cards/richard-marles.webp",
-    "pos": "50% 50%",
-    "credit": "Photo: Not credited by the source · Source: New Matilda (National Students Union calls for uni boycott of $368 billion AUKUS subs program) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/richard-marles.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Defence Minister",
@@ -4600,9 +4600,9 @@
    "party": "ALP",
    "grade": "B",
    "art": {
-    "src": "assets/img/cards/ed-husic.webp",
-    "pos": "50% 18%",
-    "credit": "Photo: Not credited by the source · Source: ABC News (Demoted frontbencher Ed Husic says Australia should do more on Israel-Gaza) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/ed-husic.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Tech Champion",
@@ -4624,9 +4624,9 @@
    "party": "ALP",
    "grade": "B",
    "art": {
-    "src": "assets/img/cards/andrew-leigh.webp",
+    "src": "assets/img/members/andrew-leigh.jpg",
     "pos": "50% 15%",
-    "credit": "Photo: Not credited by the source · Source: ABC News (Andrew Leigh speech: large firms are dominating the economy) · Licence: Not stated · Edit: cropped"
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Fresh Ideas",
@@ -4696,9 +4696,9 @@
    "party": "ALP",
    "grade": "B",
    "art": {
-    "src": "assets/img/cards/michelle-rowland.webp",
-    "pos": "45% 15%",
-    "credit": "Photo: Not credited by the source · Source: Nine News (Michelle Rowland and Anika Wells refer themselves to IPEA over family expense travel) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/michelle-rowland.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Attorney-General",
@@ -4816,9 +4816,9 @@
    "party": "ALP",
    "grade": "B",
    "art": {
-    "src": "assets/img/cards/jim-chalmers.webp",
-    "pos": "50% 25%",
-    "credit": "Photo: Not credited by the source · Source: The Daily Telegraph (James Morrow: Jim Chalmers pivots to budget savings as economic reality shatters values-based capitalism vision) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/jim-chalmers.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Policy Briefing",
@@ -4984,9 +4984,9 @@
    "party": "ALP",
    "grade": "B",
    "art": {
-    "src": "assets/img/cards/clare-oneil.webp",
+    "src": "assets/img/members/clare-oneil.jpg",
     "pos": "50% 15%",
-    "credit": "Photo: Not credited by the source · Source: ABC News (Opposition grills Home Affairs Minister over department altercation, 27 March 2024) · Licence: Not stated · Edit: cropped"
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Housing Minister",
@@ -5080,9 +5080,9 @@
    "party": "LIB",
    "grade": "B",
    "art": {
-    "src": "assets/img/cards/angus-taylor.webp",
-    "pos": "50% 22%",
-    "credit": "Wikimedia Commons · Peter Dutton and Angus Taylor 2018.jpg · cropped from the original game card."
+    "src": "assets/img/members/angus-taylor.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Opposition Leader",
@@ -5368,9 +5368,9 @@
    "party": "ALP",
    "grade": "C",
    "art": {
-    "src": "assets/img/cards/madeleine-king.webp",
-    "pos": "50% 25%",
-    "credit": "Photo: Not credited by the source · Source: Perth USAsia Centre (Roundtable with the Hon Madeleine King MP) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/madeleine-king.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Resources Minister",
@@ -6064,9 +6064,9 @@
    "party": "ALP",
    "grade": "C",
    "art": {
-    "src": "assets/img/cards/anika-wells.webp",
-    "pos": "50% 18%",
-    "credit": "Photo: Not credited by the source · Source: ABC News (Anika Wells on disclosing a chronic invisible illness) · Licence: Not stated · Edit: cropped"
+    "src": "assets/img/members/anika-wells.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
    },
    "traits": [
     "Sports Minister",
