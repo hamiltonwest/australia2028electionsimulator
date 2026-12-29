@@ -21,3 +21,4 @@
 - Doug Anthony signature: traced along the pen line from a signed portrait photo, screenshot supplied by the user; listing/source to confirm.
 - Don Chipp card photo: the game's existing card photo (Newspix, via Inside Story; licence not stated). Cut out and screen-printed.
 - Natasha Stott Despoja card photo: the game's existing card photo (Clarissa Villondo, Flickr, via ABC News; licence not stated). Top of the hair, cropped off in the photo, was completed by us; a microphone was removed and the jacket behind it filled in. Face unaltered apart from the print effect.
+- Angus Taylor signature (The Dispatch Box): believed to be from his letter to Clover Moore, 27 September 2019, released as FOI 191014, https://agriculture.gov.au/sites/default/files/documents/191014.pdf. Screenshot supplied by the user; signature only, enlarged and evened out. Source to confirm; permission needed before public use.

@@ -1020,4 +1020,4 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 - The [fact check](CARD-FACT-CHECK.md): done. All 137 lines have a source. Correct a card by exporting its picture again to `assets/series/`.
 - Roles on every playing card were brought up to date on 30 December 2026, including the new Greens leadership. Check them again after any reshuffle.
 - Tasmania's pack shows Julie Collins. The photo came from The West Australian and needs permission.
-- Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).
+- Still needed: permission for Taylor's signature and his press photo (Lukas Coch, AAP).
