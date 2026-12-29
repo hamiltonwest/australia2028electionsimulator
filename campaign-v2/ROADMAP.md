@@ -979,5 +979,4 @@ Planned, not built. Names are open to change. Everyone is in one series only. 92
 - Proposed, not confirmed: a print run of 250, 1 pack in 10 at first and 1 in 3 once every series is out.
 - These leaders stay in ordinary packs. A series card unlocks its leader only for players who don't have them.
 - One sample per series is approved before the rest are made.
-- Keep every design simple: few elements, flat colour, light paper grain. No glows, sparks, metal lettering or heavy texture.
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).
