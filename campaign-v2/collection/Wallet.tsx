@@ -7,7 +7,7 @@ import {backup,restore,type Profile} from './profile'
 import {known,type Edition} from './catalogue'
 import {Inspector,type Face} from './TradingCard'
 import {leaderService,memberService} from '../service'
-import {costs,income} from './rewards'
+import {PACK,income} from './rewards'
 import {Binder} from './Binder'
 import type {Nominee} from '../nominees'
 import {leaderDossiers} from './leaderDossiers'
@@ -60,7 +60,7 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
   {launcher?launcher(openBinder,shop??openBinder):<button className="albumBalance" aria-label="My collection and balances" onClick={()=>{report('');dialog.current?.showModal()}}>
    <b>Campaign ’28</b><span>{value?<>{value.owned.size} cards <i/> {value.tokens} {value.tokens===1?'token':'tokens'} <i/> {value.dust.toLocaleString()} Dust</>:'My Collection'} <strong>›</strong></span>
   </button>}
-  <dialog onClose={()=>setBinder(false)} className={'albumWallet'+(binder?' expanded':'')} ref={dialog} aria-labelledby="albumTitle">
+  <dialog onClose={e=>{if(e.target===e.currentTarget)setBinder(false)}} className={'albumWallet'+(binder?' expanded':'')} ref={dialog} aria-labelledby="albumTitle">
    <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection">×</button>
    <small>CAMPAIGN ’28</small><h2 id="albumTitle">{binder?'Card Binder':'My Collection'}</h2>
    <div className="albumNav">
@@ -69,7 +69,7 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
     <Packs play={ticket=>{dialog.current?.close();play(ticket)}} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={openBinder}/>)}
    </div>
    {value&&binder?<Binder album={value} inspect={(items,index)=>show({items,index})}/>:<>
-   {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div><div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
+   {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div>{value.legends.size>0&&<div><b>{value.legends.size}</b>Vault {value.legends.size===1?'Legend':'Legends'}</div>}<div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
     {(['candidate','leader'] as const).map((kind,i)=>{
      const group=cards.filter(c=>c.kind===kind),n=group.filter(c=>value.owned.has(c.id)).length
      return <div className="albumRow" key={kind}><b>{['Candidates','Party Leaders'][i]}</b><span>{n} / {group.length}</span><progress value={n} max={group.length}/></div>
@@ -86,7 +86,7 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
      <div><span>Retain the seat or win a majority</span><b>+{income.win} Dust</b></div>
      <div><span>Meet your target</span><b>+{income.tokens} tokens · {income.goal} Dust</b></div>
      <p>Reach the margin goal where shown, otherwise retain your seat. National campaigns use the seat target. Start a new campaign to earn again. Replays and developer skips are practice.</p>
-     <p>Each regular pack gives 40 Dust plus 50–360 per duplicate. Pack prices · {costs.candidate} token for candidates, {costs.leader} for leaders or {costs.vault.toLocaleString()} Dust for a Vault Legend.</p>
+     <p>A pack costs {PACK} token and holds three candidates and a leader. Each gives 40 Dust, plus 50–360 per duplicate.</p>
     </details>
     <h3>Collection Backup</h3>
     <p>Restore a JSON backup into an empty profile. To merge progress across devices, use Save / Load Profile in Options.</p>

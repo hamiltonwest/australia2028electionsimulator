@@ -535,7 +535,7 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
     {mode==='local'&&ready&&<div className="bd-pickers">
      {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:pickerArt(nominees[id]),open:canUse(album,'candidate:'+id)}))}/>}
      {sameParty.length>1&&<Picker label={adviser?"Adviser":"Party Leader"} value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
-      items={sameParty.filter(id=>!isLegend(id)||options.includes(id)).map(id=>({id,name:leaders[id].name,art:Object.hasOwn(profiles,id)?leaders[id].art:pickerArt(leaders[id]),open:options.includes(id),vault:isLegend(id)}))}/>}
+      items={sameParty.filter(id=>!byId.get('leader:'+id)?.hidden||options.includes(id)).map(id=>({id,name:leaders[id].name,art:Object.hasOwn(profiles,id)?leaders[id].art:pickerArt(leaders[id]),open:options.includes(id),vault:isLegend(id)}))}/>}
     </div>}
     {mode==='local'&&!ready&&(row.party==='ALP'||coalitionCodes.has(row.party))&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
    </section>

@@ -34,7 +34,7 @@ const originals=legacy.leaders.map(l=>{
  const c=collection[l.id],kind='leader'
  const pool=economy.vaultPackOf(l)??(l.party==='LNP'?l.sb==='Nationals'?'NAT':'LIB':l.party)
  return {id:kind+':'+l.id,person:l.id,kind,pool,number:'',name:l.name,party:c.party,grade:tierOf(careers[l.id].years),
-  art:c.art,traits:[...l.plus,...l.minus],ticket:l.mates,adapted:Object.hasOwn(leaders,l.id),...(l.craftOnly?{hidden:true}:{})}
+  art:c.art,traits:[...l.plus,...l.minus],ticket:l.mates,adapted:Object.hasOwn(leaders,l.id),...(l.craftOnly||Object.hasOwn(guests,l.id)?{hidden:true}:{})}
 })
 const candidates=Object.entries(homes).sort(([a],[b])=>a.localeCompare(b,'en-AU')).map(([seat,id])=>{
  const n=nominees[id],pool=window.SIM.DATA.seats.find(s=>s.n===seat).st
@@ -53,5 +53,8 @@ const board=id=>({src:'assets/img/members/'+id.replaceAll('_','-')+'.jpg',pos:'5
 // Printed numbers don't move. Former members follow on from the last one.
 const former=Object.entries(guests).map(([id,[party,pool,home]])=>({id:'candidate:'+id,person:id,kind:'candidate',pool,home,number:'',name:nominees[id].name,party,
  grade:tierOf(careers[id].years),art:board(id),traits:candidateWords(id),ticket:[],adapted:true,hidden:true}))
+// The state whose packs favour each leader: the one they sat for.
+const states=Object.fromEntries(Object.entries({VIC:'peter_costello stephen_conroy julia_gillard bill_shorten adam_bandt richard_di_natale josh_frydenberg bridget_mckenzie cathy_mcgowan jane_hume james_paterson steph_hodgins_may simon_holmes_a_court',NSW:'john_anderson mark_vaile tony_abbott mark_latham sussan_ley malcolm_turnbull scott_morrison david_shoebridge mehreen_faruqi kerryn_phelps perin_davey',QLD:'warren_truss wayne_swan pauline_hanson kevin_rudd peter_dutton murray_watt larissa_waters matt_canavan keith_pitt malcolm_roberts penny_allman_payne max_chandler_mather',SA:'christopher_pyne penny_wong cory_bernardi sarah_hanson_young',WA:'stephen_smith julie_bishop michaelia_cash',TAS:'nick_mckim christine_milne',ACT:'katy_gallagher',NT:'jacinta_nampijinpa_price'}).flatMap(([s,list])=>list.split(' ').map(id=>[id,s])))
+for(const l of originals)if(!l.hidden){l.state=careers[l.person].state??candidates.find(c=>c.person===l.person)?.pool??states[l.person];if(!l.state)throw Error('No state for '+l.person)}
 export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...inOrder(originals,'L',c=>c.since),...inOrder(candidates,'C',c=>c.federal??c.since),...inOrder(former,'C',c=>c.federal??c.since,candidates.length)]}
 if(process.argv[1]===new URL(import.meta.url).pathname)writeFileSync(new URL('catalogue.json',import.meta.url),JSON.stringify(manifest,null,1)+'\n')

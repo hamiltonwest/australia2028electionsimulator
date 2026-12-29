@@ -1,0 +1,23 @@
+# Vault Legends picture credits (for My Collection > Photo Credits)
+- Gough Whitlam on the steps, 11 November 1975: National Library of Australia, via ABC News, "The Dismissal remembered, 30 years on", 11 November 2005. https://www.abc.net.au/news/2005-11-11/the-dismissal-remembered-30-years-on/737930 (cropped, toned, cut into layers)
+- Dismissal letter, 11 November 1975: supplied by the owner, source to confirm
+
+- John Gorton with soldiers (Vault Legend card): National Archives of Australia, https://www.naa.gov.au/explore-collection/australias-prime-ministers/john-gorton (given by the owner, 29 December 2026). Head is the archive photo; the body, belt, legs and boots come from an AI-extended full-length version supplied by the owner.
+- Malcolm Fraser outside Parliament House, 11 November 1975 (The Dismissal card, Fraser): National Archives of Australia, likely NAA: A6180, 13/11/75/31 (to confirm). Cropped, toned, cut into layers.
+- Buckingham Palace letter to Sir John Kerr, 17 November 1975: National Archives of Australia, NAA: AA1984/609, Part 2. Cropped to the page, archive stamp removed, enlarged.
+- Fraser portrait on the back: the game's existing card photo.
+- John Howard card: the game's existing card photo (believed to be 1996 victory night); original source to confirm.
+- Tim Fischer and Bob Brown cards: the game's existing card photos; original sources to confirm. Fischer card now uses a different photo (below).
+- Tim Fischer signature: signed book page (dated 18/9/2013) supplied by the user; signature only, dedication left out. Source to confirm.
+- Tim Fischer card photo: supplied by the user from The Australian, 'Obituary: Tim Fischer 1946-2019' (theaustralian.com.au). Photographer credit to confirm; press photo, permission needed before public use. Background removed, colour cast and grain eased.
+- Bob Brown card photo: supplied by the user with https://www.portrait.gov.au/stories/bob-brown (National Portrait Gallery). Photographer and date to confirm; permission needed before public use. Painting behind him (Harold Thornton, Dr Brown and Green Old Time Waltz, 1983, (c) Estate of Harold Thornton) removed entirely; coat extended at the bottom.
+- Bob Brown signature: signed title page of Memo for a Saner World (Penguin, 2004), from the morgansrarebooks.com listing, screenshot supplied by the user.
+- Joh Bjelke-Petersen card photo: the game's existing card photo (credited there to The Australian, photographer not stated, licence not stated). Crowd tinted, his own tone warm black and white.
+- Bob Katter card photo: the game's existing card photo (see the game's credits). Background tinted, sky extended above the hat, him in warm black and white; face unaltered.
+- Bob Katter card photo REPLACED: supplied by the user from news.com.au ("Answer to Jesus": Bob Katter doubles down on Lebanese blow-up). Photographer to confirm; press photo, permission needed before public use. Background tinted; two other people are visible behind him.
+- Joh signature: from a signed 1983 campaign poster (dated 17-7-83), image supplied by the user; name only.
+- Katter signature: from a signed photo card on startiger.com (member nipper30), image supplied by the user; name only.
+- Doug Anthony card photo: the game's existing card photo (credited there to The Courier-Mail, photographer and licence not stated). Black and white original, hand-tint colours added by us; face unaltered.
+- Doug Anthony signature: traced along the pen line from a signed portrait photo, screenshot supplied by the user; listing/source to confirm.
+- Don Chipp card photo: the game's existing card photo (Newspix, via Inside Story; licence not stated). Cut out and screen-printed.
+- Natasha Stott Despoja card photo: the game's existing card photo (Clarissa Villondo, Flickr, via ABC News; licence not stated). Top of the hair, cropped off in the photo, was completed by us; a microphone was removed and the jacket behind it filled in. Face unaltered apart from the print effect.

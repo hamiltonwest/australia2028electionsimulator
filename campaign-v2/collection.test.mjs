@@ -20,7 +20,7 @@ test('P4 · the committed catalogue matches all source cards, traits, credits an
  }
  assert.equal(cards.filter(c=>!c.adapted).length,0)
  assert.deepEqual(editions('bob_katter').map(c=>c.id),['leader:bob_katter','candidate:katter_kennedy'])
- assert.equal(cards.filter(c=>c.hidden).length,40);assert.ok(cards.every(c=>c.grade===tierOf(careers[nameKey(c.name)].years)||c.seat),'rarity is years served')
+ assert.equal(cards.filter(c=>c.hidden).length,45);assert.ok(cards.every(c=>c.grade===tierOf(careers[nameKey(c.name)].years)||c.seat),'rarity is years served')
 })
 test('card numbers run by year first elected, then surname, and every career adds up',()=>{
  for(const [letter,list,year] of [['C',cards.filter(c=>c.kind==='candidate'&&!c.hidden),c=>c.federal??c.since],['L',cards.filter(c=>c.kind!=='candidate'),c=>c.since]]){
@@ -38,10 +38,9 @@ test('card numbers run by year first elected, then surname, and every career add
  for(const c of seats){const m=careers[nameKey(c.name)].margins.find(x=>x[0]===2025)?.[1],r=globalThis.window.BOOTHS2025?.[c.seat==="O'Donoghue"?'Grey':c.seat];if(m==null||!r)continue;let a=0,b=0;for(const p of Object.values(r.t)){a+=p[0];b+=p[1]};assert.ok(Math.abs(Math.max(a,b)/(a+b)*100-50-m)<1,c.name+' '+m);same++}
  assert.ok(same>140,'checked '+same)
 })
-test('P4 · every edition belongs to its own pack family',()=>{
+test('P4 · every candidate and every leader in a pack belongs to one state',()=>{
  for(const [kind,sizes] of Object.entries({
   candidate:{NSW:46,VIC:38,QLD:30,WA:16,SA:10,TAS:5,ACT:3,NT:2},
-  leader:{ALP:30,LIB:28,NAT:16,GRN:12,ONP:5,IND:7},
-  vault:{ALP:5,LIB:5,NAT:4,GRN:1,KAP:1,DEM:2}
+  leader:{NSW:32,VIC:23,QLD:19,WA:7,SA:7,TAS:2,ACT:2,NT:1}
  }))for(const [key,size] of Object.entries(sizes))assert.equal(pool(kind,key).length,size,key)
 })

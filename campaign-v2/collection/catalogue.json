@@ -1537,7 +1537,8 @@
     "Dan Tehan",
     "Anne Webster"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:bob_hawke",
@@ -1615,7 +1616,8 @@
     "Mark Vaile",
     "Peter Costello"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:peter_costello",
@@ -1641,7 +1643,8 @@
     "Josh Frydenberg",
     "John Anderson"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:warren_truss",
@@ -1667,7 +1670,8 @@
     "Llew O'Brien",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:christopher_pyne",
@@ -1693,7 +1697,8 @@
     "Simon Birmingham",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "SA"
   },
   {
    "id": "leader:stephen_smith",
@@ -1718,7 +1723,8 @@
    "ticket": [
     "Anne Aly"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "WA"
   },
   {
    "id": "leader:wayne_swan",
@@ -1743,7 +1749,8 @@
    "ticket": [
     "Jim Chalmers"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:mark_vaile",
@@ -1769,7 +1776,8 @@
     "John Anderson",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:tony_abbott",
@@ -1795,7 +1803,8 @@
     "Julie Bishop",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "hidden": true
   },
   {
    "id": "leader:mark_latham",
@@ -1820,7 +1829,8 @@
    "ticket": [
     "Pauline Hanson"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:natasha_stott_despoja",
@@ -1871,7 +1881,8 @@
    "ticket": [
     "Richard Marles"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:stephen_conroy",
@@ -1896,7 +1907,8 @@
    "ticket": [
     "Penny Wong"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:pauline_hanson",
@@ -1921,7 +1933,8 @@
    "ticket": [
     "Barnaby Joyce"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:mark_mcgowan",
@@ -1946,7 +1959,8 @@
    "ticket": [
     "Roger Cook"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "WA"
   },
   {
    "id": "leader:julie_bishop",
@@ -1972,7 +1986,8 @@
     "Ben Morton",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "WA"
   },
   {
    "id": "leader:julia_gillard",
@@ -1997,7 +2012,8 @@
    "ticket": [
     "Wayne Swan"
    ],
-   "adapted": true
+   "adapted": true,
+   "hidden": true
   },
   {
    "id": "leader:tanya_plibersek",
@@ -2022,7 +2038,8 @@
    "ticket": [
     "Jason Clare"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:kevin_rudd",
@@ -2047,7 +2064,8 @@
    "ticket": [
     "Anthony Albanese"
    ],
-   "adapted": true
+   "adapted": true,
+   "hidden": true
   },
   {
    "id": "leader:peter_dutton",
@@ -2073,7 +2091,8 @@
     "Angus Taylor",
     "David Littleproud"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:katy_gallagher",
@@ -2098,7 +2117,8 @@
    "ticket": [
     "Penny Wong"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "ACT"
   },
   {
    "id": "leader:sussan_ley",
@@ -2124,7 +2144,8 @@
     "Ted O'Brien",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:penny_wong",
@@ -2149,7 +2170,8 @@
    "ticket": [
     "Mark Butler"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "SA"
   },
   {
    "id": "leader:daniel_andrews",
@@ -2174,7 +2196,8 @@
    "ticket": [
     "Jacinta Allan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:nick_mckim",
@@ -2199,7 +2222,8 @@
    "ticket": [
     "Larissa Waters"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "TAS"
   },
   {
    "id": "leader:gladys_berejiklian",
@@ -2225,7 +2249,8 @@
     "Dominic Perrottet",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:kristina_keneally",
@@ -2250,7 +2275,8 @@
    "ticket": [
     "Carmel Tebbutt"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:chris_bowen",
@@ -2275,7 +2301,8 @@
    "ticket": [
     "Mark Butler"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:tony_burke",
@@ -2300,7 +2327,8 @@
    "ticket": [
     "Tanya Plibersek"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:barnaby_joyce",
@@ -2325,7 +2353,8 @@
    "ticket": [
     "Pauline Hanson"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:christine_milne",
@@ -2350,7 +2379,8 @@
    "ticket": [
     "Nick McKim"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "TAS"
   },
   {
    "id": "leader:malcolm_turnbull",
@@ -2375,7 +2405,8 @@
    "ticket": [
     "Kerryn Phelps"
    ],
-   "adapted": true
+   "adapted": true,
+   "hidden": true
   },
   {
    "id": "leader:cory_bernardi",
@@ -2400,7 +2431,8 @@
    "ticket": [
     "Malcolm Roberts"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "SA"
   },
   {
    "id": "leader:annastacia_palaszczuk",
@@ -2425,7 +2457,8 @@
    "ticket": [
     "Steven Miles"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:mike_baird",
@@ -2451,7 +2484,8 @@
     "Gladys Berejiklian",
     "Kevin Hogan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:mark_butler",
@@ -2476,7 +2510,8 @@
    "ticket": [
     "Don Farrell"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "SA"
   },
   {
    "id": "leader:michaelia_cash",
@@ -2502,7 +2537,8 @@
     "Andrew Hastie",
     "David Littleproud"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "WA"
   },
   {
    "id": "leader:jason_clare",
@@ -2527,7 +2563,8 @@
    "ticket": [
     "Catherine King"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:sarah_hanson_young",
@@ -2552,7 +2589,8 @@
    "ticket": [
     "Mehreen Faruqi"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "SA"
   },
   {
    "id": "leader:alex_hawke",
@@ -2578,7 +2616,8 @@
     "Angus Taylor",
     "Michael McCormack"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:richard_marles",
@@ -2603,7 +2642,8 @@
    "ticket": [
     "Pat Conroy"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:scott_morrison",
@@ -2629,7 +2669,8 @@
     "Josh Frydenberg",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "hidden": true
   },
   {
    "id": "leader:bill_shorten",
@@ -2654,7 +2695,8 @@
    "ticket": [
     "Tanya Plibersek"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:darren_chester",
@@ -2680,7 +2722,8 @@
     "Anne Webster",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:roger_cook",
@@ -2705,7 +2748,8 @@
    "ticket": [
     "Madeleine King"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "WA"
   },
   {
    "id": "leader:murray_watt",
@@ -2730,7 +2774,8 @@
    "ticket": [
     "Jim Chalmers"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:adam_bandt",
@@ -2755,7 +2800,8 @@
    "ticket": [
     "Max Chandler-Mather"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:richard_di_natale",
@@ -2780,7 +2826,8 @@
    "ticket": [
     "Nick McKim"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:josh_frydenberg",
@@ -2806,7 +2853,8 @@
     "Jane Hume",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:ed_husic",
@@ -2831,7 +2879,8 @@
    "ticket": [
     "Julie Collins"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:andrew_leigh",
@@ -2856,7 +2905,8 @@
    "ticket": [
     "Katy Gallagher"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "ACT"
   },
   {
    "id": "leader:steven_marshall",
@@ -2882,7 +2932,8 @@
     "Nicolle Flint",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "SA"
   },
   {
    "id": "leader:michael_mccormack",
@@ -2908,7 +2959,8 @@
     "Michelle Landry",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:bridget_mckenzie",
@@ -2934,7 +2986,8 @@
     "Matt Canavan",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:michelle_rowland",
@@ -2959,7 +3012,8 @@
    "ticket": [
     "Jason Clare"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:david_shoebridge",
@@ -2984,7 +3038,8 @@
    "ticket": [
     "Steph Hodgins-May"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:dan_tehan",
@@ -3010,7 +3065,8 @@
     "Sarah Henderson",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:larissa_waters",
@@ -3035,7 +3091,8 @@
    "ticket": [
     "David Shoebridge"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:john_barilaro",
@@ -3061,7 +3118,8 @@
     "Michael McCormack",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:matt_kean",
@@ -3087,7 +3145,8 @@
     "Tim Wilson",
     "Sam Birrell"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:dominic_perrottet",
@@ -3113,7 +3172,8 @@
     "Matt Kean",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:david_crisafulli",
@@ -3139,7 +3199,8 @@
     "Ted O'Brien",
     "David Littleproud"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:campbell_newman",
@@ -3165,7 +3226,8 @@
     "Tim Nicholls",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:matt_canavan",
@@ -3191,7 +3253,8 @@
     "Darren Chester",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:jim_chalmers",
@@ -3216,7 +3279,8 @@
    "ticket": [
     "Katy Gallagher"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:mehreen_faruqi",
@@ -3241,7 +3305,8 @@
    "ticket": [
     "David Shoebridge"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:kevin_hogan",
@@ -3267,7 +3332,8 @@
     "Pat Conaghan",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:cathy_mcgowan",
@@ -3292,7 +3358,8 @@
    "ticket": [
     "Helen Haines"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:clare_oneil",
@@ -3317,7 +3384,8 @@
    "ticket": [
     "Julian Hill"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:keith_pitt",
@@ -3343,7 +3411,8 @@
     "Matt Canavan",
     "Ted O'Brien"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:angus_taylor",
@@ -3369,7 +3438,8 @@
     "Jane Hume",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:andrew_hastie",
@@ -3395,7 +3465,8 @@
     "Jacinta Nampijinpa Price",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "WA"
   },
   {
    "id": "leader:peter_malinauskas",
@@ -3420,7 +3491,8 @@
    "ticket": [
     "Mark Butler"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "SA"
   },
   {
    "id": "leader:chris_minns",
@@ -3445,7 +3517,8 @@
    "ticket": [
     "Jason Clare"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:jane_hume",
@@ -3471,7 +3544,8 @@
     "Tim Wilson",
     "Bridget McKenzie"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:madeleine_king",
@@ -3496,7 +3570,8 @@
    "ticket": [
     "Patrick Gorman"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "WA"
   },
   {
    "id": "leader:julian_leeser",
@@ -3522,7 +3597,8 @@
     "Tim Wilson",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:david_littleproud",
@@ -3548,7 +3624,8 @@
     "Kevin Hogan",
     "Angus Taylor"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:ted_obrien",
@@ -3574,7 +3651,8 @@
     "Sussan Ley",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:james_paterson",
@@ -3600,7 +3678,8 @@
     "Andrew Hastie",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:malcolm_roberts",
@@ -3625,7 +3704,8 @@
    "ticket": [
     "Tyron Whitten"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:tim_wilson",
@@ -3651,7 +3731,8 @@
     "Julian Leeser",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:kerryn_phelps",
@@ -3676,7 +3757,8 @@
    "ticket": [
     "Allegra Spender"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:pat_conaghan",
@@ -3702,7 +3784,8 @@
     "Kevin Hogan",
     "Julian Leeser"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:perin_davey",
@@ -3728,7 +3811,8 @@
     "Michael McCormack",
     "Sussan Ley"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:dugald_saunders",
@@ -3754,7 +3838,8 @@
     "Kevin Hogan",
     "Dominic Perrottet"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:zali_steggall",
@@ -3779,7 +3864,8 @@
    "ticket": [
     "Allegra Spender"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:anne_webster",
@@ -3805,7 +3891,8 @@
     "Sam Birrell",
     "Dan Tehan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:anika_wells",
@@ -3830,7 +3917,8 @@
    "ticket": [
     "Murray Watt"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:penny_allman_payne",
@@ -3855,7 +3943,8 @@
    "ticket": [
     "Larissa Waters"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:sam_birrell",
@@ -3881,7 +3970,8 @@
     "Darren Chester",
     "Jane Hume"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:max_chandler_mather",
@@ -3906,7 +3996,8 @@
    "ticket": [
     "Elizabeth Watson-Brown"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:zoe_mckenzie",
@@ -3932,7 +4023,8 @@
     "Tim Wilson",
     "Darren Chester"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:jacinta_nampijinpa_price",
@@ -3958,7 +4050,8 @@
     "Andrew Hastie",
     "Matt Canavan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NT"
   },
   {
    "id": "leader:monique_ryan",
@@ -3983,7 +4076,8 @@
    "ticket": [
     "Zoe Daniel"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:allegra_spender",
@@ -4008,7 +4102,8 @@
    "ticket": [
     "Monique Ryan"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "NSW"
   },
   {
    "id": "leader:elizabeth_watson_brown",
@@ -4033,7 +4128,8 @@
    "ticket": [
     "Max Chandler-Mather"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "QLD"
   },
   {
    "id": "leader:steph_hodgins_may",
@@ -4058,7 +4154,8 @@
    "ticket": [
     "Sarah Hanson-Young"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "leader:simon_holmes_a_court",
@@ -4083,7 +4180,8 @@
    "ticket": [
     "Zali Steggall"
    ],
-   "adapted": true
+   "adapted": true,
+   "state": "VIC"
   },
   {
    "id": "candidate:katter_kennedy",

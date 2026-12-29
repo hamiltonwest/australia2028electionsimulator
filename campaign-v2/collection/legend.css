@@ -1,0 +1,27 @@
+@font-face{font-family:"Legend Number";src:url(../../assets/legends/bebas.woff2);font-display:block}
+.legendCard{position:relative;display:block;width:100%;aspect-ratio:400/560;padding:0;border:0;background:none;border-radius:4.4%/3.2%;overflow:hidden;container-type:inline-size;box-shadow:0 1px 2px #0008,0 14px 30px -10px #000c}
+button.legendCard{cursor:zoom-in}
+.legendCard img{display:block;width:100%;height:100%;object-fit:cover}
+.legendCard b{position:absolute;left:0;right:0;translate:0 -50%;text-align:center;font:400 6.6cqw/1 "Legend Number",sans-serif;letter-spacing:.05em}
+.legendCard b.foil{background:linear-gradient(100deg,#6d450a 40%,#c4943a 47%,#8a5a12 52%,#c89a40 57%,#6d450a 62%);background-clip:text;color:transparent}
+.legendCard i{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #fff3;background:linear-gradient(115deg,#fff0 42%,#fff5 49%,#ffe9b066 52%,#fff0 60%) 130% 0/260% 100% no-repeat}
+:root[data-pace]:not([data-pace="0"]) .legendCard i{animation:legendSheen 5.2s ease-in-out infinite}
+@keyframes legendSheen{0%,55%{background-position:130% 0}85%,100%{background-position:-60% 0}}
+dialog.legendViewer.legendViewer.legendViewer{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#f6ecd4;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--glow) 55%,#15100a),#17110b 55%,#0b0806);overflow:hidden}
+.legendViewer iframe{position:absolute;inset:0 0 64px;width:100%;height:calc(100% - 64px);border:0;background:none;color-scheme:auto}
+.legendViewer.legendViewer p{color:#f6ecd4;position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));margin:0;text-align:center;font:700 16px/1.3 var(--text,system-ui)}
+.legendViewer.legendViewer small{color:#e2d3ae;display:block;font-size:14px;font-weight:500;opacity:.8}
+.legendViewer.legendViewer>button{padding:0;position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #f4d78f66;background:#1a140ccc;color:#f6ecd4;font:400 26px/1 system-ui;cursor:pointer}
+:root[data-pace]:not([data-pace="0"]) .legendViewer[open]{animation:legendUp .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes legendUp{from{opacity:0;scale:.96}}
+@media(prefers-reduced-motion:reduce){.legendCard i,.legendViewer[open]{animation:none!important}}
+.legendGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:18px 14px;padding:14px 0 24px}
+.legendGrid figure{margin:0}
+.legendGrid figcaption{padding-top:9px;text-align:center;font:500 14px/1.3 var(--text)}
+.legendGrid figcaption b{display:block;font-size:15px}
+.packDialog .pk3 .pk-card.isLegend{--cg:#f0c75fb0}
+.packDialog .pk-front .legendCard{width:340px;height:475px;aspect-ratio:auto;border-radius:15px}
+.legendGrid figure{min-width:0;width:100%}
+.legendGrid .legendCard.legendCard{display:block;width:100%;min-width:100%;height:auto;aspect-ratio:auto;border-radius:3.6%/2.6%}
+.legendGrid .legendCard img{height:auto;aspect-ratio:400/560}
+.legendViewer.legendViewer>button{display:grid;place-items:center;text-align:center}

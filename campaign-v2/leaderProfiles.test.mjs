@@ -10,7 +10,7 @@ import {localLeaders,homeReady} from './collection/access.ts'
 test('P4.7 · every regular leader has a ticket and alternatives respect party and ownership',()=>{
  const album={owned:new Set(cards.map(c=>c.id))}
  const regular=cards.filter(c=>c.kind==='leader'&&!c.hidden)
- assert.equal(regular.length,98)
+ assert.equal(regular.length,93)
  assert.equal(profileIds.length,64)
  for(const c of cards)assert.ok(ticketFor(c,album),c.id)
  const partial={owned:new Set(['candidate:henry_pike','leader:adam_bandt'])}

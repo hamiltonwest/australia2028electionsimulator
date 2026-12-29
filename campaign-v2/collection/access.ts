@@ -28,5 +28,5 @@ export function homeReady(album:Profile|null,seat:SeatName){
  return canUse(album,'candidate:'+homes[seat])&&localLeaders(seat).some(l=>canUse(album,leaderId(l)))
 }
 export function packName(c:Edition){
- return c.pool+' '+(c.hidden?'Vault':c.kind==='candidate'?'Candidate':'Leadership')+' Pack'
+ return c.hidden?'Vault Legend':(c.state??c.pool)+' Pack'
 }

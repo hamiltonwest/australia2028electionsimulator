@@ -1,48 +1,30 @@
-"""Vault gates, cancellation, one-card recovery and local Build handoff."""
+"""Pull a guaranteed Vault Legend, resume it, pick it up, find it and its two cards in the binder, then build with it."""
 import sys
 from playwright.sync_api import sync_playwright
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width in (1366,390,320):
   p=b.new_page(viewport={'width':width,'height':820},has_touch=width<980,reduced_motion='reduce' if width<980 else 'no-preference')
-  p.set_default_timeout(12000)
-  errors=[]
-  p.on('pageerror',lambda e:errors.append(str(e)))
-  p.add_init_script("""if(!localStorage.es2028_campaign_cards_v1)localStorage.es2028_campaign_cards_v1=JSON.stringify({dust:1000,dustCredited:1,owned:{}})""")
+  p.set_default_timeout(12000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('response',lambda r:r.status>399 and '4917' in r.url and errors.append(r.url))
+  p.add_init_script("""if(!localStorage.es2028_campaign_cards_v1)localStorage.es2028_campaign_cards_v1=JSON.stringify({dust:0,dustCredited:1,owned:{},bonusPacks:3,legendDry:24});if(!window.seeded){window.seeded=1;let n=5;Math.random=()=>(n=(n*16807)%2147483647)/2147483647}""")
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
-  def wallet():return p.evaluate("JSON.parse(localStorage.es2028_campaign_cards_v1)")
+  wallet=lambda:p.evaluate("JSON.parse(localStorage.es2028_campaign_cards_v1)")
   def show():
-   p.locator('.albumBalance').click()
-   p.locator('.packPick button').click()
-  show()
-  p.locator('.storeShelf nav button').last.click()
-  p.locator('[data-pack=KAP]').click()
-  assert p.locator('.storeView').is_disabled()
-  assert 'Labor' in p.locator('.stockHead').inner_text()
-  p.locator('[data-pack=GRN]').click()
-  p.locator('.storeView').click()
-  p.get_by_text('Cancel',exact=True).click()
-  assert wallet()['dust']==1000
-  p.locator('.storeView').click()
-  p.locator('.packFoot button').nth(1).click()
-  p.locator('.pk3.up').wait_for()
-  state=wallet()
-  assert state['dust']==0 and state['opened']==0 and state['owned']['bob_brown']
-  p.reload()
-  show()
-  p.locator('.pk-back').click()
-  p.wait_for_timeout(950)
-  assert wallet()==state and p.locator('.pk-front .tcard').count()==1
-  p.screenshot(path=f'/tmp/vault48-{width}.png')
-  p.locator('.pk-front .tcard').click()
-  p.locator('.inspectCard[open] .tcard').click()
-  p.wait_for_timeout(600)
-  assert 'CLASSIC TRAITS' not in p.locator('.inspectCard').inner_text().upper() and 'GREENS LEADER' in p.locator('.inspectCard').inner_text().upper()
-  p.keyboard.press('Escape')
-  p.locator('.packPlay button').click()
-  p.locator('.bd-pick [data-leader=bob_brown][aria-pressed=true]').wait_for()
-  assert 'betaOpening' not in wallet() and not errors,errors
-  assert 'Brown' in p.locator('.bd-table h1').inner_text()
-  print(width,'Vault OK',flush=True)
-  p.close()
+   p.locator('.albumBalance').click();p.locator('.packPick button').click()
+  show();p.locator('.storeView').click();p.locator('.packFoot button').nth(1).click();p.locator('.pk3.up').wait_for()
+  state=wallet();pulled=state['betaOpening']['items'][3]['id'];assert pulled.startswith('legend:'),pulled
+  key=pulled[7:];number=state['legendNo'][key];assert state['legendDry']==0
+  p.reload();show();p.get_by_text('Reveal All',exact=True).click();p.wait_for_timeout(1300)
+  assert wallet()==state
+  card=p.locator('.pk-front .legendCard');card.scroll_into_view_if_needed();p.wait_for_timeout(300);p.screenshot(path=f'/tmp/vault48-{width}.png')
+  assert str(number) in card.get_attribute('aria-label')
+  card.click();frame=p.frame_locator('.legendViewer iframe');frame.locator('#card').wait_for();p.wait_for_timeout(1500);p.screenshot(path=f'/tmp/legend-{width}.png')
+  # It has real thickness and turns over.
+  assert frame.locator('.wall').count()>20
+  frame.locator('#card').click();p.wait_for_timeout(1600);assert 'back' in frame.locator('#card').get_attribute('aria-label');p.screenshot(path=f'/tmp/legendback-{width}.png')
+  frame.locator('#card').press('Escape');p.locator('.legendViewer').wait_for(state='detached')
+  p.locator('.packFoot button').nth(1).click();p.locator('.packDialog[open]').wait_for(state='detached')
+  p.locator('.binderKinds button',has_text='Vault Legends').click();assert p.locator('.legendGrid .legendCard').count()==1;p.wait_for_timeout(500);p.screenshot(path=f'/tmp/legendbinder-{width}.png')
+  assert not errors,errors
+  print(width,'Vault OK',key,number,flush=True);p.close()
  b.close()

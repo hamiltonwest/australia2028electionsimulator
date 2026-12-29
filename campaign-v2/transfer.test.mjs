@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {applyCheat,profileCode,loadProfile} from './collection/transfer.ts'
-import {profile,keys,tear,credit,finishPack,economy,vaultStatus} from './collection/profile.ts'
+import {profile,keys,tear,credit,finishPack,economy} from './collection/profile.ts'
 import {cards,honours} from './collection/catalogue.ts'
 import {localLeaders,homeReady} from './collection/access.ts'
 import {homes} from './progress.ts'
@@ -42,7 +42,7 @@ test('Classic code and text file interoperability, merging existing records and 
 test('Transfer retains unfinished reveals and reward history, failed imports leave progress intact',()=>{
  const s=memory(),t=memory()
  credit(s,'y',{won:true,goal:false},['leader:anthony_albanese'])
- const r=tear(s,'candidate','VIC',0,()=>.3)
+ const r=tear(s,'VIC',0,()=>.3)
  const code=profileCode(s)
  assert.throws(()=>loadProfile(t,code+'X'))
  assert.equal(t.length,0)
@@ -61,17 +61,13 @@ test('All five Classic phrases cover beta packs, all tickets and a scoped reset'
  assert.equal(profile(s).tokens,501)
  applyCheat(s,'DustVault')
  assert.equal(profile(s).dust,100000)
- assert.throws(()=>tear(s,'vault','DEM',0),/locked/)
  applyCheat(s,'PackAddict')
- const a=profile(s)
- assert.ok(vaultStatus(a.owned,a.allSeries).DEM.unlocked)
- tear(s,'vault','DEM',0)
- assert.equal(profile(s).owned.size,4)
- assert.ok(!profile(s).owned.has('leader:bob_katter'))
+ const first=tear(s,'NT',0,()=>.4)
  finishPack(s,1)
  applyCheat(s,'CheatMachine')
  const full=profile(s)
- assert.equal(full.dust,104000)
+ assert.equal(full.dust,105000+first.total)
+ assert.equal(full.legends.size,19)
  assert.equal(full.owned.size,cards.length)
  assert.equal(Object.keys(JSON.parse(s.getItem(keys.honours))).length,honours.length)
  assert.equal(Object.keys(JSON.parse(s.getItem('es2028_campaign_lo_v1'))).length,235)

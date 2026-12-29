@@ -16,7 +16,7 @@ test('Every leader has a pair of their own, and no strength is printed twice',()
  for(const i of ids)for(const h of leaderTraits[i]){assert(h[0].length<=34,h[0]);assert(words(h).length<=80,words(h));assert(!words(h).includes('undefined'))}
 })
 test('Latham has two weaknesses, and everyone else has one strength and one weakness',()=>{
- const found=cards.filter(c=>c.kind==='leader'&&c.hidden).map(c=>c.person);assert.equal(found.length,18)
+ const found=cards.filter(c=>c.kind==='leader'&&c.hidden).map(c=>c.person);assert.equal(found.length,23)
  for(const i of ids){const n=leaderTraits[i].map(h=>Object.values(h[2]));assert(n[0].every(x=>i==='mark_latham'?x<0:x>0),i);assert.equal(dud(i),i==='mark_latham');assert.equal(hurts(leaderTraits[i][0][0]),dud(i),i);assert(n[1].every(x=>x<0),i)}
 })
 test('Everyone on a Vault Legend has two cards that work together',async()=>{

@@ -2,6 +2,7 @@ import {economy,keys,read,renamed,validate,wallet,type Data,type Wallet} from '.
 import {cards,honours,classic} from './catalogue.ts'
 import manifest from './catalogue.json' with {type:'json'}
 import {achievements} from '../night.ts'
+import {legendId,legends} from './legends.ts'
 
 const prefix='ES28-PROFILE-1:'
 const daily='es2028_campaign_daily_v1',lo='es2028_campaign_lo_v1',awards='campaign_v2_achievements'
@@ -72,6 +73,8 @@ function mergedWallet(local:Wallet,incoming:Wallet):Wallet{
  merged.betaCards=union(local.betaCards,incoming.betaCards)
  merged.betaRewards={...incoming.betaRewards,...local.betaRewards}
  merged.betaLegacy={...incoming.betaLegacy,...local.betaLegacy}
+ merged.legendNo={...incoming.legendNo,...local.legendNo}
+ merged.legendDry=Math.max(local.legendDry??0,incoming.legendDry??0)
  merged.betaMastery={...local.betaMastery}
  for(const [id,c] of Object.entries(incoming.betaMastery??{})){
   const old=merged.betaMastery[id]
@@ -118,7 +121,7 @@ export function loadProfile(s:Storage,text:string){
 
 export const cheats={
  PackRippers:'Add 250 Pack Tokens',
- PackAddict:'Open all pack groups, including the gated Vault groups. Prices still apply.',
+ PackAddict:'Open all pack groups in the old game. Every state pack is already open here.',
  DustVault:'Add 100,000 Dust',
  CheatMachine:'Unlock all editions, honours and Classic answers. Add 5,000 Dust.',
  ResetProfile:'Clear the collection, rewards, mastery, honours and saved campaigns. Keep the Hall of Fame and daily results.'
@@ -147,7 +150,8 @@ export function applyCheat(s:Storage,code:Cheat){
   for(const id of manifest.answers)tried[id]??=now
   for(const h of achievements)earned[h.id]??={when:date.slice(0,10),seat:'CheatMachine',seed:-1}
   for(const id of classic.keys())state.owned[id]??=now
-  state.betaCards=cards.map(c=>c.id)
+  state.betaCards=[...cards.map(c=>c.id),...legends.map(legendId)]
+  state.legendNo={...Object.fromEntries(legends.map(l=>[l.key,1+Math.floor(Math.random()*l.run)])),...state.legendNo}
   state.secrets={...state.secrets,dem:now}
   state.dust+=economy.CHEAT_MACHINE_DUST
   changes[keys.honours]=got;changes[lo]=tried;changes[awards]=earned

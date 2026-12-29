@@ -76,8 +76,9 @@ test('P4.3 · editions gate tickets independently, including Classic starter gra
 
 import {credit} from './collection/profile.ts'
 import {payout} from './collection/rewards.ts'
-import {draw} from './collection/draw.ts'
-import {cards as editions} from './collection/catalogue.ts'
+import {draw,drawLeader} from './collection/draw.ts'
+import {byId,pool,cards as editions} from './collection/catalogue.ts'
+import {legendId,legends} from './collection/legends.ts'
 test('P4.4 · completion pays even on a loss and seat goals are independent of majorities',()=>{
  for(const [won,goal,tokens,dust] of [[false,false,2,60],[true,false,2,100],[true,true,4,150],[false,true,4,110]])
   assert.deepEqual(payout({won,goal}),{tokens,dust})
@@ -110,53 +111,53 @@ test('P4.4 · retry a storage failure and preserve Classic migration without min
  credit(s,'b',win)
  assert.equal(profile(s).dust,350)
 })
-test('P4.4 · every opening candidate pack gives a second ready seat and all regular packs guarantee missing editions',()=>{
- for(const kind of ['candidate','leader']){
-  for(const key of new Set(editions.filter(c=>c.kind===kind&&!c.hidden).map(c=>c.pool))){
-   for(const n of [0,.5,.99999]){
-    const p=profile(memory())
-    const group=editions.filter(c=>c.kind===kind&&!c.hidden&&c.pool===key)
-    for(let i=0;i<group.length;i++){
-     const draw3=draw(kind,key,p.owned,()=>n)
-     assert.equal(new Set(draw3.map(c=>c.id)).size,3)
-     assert.equal(draw3.filter(c=>c.pool===key).length,({TAS:2,ACT:1,NT:1})[key]??3)
-     if(group.some(c=>!p.owned.has(c.id)))assert.ok(draw3.some(c=>c.pool===key&&!p.owned.has(c.id)))
-     for(const c of draw3)p.owned.add(c.id)
-     if(!i&&kind==='candidate')assert.ok(draw3.some(c=>c.seat!=='Corio'&&homeReady(p,c.seat)),key)
-    }
-   }
+test('Every state pack holds three candidates and a leader, gives a second ready seat first, and always helps while something is missing',()=>{
+ for(const key of shelves)for(const n of [0,.5,.99999]){
+  const p=profile(memory()),group=pool('candidate',key)
+  for(let i=0;i<group.length;i++){
+   const three=draw(key,p.owned,()=>n)
+   assert.equal(new Set(three.map(c=>c.id)).size,3);assert.ok(three.every(c=>c.kind==='candidate'&&!c.hidden))
+   assert.equal(three.filter(c=>c.pool===key).length,({TAS:2,ACT:1,NT:1})[key]??3)
+   if(group.some(c=>!p.owned.has(c.id)))assert.ok(three.some(c=>c.pool===key&&!p.owned.has(c.id)))
+   for(const c of three)p.owned.add(c.id)
+   if(!i)assert.ok(three.some(c=>c.seat!=='Corio'&&homeReady(p,c.seat)),key)
   }
  }
+ let seed=7;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),owned=new Set(['leader:anthony_albanese']),got={}
+ for(let i=0;i<4000;i++){const l=drawLeader('QLD',owned,random);assert.ok(l.kind==='leader'&&!l.hidden);got[l.state]=(got[l.state]??0)+1}
+ assert.ok(got.QLD/4000>.55&&got.QLD/4000<.65,'home share '+got.QLD/4000)
+ // Once you have every leader from the state, the slot looks everywhere.
+ for(const l of pool('leader','NT'))owned.add(l.id)
+ assert.ok(Array.from({length:300},()=>drawLeader('NT',owned,random)).some(l=>l.state!=='NT'))
 })
 
 import {tear,finishPack,dustFor} from './collection/profile.ts'
 test('P4.5 · a tear saves cost, cards and Dust together, survives backup and cannot reroll',()=>{
  const s=memory()
- assert.throws(()=>tear(s,'leader','ALP',0))
- assert.throws(()=>tear(s,'candidate','bad',0))
- assert.throws(()=>tear({...s,setItem(){throw Error('quota')}},'candidate','VIC',0))
+ assert.throws(()=>tear(s,'bad',0))
+ assert.throws(()=>tear({...s,setItem(){throw Error('quota')}},'VIC',0))
  assert.equal(s.getItem(cards),null)
- const pack=tear(s,'candidate','VIC',0,()=>0)
+ const pack=tear(s,'VIC',0,()=>.4)
  assert.equal(pack.seal,40)
  const p=profile(s)
  assert.equal(p.tokens,0)
  assert.equal(p.dust,pack.total)
- assert.equal(pack.items.length,3)
+ assert.equal(pack.items.length,4);assert.ok(pack.items[3].id.startsWith('leader:'))
  assert.ok(pack.items.every(c=>p.owned.has(c.id)))
- assert.ok(pack.items.some(c=>editions.find(e=>e.id===c.id).seat!=='Corio'&&homeReady(p,editions.find(e=>e.id===c.id).seat)))
+ assert.ok(pack.items.some(c=>editions.find(e=>e.id===c.id).seat&&editions.find(e=>e.id===c.id).seat!=='Corio'&&homeReady(p,editions.find(e=>e.id===c.id).seat)))
  const copy=memory()
  restore(copy,backup(s))
- assert.deepEqual(tear(copy,'candidate','WA',0,()=>.5),pack)
+ assert.deepEqual(tear(copy,'WA',0,()=>.5),pack)
  assert.deepEqual(profile(copy),p)
  finishPack(copy,2)
  assert.deepEqual(profile(copy).opening,pack)
  finishPack(copy,1)
  credit(copy,'test',{won:false,goal:false})
- assert.throws(()=>tear(copy,'candidate','VIC',0))
- const leader=tear(copy,'leader','LIB',1,()=>0)
- assert.equal(profile(copy).tokens,0)
- assert.equal(profile(copy).dust,pack.total+60+leader.total)
- assert.ok(leader.items.every(c=>JSON.parse(copy.getItem(cards)).owned[c.id.slice(7)]))
+ assert.throws(()=>tear(copy,'VIC',0))
+ const second=tear(copy,'NSW',1,()=>.4)
+ assert.equal(profile(copy).tokens,1)
+ assert.equal(profile(copy).dust,pack.total+60+second.total)
+ assert.ok(JSON.parse(copy.getItem(cards)).owned[second.items[3].id.slice(7)])
 })
 test('P4.5 · double seal and rarity Dust, no spend on a complete pack',()=>{
  const ids=['A','E','B'].map(g=>editions.find(c=>c.grade===g).id)
@@ -164,32 +165,23 @@ test('P4.5 · double seal and rarity Dust, no spend on a complete pack',()=>{
  assert.deepEqual(dust.perCard.map(c=>c.dust),[360,50,0])
  assert.equal(dust.totalDust,450)
  const s=memory()
- s.setItem(packsKey,JSON.stringify(editions.filter(e=>e.pool==='NT').map(c=>c.id)))
- assert.throws(()=>tear(s,'candidate','NT',0))
+ s.setItem(cards,JSON.stringify({owned:{},opened:0,dust:0,dustCredited:1,bonusPacks:0,betaCards:[...editions.map(c=>c.id),...legends.map(legendId)]}))
+ assert.throws(()=>tear(s,'NT',0),/every card/)
  assert.equal(profile(s).tokens,1)
 })
 
 import {shelves,stock,ticketFor} from './collection/store.ts'
-import {byId} from './collection/catalogue.ts'
 test('P4.6 · all editions are listed once and playable previews honour role locks',()=>{
  const p=profile(memory())
- const inventory=Object.entries(shelves).flatMap(([kind,keys])=>keys.map(key=>stock(kind,key,p)))
- assert.equal(inventory.length,20)
- const ids=inventory.flatMap(g=>g.editions.map(c=>c.id))
- assert.equal(ids.length,266)
- assert.equal(new Set(ids).size,266)
- assert.equal(inventory.reduce((n,g)=>n+g.archival.length,0),0)
- assert.equal(inventory.reduce((n,g)=>n+g.missing.length,0),264)
+ const inventory=shelves.map(key=>stock(key,p)),ids=inventory.flatMap(g=>g.editions.map(c=>c.id))
+ assert.equal(inventory.length,8);assert.equal(ids.length,243);assert.equal(new Set(ids).size,243)
+ assert.equal(inventory.reduce((n,g)=>n+g.missing.length,0),241)
  assert.deepEqual(ticketFor(byId.get('candidate:anthony_albanese'),p),{seat:'Grayndler',leader:'anthony_albanese'})
  assert.deepEqual(ticketFor(byId.get('leader:richard_marles'),p),{seat:'Corio',leader:'richard_marles'})
  assert.deepEqual(ticketFor(byId.get('leader:angus_taylor'),p),{party:'COA'})
  assert.equal(ticketFor(byId.get('candidate:angus_taylor'),p),undefined)
- assert.equal(stock('leader','LIB',p).playable.length,1)
- assert.equal(stock('leader','LIB',p).archival.length,0)
- assert.equal(stock('leader','IND',p).playable.length,0)
  p.owned.add('leader:angus_taylor')
  assert.deepEqual(ticketFor(byId.get('candidate:angus_taylor'),p),{seat:'Hume',leader:'angus_taylor'})
- assert.equal(stock('leader','LIB',p).playable.length,0)
 })
 
 import {progress} from './collection/mastery.ts'

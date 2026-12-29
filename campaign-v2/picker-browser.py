@@ -30,7 +30,7 @@ with sync_playwright() as w:
    p.locator('.bd-more').nth(idx).click()
    p.wait_for_function("Array.from(document.querySelectorAll('.bd-grid img')).every(e=>e.complete)")
    assert p.locator('.bd-grid img').evaluate_all('es=>es.length>5&&es.every(e=>e.naturalWidth>0)')
-   assert p.locator('.bd-grid img[src*="/members/"]').count()>5
+   assert p.locator('.bd-grid img[src*="/members/"],.bd-grid img[src*="FilePath"]').count()>5
    p.keyboard.press('Escape')
   p.close()
  b.close()

@@ -1,39 +1,21 @@
-// Spend only on incomplete pools, small jurisdictions first so their national slots help.
-import {draw} from './collection/draw.ts'
-import {pool} from './collection/catalogue.ts'
+// How long a collection takes, with the real packs. Opens the pack with the most missing cards first. node --experimental-strip-types collection-balance.mjs 1000
+import {draw,drawLeader} from './collection/draw.ts'
+import {cards} from './collection/catalogue.ts'
 import {dustFor} from './collection/profile.ts'
-import {costs,payout} from './collection/rewards.ts'
+import {stock,shelves} from './collection/store.ts'
+import {GUARANTEE,legendId,legendOf,legends,rollLegend} from './collection/legends.ts'
 let seed=4500
-const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-const stats=[]
-for(let i=0;i<1000;i++){
- const owned=new Set(['leader:anthony_albanese','candidate:richard_marles'])
- let tokens=-1,dust=0,packs=0
- for(const [kind,keys] of [['candidate','NT ACT TAS SA WA QLD VIC NSW'],['leader','ALP LIB NAT GRN ONP IND']]){
-  for(const key of keys.split(' ')){
-   const group=pool(kind,key)
-   while(group.some(c=>!owned.has(c.id))){
-    const ids=draw(kind,key,owned,random).map(c=>c.id)
-    tokens+=costs[kind];packs++
-    dust+=dustFor(ids,owned).totalDust
-    ids.forEach(id=>owned.add(id))
-   }
-  }
+const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),runs=+(process.argv[2]??600),regular=cards.filter(c=>!c.hidden),rows=[]
+for(let i=0;i<runs;i++){
+ const owned=new Set(['leader:anthony_albanese','candidate:richard_marles']),row={};let packs=0,dry=0,dust=0,found=0
+ while(!row.regular||!row.all19){
+  const left=shelves.map(k=>[k,cards.filter(c=>!c.hidden&&!owned.has(c.id)&&(c.kind==='leader'?c.state:c.pool)===k).length]),key=left.sort((a,b)=>b[1]-a[1])[0][0]
+  const l=rollLegend(owned,dry,random),ids=[...draw(key,owned,random).map(c=>c.id),...(l?[]:[drawLeader(key,owned,random).id])]
+  dust+=dustFor(ids,owned).totalDust;ids.forEach(x=>owned.add(x));packs++;dry=l?0:dry+1
+  if(l){owned.add(legendId(l));for(const w of l.who)owned.add('leader:'+w);found++;row.first??=packs;if(found===10)row.ten=packs;if(found===19)row.all19=packs}
+  if(!row.half&&regular.filter(c=>owned.has(c.id)).length>=122){row.half=packs;row.dustHalf=Math.round(dust/packs)}
+  if(!row.regular&&regular.every(c=>owned.has(c.id))){row.regular=packs;row.dustPack=Math.round(dust/packs)}
  }
- if(owned.size!==248)throw Error('Incomplete')
- const row={packs,tokens,dust}
- for(const [name,cases] of Object.entries({finish:[[false,false]],win:[[true,false]],goal:[[true,true]],mixed:[[true,true],[false,false]]})){
-  let t=0,d=dust,n=0
-  while(t<tokens||d<18*costs.vault){
-   const [won,goal]=cases[n%cases.length],reward=payout({won,goal})
-   t+=reward.tokens;d+=reward.dust;n++
-   if(t>=tokens)row[name+'Regular']??=n
-  }
-  row[name]=n
- }
- stats.push(row)
+ rows.push(row)
 }
-for(const key in stats[0]){
- const series=stats.map(r=>r[key]).sort((a,b)=>a-b)
- console.log(key,...[100,500,900].map(i=>series[i]))
-}
+for(const k of ['half','regular','first','ten','all19','dustHalf','dustPack']){const v=rows.map(r=>r[k]).sort((a,b)=>a-b);console.log(k.padEnd(9),'10%',v[Math.floor(runs*.1)],' typical',v[Math.floor(runs/2)],' 90%',v[Math.floor(runs*.9)])}

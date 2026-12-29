@@ -25,10 +25,10 @@ with sync_playwright() as w:
    p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+180,y,steps=12);p.mouse.up()
   else:p.locator('.packFoot button').nth(1).tap()
   p.locator('.pk3.up').wait_for()
-  p.wait_for_timeout(1000)
+  p.wait_for_timeout(1300)
   p.screenshot(path=f'/tmp/fan{width}.png')
   state=wallet()
-  assert state['opened']==1 and len(state['betaCards'])==3
+  assert state['opened']==1 and len(state['betaCards'])==4
   p.locator('.pk-back').first.click()
   p.wait_for_timeout(600)
   assert p.locator('.pk-card.shown').count()==1
@@ -38,7 +38,7 @@ with sync_playwright() as w:
   p.wait_for_timeout(1200)
   p.screenshot(path=f'/tmp/pull{width}.png')
   assert wallet()==state
-  assert p.locator('.pk-front .tcard').count()==3
+  assert p.locator('.pk-front .tcard,.pk-front .legendCard').count()==4
   p.locator('.pk-front .tcard').first.click()
   p.locator('.inspectCard[open] .tcard').click()
   assert p.locator('.inspectCard .flipped').count()==1

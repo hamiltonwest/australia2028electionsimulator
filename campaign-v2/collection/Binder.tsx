@@ -1,6 +1,8 @@
 import {useState} from 'react'
 import {known,type Edition} from './catalogue'
 import {Face} from '../Face'
+import {legendKinds,legends,type Legend} from './legends'
+import {LegendCard,LegendViewer} from './LegendCard'
 import {favouritesKey,type Profile} from './profile'
 import {progress} from './mastery'
 import {packName} from './access'
@@ -35,6 +37,7 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
   return !filter||album.owned.has(c.id)===(filter==='owned')
  })
   .sort((a,b)=>Number(album.owned.has(b.id))-Number(album.owned.has(a.id)))
+ const found=legends.filter(l=>album.legends.has(l.key)),chase=kind==='legend',[held,hold]=useState<Legend>()
  return <div className="binder">
   <details className="masteryNote"><summary>Card Mastery</summary>
    Earn a point for finishing, winning and meeting your target. Stars appear at 1, 3, 6, 10 and 15 points. They don’t change card effects.
@@ -42,9 +45,11 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
   <details className="masteryNote"><summary>Photo Credits</summary>
    <ul className="photoCredits">{[...new Map(cards.map(c=>[c.name+c.art.credit,c])).values()].map(c=><li key={c.id}><b>{c.name}</b> {c.art.credit}</li>)}</ul>
   </details>
-  <div className="binderKinds">{['',...Object.keys(kinds)].map(k=><button key={k} aria-pressed={kind===k}
-   onClick={()=>{setKind(k);setPool('')}}>{kinds[k]??'All'}</button>)}</div>
-  <div className="binderTools">
+  <div className="binderKinds">{['',...Object.keys(kinds),...(found.length?['legend']:[])].map(k=><button key={k} aria-pressed={kind===k}
+   onClick={()=>{setKind(k);setPool('')}}>{k==='legend'?'Vault Legends':kinds[k]??'All'}</button>)}</div>
+  {chase&&<div className="legendGrid">{found.map(l=><figure key={l.key}><LegendCard legend={l} number={album.legends.get(l.key)!} open={()=>hold(l)}/><figcaption><b>{l.name}</b>{legendKinds[l.kind].name} · {album.legends.get(l.key)} of {l.run}</figcaption></figure>)}</div>}
+  {held&&<LegendViewer legend={held} number={album.legends.get(held.key)!} close={()=>hold(undefined)}/>}
+  {!chase&&<><div className="binderTools">
    <input type="search" aria-label="Search binder" placeholder="Name, seat or number" value={query} onChange={e=>search(e.target.value)}/>
    <select aria-label="Collection status" value={filter} onChange={e=>setFilter(e.target.value)}>
     <option value="">All cards</option><option value="owned">Collected</option><option value="missing">Missing</option><option value="stars">★ Favourites</option>
@@ -70,5 +75,6 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
     <button className="binderStar" aria-label={'Favourite '+c.name} aria-pressed={stars.has(c.id)} onClick={()=>toggle(c.id)}>{stars.has(c.id)?'★':'☆'}</button>
    </div>
   })}</div>
+  </>}
  </div>
 }

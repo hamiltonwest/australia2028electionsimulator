@@ -13,11 +13,11 @@ with sync_playwright() as w:
   assert p.locator('.bd-ticket.ready').wait_for(state='attached') is None
   assert p.locator('.bd-ticket.ready').get_attribute('data-seat')=='Corio' and start.is_enabled()
   p.locator('.albumBalance').click()
-  assert '2 / 248' in p.locator('.albumTotals').inner_text()
+  assert '2 / 243' in p.locator('.albumTotals').inner_text()
   p.locator('.albumSwitch').click()
   grid=p.locator('.binderGrid')
   assert grid.locator('.collected').count()==2
-  assert grid.locator('.binderSlot').count()==248 and 'Bjelke-Petersen' not in p.locator('.binder').text_content()
+  assert grid.locator('.binderSlot').count()==243 and 'Bjelke-Petersen' not in p.locator('.binder').text_content()
   assert p.locator('.albumWallet').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   p.wait_for_timeout(400)
   p.screenshot(path=f'/tmp/binder{width}.png')
@@ -26,7 +26,7 @@ with sync_playwright() as w:
   assert grid.locator('.binderSlot').count()==1
   p.locator('[aria-label="Collection status"]').select_option('missing')
   p.locator('[aria-label="Search binder"]').fill('Grayndler')
-  assert 'NSW Candidate Pack' in grid.inner_text()
+  assert 'NSW Pack' in grid.inner_text()
   grid.locator('.binderFace').click()
   p.locator('.inspectCard[open] .tcard').click()
   assert 'Uncollected' in p.locator('.inspectCard').inner_text()
@@ -34,7 +34,7 @@ with sync_playwright() as w:
   p.locator('.albumX').click()
   p.locator('.bd-ticket[data-seat=Grayndler]').click()
   assert start.is_disabled()
-  assert 'NSW Candidate Pack' in p.locator('.bd-sub').inner_text()
+  assert 'NSW Pack' in p.locator('.bd-sub').inner_text()
   p.locator('.bd-role [data-mode=national]').click()
   assert start.is_enabled()
   if width<980:p.locator('.bd-steps button').first.click()
