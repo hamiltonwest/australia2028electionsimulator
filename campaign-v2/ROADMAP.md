@@ -430,7 +430,22 @@ See the [design brief](DESIGN-BRIEF.md) for the test matrix, proposed thresholds
 | Stage | Suggested scope |
 | --- | --- |
 | 6.1 | Expand candidates, parties, playable electorates and start dates with tested polling baselines |
+| 6.2 | [Zero to 76](#zero-to-76--minor-party-revival), a silly Easter egg for Katter, Chipp and Stott Despoja |
 | 7.0 | Final visual identity, audio, balance and release checks |
+
+### Zero to 76 · Minor-party revival
+
+**Wanted eventually, not scheduled.** An Easter egg from the standard game, played for laughs. Unlock Bob Katter, Don Chipp or Natasha Stott Despoja and their party takes off out of nowhere, then has one national campaign to reach a 76-seat majority.
+
+| Leader | Party | Starts with |
+| --- | --- | --- |
+| Bob Katter | Katter’s Australian Party | 1 seat, Kennedy |
+| Don Chipp, Natasha Stott Despoja | Australian Democrats | 0 seats |
+
+- **From the standard game:** the party runs candidates nationwide. The Democrats’ results are Still Outside the House, Parliamentary Revival (5 seats), Balance of Power (25, or 8 in a hung parliament) and Majority Government (76). They also have their own rival lines, events and election-night stories. The code is in `campaign-vault.js`, `campaign-ui.js` and `news-text.js` under `assets/js/`.
+- **Needs first:** a third party in the beta’s national campaign, which only has Labor and the Coalition today.
+- **Stays hidden:** nothing mentions it until the player has pulled one of the three.
+- **Balance:** 76 should be very hard but possible. Its results stay out of the normal balance figures.
 
 ## Implemented milestones
 
