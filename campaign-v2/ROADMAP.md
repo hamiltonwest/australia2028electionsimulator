@@ -38,8 +38,10 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 1. A real iPhone check of the pack opening, the Vault Legend reveal and the border drawer, then bigger photos for the packs (Julie Collins for Tasmania).
 2. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-3. Main menu: "From Above" chosen on 29 December. A desk seen from above, where the newspaper starts a game, the phone or laptop is the shop and the binder opens.
+3. An iPhone check of the new main menu: how smooth the camera is, and whether text stays sharp as it zooms.
 4. Finish the fact check on the leader series. [Notes](#leader-series).
+
+**The main menu is a desk seen from above** (`DeskMenu.tsx`). The newspaper turns to page 3 and becomes the build screen. The phone, or a laptop on a computer, becomes the shop. The binder comes up to the camera and opens. `collection/seam.ts` joins them: what opens waits, unseen, until the camera has brought its object to the same place. If the build screen or shop front changes a lot, retake the pictures in `assets/menu`.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 

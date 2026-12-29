@@ -1,8 +1,10 @@
 import {ProfilePanel} from './collection/ProfilePanel'
-import {memo,useEffect,useRef,useState} from 'react'
+import {memo,useEffect,useMemo,useRef,useState} from 'react'
 import {useAlbum} from './Build'
 import {albumArt,loadShapes} from './Cork'
-import {Emblem} from './Emblem'
+import {DeskMenu} from './DeskMenu'
+import {cards} from './collection/catalogue'
+import {cartSize,savedCart} from './collection/Store'
 import {partyOf} from './service'
 import {Wallet} from './collection/Wallet'
 import type {Ticket} from './collection/store'
@@ -51,54 +53,20 @@ const Panorama=memo(function Panorama(){
  </div>
 })
 
-function Wordmark(){
- return <div className="mmBrand">
-  <div className="mmCrest" aria-hidden="true"><i/><Emblem/><i/></div>
-  <h1>Campaign ’28</h1>
-  <div className="mmSub">Australian Federal Election</div>
- </div>
-}
-
-const icons={
- Play:<path fill="currentColor" strokeWidth="1" d="M6 4.9a1.5 1.5 0 0 1 2.27-1.28l12 7.1a1.5 1.5 0 0 1 0 2.56l-12 7.1A1.5 1.5 0 0 1 6 19.1Z"/>,
- Shop:<path d="M3 10v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V10M2 8l2.3-5h15.4L22 8v.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM7 8.5 8 3m4 5.5V3m5 5.5L16 3M9 21v-6h6v6"/>,
- Binder:<><rect x="5" y="2.5" width="15" height="19" rx="2.5"/><path d="M2.5 7H7m-4.5 5H7m-4.5 5H7m3-14v18M13 7h4"/></>,
- Options:<><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></>,
- 'Quit Game':<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m-1-9h12m-5-5 5 5-5 5"/>
-}
-function Key({label,action}:{label:keyof typeof icons,action:()=>void}){
- return <button className="mmKey" onClick={action}>
-  <svg viewBox="0 0 24 24" aria-hidden="true">{icons[label]}</svg>{label}
- </button>
-}
-
+const front=<Panorama/>
 export function MainMenu({play}:{play:(ticket?:Ticket)=>void}){
  const {album,refresh}=useAlbum()
  const update=()=>refresh(v=>v+1)
- const options=useRef<HTMLDialogElement>(null)
+ const options=useRef<HTMLDialogElement>(null),open=useRef<{binder:()=>void,shop:()=>void}>(undefined)
  const [motion,pan]=useState(()=>{try{return localStorage.getItem(mapKey)!=='off'}catch{return true}})
  const [speed,change]=useState(speedPref)
  const [sound,audio]=useState(soundPref)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  useEffect(()=>{animationPace()},[])
+ const all=useMemo(()=>cards.filter(c=>!c.hidden),[]),found=all.filter(c=>album?.owned.has(c.id)).length
  return <div className="cdesk mm" data-pan={motion}>
-  <Panorama/>
-  <div className="mmShade"/>
-  <div className="mmInner">
-   <Wordmark/>
-   <nav className="mmKeys" aria-label="Main Menu">
-    <Key label="Play" action={()=>play()}/>
-    <Wallet value={album} render={albumArt} refresh={update} play={play} launcher={(binder,shop)=><>
-     <Key label="Shop" action={shop}/>
-     <Key label="Binder" action={binder}/>
-    </>}/>
-    <div className="mmPair">
-     <Key label="Options" action={()=>options.current?.showModal()}/>
-     <Key label="Quit Game" action={()=>location.assign('../index.html')}/>
-    </div>
-   </nav>
-  </div>
-  <div className="mmFoot"><span>Campaign ’28 · Beta</span><span className="mmMotto">Every vote counts!</span><span>Australia 2028 Election Simulator</span></div>
+  <DeskMenu map={front} moving={motion&&!reduced} found={found} total={all.length} cart={cartSize(savedCart())} act={{play:()=>play(),binder:()=>open.current?.binder(),shop:()=>open.current?.shop(),options:()=>options.current?.showModal(),quit:()=>location.assign('../index.html')}}/>
+  <Wallet value={album} render={albumArt} refresh={update} play={play} launcher={(binder,shop)=>{open.current={binder,shop};return null}}/>
   <dialog className="mmOptions" ref={options} aria-labelledby="mmHeading">
    <h2 id="mmHeading">Options</h2>
    <label>Animation Speed<select disabled={reduced} value={speed} onChange={e=>{
@@ -109,7 +77,7 @@ export function MainMenu({play}:{play:(ticket?:Ticket)=>void}){
    }}>{Object.keys(speeds).map(k=><option key={k}>{k}</option>)}</select></label>
    <button disabled={reduced||speed==='Instant'} aria-pressed={motion&&speed!=='Instant'} onClick={()=>{
     pan(!motion);try{localStorage.setItem(mapKey,motion?'off':'on')}catch{}
-   }}>Moving Map <span>{motion&&speed!=='Instant'?'On':'Off'}</span></button>
+   }}>Moving Camera <span>{motion&&speed!=='Instant'?'On':'Off'}</span></button>
    <button aria-pressed={sound} onClick={()=>{audio(!sound);saveSoundPref(!sound)}}>Sound Effects <span>{sound?'On':'Off'}</span></button>
    <ProfilePanel album={album} refresh={update}/>
    {reduced&&<p>Reduced motion is enabled on this device.</p>}

@@ -15,6 +15,7 @@ import {CARD_H,CARD_W,Inspector,TradingCard,type Face} from './TradingCard'
 import {shelves,titles} from './store'
 import {animationPace} from '../motion'
 import {playCue,soundPref} from '../sound'
+import {takeSeam} from './seam'
 import './binder.css'
 
 export const gradeNames:Record<string,string>={P:'Prism',A:'Holo Rare',B:'Gold',C:'Silver',D:'Bronze',E:'Common',F:'Unnumbered'}
@@ -26,7 +27,7 @@ function favourites(){
  try{return new Set<string>(JSON.parse(localStorage.getItem(favouritesKey)??'[]'))}catch{return new Set<string>()}
 }
 /** Every sleeve is the card's own shape plus one even margin, so nothing is ever squeezed. */
-function measure(){
+export function measure(){
  const W=innerWidth,H=innerHeight,short=H<560,two=!short&&W>=900&&W>H*1.15
  const cols=short&&W>700?5:3,rows=short?1:3,top=two?56:short?48:56,chips=two?0:short?42:50,foot=two?12:short?8:70
  const r=two?40:21,hole=two?17:10,gap=2*(r-hole),edge=two?22:10,edgeY=two?20:12,ring=two?44:26,outer=two?14:8,g=two?8:6,m=two?5:4
@@ -301,11 +302,12 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
    setFresh(new Set([c.id]));order(undefined);warn('');refresh()
   }catch(e){warn(e instanceof Error?e.message:'Could not buy this card.')}
  }
- const [leaving,leave]=useState(false)
+ const [leaving,leave]=useState(false),[seam]=useState(takeSeam),[waiting,wait]=useState(!!seam)
+ useLayoutEffect(()=>{if(!seam)return;let on=true;seam.arrive(dialog.current!.querySelector('.board.right')!.getBoundingClientRect()).then(()=>{if(on)wait(false)});return ()=>{on=false;seam.back()}},[])
  function shut(){
   if(leaving)return
   if(!pace)return dialog.current?.close()
-  leave(true);later(()=>dialog.current?.close(),240*pace)
+  leave(true);later(()=>dialog.current?.close(),(seam?520:240)*pace)
  }
  const pick=useCallback((c:Edition)=>{const items=pagesRef.current.filter(p=>p.section===pagesRef.current.find(p=>holds(p,c.id))?.section).flatMap(p=>p.cards).filter(x=>album.owned.has(x.id));view({items,index:items.indexOf(c)})},[album])
  const ask=useCallback((c:Edition)=>{warn('');order(c)},[])
@@ -340,7 +342,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
  const price=ordering&&priceOf(ordering.id)
  const count=searching?pages.flatMap(p=>p.cards):[]
  return <>
- <dialog ref={dialog} className={'binderDesk cmp'+(two?' two':' one')+(box.short?' short':'')+(leaving?' leaving':'')} style={{...box.style,'--pace':pace,'--turn':TURN*pace+'ms'} as CSSProperties} aria-label="Card Binder"
+ <dialog ref={dialog} className={'binderDesk cmp'+(two?' two':' one')+(box.short?' short':'')+(leaving?' leaving':'')+(seam?' seam':'')+(waiting?' wait':'')} style={{...box.style,'--pace':pace,'--turn':TURN*pace+'ms'} as CSSProperties} aria-label="Card Binder"
   onPointerDown={down} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}
   onClose={e=>{if(e.target===e.currentTarget)close()}}
   onCancel={e=>{e.preventDefault();if(e.target!==e.currentTarget)return;if(ordering)order(undefined);else if(panel)setPanel(false);else shut()}}

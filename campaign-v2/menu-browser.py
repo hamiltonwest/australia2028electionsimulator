@@ -12,19 +12,23 @@ with sync_playwright() as w:
   p.route('https://**',lambda r:r.abort())
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
+  p.add_init_script("localStorage.getItem('campaign_v2_menu_pan')??localStorage.setItem('campaign_v2_menu_pan','off')")
   p.goto(url)
   p.locator('.mmPan text').first.wait_for(state='attached')
   def press(label):p.get_by_role('button',name=label,exact=True).click()
-  assert p.locator('.mmKey').all_inner_texts()==['Play','Shop','Binder','Options','Quit Game']
+  # Everything on the desk can be reached by name, sits on screen and is big enough to tap.
+  p.wait_for_timeout(2600)
+  for n in ('Play','Shop','Binder','Options','Quit Game'):
+   r=p.get_by_role('button',name=n,exact=True).bounding_box();assert r and r['width']>=44 and r['height']>=36 and r['x']>-20 and r['y']>-20 and r['x']+r['width']<width+20 and r['y']+r['height']<h+20,(width,n,r)
   assert p.locator('.mm').evaluate('e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1')
-  def moving():return p.locator('.mmPan').evaluate("e=>getComputedStyle(e).animationName!=='none'")
-  assert moving()==(width!=320)
+  still=lambda:p.locator('.dkView').get_attribute('data-moving')=='false'
+  assert still()
   p.wait_for_timeout(400)
   p.screenshot(path=f'/tmp/title{width}.png')
   press('Options')
   if width!=320:
-   p.locator('.mmOptions button').first.click()
-   assert not moving()
+   p.locator('.mmOptions button').first.click();assert not still()
+   p.locator('.mmOptions button').first.click();assert still()
    p.locator('.mmOptions select').select_option('Fast')
   p.locator('.mmOptions button').nth(1).click()
   press('Done')
@@ -54,7 +58,7 @@ with sync_playwright() as w:
   p.screenshot(path=f'/tmp/setup{width}.png')
   p.reload()
   press('Main Menu')
-  assert not moving()
+  assert still()
   press('Quit Game')
   p.wait_for_url('**/index.html')
   assert not errors,errors

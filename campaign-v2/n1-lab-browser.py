@@ -66,7 +66,7 @@ with sync_playwright() as w:
   assert p.evaluate(store)==before,'the lab changed saved data'
   p.get_by_role('button',name='Replay').click();p.locator('.labDay',has_text=f'Day {first} of 21').wait_for()
   p.reload();p.locator('.labStart form').wait_for();assert p.evaluate(store)==before
-  p.get_by_role('button',name='Main Menu').click();p.locator('.mmKeys').wait_for()
+  p.get_by_role('button',name='Main Menu').click();p.locator('.dkView').wait_for()
   assert not errors,errors
   print(width,height,version,script,'passed');p.close()
  b.close()

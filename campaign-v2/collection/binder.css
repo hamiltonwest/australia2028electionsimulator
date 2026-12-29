@@ -180,3 +180,10 @@
 .cdesk .bdVault{display:flex!important;justify-content:space-between;align-items:center;margin-top:2cqh;padding:10px 14px!important;border-radius:8px;background:#262324!important;color:#f3dca0!important}.cdesk .bdVault small{color:#d9d1bb!important}
 @media(hover:hover){.cdesk .bdBig button:hover{background:#e2d7be}.bdBig button:hover .bdFan img{transform:translateX(-50%) rotate(calc(var(--r)*1.35))}.cdesk .bdStates button:hover b{text-decoration:underline;text-underline-offset:3px}}
 .short .bdContents{padding:8px 14px 8px 40px}.short .bdContents :is(h3,p,h4),.short .bdContents>u{display:none}.short .bdContents{flex-direction:row;gap:14px}.short .bdBig,.short .bdVault{margin-top:0}
+/* Opened from the desk: the closed cover is already in place, so it opens there, and shuts there on the way back. */
+.binderDesk.seam .book{animation:none}.binderDesk.seam .bdScene,.binderDesk.seam .bdChips{animation:bdRoom calc(.4s*var(--pace)) ease both}
+.binderDesk.seam .board.left{animation-delay:calc(.06s*var(--pace));animation-duration:calc(.78s*var(--pace))}
+.binderDesk.seam.leaving{opacity:0;transition:opacity calc(.14s*var(--pace)) linear calc(.38s*var(--pace))}
+.binderDesk.seam.leaving .book{translate:none;scale:none}.binderDesk.seam.leaving .board.left{animation:bdShut calc(.38s*var(--pace)) cubic-bezier(.5,0,.4,1) both}
+.binderDesk.seam.leaving .leaf.over,.binderDesk.seam.leaving :is(.stack.left,.bdTabs,.rings){opacity:0;transition:opacity calc(.12s*var(--pace))}
+@keyframes bdShut{0%{transform:none;z-index:0}50%{z-index:0}51%{z-index:90}100%{transform:rotateY(180deg);z-index:90}}
