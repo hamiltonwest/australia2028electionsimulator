@@ -43,8 +43,13 @@ const candidates=Object.entries(homes).sort(([a],[b])=>a.localeCompare(b,'en-AU'
   art:{src:imageOf(n.name).slice(3),pos:'50% 15%',credit:directory},traits:localTraits[id],ticket:[],adapted:true}
 })
 // The board photo is a close crop of the leader card's own picture, or the portrait from the member directory.
-const cropped=new Set('john_mcewen john_gorton malcolm_fraser doug_anthony tim_fischer joh_bjelke_petersen don_chipp natasha_stott_despoja'.split(' '))
-const board=id=>({src:'assets/img/members/'+id.replaceAll('_','-')+'.jpg',pos:'50% 15%',credit:commons[nominees[id].name]?'Portrait: Wikimedia Commons, File:'+commons[nominees[id].name]+' · Author and licence on the file page · Offline: '+(id==='harold_holt'?'supplied archival photograph, source to be confirmed':cropped.has(id)?nominees[id].art.credit:directory):cropped.has(id)?nominees[id].art.credit:directory})
+const cropped=new Set('john_mcewen john_gorton malcolm_fraser doug_anthony tim_fischer'.split(' '))
+// Supplied by the owner from the pages named here.
+const supplied={joh_bjelke_petersen:'Photo: Australian Information Service, 1983 · Source: National Library of Australia, nla.obj-137173016 · Edit: cropped',
+ don_chipp:'Official portrait, 1974 · Source: Wikipedia, Don Chipp · Author and licence to be confirmed · Edit: cropped',
+ natasha_stott_despoja:'Parliamentary portrait · Source: Parliament of Australia, former senator page · Licence to be confirmed',
+ bob_brown:'Parliamentary portrait · Source: Parliament of Australia, former senator page · Licence to be confirmed'}
+const board=id=>({src:'assets/img/members/'+id.replaceAll('_','-')+'.jpg',pos:'50% 15%',credit:supplied[id]??(commons[nominees[id].name]?'Portrait: Wikimedia Commons, File:'+commons[nominees[id].name]+' · Author and licence on the file page · Offline: '+(id==='harold_holt'?'supplied archival photograph, source to be confirmed':cropped.has(id)?nominees[id].art.credit:directory):cropped.has(id)?nominees[id].art.credit:directory)})
 // Printed numbers don't move. Former members follow on from the last one.
 const former=Object.entries(guests).map(([id,[party,pool,home]])=>({id:'candidate:'+id,person:id,kind:'candidate',pool,home,number:'',name:nominees[id].name,party,
  grade:tierOf(careers[id].years),art:board(id),traits:candidateWords(id),ticket:[],adapted:true,hidden:true}))
