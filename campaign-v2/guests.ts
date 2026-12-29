@@ -23,11 +23,14 @@ export const others={
  pauline_hanson:['ONP','QLD','Queensland','Senator'],malcolm_roberts:['ONP','QLD','Queensland','Senator'],cory_bernardi:['ONP','SA','South Australia','Former Senator'],mark_latham:['ONP','NSW','Werriwa','Former Member'],
  cathy_mcgowan:['IND','VIC','Indi','Former Member'],kerryn_phelps:['IND','NSW','Wentworth','Former Member'],simon_holmes_a_court:['IND','VIC','Climate 200','Campaigner'],
  // Labor
+ jenny_mcallister:['ALP','NSW','New South Wales','Senator'],
  murray_watt:['ALP','QLD','Queensland','Senator'],katy_gallagher:['ALP','ACT','ACT','Senator'],penny_wong:['ALP','SA','South Australia','Senator'],stephen_conroy:['ALP','VIC','Victoria','Former Senator'],
  stephen_smith:['ALP','WA','Perth','Former Member'],bill_shorten:['ALP','VIC','Maribyrnong','Former Member'],wayne_swan:['ALP','QLD','Lilley','Former Member'],kristina_keneally:['ALP','NSW','New South Wales','Former Senator'],
  chris_minns:['ALP','NSW','Kogarah','NSW Premier'],daniel_andrews:['ALP','VIC','Mulgrave','Former Premier'],annastacia_palaszczuk:['ALP','QLD','Inala','Former Premier'],peter_malinauskas:['ALP','SA','Croydon','SA Premier'],
  mark_mcgowan:['ALP','WA','Rockingham','Former Premier'],roger_cook:['ALP','WA','Kwinana','WA Premier'],
  // Coalition
+ anne_ruston:['LIB','SA','South Australia','Senator'],claire_chandler:['LIB','TAS','Tasmania','Senator'],sarah_henderson:['LIB','VIC','Victoria','Senator'],andrew_bragg:['LIB','NSW','New South Wales','Senator'],
+ james_mcgrath:['LIB','QLD','Queensland','Senator'],dave_sharma:['LIB','NSW','New South Wales','Senator'],
  michaelia_cash:['LIB','WA','Western Australia','Senator'],jane_hume:['LIB','VIC','Victoria','Senator'],james_paterson:['LIB','VIC','Victoria','Senator'],jacinta_nampijinpa_price:['LIB','NT','Northern Territory','Senator'],
  peter_costello:['LIB','VIC','Higgins','Former Member'],julie_bishop:['LIB','WA','Curtin','Former Member'],josh_frydenberg:['LIB','VIC','Kooyong','Former Member'],christopher_pyne:['LIB','SA','Sturt','Former Member'],
  peter_dutton:['LIB','QLD','Dickson','Former Member'],sussan_ley:['LIB','NSW','Farrer','Former Member'],mike_baird:['LIB','NSW','Manly','Former Premier'],gladys_berejiklian:['LIB','NSW','Willoughby','Former Premier'],

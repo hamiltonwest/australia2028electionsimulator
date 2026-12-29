@@ -98,7 +98,7 @@ CAB={
 'warren_truss':['1999-07-20/2007-12-03',L+'/2016-02-18'],'tony_abbott':['2001-01-30/2007-12-03',L+'/2015-09-15'],'malcolm_turnbull':['2007-01-30/2007-12-03',L+'/2018-08-24'],
 'julie_bishop':['2006-01-27/2007-12-03',L+'/2018-08-28'],'scott_morrison':[L+'/'+M],'barnaby_joyce':[L+'/2017-10-27','2017-12-06/2018-02-26','2021-06-22/'+M],
 'christopher_pyne':[L+'/2019-05-29'],'peter_dutton':[L+'/'+M],'michaelia_cash':['2015-09-21/'+M],'josh_frydenberg':['2015-09-21/'+M],
-'matt_canavan':['2016-07-19/2017-07-25','2017-10-27/2020-02-03'],'david_littleproud':['2017-12-20/'+M],'michael_mccormack':['2018-02-26/2021-06-22'],
+'matt_canavan':['2016-07-19/2017-07-25','2017-10-27/2020-02-03'],'anne_ruston':['2019-05-29/'+M],'david_littleproud':['2017-12-20/'+M],'michael_mccormack':['2018-02-26/2021-06-22'],
 'bridget_mckenzie':['2017-12-20/2020-02-02','2021-07-02/'+M],'darren_chester':['2016-02-18/2017-12-20','2020-02-06/2021-07-02'],'dan_tehan':['2017-12-20/'+M],
 'sussan_ley':['2014-12-23/2017-01-13','2019-05-29/'+M],'angus_taylor':['2018-08-28/'+M],'melissa_price':['2018-08-28/2019-05-29','2021-03-30/'+M],
 'keith_pitt':['2020-02-06/2021-07-02','2021-10-25/'+M],'alex_hawke':['2021-10-08/'+M],'andrew_gee':['2021-07-02/'+M],
@@ -216,6 +216,10 @@ PLUS['clare_oneil']=[(2022,'Home Affairs Minister'),(2024,'Housing Minister')]
 PLUS['sussan_ley']=[(2014,'Health Minister'),(2019,'Environment Minister'),(2022,'Deputy Liberal Leader'),(2025,'Liberal Leader')]
 PLUS['bridget_mckenzie']=[(2017,'Regional Communications Minister'),(2019,'Agriculture Minister'),(2021,'Emergency Management Minister')]
 PLUS['mark_dreyfus']=[(2013,'Attorney-General'),(2017,'Shadow Attorney-General'),(2022,'Attorney-General again')]
+# True Believers and Broad Church, after the 22 December 2026 shadow reshuffle
+PLUS.update({'jenny_mcallister':[(2011,'Labor National President'),(2024,'Emergency Management Minister'),(2025,'NDIS Minister')],'dan_repacholi':[(2025,'Special Envoy for Men’s Health')],
+'anne_ruston':[(2019,'Social Services Minister'),(2022,'Shadow Health Minister')],'aaron_violi':[(2026,'Shadow Industry and AI Minister')],'james_mcgrath':[(2026,'Shadow Special Minister of State')],
+'andrew_bragg':[(2025,'Shadow Housing Minister')],'claire_chandler':[(2026,'Shadow Finance Minister')],'sarah_henderson':[(2023,'Shadow Education Minister'),(2026,'Shadow Communications Minister')],'dave_sharma':[(2026,'Shadow Assistant to the Leader')]})
 PLUS['tim_wilson']=[(2026,'Shadow Treasurer')]
 PLUS['steve_georganas']=[(2013,'Lost Hindmarsh')]
 for k in('andrew_hastie',):PLUS.pop(k)
@@ -301,8 +305,8 @@ def career(k,rec):
     ev=[e for e in ev if e[2]>4];ev.sort(key=lambda e:-e[2]);ev=ev[:5];return [(y,t) for y,t,_ in sorted(ev,key=lambda e:(e[0],'Elected' not in e[1],-e[2]))]
 res,_=build()
 FIX={('mary_doyle',2023):3.6,('simon_kennedy',2024):21.3,('jodie_belyea',2024):2.7,('cameron_caldwell',2023):13.4,('david_farley',2026):7.5}
-src=open(V+'service.ts').read();ls=json.loads(re.search(r'leaderService:.*?=(\{.*?\})',src).group(1))
-MSr=json.loads(re.search(r'memberService:.*?=(\{.*?\})',src).group(1));MS={k:MSr[c['seat']] for k,c in cand.items()}
+src=open(V+'service.ts').read();ls={k:[o['since'],o['years']] for k,o in json.load(open(V+'collection/careers.json')).items() if k in lead} # service.ts reads these from careers.json now
+MSr=json.loads(re.search(r'memberService:.*?=(\{.*?\})',src).group(1));MS={k:MSr[c['seat']] for k,c in cand.items() if c.get('seat')}
 data={}
 for k in people:
     r=res.get(k);sp=[(a,'' if z.startswith('1900') else z) for a,z,*_ in (r['terms'] if r else [])]+[tuple(x.split('/')) for x in STATE.get(k,[])]

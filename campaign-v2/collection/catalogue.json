@@ -4184,6 +4184,630 @@
    "state": "VIC"
   },
   {
+   "id": "leader:rebecca_white",
+   "person": "rebecca_white",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–117",
+   "name": "Rebecca White",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/rebecca-white.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Known All Over Tasmania",
+    "A stop in a small area gains 8 reach.",
+    "Three Tries at Premier",
+    "A place where you hold 2 or more Standing loses 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "TAS"
+  },
+  {
+   "id": "leader:anne_ruston",
+   "person": "anne_ruston",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–118",
+   "name": "Anne Ruston",
+   "party": "LNP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-anne-ruston.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Riverland Roses",
+    "A Local Diary far from your office gains 8 reach.",
+    "Cashless Debit Card",
+    "A Town Hall stop loses 5 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "SA"
+  },
+  {
+   "id": "leader:andrew_giles",
+   "person": "andrew_giles",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–119",
+   "name": "Andrew Giles",
+   "party": "ALP",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/andrew-giles.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Tampa Case Lawyer",
+    "A Hostile Turf stop gains 8 reach.",
+    "High Court Ruling",
+    "A Diary on today’s issue loses 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:sarah_henderson",
+   "person": "sarah_henderson",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–120",
+   "name": "Sarah Henderson",
+   "party": "LNP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-sarah-henderson.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Reporter’s Notebook",
+    "A TV Studio stop gains 11 reach.",
+    "Lost Corangamite",
+    "A Local Diary near your office loses 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:james_mcgrath",
+   "person": "james_mcgrath",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–121",
+   "name": "James McGrath",
+   "party": "LNP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-james-mcgrath.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Campaign Director",
+    "In the second week, plans gain 6 reach.",
+    "Backroom Reputation",
+    "A Camera Operator loses 6 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "QLD"
+  },
+  {
+   "id": "leader:daniel_mulino",
+   "person": "daniel_mulino",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–122",
+   "name": "Daniel Mulino",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/daniel-mulino.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Yale Economist",
+    "The Research Desk gains 10 reach.",
+    "The Fine Print",
+    "A Social Post loses 6 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:jenny_mcallister",
+   "person": "jenny_mcallister",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–123",
+   "name": "Jenny McAllister",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-jenny-mcallister.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "National President",
+    "A Phone Bank gains 10 reach.",
+    "NDIS Overhaul",
+    "A Listening Session loses 7 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:julian_hill",
+   "person": "julian_hill",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–124",
+   "name": "Julian Hill",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/julian-hill.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Youngest Mayor",
+    "The Digital Team gains 10 reach.",
+    "Says What He Thinks",
+    "A Press Delegation loses 5 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:matt_keogh",
+   "person": "matt_keogh",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–125",
+   "name": "Matt Keogh",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/matt-keogh.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Law Society President",
+    "A Community Forum gains 9 reach.",
+    "West Coast Hours",
+    "A TV Debate loses 5 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "WA"
+  },
+  {
+   "id": "leader:angie_bell",
+   "person": "angie_bell",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–126",
+   "name": "Angie Bell",
+   "party": "LNP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/angie-bell.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Saxophone Solo",
+    "On weekends, plans gain 5 reach.",
+    "Gold Coast Traffic",
+    "Station Greetings lose 6 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "QLD"
+  },
+  {
+   "id": "leader:andrew_bragg",
+   "person": "andrew_bragg",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–127",
+   "name": "Andrew Bragg",
+   "party": "LNP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-andrew-bragg.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "How to Fix Super",
+    "A Local Diary with a Media Crew gains 5 reach.",
+    "Party Room Moderate",
+    "At 55% Unity or more, plans are 8 points riskier."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:claire_chandler",
+   "person": "claire_chandler",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–128",
+   "name": "Claire Chandler",
+   "party": "LNP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-claire-chandler.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Risk Adviser",
+    "A weekday Media Diary gains 6 reach.",
+    "Estimates Night Shift",
+    "A Friendly Crowd stop loses 5 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "TAS"
+  },
+  {
+   "id": "leader:libby_coker",
+   "person": "libby_coker",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–129",
+   "name": "Libby Coker",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/libby-coker.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Great Ocean Road",
+    "Volunteer Drivers gain 9 reach.",
+    "Torquay to Geelong",
+    "A stop that costs travel loses 5 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:melissa_mcintosh",
+   "person": "melissa_mcintosh",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–130",
+   "name": "Melissa McIntosh",
+   "party": "LNP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/melissa-mcintosh.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Community Housing",
+    "A Local stop gains 4 reach.",
+    "Preselection Scare",
+    "Branch Mentors lose 5 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:dave_sharma",
+   "person": "dave_sharma",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–131",
+   "name": "Dave Sharma",
+   "party": "LNP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/sen-dave-sharma.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Ambassador at 37",
+    "A Press Delegation gains 10 reach.",
+    "Lost Wentworth",
+    "A Local stop with a Local Diary loses 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:phillip_thompson",
+   "person": "phillip_thompson",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–132",
+   "name": "Phillip Thompson",
+   "party": "LNP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/phillip-thompson.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Townsville Veteran",
+    "A place where you hold no Standing gains 3 reach.",
+    "Off the Cuff",
+    "Talkback Calls lose 7 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "QLD"
+  },
+  {
+   "id": "leader:kristy_mcbain",
+   "person": "kristy_mcbain",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–133",
+   "name": "Kristy McBain",
+   "party": "ALP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/kristy-mcbain.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Bega Valley Mayor",
+    "A Road Trip gains 10 reach.",
+    "735 Votes",
+    "A Marginal Area stop loses 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:ben_small",
+   "person": "ben_small",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–134",
+   "name": "Ben Small",
+   "party": "LNP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/ben-small.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Ship’s Officer",
+    "A stop costing 4 or more gains 5 reach.",
+    "Long Haul from Bunbury",
+    "A Road Trip loses 7 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "WA"
+  },
+  {
+   "id": "leader:andrew_charlton",
+   "person": "andrew_charlton",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–135",
+   "name": "Andrew Charlton",
+   "party": "ALP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/andrew-charlton.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "GFC Adviser",
+    "A Crew costing 2 or less gains 4 reach.",
+    "New to Parramatta",
+    "A Street Walk loses 7 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:sam_rae",
+   "person": "sam_rae",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–136",
+   "name": "Sam Rae",
+   "party": "ALP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/sam-rae.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Labor State Secretary",
+    "Full Mobilisation gains 10 reach.",
+    "Fresh to the Front Bench",
+    "A TV Studio stop loses 7 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:dan_repacholi",
+   "person": "dan_repacholi",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–137",
+   "name": "Dan Repacholi",
+   "party": "ALP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/dan-repacholi.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Five-Time Olympian",
+    "A place where you hold 2 or more Standing gains 6 reach.",
+    "Coal and Climate",
+    "A Policy Launch loses 7 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:sally_sitou",
+   "person": "sally_sitou",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–138",
+   "name": "Sally Sitou",
+   "party": "ALP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/sally-sitou.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Family Story",
+    "A Friendly Crowd stop gains 9 reach.",
+    "Burwood to Drummoyne",
+    "A stop in a medium area loses 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:aaron_violi",
+   "person": "aaron_violi",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–139",
+   "name": "Aaron Violi",
+   "party": "LNP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/aaron-violi.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "The AI Portfolio",
+    "A Social Post gains 10 reach.",
+    "Casey by a Whisker",
+    "A polling place loses 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:simon_kennedy",
+   "person": "simon_kennedy",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–140",
+   "name": "Simon Kennedy",
+   "party": "LNP",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/simon-kennedy.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "McKinsey Partner",
+    "A stop costing 2 or less gains 4 reach.",
+    "New to the Shire",
+    "A stop near your office loses 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "NSW"
+  },
+  {
+   "id": "leader:mary_aldred",
+   "person": "mary_aldred",
+   "kind": "leader",
+   "pool": "LIB",
+   "number": "L–141",
+   "name": "Mary Aldred",
+   "party": "LNP",
+   "grade": "E",
+   "art": {
+    "src": "assets/img/members/mary-aldred.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Franchise Council Boss",
+    "A Shopping Strip stop gains 11 reach.",
+    "Took On the Incumbent",
+    "A place where you hold Standing loses 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "VIC"
+  },
+  {
+   "id": "leader:ali_france",
+   "person": "ali_france",
+   "kind": "leader",
+   "pool": "ALP",
+   "number": "L–142",
+   "name": "Ali France",
+   "party": "ALP",
+   "grade": "E",
+   "art": {
+    "src": "assets/img/members/ali-france.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Giant Killer",
+    "Your rival’s stop gains 8 reach.",
+    "Third Time Lucky",
+    "In the first week, plans lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true,
+   "state": "QLD"
+  },
+  {
    "id": "candidate:katter_kennedy",
    "person": "bob_katter",
    "kind": "candidate",
@@ -9804,6 +10428,181 @@
     "Local Diary cards at stops that cost travel gain 7 reach.",
     "New Name",
     "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:anne_ruston",
+   "person": "anne_ruston",
+   "kind": "candidate",
+   "pool": "SA",
+   "home": "South Australia",
+   "standing": "Senator",
+   "number": "C–232",
+   "name": "Anne Ruston",
+   "party": "LIB",
+   "grade": "B",
+   "art": {
+    "src": "assets/img/members/sen-anne-ruston.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Renmark Regular",
+    "Local Diary cards at stops that cost travel gain 7 reach.",
+    "Home in the Riverland",
+    "Stops near the electorate office lose 1 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:sarah_henderson",
+   "person": "sarah_henderson",
+   "kind": "candidate",
+   "pool": "VIC",
+   "home": "Victoria",
+   "standing": "Senator",
+   "number": "C–233",
+   "name": "Sarah Henderson",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-sarah-henderson.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Law and Television",
+    "Media Diary cards with a Media Crew card gain 5 reach.",
+    "Changed Chambers",
+    "Local Diary cards lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:james_mcgrath",
+   "person": "james_mcgrath",
+   "kind": "candidate",
+   "pool": "QLD",
+   "home": "Queensland",
+   "standing": "Senator",
+   "number": "C–234",
+   "name": "James McGrath",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-james-mcgrath.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Booth Worker’s Friend",
+    "Local stops with a Local Diary card gain 4 reach.",
+    "Party Machine",
+    "Media Diary cards lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:jenny_mcallister",
+   "person": "jenny_mcallister",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "New South Wales",
+   "standing": "Senator",
+   "number": "C–235",
+   "name": "Jenny McAllister",
+   "party": "ALP",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-jenny-mcallister.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Labor Environment Network",
+    "Forums and listening sessions with a Local Crew card gain 7 reach.",
+    "Estimates Regular",
+    "Media crews lose 3 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:andrew_bragg",
+   "person": "andrew_bragg",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "New South Wales",
+   "standing": "Senator",
+   "number": "C–236",
+   "name": "Andrew Bragg",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-andrew-bragg.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Geelong Cats Loyalist",
+    "Local Diary cards gain 3 reach.",
+    "Committee Reports",
+    "Forums and listening sessions lose 4 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:claire_chandler",
+   "person": "claire_chandler",
+   "kind": "candidate",
+   "pool": "TAS",
+   "home": "Tasmania",
+   "standing": "Senator",
+   "number": "C–237",
+   "name": "Claire Chandler",
+   "party": "LIB",
+   "grade": "C",
+   "art": {
+    "src": "assets/img/members/sen-claire-chandler.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Huon Valley Raised",
+    "Stops in small areas gain 5 reach.",
+    "Blunt Interviews",
+    "Local crews lose 2 reach."
+   ],
+   "ticket": [],
+   "adapted": true
+  },
+  {
+   "id": "candidate:dave_sharma",
+   "person": "dave_sharma",
+   "kind": "candidate",
+   "pool": "NSW",
+   "home": "New South Wales",
+   "standing": "Senator",
+   "number": "C–238",
+   "name": "Dave Sharma",
+   "party": "LIB",
+   "grade": "D",
+   "art": {
+    "src": "assets/img/members/sen-dave-sharma.jpg",
+    "pos": "50% 15%",
+    "credit": "Parliamentary portrait from the simulator member directory."
+   },
+   "traits": [
+    "Foreign Affairs Desk",
+    "Media Diary cards gain 4 reach.",
+    "Wentworth Defeats",
+    "Checks at your rival’s stop lose 10 percentage points."
    ],
    "ticket": [],
    "adapted": true

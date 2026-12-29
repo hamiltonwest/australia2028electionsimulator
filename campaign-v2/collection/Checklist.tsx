@@ -10,7 +10,7 @@ import './checklist.css'
 export type ChecklistPage='candidates'|'leaders'
 const art='../assets/series/',vault='../assets/legends/'
 /** The card that stands for each series. */
-const cover:Record<SeriesKey,string>={cc:'cc-01',uh:'uh-01',lh:'lh-08',sh:'sh-09',gw:'gw-03',pe:'pe-02',cb:'cb-03',cn:'cn-02',ap:'ap-06',db:'db-01'}
+const cover:Record<SeriesKey,string>={cc:'cc-01',uh:'uh-01',lh:'lh-08',sh:'sh-09',gw:'gw-03',pe:'pe-02',cb:'cb-03',tb:'tb-10',bc:'bc-04',cn:'cn-02',ap:'ap-06',db:'db-01'}
 const vaultColours:Record<LegendKind,string>={portrait:'#8a6217',signed:'#34317c',relic:'#5a3a24',spill:'#7a2430'}
 const stateInk:Record<string,string>={VIC:'#34317c',NSW:'#246892',QLD:'#873051',WA:'#8a6217',SA:'#96333b',TAS:'#246757',ACT:'#355c91',NT:'#a24c28'}
 const ink=(c:string)=>({'--c':c}) as CSSProperties
@@ -35,7 +35,7 @@ function Tier({odds,name,keys,album,row}:{odds:string,name:string,keys:SeriesKey
 }
 function Leaders({album}:{album:Profile}){
  return <><Top title="Leaders">1 in every pack<br/>A missing card is more likely</Top><div className="ckFill">
-  <Tier odds="Most Packs" name="Everyday series" keys={['gw','pe','cb']} album={album} row="rowA"/>
+  <Tier odds="Most Packs" name="Everyday series" keys={['tb','bc','gw','pe','cb']} album={album} row="rowA"/>
   <Tier odds={'1 in '+tierOdds.fifth} name="Parliament series, often from the pack’s state" keys={['cc','uh','lh','sh']} album={album} row="rowB"/>
   <Tier odds={'1 in '+tierOdds.rare} name="Rare series" keys={['cn','ap','db']} album={album} row="rowC"/>
   <div className="ckTier ckVault"><header><b>Vault Legends</b><span>Take the leader’s place. Always one by the {GUARANTEE}th pack without. Names stay secret until found.</span></header><div className="ckRow">{(Object.keys(legendKinds) as LegendKind[]).map(k=>{

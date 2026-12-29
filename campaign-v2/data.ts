@@ -23,7 +23,7 @@ export const candidates=[
   ['Anthony Albanese','Grayndler','Incumbency','ALP'],
   ['Pauline Hanson','Queensland','National profile','ONP']
 ]
-const senators=new Set(['Pauline Hanson','Penny Wong','Katy Gallagher','Murray Watt','David Shoebridge','Matt Canavan','Larissa Waters','Sarah Hanson-Young','Nick McKim','Mehreen Faruqi','Penny Allman-Payne','Steph Hodgins-May','Malcolm Roberts','Michaelia Cash','Bridget McKenzie','Jane Hume','James Paterson','Jacinta Nampijinpa Price'])
+const senators=new Set(['Pauline Hanson','Penny Wong','Katy Gallagher','Murray Watt','David Shoebridge','Matt Canavan','Larissa Waters','Sarah Hanson-Young','Nick McKim','Mehreen Faruqi','Penny Allman-Payne','Steph Hodgins-May','Malcolm Roberts','Michaelia Cash','Bridget McKenzie','Jane Hume','James Paterson','Jacinta Nampijinpa Price','Jenny McAllister','Anne Ruston','Claire Chandler','Sarah Henderson','Andrew Bragg','James McGrath','Dave Sharma'])
 const portraitNames:Record<string,string>={'Anne Maree Stanley':'Anne Stanley','Luke John Gosling':'Luke Gosling','Matt Canavan':'Matthew Canavan'}
 export const imageOf=(n:string)=>'../assets/img/members/'+(senators.has(n)?'sen-':'')+(portraitNames[n]??n).toLowerCase().replaceAll('à','a').replaceAll(/['’]/g,'').replaceAll(' ','-')+'.jpg'
 /** Senators whose parliamentary portrait is in the game. */

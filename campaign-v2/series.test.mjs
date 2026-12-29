@@ -12,7 +12,7 @@ function wallet(extra){
  return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
 }
 test('Every leader in packs has one series card, with both pictures',()=>{
- assert.equal(seriesCards.length,92);assert.deepEqual(seriesList.map(s=>seriesCards.filter(c=>c.series===s).length),[1,12,4,6,12,9,21,17,4,6])
+ assert.equal(seriesCards.length,118);assert.deepEqual(seriesList.map(s=>seriesCards.filter(c=>c.series===s).length),[1,12,4,6,13,13,12,9,21,17,4,6])
  const who=seriesCards.flatMap(c=>c.who);assert.equal(new Set(who).size,who.length)
  assert.deepEqual(who.map(p=>'leader:'+p).sort(),leadersInPacks.map(c=>c.id).sort())
  for(const c of seriesCards)for(const s of ['','-back'])assert.ok(existsSync(new URL('../assets/series/'+c.code+s+'.webp',import.meta.url)),c.code+s)
@@ -35,7 +35,7 @@ test('A series card keeps its number, and leaders found earlier are numbered wit
  const copy=wallet();restore(copy,backup(s));assert.deepEqual(profile(copy).series,p.series)
  finishPack(s,1);tear(s,'QLD',1,generator(8));assert.equal(profile(s).series.get('gw-04'),no)
  const bad=JSON.parse(backup(s));bad.records.cards.seriesNo['gw-04']=1001;assert.throws(()=>restore(wallet(),JSON.stringify(bad)),/print numbers/)
- assert.equal(seriesCards.filter(c=>!numbered(c)).length,1);assert.deepEqual(['cc-01','uh-01','lh-01','sh-01','gw-01','pe-01','cb-01','cn-01','ap-01'].map(k=>runOf(seriesCards.find(c=>c.code===k))),[250,250,250,250,1000,1000,1000,250,250])
+ assert.equal(seriesCards.filter(c=>!numbered(c)).length,1);assert.deepEqual(['cc-01','uh-01','lh-01','sh-01','gw-01','pe-01','cb-01','tb-01','bc-13','cn-01','ap-01'].map(k=>runOf(seriesCards.find(c=>c.code===k))),[250,250,250,250,1000,1000,1000,1000,1000,250,250])
 })
 test('Only someone who no longer sits brings a candidate card with them',()=>{
  for(const c of byId.values())if(c.kind==='candidate')assert.equal(alsoUnlocks(c.person)===c.id,!!c.hidden,c.id)

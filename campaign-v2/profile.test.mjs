@@ -174,8 +174,8 @@ import {shelves,stock,ticketFor} from './collection/store.ts'
 test('P4.6 · all editions are listed once and playable previews honour role locks',()=>{
  const p=profile(memory())
  const inventory=shelves.map(key=>stock(key,p)),ids=inventory.flatMap(g=>g.editions.map(c=>c.id))
- assert.equal(inventory.length,8);assert.equal(ids.length,302);assert.equal(new Set(ids).size,302)
- assert.equal(inventory.reduce((n,g)=>n+g.missing.length,0),299)
+ assert.equal(inventory.length,8);assert.equal(ids.length,335);assert.equal(new Set(ids).size,335)
+ assert.equal(inventory.reduce((n,g)=>n+g.missing.length,0),332)
  assert.deepEqual(ticketFor(byId.get('candidate:anthony_albanese'),p),{seat:'Grayndler',leader:'anthony_albanese'})
  assert.deepEqual(ticketFor(byId.get('leader:richard_marles'),p),{seat:'Corio',leader:'richard_marles'})
  assert.deepEqual(ticketFor(byId.get('leader:angus_taylor'),p),{party:'COA'})

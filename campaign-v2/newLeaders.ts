@@ -1,0 +1,30 @@
+// Leaders made for the beta, who were never in the original game: the True Believers and Broad Church series, December 2026.
+// Everything else about them lives where every leader's does: traits in leaderTraits.ts, words in collection/leaderDossiers.ts, careers in collection/careers.json.
+export const newLeaders:Record<string,[name:string,party:'ALP'|'LIB',/** Whose packs favour them. */state:string]>={
+ kristy_mcbain:['Kristy McBain','ALP','NSW'],
+ matt_keogh:['Matt Keogh','ALP','WA'],
+ andrew_giles:['Andrew Giles','ALP','VIC'],
+ daniel_mulino:['Daniel Mulino','ALP','VIC'],
+ sam_rae:['Sam Rae','ALP','VIC'],
+ jenny_mcallister:['Jenny McAllister','ALP','NSW'],
+ julian_hill:['Julian Hill','ALP','VIC'],
+ rebecca_white:['Rebecca White','ALP','TAS'],
+ andrew_charlton:['Andrew Charlton','ALP','NSW'],
+ libby_coker:['Libby Coker','ALP','VIC'],
+ ali_france:['Ali France','ALP','QLD'],
+ sally_sitou:['Sally Sitou','ALP','NSW'],
+ dan_repacholi:['Dan Repacholi','ALP','NSW'],
+ anne_ruston:['Anne Ruston','LIB','SA'],
+ claire_chandler:['Claire Chandler','LIB','TAS'],
+ melissa_mcintosh:['Melissa McIntosh','LIB','NSW'],
+ sarah_henderson:['Sarah Henderson','LIB','VIC'],
+ andrew_bragg:['Andrew Bragg','LIB','NSW'],
+ phillip_thompson:['Phillip Thompson','LIB','QLD'],
+ aaron_violi:['Aaron Violi','LIB','VIC'],
+ james_mcgrath:['James McGrath','LIB','QLD'],
+ angie_bell:['Angie Bell','LIB','QLD'],
+ simon_kennedy:['Simon Kennedy','LIB','NSW'],
+ dave_sharma:['Dave Sharma','LIB','NSW'],
+ ben_small:['Ben Small','LIB','WA'],
+ mary_aldred:['Mary Aldred','LIB','VIC']
+}

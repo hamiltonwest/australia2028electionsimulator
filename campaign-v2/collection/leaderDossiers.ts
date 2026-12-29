@@ -935,5 +935,31 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
   "Booth captains, kitchen-table hosts and local volunteer rosters.",
   "No Party Machine",
   "Runs without a national war room, party whip or broadcast budget."
- ]
-} as const
+ ],
+ "kristy_mcbain": ["Eden-Monaro · NSW", "Regional Development Minister · Eden-Monaro (NSW)", "Bega Valley Mayor", "", "735 Votes", ""],
+ "matt_keogh": ["Burt · WA", "Veterans’ Affairs Minister · Burt (WA)", "Law Society President", "", "West Coast Hours", ""],
+ "andrew_giles": ["Scullin · VIC", "Skills and Training Minister · Scullin (VIC)", "Tampa Case Lawyer", "", "High Court Ruling", ""],
+ "daniel_mulino": ["Fraser · VIC", "Assistant Treasurer · Fraser (VIC)", "Yale Economist", "", "The Fine Print", ""],
+ "sam_rae": ["Hawke · VIC", "Aged Care and Seniors Minister · Hawke (VIC)", "Labor State Secretary", "", "Fresh to the Front Bench", ""],
+ "jenny_mcallister": ["Senate · NSW", "NDIS Minister · Senate (NSW)", "National President", "", "NDIS Overhaul", ""],
+ "julian_hill": ["Bruce · VIC", "Assistant Minister for Citizenship · Bruce (VIC)", "Youngest Mayor", "", "Says What He Thinks", ""],
+ "rebecca_white": ["Lyons · TAS", "Assistant Minister for Health · Lyons (TAS)", "Known All Over Tasmania", "", "Three Tries at Premier", ""],
+ "andrew_charlton": ["Parramatta · NSW", "Cabinet Secretary · Parramatta (NSW)", "GFC Adviser", "", "New to Parramatta", ""],
+ "libby_coker": ["Corangamite · VIC", "Member for Corangamite (VIC)", "Great Ocean Road", "", "Torquay to Geelong", ""],
+ "ali_france": ["Dickson · QLD", "Member for Dickson (QLD)", "Giant Killer", "", "Third Time Lucky", ""],
+ "sally_sitou": ["Reid · NSW", "Member for Reid (NSW)", "Family Story", "", "Burwood to Drummoyne", ""],
+ "dan_repacholi": ["Hunter · NSW", "Special Envoy for Men’s Health · Hunter (NSW)", "Five-Time Olympian", "", "Coal and Climate", ""],
+ "anne_ruston": ["Senate · SA", "Shadow Health Minister · Senate (SA)", "Riverland Roses", "", "Cashless Debit Card", ""],
+ "claire_chandler": ["Senate · TAS", "Shadow Finance Minister · Senate (TAS)", "Risk Adviser", "", "Estimates Night Shift", ""],
+ "melissa_mcintosh": ["Lindsay · NSW", "Shadow Social Services Minister · Lindsay (NSW)", "Community Housing", "", "Preselection Scare", ""],
+ "sarah_henderson": ["Senate · VIC", "Shadow Communications Minister · Senate (VIC)", "Reporter’s Notebook", "", "Lost Corangamite", ""],
+ "andrew_bragg": ["Senate · NSW", "Shadow Housing Minister · Senate (NSW)", "How to Fix Super", "", "Party Room Moderate", ""],
+ "phillip_thompson": ["Herbert · QLD", "Shadow Defence Industry Minister · Herbert (QLD)", "Townsville Veteran", "", "Off the Cuff", ""],
+ "aaron_violi": ["Casey · VIC", "Shadow Industry and AI Minister · Casey (VIC)", "The AI Portfolio", "", "Casey by a Whisker", ""],
+ "james_mcgrath": ["Senate · QLD", "Shadow Special Minister of State · Senate (QLD)", "Campaign Director", "", "Backroom Reputation", ""],
+ "angie_bell": ["Moncrieff · QLD", "Shadow Sport and Arts Minister · Moncrieff (QLD)", "Saxophone Solo", "", "Gold Coast Traffic", ""],
+ "simon_kennedy": ["Cook · NSW", "Shadow Assistant Minister for Finance · Cook (NSW)", "McKinsey Partner", "", "New to the Shire", ""],
+ "dave_sharma": ["Senate · NSW", "Shadow Assistant Minister to the Leader · Senate (NSW)", "Ambassador at 37", "", "Lost Wentworth", ""],
+ "ben_small": ["Forrest · WA", "Shadow Assistant Minister for Infrastructure · Forrest (WA)", "Ship’s Officer", "", "Long Haul from Bunbury", ""],
+ "mary_aldred": ["Monash · VIC", "Member for Monash (VIC)", "Franchise Council Boss", "", "Took On the Incumbent", ""]
+}

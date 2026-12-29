@@ -3,6 +3,33 @@ import type {Good,Bad} from './memberEffects.ts'
 // Local leadership editions. The same effect keys drive both the rules and their printed values.
 // Group membership and artwork come from the original pack, never from a candidate's seat.
 export const profiles={
+ // True Believers and Broad Church
+ kristy_mcbain:['Bega Valley Mayor','venueLocal','735 Votes','repeat'],
+ matt_keogh:['Law Society President','forumLocal','West Coast Hours','mediaDiary'],
+ andrew_giles:['Tampa Case Lawyer','localLocal','High Court Ruling','mediaOdds'],
+ daniel_mulino:['Yale Economist','mediaLocal','The Fine Print','forum'],
+ sam_rae:['Labor State Secretary','localCrew','Fresh to the Front Bench','rivalOdds'],
+ jenny_mcallister:['National President','forumMedia','NDIS Overhaul','localCrew'],
+ julian_hill:['Youngest Mayor','localMedia','Says What He Thinks','mediaCrew'],
+ rebecca_white:['Known All Over Tasmania','allLocal','Three Tries at Premier','rival'],
+ andrew_charlton:['GFC Adviser','mediaMedia','New to Parramatta','localDiary'],
+ libby_coker:['Great Ocean Road','venueLocal','Torquay to Geelong','mediaDiary'],
+ ali_france:['Giant Killer','rivalLocal','Third Time Lucky','repeat'],
+ sally_sitou:['Family Story','forum','Burwood to Drummoyne','mediaOdds'],
+ dan_repacholi:['Five-Time Olympian','localCrew','Coal and Climate','forum'],
+ anne_ruston:['Riverland Roses','forumLocal','Cashless Debit Card','mediaOdds'],
+ claire_chandler:['Risk Adviser','mediaMedia','Estimates Night Shift','forum'],
+ melissa_mcintosh:['Community Housing','venueLocal','Preselection Scare','mediaCrew'],
+ sarah_henderson:['Reporter’s Notebook','mediaDiary','Lost Corangamite','localCrew'],
+ andrew_bragg:['How to Fix Super','mediaLocal','Party Room Moderate','repeat'],
+ phillip_thompson:['Townsville Veteran','rivalMedia','Off the Cuff','mediaCrew'],
+ aaron_violi:['The AI Portfolio','mediaCrew','Casey by a Whisker','rivalOdds'],
+ james_mcgrath:['Campaign Director','rival','Backroom Reputation','localDiary'],
+ angie_bell:['Saxophone Solo','venueMedia','Gold Coast Traffic','forum'],
+ simon_kennedy:['McKinsey Partner','fresh','New to the Shire','localCrew'],
+ dave_sharma:['Ambassador at 37','allMedia','Lost Wentworth','rivalOdds'],
+ ben_small:['Ship’s Officer','crewAny','Long Haul from Bunbury','mediaDiary'],
+ mary_aldred:['Franchise Council Boss','localLocal','Took On the Incumbent','mediaOdds'],
  // Liberal
  andrew_hastie:['Defence Briefing','rivalMedia','Local Pushback','localDiary'],
  julian_leeser:['Community Dialogue','forumLocal','Broadcast Pressure','mediaOdds'],

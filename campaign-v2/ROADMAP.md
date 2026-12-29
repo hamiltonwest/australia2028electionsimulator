@@ -963,11 +963,11 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 
 ## Leader series
 
-**In beta (29 December).** A series card is now what you pull, and it opens that person's leader card. Everyone is in one series only. 92 cards for 93 people. The binder's Leaders tab holds a page for each series, and tapping a card lets you tilt, spin and flip it. Vault Legends use the same nine-sleeve pages. Rules are in `collection/series.ts`.
+**In beta (29 December).** A series card is now what you pull, and it opens that person's leader card. Everyone is in one series only. 118 cards for 119 people. The binder's Leaders tab holds a page for each series, and tapping a card lets you tilt, spin and flip it. Vault Legends use the same nine-sleeve pages. Rules are in `collection/series.ts`.
 
 | Leader slot | Series | Numbered out of |
 | --- | --- | --- |
-| Every other pack | Green Wave, Please Explain, The Crossbench | 1,000 |
+| Every other pack | True Believers, Broad Church, Green Wave, Please Explain, The Crossbench | 1,000 |
 | About 1 pack in 5 | Cabinet-in-Confidence, Upper House, Lower House, State Heroes | 250 |
 | About 1 pack in 15 | The Concession, Acting PM | 250 |
 | Owned from the start | The Dispatch Box, plus Marles as a candidate | Not numbered |
@@ -996,6 +996,8 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 | Acting PM | 6 | Anderson, Vaile, Truss, Swan, McCormack, Marles | Die-cut head and shoulders over a cream and gold medallion |
 | The Concession | 4 | Latham, Shorten, Dutton, Ley | White-border card, faded colour on black and white. Latham flickers from Labor to One Nation as it tilts |
 | Green Wave | 12 | Milne, Di Natale, Bandt, Waters, Hanson-Young, McKim, Faruqi, Shoebridge, Allman-Payne, Watson-Brown, Hodgins-May, Chandler-Mather | Green angled frame, waves behind, heads over the top |
+| True Believers | 13 | McBain, Keogh, Giles, Mulino, Rae, McAllister, Hill, White, Charlton, Coker, France, Sitou, Repacholi | The same frame in Labor red, light on the hill behind |
+| Broad Church | 13 | Ruston, Chandler, McIntosh, Henderson, Bragg, Thompson, Violi, McGrath, Bell, Kennedy, Sharma, Small, Aldred | The same frame in Liberal blue, church arches behind |
 | Please Explain | 4 | Hanson, Joyce, Roberts, Bernardi | Orange angled frame, radio waves behind, heads over the top |
 | The Crossbench | 6 | Cathy McGowan, Phelps, Steggall, Ryan, Spender, Holmes à Court | The same frame: teal for Community Strong, grey for independents |
 | State Heroes | 17 | Kennett, Keneally, Newman, Marshall, Perrottet, Andrews, Berejiklian, Baird, Palaszczuk, Mark McGowan, Cook, Crisafulli, Malinauskas, Minns, Barilaro, Kean, Saunders | White border, state flag, an emblem named after each parliament’s street |
@@ -1003,17 +1005,13 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 | Lower House | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Alex Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Marble columns on green leather, party badge |
 | Cabinet-in-Confidence | 12 | Chalmers, Bowen, Burke, Butler, Clare, O'Neil, Rowland, Watt, Madeleine King, Wells, Gallagher, Plibersek | Leaked manila folder, paperclipped photo, sticky note |
 
-**Drafted, not in the game yet (30 December): two more everyday series.** Same frame, 1,000 print run and odds as Green Wave, Please Explain and The Crossbench. Source: `n26.py` in the drafts kit.
+**True Believers and Broad Church (30 December, in beta).** 26 new leader cards, each with a strength and a weakness, and candidate cards for the seven senators among them (C–232 to C–238). Leaders run L–117 to L–142, so no older number moved. A full collection still takes about 46 games.
 
-| Series | Cards | Who | Look |
-| --- | --- | --- | --- |
-| True Believers (TB) | 13 | Ministers McBain, Keogh, Giles, Mulino, Rae, McAllister; assistants Hill, White, Charlton; backbench Coker, France, Sitou, Repacholi | Labor red, light on the hill behind |
-| Broad Church (BC) | 13 | Shadow cabinet Ruston, Chandler, McIntosh, Henderson, Bragg, Thompson; Violi, McGrath, Bell, Kennedy, Sharma, Small; backbench Aldred | Liberal blue, church arches behind |
+- New leaders are listed in `newLeaders.ts`. Their traits, words, careers and candidate cards live where everyone else's do, then run `collection/generate.mjs`.
+- Roles are from the ministry and the shadow ministry after the 22 December 2026 reshuffle. The back facts still need the fact check.
+- Senate results are missing for Ruston, Chandler, Bragg, McGrath and McAllister. Their cards say "Senator Since" until they are added to `SENATE` in `tools/careers.py`.
+- **Card art** for every series is in `art-source`, with a one-command photo swap and a list of low-res photos.
 
-- Roles are from the ministry and the shadow ministry after the 22 December 2026 reshuffle. Back facts still need the fact check.
-- Needs: wide, waist-up photos (ours are 150 px headshots), a strength and a weakness for each new leader, candidate cards for the seven senators, and pack tokens rebalanced, because everyday leaders go from 22 to 48.
-- "Broad Church" is also an office perk. Rename one of them.
-
-- The [fact check](CARD-FACT-CHECK.md) is not finished: 90 lines are still open. Correct a card by exporting its picture again to `assets/series/`.
+- The [fact check](CARD-FACT-CHECK.md) is not finished: 116 lines are still open. Correct a card by exporting its picture again to `assets/series/`.
 - The roles on some playing cards are out of date and need the same check (`collection/leaderDossiers.ts`): Hawke, Webster and Conaghan at least.
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).

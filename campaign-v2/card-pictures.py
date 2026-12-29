@@ -4,6 +4,8 @@ import hashlib,io,json,os,sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 C=[x for x in json.load(open('collection/catalogue.json'))['cards'] if x['kind']=='candidate' and not x.get('hidden')];O='../assets/packs/cards/'
+# A few new or changed cards: --missing for the fronts that have no picture yet, then --backs --only=anne_ruston,dave_sharma
+ONLY=set(','.join(a[7:] for a in sys.argv if a.startswith('--only=')).split(','))-{''}
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page(viewport={'width':1366,'height':900},device_scale_factor=6.8 if '--backs' not in sys.argv else 3,reduced_motion='reduce')
  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play');p.evaluate('v=>localStorage.setItem("es2028_campaign_cards_v1",v)',json.dumps({'dust':0,'dustCredited':1,'opened':0,'owned':{},'betaCards':[c['id'] for c in C]}));p.reload()
@@ -26,7 +28,9 @@ with sync_playwright() as w:
   while True:
    p.locator('.inspectCard .tcard').click();p.wait_for_timeout(330);no=p.locator('.inspectCard .cr-no b').inner_text().split()[-1]
    if no==first:break
-   first=first or no;who=number[no];Image.open(io.BytesIO(p.locator('.inspectCard .tcard').screenshot())).convert('RGB').resize((1020,1428),Image.LANCZOS).save(O+'back/'+who+'.webp',quality=74,method=6);done.add(who);p.keyboard.press('ArrowRight');p.wait_for_timeout(140)
+   first=first or no;who=number[no];done.add(who)
+   if not ONLY or who in ONLY:Image.open(io.BytesIO(p.locator('.inspectCard .tcard').screenshot())).convert('RGB').resize((1020,1428),Image.LANCZOS).save(O+'back/'+who+'.webp',quality=74,method=6)
+   p.keyboard.press('ArrowRight');p.wait_for_timeout(140)
   p.keyboard.press('Escape');p.wait_for_timeout(250)
  assert len(done)==len(C),(len(done),set(number.values())-done)
  b.close()

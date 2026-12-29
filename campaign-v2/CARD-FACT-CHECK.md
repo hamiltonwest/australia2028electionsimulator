@@ -151,3 +151,35 @@ Blacked-out parts are jokes. Portfolios can change in a reshuffle, so check them
 - [ ] **Anika Wells, “Is the pool ready for 2032?”** Relies on: she is also Sport Minister, and Brisbane hosts the 2032 Olympics.
 - [x] **Katy Gallagher, “Receipts, please!”** Relies on: the Finance Minister oversees government spending. Source: https://en.wikipedia.org/wiki/Second_Albanese_ministry
 - [x] **Tanya Plibersek, “Elected in 1998. Get cake!”** Relies on: first elected in 1998. Source: https://en.wikipedia.org/wiki/Tanya_Plibersek
+
+## True Believers
+
+- [ ] **Kristy McBain:** Eden-Monaro, NSW; in Parliament since 2020; Regional Development; Lawyer, Mayor of Bega Valley; “Won her by-election by 735 votes.”
+- [ ] **Matt Keogh:** Burt, WA; in Parliament since 2016; Veterans’ Affairs; Lawyer; “Once led WA’s Law Society.”
+- [ ] **Andrew Giles:** Scullin, Vic; in Parliament since 2013; Skills and Training; Lawyer; “Worked on the Tampa case.”
+- [ ] **Daniel Mulino:** Fraser, Vic; in Parliament since 2019; Assistant Treasurer; Economist, Victorian MP; “Born in Italy. Studied at Yale.”
+- [ ] **Sam Rae:** Hawke, Vic; in Parliament since 2022; Aged Care and Seniors; Labor State Secretary; “The first Member for Hawke.”
+- [ ] **Jenny McAllister:** Senate, NSW; in Parliament since 2015; NDIS Minister; Water and planning executive; “Labor’s National President for four years.”
+- [ ] **Julian Hill:** Bruce, Vic; in Parliament since 2016; Citizenship and Customs; Public servant; “Port Phillip’s youngest mayor.”
+- [ ] **Rebecca White:** Lyons, Tas; in Parliament since 2025; Assistant Health Minister; Tasmanian Labor Leader; “Led Labor to three state elections.”
+- [ ] **Andrew Charlton:** Parramatta, NSW; in Parliament since 2022; Cabinet Secretary; Economist; “Advised Rudd through the GFC.”
+- [ ] **Libby Coker:** Corangamite, Vic; in Parliament since 2019; Member for Corangamite; Mayor of Surf Coast; “Took her seat off Sarah Henderson.”
+- [ ] **Ali France:** Dickson, Qld; in Parliament since 2025; Member for Dickson; Journalist, para-athlete; “Beat Peter Dutton at the third try.”
+- [ ] **Sally Sitou:** Reid, NSW; in Parliament since 2022; Member for Reid; University adviser; “Her parents fled Laos.”
+- [ ] **Dan Repacholi:** Hunter, NSW; in Parliament since 2022; Envoy for Men’s Health; Olympic pistol shooter; “Five Olympics. Then the Hunter.”
+
+## Broad Church
+
+- [ ] **Anne Ruston:** Senate, SA; in Parliament since 2012; Shadow Health; Flower grower; “Grew roses in the Riverland.”
+- [ ] **Claire Chandler:** Senate, Tas; in Parliament since 2019; Shadow Finance; Risk adviser; “Elected to the Senate at 28.”
+- [ ] **Melissa McIntosh:** Lindsay, NSW; in Parliament since 2019; Shadow Social Services; Community housing; “Won Lindsay back from Labor.”
+- [ ] **Sarah Henderson:** Senate, Vic; in Parliament 2013–19, 2019 on; Shadow Communications; ABC journalist; “Lost Corangamite. Back within months.”
+- [ ] **Andrew Bragg:** Senate, NSW; in Parliament since 2019; Shadow Housing; Accountant; “Wrote a book on fixing super.”
+- [ ] **Phillip Thompson:** Herbert, Qld; in Parliament since 2019; Shadow Defence Industry; Soldier; “Wounded in Afghanistan in 2009.”
+- [ ] **Aaron Violi:** Casey, Vic; in Parliament since 2022; Shadow Industry and AI; Snack food sales; “First to hold the shadow AI job.”
+- [ ] **James McGrath:** Senate, Qld; in Parliament since 2014; Shadow Special Minister of State; Campaign director; “Ran the campaign that elected Newman.”
+- [ ] **Angie Bell:** Moncrieff, Qld; in Parliament since 2019; Shadow Sport and Arts; Saxophonist; “From the band to the front bench.”
+- [ ] **Simon Kennedy:** Cook, NSW; in Parliament since 2024; Shadow Assistant Finance; McKinsey partner; “Took over Scott Morrison’s seat.”
+- [ ] **Dave Sharma:** Senate, NSW; in Parliament 2019–22, 2023 on; Assistant to the Leader; Diplomat; “Ambassador to Israel at 37.”
+- [ ] **Ben Small:** Forrest, WA; in Parliament 2020–22, 2025 on; Assistant, Infrastructure; Ship’s officer; “Senator first. Then Forrest.”
+- [ ] **Mary Aldred:** Monash, Vic; in Parliament since 2025; Member for Monash; Franchise Council CEO; “Her father was an MP too.”

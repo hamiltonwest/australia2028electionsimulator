@@ -8,6 +8,8 @@ import {nominees,localTraits} from '../nominees.ts'
 import {leaders} from '../calendar.ts'
 import {imageOf} from '../data.ts'
 import {commons,guests,others} from '../guests.ts'
+import {newLeaders} from '../newLeaders.ts'
+import {leaderTraits,words} from '../leaderTraits.ts'
 import {candidateWords} from '../candidateTraits.ts'
 import {partyOf,memberService,tierOf} from '../service.ts'
 const require=createRequire(import.meta.url)
@@ -60,5 +62,8 @@ const close=new Set('christine_milne richard_di_natale max_chandler_mather dugal
 const seatless=Object.entries(others).map(([id,[party,pool,home,standing]])=>({id:'candidate:'+id,person:id,kind:'candidate',pool,home,standing,number:'',name:nominees[id].name,party,
  grade:tierOf(careers[id].years),art:{src:imageOf(nominees[id].name).slice(3),pos:'50% 15%',credit:close.has(id)?originals.find(c=>c.person===id).art.credit+' · Edit: cropped':directory},traits:candidateWords(id),ticket:[],adapted:true}))
 for(const l of originals)if(!l.hidden){l.state=careers[l.person].state??candidates.find(c=>c.person===l.person)?.pool??states[l.person];if(!l.state)throw Error('No state for '+l.person)}
-export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...inOrder(originals,'L',c=>c.since),...inOrder(candidates,'C',c=>c.federal??c.since),...inOrder(former,'C',c=>c.federal??c.since,candidates.length),...inOrder(seatless,'C',c=>c.since||2019,candidates.length+former.length)]}
+// Leaders made for the beta. Their numbers follow on from the last original one, so nobody's card changes.
+const added=Object.entries(newLeaders).map(([id,[name,party,state]])=>({id:'leader:'+id,person:id,kind:'leader',pool:party,number:'',name,party:party==='LIB'?'LNP':party,grade:tierOf(careers[id].years),
+ art:{src:imageOf(name).slice(3),pos:'50% 15%',credit:directory},traits:leaderTraits[id].flatMap(h=>[h[0],words(h)]),ticket:[],adapted:true,state}))
+export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...inOrder(originals,'L',c=>c.since),...inOrder(added,'L',c=>c.since,originals.length),...inOrder(candidates,'C',c=>c.federal??c.since),...inOrder(former,'C',c=>c.federal??c.since,candidates.length),...inOrder(seatless.filter(c=>!newLeaders[c.person]),'C',c=>c.since||2019,candidates.length+former.length),...inOrder(seatless.filter(c=>newLeaders[c.person]),'C',c=>c.since,candidates.length+former.length+seatless.filter(c=>!newLeaders[c.person]).length)]}
 if(process.argv[1]===new URL(import.meta.url).pathname)writeFileSync(new URL('catalogue.json',import.meta.url),JSON.stringify(manifest,null,1)+'\n')

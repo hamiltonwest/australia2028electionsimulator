@@ -61,11 +61,37 @@ Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one 
 | Chris Minns | **Build More Homes** · Doorknocking gains 5 reach and costs 1 less stamina. | **Train Strike Fallout** · A Station stop loses 7 reach. |
 | Peter Malinauskas | **Gather Round** · A Marathon Rally gains 6 reach and costs 1 less stamina. | **Famous in Adelaide** · A stop that costs travel loses 4 reach. |
 | Roger Cook | **Made in WA** · A Crew costing 4 or more gains 8 reach. | **McGowan’s Shadow** · In the first week, plans lose 3 reach. |
+| Kristy McBain | **Bega Valley Mayor** · A Road Trip gains 10 reach. | **735 Votes** · A Marginal Area stop loses 4 reach. |
+| Matt Keogh | **Law Society President** · A Community Forum gains 9 reach. | **West Coast Hours** · A TV Debate loses 5 reach. |
+| Andrew Giles | **Tampa Case Lawyer** · A Hostile Turf stop gains 8 reach. | **High Court Ruling** · A Diary on today’s issue loses 3 reach. |
+| Daniel Mulino | **Yale Economist** · The Research Desk gains 10 reach. | **The Fine Print** · A Social Post loses 6 reach. |
+| Sam Rae | **Labor State Secretary** · Full Mobilisation gains 10 reach. | **Fresh to the Front Bench** · A TV Studio stop loses 7 reach. |
+| Jenny McAllister | **National President** · A Phone Bank gains 10 reach. | **NDIS Overhaul** · A Listening Session loses 7 reach. |
+| Julian Hill | **Youngest Mayor** · The Digital Team gains 10 reach. | **Says What He Thinks** · A Press Delegation loses 5 reach. |
+| Rebecca White | **Known All Over Tasmania** · A stop in a small area gains 8 reach. | **Three Tries at Premier** · A place where you hold 2 or more Standing loses 4 reach. |
+| Andrew Charlton | **GFC Adviser** · A Crew costing 2 or less gains 4 reach. | **New to Parramatta** · A Street Walk loses 7 reach. |
+| Libby Coker | **Great Ocean Road** · Volunteer Drivers gain 9 reach. | **Torquay to Geelong** · A stop that costs travel loses 5 reach. |
+| Ali France | **Giant Killer** · Your rival’s stop gains 8 reach. | **Third Time Lucky** · In the first week, plans lose 4 reach. |
+| Sally Sitou | **Family Story** · A Friendly Crowd stop gains 9 reach. | **Burwood to Drummoyne** · A stop in a medium area loses 3 reach. |
+| Dan Repacholi | **Five-Time Olympian** · A place where you hold 2 or more Standing gains 6 reach. | **Coal and Climate** · A Policy Launch loses 7 reach. |
 
 ## Liberal
 
 | Leader | Strength | Weakness |
 | --- | --- | --- |
+| Anne Ruston | **Riverland Roses** · A Local Diary far from your office gains 8 reach. | **Cashless Debit Card** · A Town Hall stop loses 5 reach. |
+| Claire Chandler | **Risk Adviser** · A weekday Media Diary gains 6 reach. | **Estimates Night Shift** · A Friendly Crowd stop loses 5 reach. |
+| Melissa McIntosh | **Community Housing** · A Local stop gains 4 reach. | **Preselection Scare** · Branch Mentors lose 5 reach. |
+| Sarah Henderson | **Reporter’s Notebook** · A TV Studio stop gains 11 reach. | **Lost Corangamite** · A Local Diary near your office loses 4 reach. |
+| Andrew Bragg | **How to Fix Super** · A Local Diary with a Media Crew gains 5 reach. | **Party Room Moderate** · At 55% Unity or more, plans are 8 points riskier. |
+| Phillip Thompson | **Townsville Veteran** · A place where you hold no Standing gains 3 reach. | **Off the Cuff** · Talkback Calls lose 7 reach. |
+| Aaron Violi | **The AI Portfolio** · A Social Post gains 10 reach. | **Casey by a Whisker** · A polling place loses 3 reach. |
+| James McGrath | **Campaign Director** · In the second week, plans gain 6 reach. | **Backroom Reputation** · A Camera Operator loses 6 reach. |
+| Angie Bell | **Saxophone Solo** · On weekends, plans gain 5 reach. | **Gold Coast Traffic** · Station Greetings lose 6 reach. |
+| Simon Kennedy | **McKinsey Partner** · A stop costing 2 or less gains 4 reach. | **New to the Shire** · A stop near your office loses 2 reach. |
+| Dave Sharma | **Ambassador at 37** · A Press Delegation gains 10 reach. | **Lost Wentworth** · A Local stop with a Local Diary loses 3 reach. |
+| Ben Small | **Ship’s Officer** · A stop costing 4 or more gains 5 reach. | **Long Haul from Bunbury** · A Road Trip loses 7 reach. |
+| Mary Aldred | **Franchise Council Boss** · A Shopping Strip stop gains 11 reach. | **Took On the Incumbent** · A place where you hold Standing loses 2 reach. |
 | Angus Taylor | **Prices at the Checkout** · A Shopping Strip stop gains 13 reach. | **Teals and One Nation** · A Local Diary with a Media Crew loses 4 reach. |
 | Andrew Hastie | **SAS Captain** · Your rival’s stop with a Media Diary gains 13 reach. | **Parade-Ground Manner** · A Listening Session loses 6 reach. |
 | Julian Leeser | **Resigned on Principle** · A hearing with a Media Crew gains 9 reach. | **Too Polite** · A Hostile Turf stop is 12 points riskier. |
@@ -228,4 +254,53 @@ A separate, simpler pair on the candidate card, from `candidateTraits.ts`. Membe
 | Pauline Hanson | **Fish and Chip Shop** · Local stops with a Local Diary card gain 4 reach. | **Big-City Protests** · Stops in large areas lose 2 reach. |
 | Matt Canavan | **Rockhampton Office** · Stops near the electorate office gain 2 reach. | **City Backlash** · Media Diary checks lose 10 percentage points. |
 | David Shoebridge | **Former State MP** · Forums and listening sessions gain 5 reach. | **Budget Estimates Manner** · Media Diary cards lose 3 reach. |
+| Christine Milne | **High School Teacher** · Forums and listening sessions gain 5 reach. | **Fine-Print Answers** · Media Diary checks lose 10 percentage points. |
+| Richard Di Natale | **Coburg Footballer** · Local crews gain 3 reach. | **Doctor’s Roster** · Media Diary cards lose 3 reach. |
+| Adam Bandt | **Workplace Lawyer** · Forums and listening sessions at your rival’s stop gain 9 reach. | **Inner-City Label** · Stops that cost travel lose 3 reach. |
+| Larissa Waters | **Baby in the Chamber** · Local Diary cards with a Media Crew card gain 5 reach. | **Canadian Paperwork** · Checks at your rival’s stop lose 10 percentage points. |
+| Sarah Hanson-Young | **Student Union President** · A Diary card you did not play yesterday gains 2 reach. | **Big-City Green** · Stops that cost travel lose 3 reach. |
+| Nick McKim | **Wilderness Guide** · Stops in small areas gain 5 reach. | **Blunt Questions** · Media Diary checks lose 10 percentage points. |
+| Mehreen Faruqi | **Lahore to Sydney** · Diary and Crew cards of different kinds gain 4 reach. | **Protest Backlash** · Stops in large areas lose 2 reach. |
+| Penny Allman-Payne | **Lawyer Turned Teacher** · Forums and listening sessions with a Local Crew card gain 7 reach. | **Little Known South** · Stops in large areas lose 2 reach. |
+| Steph Hodgins-May | **Potato Farm Kid** · Local Diary cards at stops that cost travel gain 7 reach. | **New Name** · Media Diary cards lose 3 reach. |
+| Max Chandler-Mather | **Renters’ Doorknocker** · Local Diary cards gain 3 reach. | **CFMEU Rally Speech** · Media Diary checks lose 10 percentage points. |
+| Malcolm Roberts | **Mining Engineer** · Local Diary cards at stops that cost travel gain 7 reach. | **Seventy-Seven First Votes** · Local crews lose 2 reach. |
+| Cory Bernardi | **National Rower** · Visit your rival’s stop to gain 5 reach. | **Walked from the Liberals** · Stops near the electorate office lose 1 reach. |
+| Mark Latham | **Liverpool Mayor** · Stops near the electorate office gain 2 reach. | **Party Switcher** · Repeating a Diary card costs 6 reach. |
+| Cathy McGowan | **Orange T-Shirts** · Local crews gain 3 reach. | **Shoestring Campaign** · Media crews lose 3 reach. |
+| Kerryn Phelps | **AMA President** · Media Diary cards gain 4 reach. | **Wafer-Thin Win** · Checks at your rival’s stop lose 10 percentage points. |
+| Simon Holmes à Court | **Community Wind Farm** · Local Diary cards with a Local Crew card gain 4 reach. | **Famous Surname** · Forums and listening sessions lose 4 reach. |
+| Michaelia Cash | **Perth Workplace Lawyer** · Media Diary cards at your rival’s stop gain 8 reach. | **High Volume** · Media crews lose 3 reach. |
+| Bridget McKenzie | **Maths and PE Teacher** · Forums and listening sessions gain 5 reach. | **Flight Upgrade Row** · Stops that cost travel lose 3 reach. |
+| Jane Hume | **Superannuation Insider** · Media Diary cards with a Local Crew card gain 5 reach. | **Booth Spies Remark** · Checks at your rival’s stop lose 10 percentage points. |
+| James Paterson | **Senator at Twenty-Eight** · Media stops with a Media Diary card gain 6 reach. | **Policy-Heavy Pitch** · Local Diary cards lose 2 reach. |
+| Perin Davey | **Murray Irrigation Years** · Local stops with a Local Diary card gain 4 reach. | **Low City Profile** · Stops in large areas lose 2 reach. |
+| Jacinta Nampijinpa Price | **Alice Springs Councillor** · Local Diary cards gain 3 reach. | **Front Bench Fallout** · Media Diary cards lose 3 reach. |
+| Peter Costello | **Dollar Sweets Barrister** · Local Diary cards at your rival’s stop gain 7 reach. | **The Smirk** · Local crews lose 2 reach. |
+| Julie Bishop | **Cherry Orchard Childhood** · Local Diary cards with a Local Crew card gain 4 reach. | **Emoji Diplomacy** · Media Diary checks lose 10 percentage points. |
+| Josh Frydenberg | **Tennis Circuit** · Stops near the electorate office gain 2 reach. | **Lost to a Teal** · Checks at your rival’s stop lose 10 percentage points. |
+| Christopher Pyne | **Sturt at Twenty-Five** · A Diary card you did not play yesterday gains 2 reach. | **Moderate Faction Label** · Stops that cost travel lose 3 reach. |
+| Keith Pitt | **Cane Farmer** · Local stops with a Local Diary card gain 4 reach. | **Vatican Posting** · Local crews lose 2 reach. |
+| Mike Baird | **Investment Banker** · Media crews gain 4 reach. | **Council Mergers** · Local Diary cards lose 2 reach. |
+| Gladys Berejiklian | **Metro Builder** · Media Diary cards with a Local Crew card gain 5 reach. | **Integrity Inquiry** · Forums and listening sessions lose 4 reach. |
+| Dominic Perrottet | **Toll Relief** · Stops that cost travel gain 5 reach. | **icare Questions** · Media Diary cards lose 3 reach. |
+| John Barilaro | **Family Windows Business** · Local crews gain 3 reach. | **Koala Standoff** · Checks at your rival’s stop lose 10 percentage points. |
+| Matt Kean | **Hornsby Local** · Local Diary cards gain 3 reach. | **Talkback Target** · Media Diary cards lose 3 reach. |
+| Dugald Saunders | **Dubbo Regular** · Local Diary cards with a Local Crew card gain 4 reach. | **New to Canberra** · Media crews lose 3 reach. |
+| Jeff Kennett | **Beyond Blue Founder** · Forums and listening sessions with a Local Crew card gain 7 reach. | **School Closures** · Stops in small areas lose 4 reach. |
+| Campbell Newman | **Clem7 Tunnel Mayor** · Stops in large areas gain 3 reach. | **VLAD Laws** · Forums and listening sessions lose 4 reach. |
+| David Crisafulli | **Townsville TV Reporter** · Media Diary cards with a Media Crew card gain 5 reach. | **Moved Seats South** · Stops near the electorate office lose 1 reach. |
+| Steven Marshall | **Space City Adelaide** · Media stops with a Media Diary card gain 6 reach. | **Ramping Queues** · Forums and listening sessions lose 4 reach. |
+| Peter Dutton | **Queensland Detective** · Local Diary cards at your rival’s stop gain 7 reach. | **Another Servo Visit** · Repeating a Diary card costs 6 reach. |
+| Sussan Ley | **Shearers’ Cook** · Local Diary cards at stops that cost travel gain 7 reach. | **Gold Coast Apartment** · Media Diary checks lose 10 percentage points. |
+| John Anderson | **Long-Form Interviewer** · Forums and listening sessions with a Media Crew card gain 8 reach. | **Soft Spoken** · Your rival’s stop costs 4 reach. |
+| Mark Vaile | **Taree Auctioneer** · Visit your rival’s stop to gain 5 reach. | **Coal Company Chair** · Forums and listening sessions lose 4 reach. |
+| Warren Truss | **Kingaroy Shire Chair** · Stops in small areas gain 5 reach. | **Few Soundbites** · Media Diary cards lose 3 reach. |
+| Jenny McAllister | **Labor Environment Network** · Forums and listening sessions with a Local Crew card gain 7 reach. | **Estimates Regular** · Media crews lose 3 reach. |
+| Anne Ruston | **Renmark Regular** · Local Diary cards at stops that cost travel gain 7 reach. | **Home in the Riverland** · Stops near the electorate office lose 1 reach. |
+| Claire Chandler | **Huon Valley Raised** · Stops in small areas gain 5 reach. | **Blunt Interviews** · Local crews lose 2 reach. |
+| Sarah Henderson | **Law and Television** · Media Diary cards with a Media Crew card gain 5 reach. | **Changed Chambers** · Local Diary cards lose 2 reach. |
+| Andrew Bragg | **Geelong Cats Loyalist** · Local Diary cards gain 3 reach. | **Committee Reports** · Forums and listening sessions lose 4 reach. |
+| James McGrath | **Booth Worker’s Friend** · Local stops with a Local Diary card gain 4 reach. | **Party Machine** · Media Diary cards lose 3 reach. |
+| Dave Sharma | **Foreign Affairs Desk** · Media Diary cards gain 4 reach. | **Wentworth Defeats** · Checks at your rival’s stop lose 10 percentage points. |
 | Campaign Manager | **Behind the Scenes** · Local crews gain 3 reach. | **Camera Shy** · Media Diary cards lose 3 reach. |

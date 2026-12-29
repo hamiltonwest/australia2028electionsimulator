@@ -110,6 +110,13 @@ export const candidateTraits:Record<string,[string,Good,string,Bad]>={
  john_anderson:['Long-Form Interviewer','forumMedia','Soft Spoken','rival'],
  mark_vaile:['Taree Auctioneer','rival','Coal Company Chair','forum'],
  warren_truss:['Kingaroy Shire Chair','small','Few Soundbites','mediaDiary'],
+ jenny_mcallister:['Labor Environment Network','forumLocal','Estimates Regular','mediaCrew'],
+ anne_ruston:['Renmark Regular','farLocal','Home in the Riverland','near'],
+ claire_chandler:['Huon Valley Raised','small','Blunt Interviews','localCrew'],
+ sarah_henderson:['Law and Television','mediaMedia','Changed Chambers','localDiary'],
+ andrew_bragg:['Geelong Cats Loyalist','localDiary','Committee Reports','forum'],
+ james_mcgrath:['Booth Worker’s Friend','venueLocal','Party Machine','mediaDiary'],
+ dave_sharma:['Foreign Affairs Desk','mediaDiary','Wentworth Defeats','rivalOdds'],
  campaign_manager:['Behind the Scenes','localCrew','Camera Shy','mediaDiary']
 }
 const has=(id?:string)=>!!id&&Object.hasOwn(candidateTraits,id)

@@ -2,7 +2,7 @@
 import {useEffect,useState,type CSSProperties} from 'react'
 import {careerOf} from './collection/Career'
 import type {Edition} from './collection/catalogue'
-import {imageOf,results,seats} from './data'
+import {imageOf,results,seats,isSenator} from './data'
 import {officialPortrait} from './guests'
 import offices from './offices.json'
 import {partyWord} from './partyColours'
@@ -66,7 +66,7 @@ export function Cork({name,seat,party,photo,fallback,former}:{/** A former membe
    <Line kind="ck-h" text={cardParty(party)+(former??row?' · '+(former??row):'')}/>
    {last?<><Line kind="ck-b" text={last[0]+': '+cardParty(wonAs[name]??party)+' '+(50+last[1]!).toFixed(1)+'%'}/><Line text={'Last win · margin '+last[1]!.toFixed(1)}/></>:
    ticket?<><Line kind="ck-b" text={ticket[0]+': '+cardParty(wonAs[name]??party)+' '+ticket[2].toFixed(1)+'%'}/><Line text="Last Senate win"/></>:by?<><Line kind="ck-b" text={by.year+': '+partyWord(by.winner)+' '+by.share.toFixed(1)+'%'}/><Line text={'By-election vs '+partyWord(by.runner)+' · '+(by.share-50).toFixed(1)}/></>:
-   a&&b?<><Line kind="ck-b" text={'2025: '+partyWord(a[1])+' '+share.toFixed(1)+'%'}/><Line text={against(b[1],share-50)}/></>:<Line kind="ck-b" text={former?'Never Stood':'New Seat'}/>}
+   a&&b?<><Line kind="ck-b" text={'2025: '+partyWord(a[1])+' '+share.toFixed(1)+'%'}/><Line text={against(b[1],share-50)}/></>:<Line kind="ck-b" text={former?isSenator(name)&&won?.since?'Senator Since '+won.since:'Never Stood':'New Seat'}/>}
   </span>
  </span>
 }
