@@ -39,7 +39,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 1. Bring over the original’s unlockable borders, bought with Dust in the binder. [Prices](#dust-prices).
 2. A bigger moment when a Vault Legend is pulled.
 3. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-4. Special cards for the other 93 leaders, in 12 series. [Plan](#leader-series).
+4. Special cards for the other 93 leaders, in 11 series. [Plan](#leader-series).
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
@@ -969,14 +969,13 @@ Planned, not built. Names are open to change. Everyone is in one series only. 92
 | Acting PM | 6 | Anderson, Vaile, Truss, Swan, McCormack, Marles | PM's nameplate with a sticky note |
 | The Concession | 3 | Latham, Shorten, Dutton | Podium, dropped confetti, torn victory speech |
 | Never Got a Go | 1 | Ley | Party room tally sheet |
-| Green Wave | 11 | Milne, Di Natale, Bandt, Waters, Hanson-Young, McKim, Faruqi, Shoebridge, Allman-Payne, Watson-Brown, Hodgins-May | Screen-printed placards |
+| Green Wave | 12 | Milne, Di Natale, Bandt, Waters, Hanson-Young, McKim, Faruqi, Shoebridge, Allman-Payne, Watson-Brown, Hodgins-May, Chandler-Mather | Screen-printed placards |
 | Please Explain | 4 | Hanson, Joyce, Roberts, Bernardi | Talkback radio, orange corflutes |
-| The Crossbench | 5 | Cathy McGowan, Phelps, Steggall, Ryan, Holmes à Court | Hand-painted volunteer shirts |
+| The Crossbench | 6 | Cathy McGowan, Phelps, Steggall, Ryan, Spender, Holmes à Court | Hand-painted volunteer shirts |
 | State Heroes | 17 | Kennett, Keneally, Newman, Marshall, Perrottet, Andrews, Berejiklian, Baird, Palaszczuk, Mark McGowan, Cook, Crisafulli, Malinauskas, Minns, Barilaro, Kean, Saunders | Vintage travel posters |
-| Red Chamber | 8 | Wong, Cash, Conroy, Bridget McKenzie, Canavan, Hume, Paterson, Davey | Red leather, gold stamping |
-| Green Chamber | 14 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Hawke, Pitt, Leigh | Green leather, gold stamping |
+| Red Chamber | 9 | Wong, Cash, Conroy, Bridget McKenzie, Canavan, Hume, Paterson, Davey, Price | Red leather, gold stamping |
+| Green Chamber | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Green leather, gold stamping |
 | Cabinet-in-Confidence | 12 | Chalmers, Bowen, Burke, Butler, Clare, O'Neil, Rowland, Watt, Madeleine King, Wells, Gallagher, Plibersek | Stamped folder, paperclipped photo |
-| Rookies | 10 | Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell, Hastie, Price, Chandler-Mather, Spender | Sports rookie card |
 
 - Proposed, not confirmed: a print run of 250, 1 pack in 10 at first and 1 in 3 once every series is out, and Nelson, Crean and Downer added to Never Got a Go.
 - These leaders stay in ordinary packs. A series card unlocks its leader only for players who don't have them.
