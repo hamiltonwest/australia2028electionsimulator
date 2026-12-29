@@ -37,9 +37,10 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 **Vault Legends, what's left**
 
 1. Bring over the original’s unlockable borders, bought with Dust in the binder. [Prices](#dust-prices).
-2. A bigger moment when a Vault Legend is pulled.
+2. New pack opening, with a bigger moment for Vault Legends. A playable 3D draft is with the owner: foil state packs, a tear that follows the finger, cards pulled out and turned over one by one.
 3. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-4. Finish the fact check on the leader series. [Notes](#leader-series).
+4. Candidate cards for the 59 series leaders without one, found separately from the leader card. 17 have perks written in `candidateTraits.ts` and 42 don’t.
+5. Finish the fact check on the leader series. [Notes](#leader-series).
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
@@ -976,7 +977,7 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 
 The last two draws never repeat a card while one is missing. Vault Legend odds are unchanged. `collection-balance.mjs`: a typical player has every regular card by pack 310, and all 19 Vault Legends by 274. The 59 cards at 1 in 5 take the longest.
 
-**Candidate cards.** Someone who no longer sits comes with their Vault Legend. A sitting member's candidate card is always found on its own, Katter's included. None of the series leaders outside the House, senators among them, has a candidate card yet.
+**Candidate cards.** Someone who no longer sits comes with their Vault Legend. A sitting member's candidate card is always found on its own, Katter's included. The 59 series leaders outside the House need one too, found on its own and never with the leader card.
 
 | Series | Cards | Who | Look |
 | --- | --- | --- | --- |
