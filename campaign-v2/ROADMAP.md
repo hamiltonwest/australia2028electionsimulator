@@ -961,22 +961,22 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 
 ## Leader series
 
-Planned, not built. Names are open to change. Everyone is in one series only. 92 cards for 93 people.
+All ten are drafted, front and back, and none are in the game yet. Everyone is in one series only. 92 cards for 93 people.
 
 | Series | Cards | Who | Look |
 | --- | --- | --- | --- |
 | The Dispatch Box | 1 dual | Albanese and Taylor | Clean VS card, red against blue, two signatures. Everyone owns it from the start, and it unlocks both leaders |
-| Acting PM | 6 | Anderson, Vaile, Truss, Swan, McCormack, Marles | PM's nameplate with a sticky note |
-| The Concession | 4 | Latham, Shorten, Dutton, Ley | Podium, dropped confetti, torn victory speech |
-| Green Wave | 12 | Milne, Di Natale, Bandt, Waters, Hanson-Young, McKim, Faruqi, Shoebridge, Allman-Payne, Watson-Brown, Hodgins-May, Chandler-Mather | Screen-printed placards |
-| Please Explain | 4 | Hanson, Joyce, Roberts, Bernardi | Talkback radio, orange corflutes |
-| The Crossbench | 6 | Cathy McGowan, Phelps, Steggall, Ryan, Spender, Holmes à Court | Hand-painted volunteer shirts |
-| State Heroes | 17 | Kennett, Keneally, Newman, Marshall, Perrottet, Andrews, Berejiklian, Baird, Palaszczuk, Mark McGowan, Cook, Crisafulli, Malinauskas, Minns, Barilaro, Kean, Saunders | Vintage travel posters |
-| Upper House | 9 | Wong, Cash, Conroy, Bridget McKenzie, Canavan, Hume, Paterson, Davey, Price | Red leather, gold stamping |
-| Lower House | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Alex Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Green leather, gold stamping |
-| Cabinet-in-Confidence | 12 | Chalmers, Bowen, Burke, Butler, Clare, O'Neil, Rowland, Watt, Madeleine King, Wells, Gallagher, Plibersek | Stamped folder, paperclipped photo |
+| Acting PM | 6 | Anderson, Vaile, Truss, Swan, McCormack, Marles | Die-cut head and shoulders over a cream and gold medallion |
+| The Concession | 4 | Latham, Shorten, Dutton, Ley | White-border card, faded colour on black and white. Latham flickers from Labor to One Nation as it tilts |
+| Green Wave | 12 | Milne, Di Natale, Bandt, Waters, Hanson-Young, McKim, Faruqi, Shoebridge, Allman-Payne, Watson-Brown, Hodgins-May, Chandler-Mather | Green angled frame, waves behind, heads over the top |
+| Please Explain | 4 | Hanson, Joyce, Roberts, Bernardi | Orange angled frame, radio waves behind, heads over the top |
+| The Crossbench | 6 | Cathy McGowan, Phelps, Steggall, Ryan, Spender, Holmes à Court | The same frame: teal for Community Strong, grey for independents |
+| State Heroes | 17 | Kennett, Keneally, Newman, Marshall, Perrottet, Andrews, Berejiklian, Baird, Palaszczuk, Mark McGowan, Cook, Crisafulli, Malinauskas, Minns, Barilaro, Kean, Saunders | White border, state flag, an emblem named after each parliament’s street |
+| Upper House | 9 | Wong, Cash, Conroy, Bridget McKenzie, Canavan, Hume, Paterson, Davey, Price | Marble columns on red leather, party badge |
+| Lower House | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Alex Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Marble columns on green leather, party badge |
+| Cabinet-in-Confidence | 12 | Chalmers, Bowen, Burke, Butler, Clare, O'Neil, Rowland, Watt, Madeleine King, Wells, Gallagher, Plibersek | Leaked manila folder, paperclipped photo, sticky note |
 
 - Proposed, not confirmed: a print run of 250, 1 pack in 10 at first and 1 in 3 once every series is out.
 - These leaders stay in ordinary packs. A series card unlocks its leader only for players who don't have them.
-- One sample per series is approved before the rest are made.
+- Before any series goes in the game, every claim on it is ticked off in [the fact check list](CARD-FACT-CHECK.md).
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).
