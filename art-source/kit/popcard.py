@@ -13,7 +13,7 @@ R=[ # name, file, place, in parliament, role, before, line, print number
 (PE,'Cory Bernardi','Senate, SA','2006–20','One Nation Leader in SA','Rower and businessman','Started a party. Closed it in 2019.','201'),
 (GW,'Christine Milne','Senate, Tas','2005–15','Greens Leader 2012–15','Teacher','Took over when Bob Brown left.','034'),
 (GW,'Richard Di Natale','Senate, Vic','2011–20','Greens Leader 2015–20','GP','The doctor will hear you now.','165'),
-(GW,'Adam Bandt','Melbourne, Vic','2010–25','Greens Leader 2020–25','Industrial lawyer','Held Melbourne for 15 years.','050'),
+(GW,'Adam Bandt','Melbourne, Vic','2010–25','Greens Leader 2020–25','Lawyer','Held Melbourne for 15 years.','050'),
 (GW,'Larissa Waters','Senate, Qld','2011–17, 2018 on','Former Greens Leader','Environmental lawyer','Breastfed her baby in the Senate.','018'),
 (GW,'Sarah Hanson-Young','Senate, SA','Since 2008','Manager of Business','Campaigner','Won her Senate seat at 25.','125'),
 (GW,'Nick McKim','Senate, Tas','Since 2015','Greens Whip','Wilderness guide','Took on Coles and Woolworths.','210'),

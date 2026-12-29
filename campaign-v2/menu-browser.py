@@ -48,7 +48,7 @@ with sync_playwright() as w:
    btn=p.locator('.packPlay button').first
    name=btn.inner_text().replace('Build with ','').split(' →')[0]
    btn.click()
-   assert name in p.locator('.bd-head h1').inner_text()
+   assert name in p.locator('.bdScreen:not(.bdFlying) .bd-head h1').inner_text()
    if width==390:p.wait_for_function("()=>{const e=document.querySelector('.bd-cols');return e.scrollLeft===e.clientWidth}")
    press('Main Menu')
   else:press('Close store')

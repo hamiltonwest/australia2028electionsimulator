@@ -15,7 +15,7 @@ type Spot={x:number,y:number,w:number,h:number}
 type Look={k:number,ix:number,iy:number,iz:number,cx:number,cy:number,rx:number,ry:number,/** Turned on the spot, to straighten something lying at an angle. */rz?:number}
 const DEPTH=1500,clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 /** Quick to answer, slow to settle. */
-const ease=(t:number)=>{const u=1-(1-t)**1.45;return u<.5?2*u*u:1-(-2*u+2)**2/2},out=(t:number)=>1-(1-t)**4
+const ease=(t:number)=>{const u=1-(1-t)**1.45;return u<.5?2*u*u:1-(-2*u+2)**2/2},out=(t:number)=>1-(1-t)**4,/** One long even move, soft at both ends. */glide=(t:number)=>{const u=t**1.15;return u*u*u*(u*(6*u-15)+10)*.5+u*u*(3-2*u)*.5}
 /** How dark the room is around the lamp. */
 const sky=()=>{const h=new Date().getHours();return h<6||h>=20?'night':h<9?'dawn':h<17?'day':'late'}
 
@@ -64,7 +64,7 @@ function Directory(){
  return <div className="dkBook" aria-hidden="true"><i className="dkFall"/><Body w={250} h={330} z={26} n={11} kind="pages"/><div className="face"><span>Canberra<em>2028 Edition</em></span><b>Parliament</b><b>House</b><b className="inv">Directory</b><svg viewBox="0 0 100 62"><path fill="currentColor" d="M50 0l7 4-7 3v8l15 21h10v4H25v-4h10l14-21zM18 42h64v3H18zm4 5h5v11h-5zm9 0h5v11h-5zm9 0h5v11h-5zm11 0h5v11h-5zm11 0h5v11h-5zm11 0h5v11h-5zM12 59h76v3H12z"/></svg><p>Every member. Every senator.<br/>Every extension.</p></div></div>
 }
 
-export type DeskActions={play:()=>void,/** Puts the real build screen on the page, unseen. */ready:()=>Promise<HTMLElement>,shop?:()=>void,binder?:()=>void,options:()=>void,quit:()=>void}
+export type DeskActions={play:()=>void,/** The real build screen, waiting behind the menu. */ready:()=>Promise<HTMLElement>,shop?:()=>void,binder?:()=>void,options:()=>void,quit:()=>void}
 export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest seats at the last election, printed on page 3. */close:{name:string,margin:number}[],moving:boolean,found:number,total:number,cart:number,act:DeskActions}){
  const laptop=useWide(),[size,resize]=useState(()=>[innerWidth,innerHeight]),[going,go]=useState<''|'paper'|'device'|'binder'>(''),[landed,land]=useState(false)
  const L=useMemo(()=>arrange(size[0],size[1],laptop),[size,laptop]),pace=animationPace(),light=useMemo(sky,[])
@@ -112,7 +112,7 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
  },[L,moving,pace])
  /** Brings a thing on the desk to a place on screen, square on. `z` is how high its face stands. */
  const bring=(s:Spot,z:number,to:{left:number,top:number,width:number},len:number)=>{const b={k:to.width/s.w,ix:s.x,iy:s.y,iz:z,cx:to.left,cy:to.top,rx:0,ry:0};look.current=b;return travel(rest(),b,len,ease,e=>Math.max(0,1-e*1.3))}
- const home=()=>{const h=held.current;held.current=[];h.forEach(m=>{m.reverse();m.finished.then(()=>m.cancel(),()=>{})});go('');land(false);const a=look.current??rest();look.current=undefined;travel(a,rest(),.8,ease,e=>e).then(()=>{busy.current=false})}
+ const home=()=>{const h=held.current;held.current=[];h.forEach(m=>{m.reverse();m.finished.then(()=>m.cancel(),()=>{})});go('');land(false);const a=look.current??rest();look.current=undefined;travel(a,rest(),.8,ease,e=>e).then(()=>{busy.current=false});prepare(350)}
  const pointer=(e:React.PointerEvent)=>{lean.current.tx=e.clientX/innerWidth*2-1;lean.current.ty=e.clientY/innerHeight*2-1}
 
  // ——— What each thing does ———
@@ -130,7 +130,7 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
   flight.current=cams;old?.cancel()
   const t0=document.timeline.currentTime;if(t0!==null)cams.startTime=t0
   const done=cams.finished.then(()=>{if(flight.current!==cams||!cam.current)return;cam.current.style.transform=views[n];cams.cancel();flight.current=undefined},()=>{})
-  return {done,with:(el:Element,frame:(e:number,view:string,i:number)=>string)=>{const m=el.animate(q.map((e,i)=>({transform:frame(e,views[i],i)})),timing);if(t0!==null)m.startTime=t0;return m}}
+  return {done,began:performance.now(),with:(el:Element,frame:(e:number,view:string,i:number)=>string)=>{const m=el.animate(q.map((e,i)=>({transform:frame(e,views[i],i)})),timing);if(t0!==null)m.startTime=t0;return m}}
  }
  function open(what:'device'|'binder',launch?:()=>void){
   if(busy.current||!launch)return
@@ -167,33 +167,34 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
      gone=true;const back=go3(.85,t=>1-ease(t),0,full),m=back.shop(el);go('');land(false);if(corner)el.animate([{borderRadius:'0'},{borderRadius:corner,offset:.3},{borderRadius:corner}],{duration:850*pace})
      el.animate([{opacity:1},{opacity:1,offset:.75},{opacity:0}],{duration:850*pace,fill:'both'});await Promise.all([m.finished.catch(()=>{}),back.done])
     },
-    back:()=>{if(gone){look.current=undefined;held.current.forEach(m=>m.cancel());held.current=[];busy.current=false;resize([innerWidth,innerHeight])}else home()}})
+    back:()=>{if(gone){look.current=undefined;held.current.forEach(m=>m.cancel());held.current=[];busy.current=false;resize([innerWidth,innerHeight]);prepare(60)}else home()}})
   }
   requestAnimationFrame(()=>requestAnimationFrame(launch))
  }
+ /** The page turns and the camera leaves together, in one move. The real build screen is already drawn behind the menu, so nothing has to be made on the way. */
  async function play(){
   if(busy.current)return
   if(!pace)return act.play()
   busy.current=true;playCue('page',soundPref());go('paper')
-  const wait=(ms:number)=>new Promise(ok=>setTimeout(ok,ms)),beat=()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))),began=performance.now(),l=now.current,P=l.paper,vw=innerWidth
-  // While the page turns, the real build screen is set up out of sight.
-  await beat();const screen=await act.ready();await beat()
-  await Promise.race([Promise.all([...screen.querySelectorAll('img')].slice(0,14).map(m=>m.decode().catch(()=>{}))),wait(300)])
-  await wait(Math.max(0,360*pace-(performance.now()-began)))
-  // Its own entrances are done, and anything that loops holds still until it lands.
-  const loops=screen.getAnimations({subtree:true}).filter(a=>{const end=a.effect?.getComputedTiming().endTime;if(end===Infinity){a.pause();return true}a.finish();return false})
+  const l=now.current,P=l.paper,vw=innerWidth
   // Where the printed screen lies: from its own full size, onto the plate, onto the turned paper, onto the desk.
   const p=page.current!.querySelector<HTMLElement>('.dkPlate')!,f=page.current!.offsetWidth/P.w,w=p.offsetWidth/f;let x=0,y=0,e:HTMLElement|null=p;while(e&&e!==page.current){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent as HTMLElement|null}
   const z=(l.wide?4:8)-2.5,lie=new DOMMatrix().translate(P.x+P.w/2,P.y+P.h/2).rotate(PAPER).translate(x/f-P.w/2,y/f-P.h/2,z).scale(w/vw),corner=lie.transformPoint(new DOMPoint(0,0))
-  const len=1.02,trip=ride({k:vw/w,ix:corner.x,iy:corner.y,iz:z,cx:0,cy:0,rx:0,ry:0,rz:-PAPER},len,ease),shot=trip.with(screen,(e,view)=>e>.99999?'none':onScreen(view,lie).toString())
-  // It starts as ink on the page and gets its colour back on the way up.
-  screen.animate([{opacity:0},{opacity:1}],{duration:150*pace,easing:'ease-out',fill:'both'})
-  screen.animate([{filter:'grayscale(1) contrast(.86) brightness(1.16)'},{filter:'grayscale(1) contrast(.88) brightness(1.13)',offset:.2},{filter:'grayscale(0) contrast(1) brightness(1)'}],{duration:len*960*pace,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'both'})
-  await shot.finished.catch(()=>{})
+  const len=1.3,trip=ride({k:vw/w,ix:corner.x,iy:corner.y,iz:z,cx:0,cy:0,rx:0,ry:0,rz:-PAPER},len,glide)
+  const screen=await act.ready();if(!cam.current)return
+  const shot=trip.with(screen,(e,view)=>e>.99999?'none':onScreen(view,lie).toString()),since=performance.now()-trip.began
+  // It starts as ink on the page, once the front page has swung clear, and gets its colour back on the way up.
+  const wait=Math.max(0,TURNED*1000*pace-since),left=Math.max(200*pace,len*1000*pace-since-wait);screen.style.zIndex='5'
+  const inks=[screen.animate([{opacity:0},{opacity:1}],{delay:wait,duration:140*pace,easing:'ease-out',fill:'both'}),
+   screen.animate([{filter:'grayscale(1) contrast(.86) brightness(1.16)'},{filter:'grayscale(1) contrast(.88) brightness(1.13)',offset:.15},{filter:'grayscale(0) contrast(1) brightness(1)'}],{delay:wait,duration:left*.96,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'both'})]
+  await Promise.all([shot,...inks].map(m=>m.finished.catch(()=>{})))
   // The menu goes and the screen settles in the same frame, so nothing shows in between.
-  act.play();for(const g of screen.getAnimations())g.cancel()
-  for(const g of loops)try{g.play()}catch{}
+  act.play();for(const m of [shot,...inks])m.cancel();screen.style.zIndex=''
  }
+ // The next screen is built while the camera is still gliding, which the browser does by itself, so the desk never stutters for it.
+ const ready=useRef(act.ready);ready.current=act.ready
+ const prepare=(ms:number)=>{clearTimeout(soon.current);if(pace)soon.current=window.setTimeout(()=>{if(!busy.current||flight.current)void ready.current()},ms*pace)},soon=useRef(0)
+ useEffect(()=>{prepare(700);return ()=>clearTimeout(soon.current)},[pace])
  const plate='../assets/menu/build-'+(size[0]>=981?'w':'p')+'-print.webp',shot='../assets/menu/shop-'+(laptop?'w':'p')+'.webp'
  useEffect(()=>{for(const src of [plate,shot])new Image().src=src},[plate,shot])
  const {paper:P,binder:B,device:D}=L,ratio=size[0]/size[1],plateW=L.wide?Math.min(P.w*.916,P.h*.5*ratio):Math.min(P.w*.46,(P.h-P.w*.165)*ratio),thick=L.wide?4:8,/** Page 3 is drawn bigger than it lies, so its words hold up as the camera nears. */sharp=2
@@ -232,4 +233,5 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
   <div className="dkAir"/><p className="srOnly">{found} of {total} cards collected</p>
  </div>
 }
-const PAPER=-1.2,BINDER=20,PHONE=9,LID=9,BEZEL=.032
+/** Seconds until the front page has swung clear of page 3. */
+const TURNED=.52,PAPER=-1.2,BINDER=20,PHONE=9,LID=9,BEZEL=.032

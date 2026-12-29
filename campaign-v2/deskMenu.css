@@ -51,7 +51,7 @@
 /* The turning page needs the space beside it, so the lamp swings off and the tall things sink a little */
 .dkLamp,.dkBook,.to-paper .dkBinder{transition:transform calc(.42s*var(--pace)) cubic-bezier(.4,0,.3,1)}.to-paper .dkLamp{transform:translate3d(-300px,-260px,0)}.wide.to-paper .dkBinder{transform:scale3d(1,1,.03) rotateZ(var(--rz))}.to-paper .dkBook{transform:scale3d(1,1,.03)}
 /* The real build screen, on its way up from page 3 */
-.bdScreen{display:contents}.bdFlying{display:block;position:fixed;inset:0;z-index:5;overflow:hidden;opacity:0;pointer-events:none;transform-origin:0 0;will-change:transform,opacity,filter;contain:layout paint}
+.bdScreen{display:contents}.bdFlying{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform,opacity,filter;contain:layout paint}
 
 /* The binder. Its cover is the binder's own. */
 .cdesk .dkOut.outside{background:url(../assets/menu/leather.webp) 0 0/calc(var(--pw)*.27),radial-gradient(900px 520px at 5% 0,#3d5f52,#0000 70%),#1c3d32;transform:none;backface-visibility:visible}.dkTop{position:absolute;inset:0}.dkBinder .dkFall{border-radius:0 6px 6px 0}
