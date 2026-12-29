@@ -966,12 +966,12 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 
 | Leader slot | Series | Numbered out of |
 | --- | --- | --- |
-| Every other pack | Cabinet-in-Confidence, Upper House, Lower House, State Heroes | 1,000 |
-| About 1 pack in 5 | Green Wave, Please Explain, The Crossbench | 250 |
+| Every other pack | Green Wave, Please Explain, The Crossbench | 1,000 |
+| About 1 pack in 5 | Cabinet-in-Confidence, Upper House, Lower House, State Heroes | 250 |
 | About 1 pack in 15 | The Concession, Acting PM | 250 |
 | Owned from the start | The Dispatch Box, plus Marles as a candidate | Not numbered |
 
-The last two draws never repeat a card while one is missing. Vault Legend odds are unchanged. `collection-balance.mjs`: a typical player has every regular card by pack 166, and all 19 Vault Legends by 268.
+The last two draws never repeat a card while one is missing. Vault Legend odds are unchanged. `collection-balance.mjs`: a typical player has every regular card by pack 310, and all 19 Vault Legends by 274. The 59 cards at 1 in 5 take the longest.
 
 **Candidate cards.** Someone who no longer sits comes with their Vault Legend. A sitting member's candidate card is always found on its own, Katter's included. None of the series leaders outside the House, senators among them, has a candidate card yet.
 

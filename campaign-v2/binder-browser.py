@@ -20,7 +20,7 @@ with sync_playwright() as w:
   assert '3 of 243' in p.locator('.bdTop h2').inner_text() and 'Vault' not in p.locator('.bdContents').inner_text()
   page=p.locator('.side:not([inert])')
   p.locator('.bdTabs button').first.click()
-  assert 'Cabinet' in p.locator('.bdTop h2').inner_text() and page.locator('.gap').count()>=9
+  assert 'Green Wave' in p.locator('.bdTop h2').inner_text() and page.locator('.gap').count()>=9
   p.locator('.bdTabs button[aria-label=Victoria]').click()
   assert 'Victoria' in p.locator('.bdTop h2').inner_text()
   # Sleeves keep the card's own shape, with one even margin.

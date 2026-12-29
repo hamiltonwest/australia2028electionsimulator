@@ -64,6 +64,8 @@ export function renamed<T>(v:T):T{
  if(v===undefined)return v
  const next=JSON.parse(JSON.stringify(v).replaceAll('"vault:','"leader:'))
  if(object(next)&&object(next.betaOpening)&&Array.isArray(next.betaOpening.items)&&next.betaOpening.items.length<4)delete next.betaOpening
+ // A card whose print run got smaller is numbered again with the next pack.
+ if(object(next)&&object(next.seriesNo)){const prints=next.seriesNo;for(const c of seriesCards)if(Number(prints[c.code])>runOf(c)&&Number(prints[c.code])<=1000)delete prints[c.code]}
  return next
 }
 export function read(store:Pick<Storage,'getItem'>){

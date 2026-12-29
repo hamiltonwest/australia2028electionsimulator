@@ -2,15 +2,15 @@
 // A sitting member's candidate card is always found on its own.
 import type {Edition} from './catalogue.ts'
 export type SeriesKey='db'|'cc'|'uh'|'lh'|'sh'|'gw'|'pe'|'cb'|'cn'|'ap'
-export type Series={key:SeriesKey,name:string,/** Which draw it belongs to. */tier:'starter'|'every'|'party'|'rare',colour:string}
+export type Series={key:SeriesKey,name:string,/** Which draw it belongs to. */tier:'starter'|'every'|'fifth'|'rare',colour:string}
 /** One pack in how many swaps its everyday leader for a card from the tier. Every other pack holds an `every` card. */
-export const tierOdds={party:5,rare:15}
+export const tierOdds={fifth:5,rare:15}
 /** How many of each card are numbered. */
 export const runOf=(c:{series:Series})=>c.series.tier==='every'?1000:250
 export const seriesList:Series[]=[
  {key:'db',name:'The Dispatch Box',tier:'starter',colour:'#8a6a1c'},
- {key:'cc',name:'Cabinet-in-Confidence',tier:'every',colour:'#8a6a3c'},{key:'uh',name:'Upper House',tier:'every',colour:'#8e1f2f'},{key:'lh',name:'Lower House',tier:'every',colour:'#1f6b45'},{key:'sh',name:'State Heroes',tier:'every',colour:'#27457d'},
- {key:'gw',name:'Green Wave',tier:'party',colour:'#10813a'},{key:'pe',name:'Please Explain',tier:'party',colour:'#c8641c'},{key:'cb',name:'The Crossbench',tier:'party',colour:'#0b8088'},
+ {key:'gw',name:'Green Wave',tier:'every',colour:'#10813a'},{key:'pe',name:'Please Explain',tier:'every',colour:'#c8641c'},{key:'cb',name:'The Crossbench',tier:'every',colour:'#0b8088'},
+ {key:'cc',name:'Cabinet-in-Confidence',tier:'fifth',colour:'#8a6a3c'},{key:'uh',name:'Upper House',tier:'fifth',colour:'#8e1f2f'},{key:'lh',name:'Lower House',tier:'fifth',colour:'#1f6b45'},{key:'sh',name:'State Heroes',tier:'fifth',colour:'#27457d'},
  {key:'cn',name:'The Concession',tier:'rare',colour:'#5d5d5d'},{key:'ap',name:'Acting PM',tier:'rare',colour:'#2d6b4a'}
 ]
 /** Everyone, in card order. */
@@ -36,4 +36,4 @@ export const inTier=(c:Edition,tier:Series['tier'])=>byLeader.get(c.id)?.series.
 /** Cards everyone starts with have no print number. */
 export const numbered=(c:SeriesCard)=>c.series.tier!=='starter'
 /** Where to find a card, for the shop and binder. */
-export const foundIn=(c:SeriesCard)=>c.series.tier==='party'||c.series.tier==='rare'?'any pack, about 1 in '+tierOdds[c.series.tier]:undefined
+export const foundIn=(c:SeriesCard)=>c.series.tier==='fifth'||c.series.tier==='rare'?'any pack, about 1 in '+tierOdds[c.series.tier]:undefined
