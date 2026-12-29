@@ -1003,6 +1003,17 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 | Lower House | 21 | Costello, Julie Bishop, Frydenberg, Pyne, Stephen Smith, Littleproud, Chester, Husic, Ted O'Brien, Hogan, Tehan, Alex Hawke, Pitt, Leigh, Hastie, Leeser, Tim Wilson, Zoe McKenzie, Conaghan, Webster, Birrell | Marble columns on green leather, party badge |
 | Cabinet-in-Confidence | 12 | Chalmers, Bowen, Burke, Butler, Clare, O'Neil, Rowland, Watt, Madeleine King, Wells, Gallagher, Plibersek | Leaked manila folder, paperclipped photo, sticky note |
 
+**Drafted, not in the game yet (30 December): two more everyday series.** Same frame, 1,000 print run and odds as Green Wave, Please Explain and The Crossbench. Source: `n26.py` in the drafts kit.
+
+| Series | Cards | Who | Look |
+| --- | --- | --- | --- |
+| True Believers (TB) | 13 | Ministers McBain, Keogh, Giles, Mulino, Rae, McAllister; assistants Hill, White, Charlton; backbench Coker, France, Sitou, Repacholi | Labor red, light on the hill behind |
+| Broad Church (BC) | 13 | Shadow cabinet Ruston, Chandler, McIntosh, Henderson, Bragg, Thompson; Violi, McGrath, Bell, Kennedy, Sharma, Small; backbench Aldred | Liberal blue, church arches behind |
+
+- Roles are from the ministry and the shadow ministry after the 22 December 2026 reshuffle. Back facts still need the fact check.
+- Needs: wide, waist-up photos (ours are 150 px headshots), a strength and a weakness for each new leader, candidate cards for the seven senators, and pack tokens rebalanced, because everyday leaders go from 22 to 48.
+- "Broad Church" is also an office perk. Rename one of them.
+
 - The [fact check](CARD-FACT-CHECK.md) is not finished: 90 lines are still open. Correct a card by exporting its picture again to `assets/series/`.
 - The roles on some playing cards are out of date and need the same check (`collection/leaderDossiers.ts`): Hawke, Webster and Conaghan at least.
 - Still needed: Taylor's signature, and permission for his press photo (Lukas Coch, AAP).
