@@ -96,6 +96,7 @@ export function useTilt(root:RefObject<HTMLElement|null>){
      continue
     }
     card.style.transform=`perspective(700px) rotateX(${(-s.y*7).toFixed(2)}deg) rotateY(${(s.x*8).toFixed(2)}deg)`
+    card.style.setProperty('--ex',(-s.x).toFixed(3));card.style.setProperty('--ey',(-s.y).toFixed(3))
     token(card,card.style.transform)
     const glare=card.lastElementChild as HTMLElement
     glare.style.transform=`translate(${(s.x*50).toFixed(1)}%,${(s.y*50).toFixed(1)}%)`

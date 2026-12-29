@@ -4,7 +4,7 @@
  background:radial-gradient(120% 80% at 50% 18%,#33291d 0,#1f1a13 58%,#16120d 100%);color:var(--onDark);font:500 15px/1.4 var(--text)}
 .cdesk .resolution.table[open]{display:flex;flex-direction:column}
 .cdesk .resolution.table::backdrop{background:#0f0c09d9}
-.cdesk .table .felt{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px 28px 20px;scrollbar-color:#4a4030 transparent}
+.cdesk .table .felt{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px 28px 20px;}
 .cdesk .table .felt>*{width:100%;max-width:760px;box-sizing:border-box}
 .cdesk .table .felt:focus{outline:none}
 

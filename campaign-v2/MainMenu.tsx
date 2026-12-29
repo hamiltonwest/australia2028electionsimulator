@@ -13,7 +13,7 @@ import './mainMenu.css'
 
 const mapKey='campaign_v2_menu_pan'
 const close=[...rows].sort((a,b)=>a.margin-b.margin).slice(0,5)
-export function MainMenu({play}:{play:(ticket?:Ticket)=>void}){
+export function MainMenu({play,ready}:{play:(ticket?:Ticket)=>void,/** Puts the real build screen on the page, unseen, and hands it over. */ready:()=>Promise<HTMLElement>}){
  const {album,refresh}=useAlbum()
  const update=()=>refresh(v=>v+1)
  const options=useRef<HTMLDialogElement>(null),open=useRef<{binder:()=>void,shop:()=>void}>(undefined)
@@ -24,7 +24,7 @@ export function MainMenu({play}:{play:(ticket?:Ticket)=>void}){
  useEffect(()=>{animationPace()},[])
  const all=useMemo(()=>cards.filter(c=>!c.hidden),[]),found=all.filter(c=>album?.owned.has(c.id)).length
  return <div className="cdesk mm" data-pan={motion}>
-  <DeskMenu close={close} moving={motion&&!reduced} found={found} total={all.length} cart={cartSize(savedCart())} act={{play:()=>play(),binder:()=>open.current?.binder(),shop:()=>open.current?.shop(),options:()=>options.current?.showModal(),quit:()=>location.assign('../index.html')}}/>
+  <DeskMenu close={close} moving={motion&&!reduced} found={found} total={all.length} cart={cartSize(savedCart())} act={{play:()=>play(),ready,binder:()=>open.current?.binder(),shop:()=>open.current?.shop(),options:()=>options.current?.showModal(),quit:()=>location.assign('../index.html')}}/>
   <Wallet value={album} render={albumArt} refresh={update} play={play} launcher={(binder,shop)=>{open.current={binder,shop};return null}}/>
   <dialog className="mmOptions" ref={options} aria-labelledby="mmHeading">
    <h2 id="mmHeading">Options</h2>

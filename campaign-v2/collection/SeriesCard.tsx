@@ -61,13 +61,13 @@ export function SeriesViewer({card,name,number,close,children}:{card:Card,name:s
   const v=s.current,d=v.drag;v.drag=undefined
   if(d?.moved){v.flips=Math.round(v.ty/180);aim(0,v.flips*180)}
  }
- const side=(back:string)=><span className={'seriesSide'+(back?' back':'')}><img src={at+card.code+back+'.webp'} alt="" draggable={false}/>{turns(card)&&<img className="other" src={at+card.code+'-alt'+back+'.webp'} alt="" draggable={false}/>}<Stamp card={card} number={number}/><i style={{'--mask':'url('+at+card.code+back+'.webp)'} as CSSProperties}/></span>
+ const side=(back:string)=><span className={'seriesSide'+(back?' back':'')}><img src={at+card.code+back+'.webp'} alt="" draggable={false}/>{turns(card)&&<img className="other" src={at+card.code+'-alt'+back+'.webp'} alt="" draggable={false}/>}<Stamp card={card} number={number}/><i style={{'--mask':'url('+new URL(at+card.code+back+'.webp',document.baseURI)+')'} as CSSProperties}/></span>
  const moved=useRef(false)
  return <dialog ref={dialog} className="legendViewer seriesViewer" aria-label={name+', '+card.series.name} onClose={e=>{if(e.target===e.currentTarget)close()}} style={{'--glow':card.series.colour} as CSSProperties} onPointerMove={lean}
   onClick={e=>{if(!moved.current&&!(e.target as Element).closest('button'))dialog.current?.close();moved.current=false}}>
   <div className="seriesStage"><button ref={body} type="button" className={shape(card)+' inHand'} aria-label={words(card,name,number)+'. Flip'}
    onPointerDown={e=>{moved.current=false;e.currentTarget.setPointerCapture(e.pointerId);s.current.drag={x:e.clientX,y:e.clientY,ty:s.current.ty,moved:false}}}
-   onPointerUp={()=>{moved.current=!!s.current.drag?.moved;drop()}} onPointerCancel={drop} onClick={()=>{if(!moved.current)flip()}}>{side('')}{side('-back')}</button></div>
+   onPointerUp={()=>{moved.current=!!s.current.drag?.moved;drop()}} onPointerCancel={drop} onClick={()=>{if(!moved.current)flip()}}>{[-4,-3,-2,-1,0,1,2,3,4].map(z=><i key={z} className="seriesEdge" style={{transform:`translateZ(${z}px)`,'--mask':'url('+new URL(at+card.code+'.webp',document.baseURI)+')'} as CSSProperties} aria-hidden="true"/>)}{side('')}{side('-back')}</button></div>
   <p>{card.series.name}<small>{number?'Number '+number.toLocaleString()+' of '+runOf(card).toLocaleString()+'. ':''}Drag to spin. Tap to flip.</small>{children}</p>
   <button type="button" onClick={()=>dialog.current?.close()} aria-label="Put the card back">×</button>
  </dialog>

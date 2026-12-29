@@ -50,7 +50,7 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
     const o=card.getBoundingClientRect()
     const x=Math.max(0,Math.min(1,(e.clientX-o.left)/o.width))
     const y=Math.max(0,Math.min(1,(e.clientY-o.top)/o.height))
-    const degX=inspecting?11:8,degY=inspecting?14:10
+    const degX=inspecting?22:8,degY=inspecting?32:10
     card.classList.add('tilting')
     t.style.setProperty('--ry',((x-.5)*degY).toFixed(2)+'deg')
     t.style.setProperty('--rx',((.5-y)*degX).toFixed(2)+'deg')
@@ -92,6 +92,8 @@ function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,rever
   </span>
  </span>
 }
+/** The side of the card, seen when it leans or turns: thin layers of board between the two faces. */
+const Edge=()=><>{[-4,-3,-2,-1,0,1,2,3,4].map(z=><i key={z} className="tc-edge" style={{transform:`translateZ(${z}px)`}} aria-hidden="true"/>)}</>
 export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null,open?:()=>void,next?:(step:number)=>void}){
  const [reverse,turn]=useState(false)
  const [flipping,setFlipping]=useState(false)
@@ -111,7 +113,7 @@ export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null
  }
  const label=(open?'Inspect ':reverse?'Show front of ':'Show back of ')+card.person.name+' · '+card.badge
  return <Portrait {...card} label="" choose={open?()=>open():flip} interaction={{events,label,classes,reverse,style:{'--setc-f':colour} as CSSProperties,
-   back:!open&&<Back career={album?.mastery[card.id]} card={card} reverse={reverse} finish={finish} owned={!!album?.owned.has(card.id)}/>}}/>
+   back:!open&&<><Edge/><Back career={album?.mastery[card.id]} card={card} reverse={reverse} finish={finish} owned={!!album?.owned.has(card.id)}/></>}}/>
 }
 
 export const CARD_W=340,CARD_H=475

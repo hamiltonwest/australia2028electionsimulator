@@ -1,0 +1,11 @@
+/* One scrollbar for the whole game: a slim rounded brass bar with no track. Paper and shop pages get a quieter one. */
+:root{--thumb:#a88545;--thumbOn:#d9b362}
+:is(.dtSite,.storeDesk .dtMain){--thumb:#a3abad;--thumbOn:#6f7a7e}
+:is(.tcard,.paper,.felt){--thumb:#8a7446;--thumbOn:#6b5628}
+.deskOutcome.night{--thumb:#3b4a5e;--thumbOn:#5b7090}
+::-webkit-scrollbar{width:12px;height:12px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{min-height:48px;border:3.500px solid transparent;border-radius:12px;background:var(--thumb) padding-box}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:var(--thumbOn)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--thumb) transparent}}

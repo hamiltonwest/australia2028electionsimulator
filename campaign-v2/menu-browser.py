@@ -53,7 +53,8 @@ with sync_playwright() as w:
    press('Main Menu')
   else:press('Close store')
   press('Play')
-  p.locator('.bd-bar').wait_for()
+  # The real build screen is on the page during the zoom, so wait for the menu to go.
+  p.locator('.mm').wait_for(state='detached');p.locator('.bd-bar').wait_for()
   assert p.locator('.bd-role').bounding_box()['y']<45
   p.screenshot(path=f'/tmp/setup{width}.png')
   p.reload()

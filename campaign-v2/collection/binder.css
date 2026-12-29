@@ -33,6 +33,7 @@
 @keyframes bdCover{0%{transform:rotateY(180deg);z-index:90}49%{z-index:90}50%{z-index:0}100%{transform:none;z-index:0}}
 .lining,.outside{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .lining{border-radius:14px 0 0 14px;box-shadow:inset 0 0 0 1px #6d9382aa,inset 0 2px 1px #a9cdbc66,inset 0 0 0 6px #17332a,2px 3px 2px #0009,8px 18px 24px #000a,14px 44px 70px #0007}
+.outside{background:url(../../assets/menu/leather.webp) 0 0/calc(var(--pw)*.27),radial-gradient(900px 520px at 5% 0,#3d5f52,#0000 70%),#1c3d32}
 .outside{transform:rotateY(180deg);border-radius:0 14px 14px 0;display:grid;place-content:center;justify-items:center;gap:8px;box-shadow:inset 0 0 0 1px #6d9382aa,inset 14px 0 14px -8px #000a;color:#e4c26c;white-space:nowrap;font:800 calc(var(--pw)*.098)/1 var(--display);text-align:center;text-shadow:0 -1px #0009,0 1px #ffffff22}
 .outside span{font:600 calc(var(--pw)*.042)/1 var(--text);letter-spacing:.04em}
 .masteryCard{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-1.2deg;width:min(330px,62%);padding:24px 26px;border-radius:5px;background:linear-gradient(100deg,#fdfaf0,#f0ead9);color:#2a261d;box-shadow:0 1px 1px #0006,0 10px 20px #0006}

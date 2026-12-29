@@ -12,7 +12,7 @@
 :is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front :is(.tc-type,.tc-type small){flex:none;font-size:12px}
 :is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) :is(.tc-type small,.tc-bhead small){display:block}
 :is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) :is(.tc-type small,.tc-bhead small)::before,:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) :is(.tc-type small,.tc-bhead small)::after{display:none}
-:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-moves{flex:1 1 auto;align-content:start;min-height:0;gap:5px;padding:7px 9px;overflow-y:auto;scrollbar-width:thin}
+:is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-moves{flex:1 1 auto;align-content:start;min-height:0;gap:5px;padding:7px 9px;overflow-y:auto}
 :is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-moves .pk{font-size:12.5px;line-height:1.34}
 :is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage,.mini) .tc-front .tc-foot{flex:none;margin:6px 8px 2px;padding-top:4px;font-size:12px;letter-spacing:.04em}
 
@@ -23,7 +23,7 @@
 .inspectCard[open]{display:flex}
 .cdesk dialog.inspectCard::backdrop{background:radial-gradient(ellipse at center,#3d301ff5,#0e0c0aff 80%)}
 .inspectInner{--cs:1;width:calc(var(--card-w) * var(--cs));height:calc(var(--card-h) * var(--cs));margin:auto;padding:0;text-align:left;overflow:visible}
-.cdesk dialog.inspectCard .tcard{cursor:pointer;touch-action:pan-y;perspective:1100px}
+.cdesk dialog.inspectCard .tcard{cursor:pointer;touch-action:pan-y;perspective:2200px}
 .inspectCard .tc-flip{position:relative}
 .inspectCard .tc-flip .tc-back{position:absolute;inset:0;display:flex;text-align:left}
 .inspectCard .tcard .tc-face{box-shadow:0 1px 0 #ffffff66 inset,0 0 32px #f3d28436,0 28px 44px -10px #000e,0 10px 18px -4px #000a}
@@ -100,3 +100,16 @@
 /* Set frames keep the stats back on card stock, so it reads like every other card. */
 .tcard.set-done .tc-back.cr{color:#1c1a16}
 .tcard.set-done .tc-back.cr .cr-sheet{background:linear-gradient(145deg,#fffdf6,#f7f0de);border-radius:5px}
+
+/* Cards off the main screens still need their own party colour and paper. */
+:is(.bd-stage,.inspectCard,.packDialog,.mini) .cmp-ltile.tcard{--pd:color-mix(in srgb,var(--pc) 62%,#000);--stock:#fbf6e9;--stock2:#f1e8d0;--ink2:#1c1a16;--mut2:#6b6455}
+/* In hand a card is a solid piece of board with two faces, and it rests at a slight lean so you can see its side. */
+.inspectCard .tcard :is(.tc-3d,.tc-flip){transform-style:preserve-3d}
+.inspectCard .tcard .tc-3d{transform:rotateX(var(--rx,5deg)) rotateY(var(--ry,-14deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}.inspectCard .tcard.tilting .tc-3d{transition:transform .1s linear}
+.inspectCard .tcard .tc-flip{transition:transform .46s cubic-bezier(.45,.05,.25,1)}.inspectCard .tcard.flipped .tc-flip{transform:rotateY(180deg)}
+.inspectCard .tcard :is(.tc-front,.tc-back).tc-face{opacity:1;visibility:visible;transition:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 1px 0 #ffffff66 inset}
+.inspectCard .tcard .tc-front.tc-face{transform:translateZ(4.6px)}.inspectCard .tcard .tc-back.tc-face{transform:rotateY(180deg) translateZ(4.6px)}
+.inspectCard .tc-edge{position:absolute;inset:0;border-radius:14px;background:#a99a79;pointer-events:none}.inspectCard .tc-edge:nth-of-type(odd){background:#d6c9a8}
+.inspectCard .tc-edge:nth-of-type(5){box-shadow:0 0 32px #f3d28436,0 28px 44px -10px #000e,0 10px 18px -4px #000a}
+.inspectCard .tcard.r-P .tc-edge{inset:-3px;border-radius:17px;background:#c9a14a}.inspectCard .tcard.r-P .tc-edge:nth-of-type(odd){background:#f0d488}.inspectCard .tcard.r-P .tc-face.tc-face{box-shadow:0 0 0 2px #1a1814,0 0 0 4px #e9c262;animation:none}
+:root[data-pace="0"] .inspectCard .tcard :is(.tc-3d,.tc-flip){transition:none!important}

@@ -40,3 +40,7 @@ Each is made by its own script. Run it from `art-source/work`, then `export.py` 
 `kit/PLAN-NOTES.md` has the decisions behind each design. Pictures in `kit/img` are compressed copies.
 
 Which photos to replace first: [LOW-RES.md](LOW-RES.md).
+
+## Menu Desk
+
+`python3 desk/props.py` draws the mug and lamp on the main menu and writes them to `assets/menu`.

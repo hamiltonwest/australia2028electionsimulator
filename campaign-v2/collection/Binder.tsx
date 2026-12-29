@@ -137,7 +137,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
    for(const sheet of ['candidates','leaders'] as const)pages.push({key:'☑'+sheet,section:'☑',kind:'checks',sheet,cards:[],legends:[]})
    // Each series opens on its own page. The starter card shares one with Acting PM.
    const start=pages.length
-   for(const s of seriesList)if(s.key!=='db'){
+   for(const s of [...seriesList].sort((a,b)=>+(b.key==='tb'||b.key==='bc')-+(a.key==='tb'||a.key==='bc')))if(s.key!=='db'){
     const list=seriesCards.filter(c=>c.series===s||s.key==='ap'&&c.series.key==='db')
     for(let i=0;i<list.length;i+=per)pages.push({key:s.key+i,section:'♛',title:s.name,kind:'series',series:list.slice(i,i+per),cards:[],legends:[]})
    }
@@ -309,7 +309,7 @@ export function Binder({album,face,refresh,focus,close,shop}:{album:Profile,face
   }catch(e){warn(e instanceof Error?e.message:'Could not buy this card.')}
  }
  const [leaving,leave]=useState(false),[seam]=useState(takeSeam),[waiting,wait]=useState(!!seam)
- useLayoutEffect(()=>{if(!seam)return;let on=true;seam.arrive(dialog.current!.querySelector('.board.right')!.getBoundingClientRect()).then(()=>{if(on)wait(false)});return ()=>{on=false;seam.back()}},[])
+ useLayoutEffect(()=>{if(!seam)return;let on=true;seam.arrive(dialog.current!.querySelector<HTMLElement>('.board.right')!).then(()=>{if(on)wait(false)});return ()=>{on=false;seam.back()}},[])
  function shut(){
   if(leaving)return
   if(!pace)return dialog.current?.close()

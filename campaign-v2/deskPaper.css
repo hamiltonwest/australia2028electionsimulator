@@ -8,7 +8,7 @@
 .dkSide.news{background:repeating-linear-gradient(#e3e1da 0 1px,#aaa8a0 1px 1.600px)}.tall .dkSide.news.b{background:linear-gradient(#cbc9c2,#9d9b94 60%,#74726c)}
 
 /* One gap, --s, sits between every block. Half of it sits inside a block, between a headline and its story or a picture and its caption. */
-.np{--fine:1.720cqw;--s:2cqw;--rule:.45cqw solid #1b1b1b;--line:.8px solid #1b1b1b;--hair:.6px solid #1b1b1b80;position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--s);padding:3.600cqw 4.400cqw 4.400cqw}.tall .np{--fine:2.250cqw;--s:2.500cqw;padding:3.200cqw 4cqw 1.600cqw}
+.np{--fine:1.720cqw;--s:2cqw;--rule:.45cqw solid #1b1b1b;--line:.2cqw solid #1b1b1b;--hair:.15cqw solid #1b1b1b80;position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--s);padding:3.600cqw 4.400cqw 4.400cqw}.tall .np{--fine:2.250cqw;--s:2.500cqw;padding:3.200cqw 4cqw 1.600cqw}
 .cdesk .np :is(h1,h2,h3,h4,h5,p,figure,ul,ol,section,aside,header){margin:0;padding:0;border:0;list-style:none;letter-spacing:0;text-transform:none;max-width:none;min-height:0;background:none}
 .cdesk .np :is(h1,h2,h3,h4){flex:none;font-family:var(--display);color:#161616;text-wrap:balance}
 .cdesk .np h1{font-size:13.100cqw;font-weight:900;line-height:.94;letter-spacing:-.024em;text-align:center;white-space:nowrap;margin:-.4cqw 0 .5cqw}
@@ -37,9 +37,11 @@
 /* Page 2 */
 .npCross{flex:none;height:44cqw;padding-top:var(--s);border-top:var(--rule);display:grid;grid-template-columns:1fr auto;gap:calc(var(--s)*1.5)}.npCross svg{height:42cqw;width:42cqw}.npCross p{margin-top:var(--s)!important}
 /* Page 3. The guide's picture is the next screen, printed. */
-.dkPlate{flex:none;align-self:center;position:relative;z-index:3;overflow:hidden;background:#151515;box-shadow:0 0 0 .8px #1b1b1b}
+.dkPlate{flex:none;align-self:center;position:relative;z-index:3;overflow:hidden;background:#151515;box-shadow:0 0 0 .2cqw #1b1b1b}
 .npHalf{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 calc(var(--s)*1.1)}.npHalf .npSide{min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--s)}
 .npClose{flex:none}.npClose ol{margin-top:calc(var(--s)/2)!important;border-top:var(--rule)!important}.npClose li{display:flex;justify-content:space-between;padding:.62cqw 0;border-bottom:var(--hair);font:560 2.050cqw/1.15 var(--text)}.npClose li b{font-variant-numeric:tabular-nums}.npClose small{display:block;margin-top:calc(var(--s)/2);font:500 1.620cqw/1.2 var(--text);color:#444}.tall .npClose li{font-size:2.850cqw}.tall .npClose small{font-size:2.150cqw}
 /* The ballot fills whatever is left, so the side column ends level with the story */
 .cdesk .np .npVote{flex:1;display:flex;flex-direction:column;border:.35cqw solid #1b1b1b;padding:calc(var(--s)*.7)}.cdesk .np .npVote h4{font-size:2.550cqw;white-space:nowrap}.cdesk .np .npVote ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin-top:calc(var(--s)/2)}.npVote li{display:flex;align-items:center;gap:var(--s);font:560 1.900cqw/1.15 var(--text)}.npVote i{flex:none;width:3.300cqw;height:3.300cqw;display:grid;place-items:center;border:.25cqw solid #1b1b1b;background:#f7f6f3;font:3.200cqw/1 "Desk Hand",cursive;color:#2c2c2c}
 .npAds{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border:var(--line)}.cdesk .np .npAds p{padding:var(--s) calc(var(--s)*.9);text-align:left}.cdesk .np .npAds p+p{border-left:var(--hair)}.npAds b{display:block;margin-bottom:.4cqw;font:800 2.250cqw/1.15 var(--display);color:#161616}
+/* The letters are set larger, in two level columns, so page 2 is full */
+.wide .behind .np .npCols{--fine:3.080cqw}.wide .behind .np .npCols>div{columns:2!important;column-fill:balance}

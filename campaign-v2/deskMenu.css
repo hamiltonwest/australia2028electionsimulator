@@ -3,7 +3,7 @@
 .dkView{position:absolute;inset:0;overflow:hidden;background:#2b190d;perspective:1500px;perspective-origin:50% 50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .dkCam{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform-origin:0 0;will-change:transform}
 .dkStage{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.dkStage *,.dkCover *{box-sizing:border-box;margin:0}
+.dkStage *{box-sizing:border-box;margin:0}
 .dkWood{position:absolute;left:-46%;top:-40%;width:192%;height:180%;max-width:none;border-radius:0;pointer-events:none}
 .wide .dkWood{left:-30%;top:-46%;width:160%;height:192%}
 /* The lamp's pool of light on the wood. It is the only light on the desk, so everything is brightest on its top left and throws its shadow the other way. */
@@ -18,18 +18,16 @@
 .dkPaper{--rz:-1.200deg}.dkBinder{--rz:-3.500deg}.dkDevice{--rz:3deg}.wide .dkDevice{--rz:2deg}.dkNote{--rz:-5deg}.dkNote.pink{--rz:4deg}
 @media(hover:hover){.dkView:not(.going) .dkItem:hover{transform:translateZ(14px) rotateZ(calc(var(--rz)*.5))}}
 .dkView:not(.going) .dkItem:active{transform:translateZ(3px) rotateZ(var(--rz))}
-.to-paper .dkPaper,.to-device .dkDevice,.to-binder .dkBinder{transform:rotateZ(0deg);transition:transform calc(.8s*var(--pace)) cubic-bezier(.6,0,.3,1)}
+.to-binder .dkBinder{transform:rotateZ(0deg);transition:transform calc(.8s*var(--pace)) cubic-bezier(.6,0,.3,1)}
 .dkItem:focus-visible :is(.dkGo,.dkFoil,.dkBuy),.dkNote:focus-visible{outline:3px solid ivory;outline-offset:3px}
 .dkSpot{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
 .dkFall{position:absolute;inset:0;border-radius:inherit;transform:translateZ(.6px);background:#12060299;transition:opacity .3s;--c:#1206023d;box-shadow:0 0 7px 1px #12060270,calc(var(--sx)*.25) calc(var(--sy)*.25) 3px var(--c),calc(var(--sx)*.5) calc(var(--sy)*.5) 5px var(--c),calc(var(--sx)*.75) calc(var(--sy)*.75) 7px var(--c),var(--sx) var(--sy) 10px var(--c),calc(var(--sx)*1.3) calc(var(--sy)*1.3) 22px 2px #12060238}
 .dkFall.round{inset:auto;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%}
 .dkReal{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.dkSide{position:absolute;transform-origin:0 0;pointer-events:none}
-/* Bottom and right edges face away from the lamp */
-.dkSide.b{box-shadow:inset 0 0 0 40px #1a0d0659}.dkSide.r{box-shadow:inset 0 0 0 40px #1a0d063d}
-.dkSide.cloth{background:linear-gradient(#1a3a2f 0 14%,#efeadb 14% 17%,#c9c1ab 17% 34%,#efe8d6 34% 50%,#cfc7b2 50% 66%,#efe8d6 66% 84%,#10271f 84%)}.dkSide.cloth.l{background:linear-gradient(#224a3c,#122b22)}
-.dkSide.alu{background:linear-gradient(#5b615d,#a7ada8 30%,#6a706c)}
-.dkSide.pages{background:repeating-linear-gradient(#f3d64a 0 1.500px,#c9a81c 1.500px 2.400px)}
+.dkSide{position:absolute;left:0;top:0;pointer-events:none}
+/* Edges facing away from the lamp, bottom and right, are the darker ones */
+.dkSide.cloth{border-radius:0 6px 6px 0;background:linear-gradient(100deg,#e9e1cb,#c2b99f);box-shadow:inset 0 0 0 1px #0000001a}.dkSide.cloth:is(.foot,.head){background:linear-gradient(120deg,#24503f,#132e25)}
+.dkSide.pages{background:linear-gradient(120deg,#efd146,#bb9a1a)}.dkSide.news{background:linear-gradient(120deg,#dcd9cf,#a9a69c)}
 /* They lie on their object's own surface, so they tilt with it, and take the same lamp light. */
 /* What to press: the game's own gold button on the paper, a foil stamp on the binder and the shop's own button on the phone.
    They stay inside the edges. Safari cuts anything that hangs over the side of a 3D object. */
@@ -43,40 +41,39 @@
 /* The newspaper. What is printed on it is in deskPaper.css. */
 .dkLeaf{position:absolute;inset:0;transform:translateZ(calc(var(--thick)*1px + .5px));transform-origin:0 50%;transform-style:preserve-3d;transition:transform calc(.86s*var(--pace)) cubic-bezier(.5,.05,.25,1)}
 .to-paper .dkLeaf{transform:translateZ(calc(var(--thick)*1px + 1px)) rotateY(-177deg)}
-.dkFace{position:absolute;inset:0}.dkFace,.dkLeaf>.dkPage{backface-visibility:hidden;-webkit-backface-visibility:hidden}.dkPage.behind{transform:rotateY(180deg);visibility:hidden}.to-paper .dkPage.behind{visibility:visible}.dkPage.inside{transform:translateZ(calc(var(--thick)*1px - 2.5px))}
+.dkFace{position:absolute;inset:0}.dkFace,.dkLeaf>.dkPage{backface-visibility:hidden;-webkit-backface-visibility:hidden}.dkPage.behind{transform:rotateY(180deg);visibility:hidden}.to-paper .dkPage.behind{visibility:visible}.dkPage.inside{inset:0 auto auto 0;transform:translateZ(calc(var(--thick)*1px - 2.5px)) scale(var(--in));transform-origin:0 0;will-change:transform}
 /* As the page lifts it loses the light, then finds it again */
 .turnShade{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,#1a100840,#1a1008a0)}.to-paper .front .turnShade{animation:dkLift calc(.86s*var(--pace)) ease both}.to-paper .behind .turnShade{animation:dkSettle calc(.86s*var(--pace)) ease both}
 @keyframes dkLift{to{opacity:.8}}@keyframes dkSettle{0%,30%{opacity:.9}to{opacity:0}}
 .dkPage.inside::before{content:"";position:absolute;inset:0;z-index:2;opacity:.6;pointer-events:none;background:linear-gradient(90deg,#1a1008b0,#1a100840)}.to-paper .dkPage.inside::before{opacity:0;transition:opacity calc(.7s*var(--pace)) ease calc(.12s*var(--pace))}
 
-.dkPlate img,.dkCover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0}
-.dkPlate .ink{position:absolute;inset:0;will-change:opacity;transition:opacity calc(1.02s*var(--pace)) cubic-bezier(.55,.05,.6,.95) calc(.24s*var(--pace))}.to-paper .dkPlate .ink{opacity:0}
-.dkCover{position:fixed;inset:0;z-index:999;pointer-events:none;background:#17130d}
+.dkPlate img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0}
+/* The turning page needs the space beside it, so the lamp swings off and the tall things sink a little */
+.dkLamp,.dkBook,.to-paper .dkBinder{transition:transform calc(.42s*var(--pace)) cubic-bezier(.4,0,.3,1)}.to-paper .dkLamp{transform:translate3d(-300px,-260px,0)}.wide.to-paper .dkBinder{transform:scale3d(1,1,.03) rotateZ(var(--rz))}.to-paper .dkBook{transform:scale3d(1,1,.03)}
+/* The real build screen, on its way up from page 3 */
+.bdScreen{display:contents}.bdFlying{display:block;position:fixed;inset:0;z-index:5;overflow:hidden;opacity:0;pointer-events:none;transform-origin:0 0;will-change:transform,opacity,filter;contain:layout paint}
 
 /* The binder. Its cover is the binder's own. */
-.cdesk .dkOut.outside{background:radial-gradient(900px 520px at 5% 0,#3d5f52,#0000 70%),#1c3d32;transform:none;backface-visibility:visible}.dkTop{position:absolute;inset:0}.dkBinder .dkFall{border-radius:0 6px 6px 0}
-.dkOut::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity calc(.5s*var(--pace)) calc(.3s*var(--pace));background:repeating-linear-gradient(48deg,#fff1 0 1px,#0000 1px 3px),repeating-linear-gradient(-42deg,#0003 0 1px,#0000 1px 4px)}.to-binder .dkOut::after{opacity:1}.to-binder .dkOut::before{opacity:0}
+.cdesk .dkOut.outside{background:url(../assets/menu/leather.webp) 0 0/calc(var(--pw)*.27),radial-gradient(900px 520px at 5% 0,#3d5f52,#0000 70%),#1c3d32;transform:none;backface-visibility:visible}.dkTop{position:absolute;inset:0}.dkBinder .dkFall{border-radius:0 6px 6px 0}
 .dkOut::before{transition:opacity calc(.6s*var(--pace));content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,#fff2,#0000 30% 74%,#0003)}
 
 /* The phone */
 .dkSlice{position:absolute;left:0;top:0;transform-style:flat}
+.dkSlab.dkSlab.alu{border-radius:4px 4px 9px 9px;background:linear-gradient(100deg,#8b918c,#6d746f 40%,#4d534f)}
 .dkSlab{position:absolute;left:0;top:0;background:linear-gradient(100deg,#8c9196,#3f4347 30%,#6f757a 70%,#2c2f32)}
 .dkPhone{position:absolute;inset:0;background:#07090b;box-shadow:inset 0 0 0 1.200px #8d949a,inset 0 0 0 2.200px #15181b}
 .dkPhone .glass{position:absolute;overflow:hidden;background:#131921}
 .dkPhone .shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff2e,#ffffff0a 26%,#0000 27%);transition:opacity .3s}.to-device .shine{opacity:0}
 .dkScreen{overflow:hidden;background:#131921}.dkScreen>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0}
-.dkBoot{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:#131921;color:#fff;opacity:0;transition:opacity calc(.26s*var(--pace)) ease}.landed .dkBoot{opacity:0!important;transition:none!important}.to-device .dkBoot{opacity:1;transition-delay:calc(.1s*var(--pace))}
-.dkBoot .dtLeaf{width:92px;color:#ff9900}.dkBoot b{font:750 38px/1 "Inter Variable",Arial,sans-serif;letter-spacing:-.045em}
 .dkCount{position:absolute;right:3px;top:3px;transform:translateZ(36px) scale(var(--k));min-width:27px;height:27px;padding:0 7px;border-radius:14px;display:grid;place-items:center;background:#e0301e;color:#fff;font:750 15px/1 var(--text);box-shadow:0 2px 6px #0008}
 .wide .dkPhone .dkBuy{bottom:50%;transform:translate(-50%,50%) scale(var(--k))}
 
 /* The laptop: the shop's own lid, leaning back from the hinge */
-.dkLid{position:absolute;inset:0;transform:translateZ(9px) rotateX(-34deg);transform-origin:50% 100%;transition:transform calc(.8s*var(--pace)) cubic-bezier(.6,0,.3,1)}.to-device .dkLid{transform:translateZ(9px) rotateX(0deg)}
+.dkLid{position:absolute;inset:0;transform:translateZ(9px) rotateX(-34deg);transform-origin:50% 100%}
 .cdesk .dkLid .shopLid{position:absolute;inset:0;translate:none;width:auto;animation:none}.cdesk .dkLid .shopScreen{display:block}
-.dkBase{position:absolute;left:0;transform-style:preserve-3d}.dkBase .top{position:absolute;inset:0;transform:translateZ(9px);border-radius:3px 3px 12px 12px;background:linear-gradient(#1206024d,#0000 9%),linear-gradient(125deg,#b3b9b4,#8a918c 45%,#666d68);box-shadow:inset 1px 1px 0 #d9ddd8}
-.dkBase u{position:absolute;left:6%;right:6%;top:9%;height:48%;border-radius:4px;background:repeating-linear-gradient(90deg,#1d211f 0 5.700%,#0000 5.700% 6.700%),#6d746f;-webkit-mask:repeating-linear-gradient(#000 0 17%,#0000 17% 20.600%);mask:repeating-linear-gradient(#000 0 17%,#0000 17% 20.600%)}
-.dkBase s{position:absolute;left:32%;right:32%;bottom:6%;height:30%;border-radius:4px;background:#8d948f;box-shadow:inset 0 0 0 1px #5d645f99}
-.dkFall.base{inset:auto;left:0;border-radius:3px 3px 12px 12px}.dkFall.lid{inset:auto;left:0;transform-origin:50% 100%;background:#12060273;box-shadow:0 0 12px 5px #12060273;transition:opacity calc(.4s*var(--pace))}.to-device .dkFall.lid{opacity:0}
+.dkBase{position:absolute;left:0;transform-style:preserve-3d}.dkBase .top{position:absolute;inset:0;transform:translateZ(9px);border-radius:4px 4px 9px 9px;background:linear-gradient(#1206024d,#0000 9%),linear-gradient(125deg,#b3b9b4,#8a918c 45%,#666d68);box-shadow:inset 1px 1px 0 #d9ddd8}
+.dkBase svg{position:absolute;inset:0;width:100%;height:100%}
+.dkFall.base{inset:auto;left:0;border-radius:4px 4px 9px 9px}.dkFall.lid{inset:auto;left:0;transform-origin:50% 100%;background:#12060273;box-shadow:0 0 12px 5px #12060273;transition:opacity calc(.4s*var(--pace))}.to-device .dkFall.lid{opacity:0}
 
 /* Sticky notes */
 .cdesk .dkNote{width:var(--nw);height:var(--nh)}.cdesk .dkNote>span{position:absolute;inset:0;display:grid;place-items:center;padding:0;transform:translateZ(3px);background:linear-gradient(142deg,#ffeb9c,#f6d559);color:#33260a;font:calc(var(--nh)*.4)/1 "Desk Hand",cursive;border-radius:1px 1px 16px 2px/1px 1px 6px 2px}.cdesk .dkNote.pink>span{background:linear-gradient(142deg,#fbc2ba,#ee9a91);color:#4a120d}
@@ -84,14 +81,17 @@
 /* Mug, lamp, pen, directory */
 .dkMug,.dkLamp,.dkPen,.dkBook{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .dkMug{scale:var(--mug) var(--mug) var(--mug)}.dkPen{scale:var(--pen) var(--pen) var(--pen)}.dkBook{scale:var(--book) var(--book) var(--book)}
-.dkMug b{position:absolute;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;background:conic-gradient(from 315deg,#fbf6ea,#d8d0bf 25%,#8f8775 50%,#c3baa8 75%,#fbf6ea)}.dkMug b.rim{background:none;border:6px solid #e9e2d2;border-color:#fbf7ec #d9d1c0 #cfc6b4 #f2ecdf}
-.dkMug u{position:absolute;left:36px;top:-7px;width:36px;height:14px;border-radius:0 8px 8px 0;background:linear-gradient(#efe8d9,#a89f8c)}.dkMug em{position:absolute;left:-37px;top:-37px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7a4a22,#3c1d0a 62%,#241004);box-shadow:inset 6px 8px 10px #0008}
+.dkMug .cast{position:absolute;left:-44px;top:-44px;width:176px;height:88px;border-radius:44px;transform-origin:44px 50%;transform:translateZ(.8px);background:linear-gradient(90deg,#120602b3 20%,#12060259 50%,#0000 92%);filter:blur(5px)}
+.dkMug img,.dkLamp img{position:absolute;max-width:none;height:auto;border-radius:0;transform:translateZ(1.2px);will-change:transform}
 .dkSteam{position:absolute;left:-24px;top:-46px;width:48px;height:60px;pointer-events:none}.dkSteam s{position:absolute;left:8px;bottom:0;width:16px;height:52px;border-radius:50%;background:radial-gradient(closest-side,#fff6,#0000);opacity:0;animation:dkSteam 5.500s ease-in infinite}.dkSteam s+s{left:24px;animation-delay:2.700s}
 @keyframes dkSteam{0%{opacity:0;transform:translateY(16px) scaleX(.7)}35%{opacity:.75}100%{opacity:0;transform:translate(7px,-34px) scaleX(1.5)}}
-.dkLamp b{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#5cbf9a 0,#1f7d60 26%,#125340 56%,#07281f 100%)}.dkLamp b.dome{width:208px;height:208px;background:radial-gradient(circle,#46a583 0,#1f755b 26%,#125441 60%,#0d4232 86%,#e9c679 90%,#fff0c0 93%,#0d4232 96%);box-shadow:0 0 34px 16px #ffd98a66}.dkLamp b.cap{width:36px;height:36px;background:radial-gradient(circle at 35% 30%,#ffe9ab,#c8922e 55%,#7c5412)}
-.dkLamp .arm{position:absolute;left:0;top:-6px;width:260px;height:12px;border-radius:6px;transform:translateZ(160px) rotateZ(228deg);transform-origin:0 50%;background:linear-gradient(#f5d88e,#b17f28 60%,#6d4a10)}
+.dkLamp .dkFall.round{left:-46px;top:-46px;width:92px;height:92px}.dkLamp .glow{position:absolute;left:-175px;top:-120px;width:300px;height:210px;transform:translateZ(.8px);background:radial-gradient(closest-side,#fff0bf8c,#ffdf9240 50%,#0000)}
 .dkPen img{position:absolute;left:0;top:0;width:176px;height:auto;max-width:none;border-radius:0;transform:translateZ(6px)}.dkPen .dkFall{inset:auto;left:14px;top:30px;width:150px;height:7px;rotate:-8deg;border-radius:4px}
 .dkBook{width:250px;height:330px;rotate:7deg}.dkBook .face{position:absolute;inset:0;transform:translateZ(26px);background:#ffdc1f;color:#141414;padding:0 14px;overflow:hidden;box-shadow:inset 0 0 26px #a8800066}
 .dkBook span{display:flex;justify-content:space-between;margin:0 -14px 14px;padding:9px 14px;background:#141414;color:#ffdc1f;font:700 14px/1 Check,sans-serif}.dkBook em{font:inherit;color:inherit}.dkBook .face>b{display:block;font:400 45px/1.03 "Check Head",Impact,sans-serif;text-transform:uppercase}.dkBook b.inv{width:max-content;margin-top:4px;padding:2px 8px;background:#141414;color:#ffdc1f}.dkBook svg{display:block;width:78%;margin:14px auto}.cdesk .dkBook p{position:absolute;inset:auto 0 0;padding:10px 14px;background:#c8171f;color:#ffdc1f;font:700 14px/1.2 Check,sans-serif}
 .dkView[data-moving=false] .dkSteam s{animation:none}
 @media(prefers-reduced-motion:reduce){.dkSteam{display:none}}
+
+/* Browsers don't smooth the edge of a tilted layer, only what is drawn inside it. A hairline of almost nothing around each one gives them an edge to smooth. */
+.dkSide,.dkTop,.dkSheet,.dkOut,.dkPage,.dkSlab,.dkPhone,.dkBase .top,.dkLid,.dkLid .shopLid,.dkBook .face,.dkNote>span{outline:2px solid #6a44200a}
+.dkReal.far{transition:opacity calc(.3s*var(--pace)) ease calc(.12s*var(--pace))}.to-binder .dkReal.far{opacity:0}

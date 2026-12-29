@@ -51,9 +51,9 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
   const el=dialog.current!
   if(!el.open)el.showModal()
   if(seam){
-   let on=true,timer=0
-   seam.arrive(el.querySelector(laptop?'.shopLid':'.shopScreen')!.getBoundingClientRect()).then(()=>{if(!on)return;wait(false);timer=window.setTimeout(()=>{setStage('on');visited=true},420*pace)})
-   return ()=>{on=false;clearTimeout(timer);seam.back()}
+   let on=true
+   seam.arrive(el.querySelector<HTMLElement>(laptop?'.shopLid':'.shopScreen')!).then(()=>{if(!on)return;wait(false);setStage('on');visited=true})
+   return ()=>{on=false;seam.back()}
   }
   if(laptop)playCue('lid',soundPref())
   const timer=window.setTimeout(()=>{setStage('on');visited=true},(visited?720:1500)*pace)
@@ -63,6 +63,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
   if(stage==='closing')return
   const end=()=>{dialog.current?.close();then?.()}
   if(!pace)return end()
+  if(seam?.leave&&!then&&!waiting){setStage('closing');wait(true);return void seam.leave(dialog.current!.querySelector<HTMLElement>(laptop?'.shopLid':'.shopScreen')!).then(end)}
   setStage('closing');window.setTimeout(end,(seam?200:360)*pace)
  }
  function go(next:View){
@@ -190,7 +191,7 @@ export function Store({album,cart,setCart,close,open,binder,face}:Props){
   <div className="dtFoot"><button onClick={()=>page.current?.scrollTo({top:0,behavior:pace?'smooth':'auto'})}>Back to top</button><p><Leaf/>daintree</p><small>From the oldest rainforest to your desk.</small></div>
  </div>
  return <>
- <dialog ref={dialog} className={'storeDesk '+stage+(laptop?' laptop':' phone')+(visited||seam?' again':'')+(seam?' seam':'')+(waiting?' wait':'')} style={{'--pace':pace} as CSSProperties} aria-label="Pack Store" onClose={e=>{if(e.target===e.currentTarget)close()}} onCancel={e=>{e.preventDefault();if(e.target===e.currentTarget)leave()}}>
+ <dialog ref={dialog} className={'storeDesk '+stage+(laptop?' laptop':' phone')+(visited||seam?' again':'')+(seam?' seam':'')+(waiting?' fly':'')} style={{'--pace':pace} as CSSProperties} aria-label="Pack Store" onClose={e=>{if(e.target===e.currentTarget)close()}} onCancel={e=>{e.preventDefault();if(e.target===e.currentTarget)leave()}}>
   {laptop&&<div className="shopRoom" aria-hidden="true"/>}
   <div className="shopBar"><button className="bdPill" aria-label="Close store" onClick={()=>leave()}>‹ Back</button><span><small>Tokens</small><b>{album.tokens}</b></span><span><small>Dust</small><b>{album.dust.toLocaleString()}</b></span><span><small>Cards</small><b>{all.filter(c=>album.owned.has(c.id)).length} / {all.length}</b></span>{!laptop&&<button className="bdPill" aria-label="Previous page of the shop" disabled={trail.length<2} onClick={back}>←</button>}</div>
   <div className="shopLap"><div className="shopLid"><i className="shopCam"/><div className="shopScreen">

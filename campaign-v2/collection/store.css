@@ -27,7 +27,7 @@
 .laptop .shopScreen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;background:linear-gradient(112deg,#ffffff12,#fff0 26%),radial-gradient(900px 600px at 0 0,#ffe0a012,#0000)}
 .shopBase{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(calc(100% - 60px),1540px);height:42px;border-radius:5px 5px 0 0;background:linear-gradient(#0b0d0c 0 5px,#777f79 6px,#4b524d 12px,#373d39 60%,#2a2f2c);box-shadow:0 -2px 6px #0008}
 .shopBase::after{content:"";position:absolute;left:50%;top:6px;width:150px;height:11px;translate:-50% 0;border-radius:0 0 11px 11px;background:#2b302d;box-shadow:inset 0 2px 3px #0009}
-.phone .shopLid{height:100%}.phone .shopScreen{position:relative;height:100%;background:#fff;animation:shopUp calc(.36s*var(--pace)) cubic-bezier(.2,.85,.25,1) both}@keyframes shopUp{from{transform:translateY(9%);opacity:0}}
+.phone .shopCam{display:none}.phone .shopLid{height:100%}.phone .shopScreen{position:relative;height:100%;background:#fff;animation:shopUp calc(.36s*var(--pace)) cubic-bezier(.2,.85,.25,1) both}@keyframes shopUp{from{transform:translateY(9%);opacity:0}}
 .closing.phone .shopScreen{translate:0 8%;opacity:0;transition:calc(.26s*var(--pace)) ease-in}
 .shopTabs{display:flex;align-items:end;padding:0 10px;background:#cfd5d9}
 .shopTabs span{display:flex;align-items:center;gap:9px;height:33px;min-width:230px;padding:0 16px;border-radius:9px 9px 0 0;background:#f7f9fa;font-weight:550;font-size:13px}.cdesk .storeDesk .shopTabs .dtLeaf{width:20px;height:20px;flex:none;padding:2px;border-radius:4px;background:#131921;color:#ff9900}
@@ -55,7 +55,7 @@
 @keyframes dtBar{from{transform:scaleX(0)}}
 @keyframes dtSwap{from{opacity:0;scale:.95}}
 .cdesk .storeDesk{
-.dtSite{height:100%;overflow:hidden auto;overscroll-behavior:contain;background:#e3e6e6;scrollbar-width:thin;container:site/inline-size}
+.dtSite{height:100%;overflow:hidden auto;overscroll-behavior:contain;background:#e3e6e6;container:site/inline-size}
 .dtHead{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:62px;padding:0 14px;background:#131921;color:#fff}
 .dtHead>button{text-align:left;border:1px solid #0000;border-radius:3px;background:none;cursor:pointer;padding:6px 9px;text-align:left}.dtHead>button:hover{border-color:#fff}
 a{margin:0;align-self:auto;min-height:0}
@@ -125,7 +125,7 @@ dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border
 .dtBox{padding:17px 18px;border:1px solid #d5d9d9;border-radius:8px}.dtBox>.dtPrice{margin-top:0;font-size:31px}.dtTo{display:flex;align-items:center;gap:4px;margin:10px 0;font-size:13px;color:#007185}.dtStock{color:#007600;font-size:18px;line-height:1.3}
 .dtBox .dtNow{margin-top:8px}.dtBox dl{margin-top:12px;font-size:13px}.dtBox dl>div{padding:4px 0;border:0}.dtBox dd{font-weight:500}
 .dtPair,.dtRow{margin-top:22px;padding-top:18px;border-top:1px solid #e3e6e6}.dtPair>div{display:flex;align-items:center;gap:18px;margin-top:12px}.dtPair .dtPack{height:132px}.dtPair i{font-style:normal;font-size:24px;color:#565959}.dtPair p{line-height:1.55}.dtPair .dtBuy{width:auto;margin:0}
-.dtRow>div{display:flex;gap:16px;margin:0 -24px;padding:14px 24px 12px;overflow-x:auto;scrollbar-width:thin}.dtRow figure{flex:none}.dtRow .dtMini{--cs:.5;filter:drop-shadow(0 3px 5px #0004)}.dtRow figcaption{margin-top:8px;font-size:13px;color:#565959}.dtRow figcaption b{color:#007600}
+.dtRow>div{display:flex;gap:16px;margin:0 -24px;padding:14px 24px 12px;overflow-x:auto;}.dtRow figure{flex:none}.dtRow .dtMini{--cs:.5;filter:drop-shadow(0 3px 5px #0004)}.dtRow figcaption{margin-top:8px;font-size:13px;color:#565959}.dtRow figcaption b{color:#007600}
 
 .dtCartPage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start;padding:20px}.dtCartPage>section{padding:20px;background:#fff}.dtCartPage>aside{background:#fff;border:0;border-radius:0}.dtCartPage>section:only-child{grid-column:1/-1}
 .dtCartPage h1{padding-bottom:10px;border-bottom:1px solid #d5d9d9;font-weight:500}.dtCartPage li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;padding:18px 0;border-bottom:1px solid #d5d9d9;animation:dtPage calc(.26s*var(--pace)) both}.dtCartPage li .dtPack{height:136px}.dtCartPage h3{font:500 17px/1.35 var(--shop)}.dtCartPage li .dtStock{font-size:13px}.dtSum{font-size:18px;line-height:1.35;margin-bottom:8px}
@@ -163,7 +163,12 @@ dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border
 .cdesk dialog.seam.wait{opacity:0;transition:none}.cdesk dialog.seam.wait :is(*,::before,::after){animation-play-state:paused!important}
 .cdesk dialog.seam::backdrop{background:none}
 .cdesk dialog.seam[open]{animation:seamGround calc(.4s*var(--pace)) ease both}@keyframes seamGround{from{background-color:#0000}}
-.storeDesk.seam :is(.shopLid,.shopScreen){animation:none!important}.storeDesk.seam .shopBoot{animation-delay:calc(.12s*var(--pace))}
+.storeDesk.seam :is(.shopLid,.shopScreen){animation:none!important}.storeDesk.seam .shopBoot{display:none}
+/* From the menu the laptop stays on the desk it was on: the same wood behind it and the same silver body under it. */
+.storeDesk.seam .shopRoom{filter:none;scale:none;background:url(../../assets/img/spill/desk-above.webp) 50% 40%/170%}.storeDesk.seam .shopRoom::after{background:linear-gradient(160deg,#0000 30%,#0e060159)}
+.storeDesk.seam .shopBase{width:min(calc(97.5% - 94px),1462px);height:41px;border-radius:0;background:linear-gradient(#5b615d,#8f9690 9px,#979e98)}.storeDesk.seam .shopBase::after{display:none}
+.cdesk dialog.storeDesk.laptop.seam{background:none!important;animation:none;transition:none;transform:none}
+.cdesk dialog.storeDesk.seam.fly{background:none!important;animation:none;transition:none;transform:none;opacity:1;overflow:hidden}.storeDesk.seam.fly :is(.shopBar,.shopRoom,.shopBase){opacity:0;animation:none!important;transition:opacity calc(.2s*var(--pace)) ease}.storeDesk.seam.fly{pointer-events:none}.storeDesk.seam.fly :is(.shopLid,.shopScreen){will-change:transform,opacity}
 .storeDesk.seam :is(.shopRoom,.shopBase){animation:shopIn calc(.45s*var(--pace)) ease both}
-.storeDesk.seam.closing{opacity:0;transition:opacity calc(.24s*var(--pace)) ease}.storeDesk.seam.closing .shopScreen{translate:none;opacity:1;transition:none}.storeDesk.seam.closing .shopLid{animation:none!important}
+.storeDesk.seam.closing:not(.fly){opacity:0;transition:opacity calc(.24s*var(--pace)) ease}.storeDesk.seam.closing .shopScreen{translate:none;opacity:1;transition:none}.storeDesk.seam.closing .shopLid{animation:none!important}
 dialog.seam :is(.shopBar,.bdTop){animation:seamBar calc(.32s*var(--pace)) cubic-bezier(.2,.8,.3,1) both}@keyframes seamBar{from{transform:translateY(-100%)}}

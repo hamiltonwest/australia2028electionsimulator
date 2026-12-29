@@ -1,6 +1,7 @@
+import {flushSync} from 'react-dom'
 import {runLength} from './days'
 import {trial} from './beta'
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {create} from 'zustand'
 import {candidates,colours,historical,imageOf,results,seats} from './data'
@@ -9,6 +10,7 @@ import {Campaign as Local} from './Campaign'
 import './style.css'
 import {Federal,nationalKey} from './Federal'
 import {Table} from './Table'
+import './scroll.css'
 import {MainMenu} from './MainMenu'
 import {Lab} from './Lab'
 import {OfficeTest} from './OfficeTest'
@@ -74,6 +76,7 @@ function App(){const [federal,lead]=useState(false);const [playing,set]=useState
  const [loading,load]=useState(false)
  const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario,base?:BaseCity,leader?:Leadership['leader'],opening?:Leadership['opening']}}>()
  const [setup,setSetup]=useState(()=>location.hash==='#play')
+ const [arriving,arrive]=useState(false),arrived=useRef<(screen:HTMLElement)=>void>(undefined)
  const [ticket,pick]=useState<Ticket>(),[lab,setLab]=useState(()=>location.hash==='#lab'),[office,setOffice]=useState(()=>location.hash==='#office'),[bid,bidFor]=useState<{who:Challenger,scenario:Scenario}>(),[room,setRoom]=useState(()=>location.hash==='#partyroom')
  useEffect(()=>{
   if(!trial)return
@@ -93,8 +96,9 @@ function App(){const [federal,lead]=useState(false);const [playing,set]=useState
   if(built?.local){const l=built.local,who=nominees[l.nominee];return <><Table initial={l.seat} start={l} back={shut}/>{loading&&<Loading kind="local" title={l.seat} seat={l.seat} line={who.name+' · '+scenarios[l.scenario].title} done={()=>load(false)}/>}</>}
   if(built?.national){const n=built.national;return <><Federal start={n} back={shut}/>{loading&&<Loading kind="national" title="Australia" line={profileOf(n).name+' · '+scenarios[n.scenario].title} done={()=>load(false)}/>}</>}
   if(room||bid)return <PartyRoom start={bid} can={bid?owns:undefined} leave={()=>{bidFor(undefined);if(room)location.hash=''}} begin={h=>{startOver(h);open({national:h})}} defend={seat=>{bidFor(undefined);pick({seat:seat as SeatName,nominee:homes[seat as SeatName],leader:challengers_(seat)});location.hash='play'}}/>
-  if(!setup)return <MainMenu play={choice=>{pick(choice);location.hash='play'}}/>
-  return <Build ticket={ticket} home={()=>{location.hash=''}} local={s=>open({local:s})} national={(party,scenario,base,leader)=>open({national:{party,scenario,base,leader}})} challenge={(who,scenario)=>bidFor({who,scenario})}/>
+  // The menu's newspaper flies into the real build screen, so for that second both are here. The screen is never mounted twice.
+  return <>{!setup&&<MainMenu ready={()=>new Promise(done=>{arrived.current=done;arrive(true)})} play={choice=>{flushSync(()=>{pick(choice);setSetup(true);arrive(false)});location.hash='play'}}/>}
+  {(setup||arriving)&&<div ref={e=>{if(e&&arrived.current){const done=arrived.current;arrived.current=undefined;done(e)}}} className={'bdScreen'+(setup?'':' bdFlying')}><Build ticket={ticket} home={()=>{location.hash=''}} local={s=>open({local:s})} national={(party,scenario,base,leader)=>open({national:{party,scenario,base,leader}})} challenge={(who,scenario)=>bidFor({who,scenario})}/></div>}</>
  }
  return <><header><strong>Campaign ’28</strong><small>Federal Election · Preview</small><a href="../index.html">Simulator ↗</a></header>
 {federal?<Federal back={()=>lead(false)}/>:table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{trial&&!playing&&<p className="betaNotice">Beta campaigns reset with each update. Your original campaign and collection stay intact.</p>}{!playing&&<Roster national={()=>lead(true)} cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}
