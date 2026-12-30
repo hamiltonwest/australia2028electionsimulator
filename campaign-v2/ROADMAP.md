@@ -1,5 +1,7 @@
 # Campaign V2 roadmap
 
+**Mobile Election Night.** Live Count has its own browser tab between the video and Wikipedia. Desktop retains the two-screen broadcast.
+
 **Phone election night.** The playback controls scroll behind the pinned video, including when the local count is running.
 
 **Perk limit.** Both local and national campaigns allow five perks at a time. Selling one opens a slot immediately. Sold perks remain out of the offer pool.

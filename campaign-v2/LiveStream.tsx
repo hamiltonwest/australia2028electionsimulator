@@ -112,7 +112,8 @@ export function LiveStream({shown,map,place,note,time,zone,phase,call,banner,spe
    <div className="lvHead"><span className="lvAv"><Atom/></span><div><h1>{!done&&<em>Live</em>}{local?place+' Results':'2028 Federal Election Results'} | XYZ News</h1><small>XYZ News · 1.2M subscribers</small></div>
     {!done&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}<button type="button" className="nSkipBtn" onClick={skip}>Skip to Result</button></div>}
     {wide&&<button type="button" className="lvTheatre" aria-pressed={theatre} aria-label="Theatre mode" title="Theatre mode" onClick={()=>setTheatre(!theatre)}><Icon d="M3 6h18v12H3zM15 6v12"/></button>}</div>
-   {!wide&&<><div className="lvPick" role="group" aria-label="Second Screen">{buttons.map((b,i)=>i?b:<button key="board" type="button" aria-pressed={at==='map'} onClick={()=>show('map')}>{local?place:'Seats Won'}</button>)}</div><div className="lvBoard"><div className="tvScreen">{body??board}</div></div></>}
    {wide&&<p className="lvDesc"><b>{watching} watching</b> Every seat as it’s called, with the results map, swings, close seats and defeated members on the big screen. XYZ News and its viewers are fictional, and every result here is simulated.</p>}
-  </div>{side}</div></div>
+  </div>{side}</div>
+   {!wide&&<section className="lvCount" aria-label="Live Count"><div className="lvPick" role="group" aria-label="Second Screen">{buttons.map((b,i)=>i?b:<button key="board" type="button" aria-pressed={at==='map'} onClick={()=>show('map')}>{local?place:'Seats Won'}</button>)}</div><div className="lvBoard"><div className="tvScreen">{body??board}</div></div></section>}
+ </div>
 }

@@ -80,3 +80,7 @@ iframe.wikiPage{display:block;width:100%;height:100%;border:0}
 .wikiDesk nav .wkTab{flex:0 1 236px}.wikiDesk nav .wkTab:not([aria-pressed=true])+.wkTab:not([aria-pressed=true])::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:1px;background:#9da8a3}
 @media(max-width:1250px){.wikiDesk nav .wkTab u{display:none}}
 @media(max-width:980px){.wikiDesk nav{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.wikiDesk nav::-webkit-scrollbar{display:none}.wikiDesk nav button,.wikiDesk nav .wkTab{flex:none;max-width:none;padding:0 13px}}
+@media(max-width:980px){
+ .wikiDesk nav button>svg{width:16px;height:16px;fill:currentColor}
+ .wikiDesk nav button,.wikiDesk nav .wkTab{gap:6px;padding-inline:9px}
+}

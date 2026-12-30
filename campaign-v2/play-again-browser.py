@@ -15,8 +15,20 @@ with sync_playwright() as w:
    else:
     start=lambda:start_local(p,'Corio');start()
     p.locator('.menuButton').first.click();p.locator('.devSkip summary').click();p.locator('.devSkip select').select_option('22');p.locator('.devSkip button.menuRow').click()
+   p.locator('.nSkipBtn').wait_for()
+   tabs=p.locator('.wikiDesk nav button')
+   count=p.get_by_role('button',name='Live Count',exact=True)
+   if width>980:
+    assert count.count()==0 and p.locator('.tvB').is_visible()
    if width<980:
-    p.locator('.nSkipBtn').wait_for()
+    assert tabs.nth(1).inner_text().strip()=='Live Count' and 'Wikipedia' in tabs.nth(2).get_attribute('aria-label')
+    assert not p.locator('.lvBoard').is_visible()
+    count.click()
+    assert p.locator('.lvBoard').is_visible() and not p.locator('.lvPlay').is_visible()
+    assert p.locator('.lvCount').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    tabs.first.click()
+    p.locator('.lvPlay').wait_for()
+    assert not p.locator('.lvBoard').is_visible()
     # Scroll the controls behind the sticky player and check what receives taps.
     assert p.locator('.lvBody').evaluate("""async body=>{
      const player=body.querySelector('.lvPlay'), controls=body.querySelector('.nControls')
