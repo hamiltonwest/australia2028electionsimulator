@@ -709,6 +709,37 @@ Election night should be the moment players play towards. In beta local campaign
 - **Sentence case:** full sentences, hints, live status lines and measurements ("Ahead by 2.6 points", "Labor after preferences", "7 fresh next turn", "Within 2 pts").
 - Short words (a, and, by, for, in, of, on, the, to, v) stay lower case unless first or last.
 
+### XYZ News live stream (29–30 December 2026)
+
+The navy broadcast panel is now a video page. Local and national nights share it, so everything below holds for both. `LiveStream.tsx` and `liveStream.css` have the page; `broadcast.ts` has the figures; `LiveScreens.tsx` has the screens inside the studio.
+
+**The page.** The site is **telly**, a video site invented for the game, with its own logo, search box, viewer count and channel row. The channel is **XYZ News**, the sandbox's broadcaster, with 1.2M subscribers. Neither the ABC's nor YouTube's name, logo, colours or wording appear anywhere, on screen or in the code. The page sits on the leadership challenge's laptop on a computer, and inside an iPhone on phones.
+
+**The studio** is one picture, `assets/img/night/studio.webp`, drawn by `tools/night-art/studio.py` with the room behind it. It is laid out at 1280 × 720 (760 × 427.5 on a phone) and scaled by `--fit`, so nothing inside it reflows. The big screen on the left carries the map or any screen from `LiveScreens.tsx`; the second screen on the right carries the panel that would otherwise sit beside a presenter. There is no presenter and no invented person on camera.
+
+**Accuracy.** Seats are called, never declared. Holds and gains are against who holds the seat now. A state has no swing until all of it is called. The 2025 state votes are the AEC's final figures. The lower third names the seat, the state, GAIN or RETAIN and the two-party line; it uses **party logos, never faces**. The ticker under it carries seats won by party and the clock in AEST.
+
+**Live chat** (`chatter.ts`). Every viewer is invented, with an invented handle and colour.
+
+- Lines are written for six moods — ahead, close, behind, won, lost, hung — in four tones: kind, critical, mean and funny. The chat deals them so each tone gets its turn and nothing repeats until its pile runs out.
+- **You react as your candidate**, with their face and a verified tick, and **only ever with emoji**. Nothing is ever put in a real person's mouth. The chat answers the reaction a beat later, and mashing the buttons gets its own lines.
+- Viewers use your **first name half the time and your surname the other half**, chosen per line; one line never uses both.
+- **Mean lines are about the campaign and the count only** — never looks, family or private life — and claim nothing as fact. The same rule holds for the comments.
+- `chatter.test.mjs` checks that every mood has every tone, that no placeholder is left in a line, that two campaigns do not get the same comments, and that the first name and surname come up about as often as each other.
+
+**Your Results** is the second tab beside Live Chat, and the page a video site shows the person who made the video (`liveResults.css`, light, Inter, no navy or gold inside it):
+
+1. **Hero** — your face, the headline in plain words ("Richard Marles holds Corio"), and a Won, Lost or Hung pill.
+2. **Campaign Rewards**, then for a national night the sentence about your goal and the verdict.
+3. **Stats strip** — Final Vote with its difference from par, Booths Won, Grade; then your count drawn against a typical campaign here, and "Better than X% of [seat] campaigns".
+4. **Achievements** as round channel badges, locked ones grey.
+5. **Full Count** folded away, then the seat lists or state tables on a national night.
+6. **Comments** — four, one per tone, with like buttons, handle and "24 minutes ago".
+
+On a computer the results sit beside the video; on a phone they come under it. The actions sit at the bottom.
+
+**New Campaign** (`playAgain.ts`) fades the page out, clears that campaign's save, and goes back to the main menu, so the same seat or leader offers Start Campaign rather than View Result. Rewards, achievements and Past Elections are kept. After a hung national result the button appears only once a government is formed, so a campaign can't be cleared mid-talks. Replay Seed still restarts the same campaign in place. `play-again-browser.py` checks both nights at 1440 and 390 px.
+
 ## 2H. Wikipedia on Election Night
 
 **First release · local beta.** The broadcast remains the default. Select Wikipedia once both counts finish. On phones, Election Night returns to results. Desktop also has Expand and Collapse.
@@ -728,17 +759,17 @@ Follow the [roadmap stages](ROADMAP.md#wikipedia-delivery-plan). Start with the 
 
 Let the player watch the count, then read how the election is remembered and who governed over the following decade. A narrow loss should leave as much to discover as a landslide.
 
-In `Night.tsx`, keep `NightMap` and its electorate/Nation controls on the default **Election Night** page. Put a **Wikipedia** tab with a serif W beside it in the left stage. Keep the tab visible but locked while counting. Unlock on `settled` (local count and national declarations complete), including Skip and completed saves. Never switch automatically or reveal partial future results. Preserve the camera, selected map, count, achievements and scroll positions when switching. Returning must not replay the count or grant rewards twice.
+In `Night.tsx`, keep `NightMap` and its electorate/Nation controls on the default **Election Night** page. Put the Wikipedia tabs with a serif W beside it in the left stage. **Since 30 December 2026 there are three of them** (`wikiViews.ts`), each with its own address in the bar: 2028 Election (`/wiki/2028_Australian_federal_election`), Prime Ministers (`/wiki/List_of_prime_ministers_of_Australia`) and Past Elections. One article shows at a time; the reader keeps all three in the same document and the browser tab chooses between them, so switching never reloads or rerolls. Only the first tab carries the New badge and the waiting spinner. On a phone the tab strip scrolls sideways and keeps the open tab in view. In-page navigation is now just Article, Read and Tools, and the contents menu lists only its own article's headings. My Collection → Past Elections has the same three tabs. Keep the tab visible but locked while counting. Unlock on `settled` (local count and national declarations complete), including Skip and completed saves. Never switch automatically or reveal partial future results. Preserve the camera, selected map, count, achievements and scroll positions when switching. Returning must not replay the count or grant rewards twice.
 
 **Desktop draft · Wikipedia selected**
 
 ```text
 ┌──────────────────────────────────────────────────────────────┬─────────────────────┐
-│ Election Night   [W Wikipedia]    Simulated history   Expand │ Final Results       │
+│ Election Night [W 2028 Election][W Prime Ministers][W Past] │ Final Results       │
 ├──────────────────────────────────────────────────────────────┤                     │
 │ 2028 Australian federal election                            │ Electorate result   │
 │ ──────────────────────────────────────────────────────────── │ Campaign rating     │
-│ Article    Prime ministers                      Read  Tools │ Margin goal         │
+│ Article                                         Read  Tools │ Margin goal         │
 │ From Wikipedia, the free encyclopedia                       │ Achievements        │
 │                                                             │                     │
 │ Opening, election date and outcome   ┌─────────────────────┐ │ House of Reps       │
@@ -747,11 +778,8 @@ In `Night.tsx`, keep `NightMap` and its electorate/Nation controls on the defaul
 │ Seats changing hands and Senate     │                     │ │                     │
 │ Aftermath and government formation  └─────────────────────┘ │ New Campaign        │
 │                                                             │ Replay Seed         │
-│ List of prime ministers of Australia                        │                     │
-│ ──────────────────────────────────────────────────────────── │                     │
-│ From Wikipedia, the free encyclopedia                       │                     │
-│ Introduction · highlight filters · reroll · download        │                     │
-│ Full sandbox PM table, summary, notes and records           │                     │
+│ (Prime Ministers and Past Elections are tabs of their own,  │                     │
+│  each with its own address, title and Tools menu.)          │                     │
 └──────────────────────────────────────────────────────────────┴─────────────────────┘
 ```
 
@@ -759,7 +787,7 @@ Keep the existing navy and gold game controls outside the white article. The des
 
 **Article style.** Follow the [2025 election](https://en.wikipedia.org/wiki/2025_Australian_federal_election) and [2010 hung parliament](https://en.wikipedia.org/wiki/2010_Australian_federal_election) articles. Use sentence case for article titles and sections, Title Case for game controls. Use a regular 30–34 px Libertine or Georgia heading, 23–25 px section headings, thin grey rules, 16 px sans-serif body text at 1.6 line height, dark ink (#202122) and blue links (#3366CC). Bold the article name on first mention. Provide working section links only. Keep a visible “Simulated history” label in the frame and on exports. Never invent citations.
 
-**Phone draft.** Tabs → title and attribution → opening paragraph → centred sandbox mobile infobox → remaining paragraphs → collapsible sections → second article title → PM list. At 850 px of available article width and above, float the infobox right. Below that, centre it. Below 650 px use a single column with the article occupying the results area. Keep results accessible via Election Night. Only the wide PM table scrolls sideways. A vertical swipe must never change pages. Clear the infobox before the second article begins.
+**Phone draft.** Tab strip (scrolls sideways) → title and attribution → opening paragraph → centred sandbox mobile infobox → remaining paragraphs → collapsible sections → second article title → PM list. Since 30 December 2026 the PM list and Past Elections are tabs of their own, so each phone page holds one article. At 850 px of available article width and above, float the infobox right. Below that, centre it. Below 650 px use a single column with the article occupying the results area. Keep results accessible via Election Night. Only the wide PM table scrolls sideways. A vertical swipe must never change pages. Clear the infobox before the second article begins.
 
 ### WIKI-2 · One final election record and the exact sandbox infobox
 
@@ -959,6 +987,9 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Preferences and how-to-vote cards | `preferences.ts`, `groups.ts`, `HtvEvent.tsx`, `htvCards.ts`, `htv.css` |
 | Local stakes and national stakes | `stakes.ts`, and `national` in `voting.ts`. National goals are `seatTargets` in `house.ts` |
 | Election night, rating, Margin Goal | `night.ts`, `Night.tsx`, `NightMap.tsx`, `night.css` |
+| The live stream, its figures and its chat | `LiveStream.tsx`, `liveStream.css`, `LiveScreens.tsx`, `broadcast.ts`, `liveRows.ts`, `chatter.ts`, `nationalNight.ts`, `NationalNight.tsx` |
+| Your Results and New Campaign | `liveResults.css`, `talks.css`, `collection/Rewards.tsx`, `playAgain.ts` |
+| Wikipedia after the count | `WikiStage.tsx`, `WikiReader.tsx`, `wikiViews.ts`, `wikiBuild.mjs`, `wikiBridge.js`, `wikiLayout.js`, `wikiStory.js`, `wikiCoverage.ts`, `wikiArchive.ts`, `wikiReader.css`, `wikiStage.css` |
 | Build page | `Build.tsx`, `build.css`, `progress.ts` (who can be picked) |
 | Collection, packs and trading cards | `Leaders.tsx`, `collection/` (`TradingCard.tsx`, `cards.css`, `cardDossiers.ts`, `leaderDossiers.ts`, `Wallet.tsx`, `Packs.tsx`, `packs.css`, `store.ts`, `profile.ts`, `catalogue.json`) |
 | Seat files and builder | `seatFiles.ts`, `map-tools/build-seat.py`, `check-seat.mjs`, `seat-shots.py`, `../campaign-geography/{play,local,edges}` |
@@ -987,6 +1018,11 @@ python3 polling-browser.py 4917
 python3 compare-browser.py 4917
 python3 national-decisions-browser.py 4917
 python3 beta-browser.py 4917
+python3 national-night-browser.py 4917
+python3 talks-browser.py 4917
+python3 wiki-browser.py 4917
+python3 past-browser.py 4917
+python3 play-again-browser.py 4917
 # Standard game
 python3 board-browser.py 4917
 python3 federal-browser.py 4917

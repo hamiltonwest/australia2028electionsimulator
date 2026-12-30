@@ -1,6 +1,6 @@
 # Working on this repository
 
-Instructions for any coding agent (Codex, Antigravity, Claude or other) taking over. State as of 24 December 2026.
+Instructions for any coding agent (Codex, Antigravity, Claude or other) taking over. State as of 30 December 2026.
 
 ## What this is
 
@@ -40,6 +40,10 @@ python3 new-rules-browser.py 4917        # three full campaigns on the new card 
 python3 new-rules-national-browser.py 4917 # three full national campaigns
 python3 office-browser.py 4917           # the campaign office at #office
 python3 n1-lab-browser.py 4917           # the seven-day card lab at #lab
+python3 national-night-browser.py 4917   # national election night on a fixed save
+python3 wiki-browser.py 4917             # the three Wikipedia tabs after the count
+python3 past-browser.py 4917             # kept elections, in the article and My Collection
+python3 play-again-browser.py 4917       # New Campaign clears the save and returns to the menu
 python3 desk-browser.py 4917             # thorough: seven full campaigns, several minutes
 python3 tools/play-seats.py Cook Ryan    # plays to election night and saves pictures. Add "phone" for phone size
 ```

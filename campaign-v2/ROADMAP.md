@@ -47,7 +47,7 @@ One list of everything open, in the order to do it. Take a line out when it's do
 9. **Release checks (7.0).** Final audio and balance, and remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
 10. **Last step, before the beta replaces the standard game.**
     - Photo credits for the 19 Vault Legends, in the binder's Photo Credits. For now they are only in `assets/legends/CREDITS.md`.
-    - A real iPhone check of the menu zooms (smooth, and text stays sharp), pack opening, the Vault Legend reveal, the border drawer, and grabbing, spinning and flicking cards in hand.
+    - A real iPhone check of election night in its iPhone frame (the studio, chat and Your Results), the menu zooms (smooth, and text stays sharp), pack opening, the Vault Legend reveal, the border drawer, and grabbing, spinning and flicking cards in hand.
     - Testing with real players on real phones and PCs. Everything marked "waiting for players" below has only been checked by script and simulated players.
     - Permission for the press photos and signatures, or replacements. That covers the Vault Legends, Taylor's photo and signature on The Dispatch Box, and Julie Collins on the Tasmania pack.
     - Authors and licences confirmed for 21 older portraits: the 18 from Wikimedia, and Chipp's, Stott Despoja's and Brown's.
@@ -58,7 +58,7 @@ One list of everything open, in the order to do it. Take a line out when it's do
 
 ## How it works now
 
-**Election night is an XYZ News live stream** (`LiveStream.tsx`, `liveStream.css`), on the same laptop and browser as the leadership challenge, or on a phone. The site is telly, a parody with its own name and logo, and XYZ News is the sandbox's fictional broadcaster. Neither the ABC's nor YouTube's name, logo or marks are used.
+**Election night is an XYZ News live stream** (`LiveStream.tsx`, `liveStream.css`, [design brief](DESIGN-BRIEF.md#xyz-news-live-stream-2930-december-2026)), on the same laptop and browser as the leadership challenge, or on a phone. The site is telly, a parody with its own name and logo, and XYZ News is the sandbox's fictional broadcaster. Neither the ABC's nor YouTube's name, logo or marks are used.
 
 - **The set** is one picture, `assets/img/night/studio.webp`, drawn with the room behind the laptop by `tools/night-art/studio.py`. Everything on it is laid out at 1280 by 720 and scaled to the player.
 - **The big screen** shows the live map or any of the screens in `LiveScreens.tsx`: chamber, primary vote, swings, seats changing, close seats, defeated members and party totals. A local campaign also has the count and its booths, and the national screens wait for the national count. On a phone the map fills the picture and the other screens open below it.
@@ -184,7 +184,7 @@ Not done: the margin target on the top bar. The house rules say to leave that sc
 ## Wikipedia delivery plan
 
 **First release · local beta.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. The reader now follows the 2025 article hierarchy with navigable headings, phone section toggles, a House table and division changes since 2025. WIKI-5 and WIKI-6 were added on 30 December 2026.
-Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served on port 4917. It uses Dev Skip to check the lock, full count, reload, phone widths and, when government is settled, both downloads. `past-browser.py` covers the archive.
+Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served on port 4917. It uses Dev Skip to check the lock, the three article tabs, full count, reload, phone widths and, when government is settled, both downloads. `past-browser.py` covers the archive and My Collection.
 
 | Stage | Deliverable | Regression checks |
 | --- | --- | --- |
@@ -193,6 +193,7 @@ Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served
 | WIKI-3 · Election article | Write the opening paragraphs from the result, with notable contests, the player’s electorate and relevant campaign events. | Check majority, hung, upset and split local/national outcomes against the same record. |
 | WIKI-4 · Prime ministers | Start a new full-width article below the first. Reuse the sandbox list, controls and ten-year generator 1:1. | Reopening preserves the timeline. The reroll was removed on 30 December 2026: one election has one future. |
 | WIKI-5 · Done | Campaign section with leaders’ travel, debates, national questions and weekly forecasts (`wikiCoverage.ts`), results by state, a full table for the player’s division, what partners asked for, and defeated members. Local campaigns leave out questions and forecasts, which they don’t record. | Only what the campaign recorded. A section with nothing behind it is left out. |
+| WIKI-7 · Done (30 Dec) | The election article, List of prime ministers and Past elections are three browser tabs, each with its own address (`wikiViews.ts`). The reader holds all three and `showView` chooses; the in-page nav is Article, Read and Tools only. The same three tabs are in My Collection → Past Elections. | Switching never reloads or rerolls the future. Each contents menu lists only its own article. The tab strip scrolls on a phone. Download Article still saves every article. |
 | WIKI-6 · Done | The last 20 finished campaigns are kept in this browser (`wikiArchive.ts`). Read or compare them from Past Elections, in the article or in My Collection. Tools › Download Article saves one page that opens anywhere. | An election is kept once and always tells the same future. Downloads say they are simulated and not from Wikipedia. |
 
 ## Progress notes, by feature
@@ -935,8 +936,10 @@ In New Rules, for national campaigns. `nationalEvents.ts` has the schedule and r
 National campaigns now end on a live count, for every beta campaign. `NationalNight.tsx` has the screen and `nationalNight.ts` the facts.
 
 - Every seat is declared state by state on the real map, at 1×, 2× or 4×, with Skip. The top bar follows the count, so it can’t give the ending away. The last day goes straight there for the same reason.
-- Then: the headline, your goal, seats won and lost since day one, each state, the five closest seats, and the same Wikipedia article as the local night.
+- The night runs inside the same XYZ News live stream as a local seat, with the same chat and the same Your Results page. [What it looks like](DESIGN-BRIEF.md#xyz-news-live-stream-2930-december-2026).
+- Then: the headline, your goal, seats won and lost since day one, each state, the five closest seats, the comments, and the same Wikipedia article as the local night.
 - A second visit goes straight to the result. `national-night-browser.py` checks it on a fixed campaign. After any change to cards or rules, remake that with `tools/night-fixture.mjs`.
+- `play-again-browser.py` checks New Campaign on both nights: the save is cleared, the menu comes back and Past Elections is kept.
 
 ## Phase F · Forming a government
 
