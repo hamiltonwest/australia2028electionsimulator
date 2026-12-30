@@ -44,9 +44,13 @@ with sync_playwright() as playwright:
     assert '29 April 2028' in box
     pending = 'Pending' in box
     if not pending:
+        tabs.nth(2).click()
         original = frame.locator('.pmscroll').inner_text()
+        tabs.nth(1).click()
         assert not frame.locator('[data-pmreroll],#restore').count()
-    assert frame.locator('.pastList').count() == 0
+    tabs.nth(3).click()
+    assert frame.locator('#past').is_visible() and frame.locator('.pastList').count() == 0
+    tabs.nth(1).click()
     with page.expect_download() as download:
         frame.locator('.toolsMenu summary').first.click()
         frame.locator('[data-article]').first.click()
@@ -60,11 +64,14 @@ with sync_playwright() as playwright:
     if pending:
         assert not frame.locator('#pmlist').count()
     else:
+        tabs.nth(2).click()
         assert frame.locator('.pmscroll').inner_text() == original
-        for button in ['[data-ibdl]', '[data-pmdl]']:
+        for tab, button in [(1, '[data-ibdl]'), (2, '[data-pmdl]')]:
+            tabs.nth(tab).click()
             with page.expect_download() as download:
                 frame.locator(button).click()
             assert download.value.path().stat().st_size > 10000
+    tabs.nth(1).click()
     for width in (390, 320):
         page.set_viewport_size({'width':width, 'height':820})
         page.wait_for_timeout(350)

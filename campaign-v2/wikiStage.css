@@ -76,3 +76,7 @@ iframe.wikiPage{display:block;width:100%;height:100%;border:0}
  :root:not([data-pace="0"]) .wtTelly[data-live]{animation:wikiLive 1.6s ease-in-out infinite}
 }
 @keyframes wikiIn{from{opacity:0}}@keyframes wikiLoad{0%{transform:scaleX(0);opacity:1}70%{transform:none;opacity:1}100%{transform:none;opacity:0}}@keyframes wikiFound{from{opacity:0;transform:translateY(-8px)}}@keyframes wikiWait{to{rotate:360deg}}@keyframes wikiLive{50%{filter:brightness(.72)}}
+/* Four tabs. Each keeps enough room to read, and a phone slides the strip sideways. */
+.wikiDesk nav .wkTab{flex:0 1 236px}.wikiDesk nav .wkTab:not([aria-pressed=true])+.wkTab:not([aria-pressed=true])::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:1px;background:#9da8a3}
+@media(max-width:1250px){.wikiDesk nav .wkTab u{display:none}}
+@media(max-width:980px){.wikiDesk nav{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.wikiDesk nav::-webkit-scrollbar{display:none}.wikiDesk nav button,.wikiDesk nav .wkTab{flex:none;max-width:none;padding:0 13px}}

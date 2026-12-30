@@ -1,4 +1,4 @@
-import{r as i,k as u,p,j as c,t as h}from"./index-pi39rQxj.js";const f=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
+import{r as a,k as y,p as g,j as u,t as w}from"./index-DYrQdK0C.js";const L=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
    Rows 29-31 are copied from Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Australia). */
 const PML={"head": "<tr><th rowspan=\\"2\\" scope=\\"col\\"><abbr title=\\"Number\\">No.</abbr></th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Name<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"3\\" scope=\\"col\\">Term of office</th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Election<br><span style=\\"font-size: 85%;\\">(Parliament)</span></th><th rowspan=\\"2\\" scope=\\"col\\">Seats</th><th rowspan=\\"2\\" scope=\\"col\\">Ministry</th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Deputy Prime Minister<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Monarch(s)</th></tr>", "t1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">29</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Malcolm_Turnbull_PEO_(cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"146\\" src=\\"assets/img/members/malcolm-turnbull-commons.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Malcolm_Turnbull\\" title=\\"Malcolm Turnbull\\">Malcolm Turnbull</a><br><span style=\\"font-size: 85%;\\">(b. 1954)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Wentworth\\" title=\\"Division of Wentworth\\">Wentworth, NSW</a></span></td><td rowspan=\\"2\\">15 September 2015</td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/2018_Liberal_Party_of_Australia_leadership_spills\\" title=\\"2018 Liberal Party of Australia leadership spills\\">24 August 2018</a></td><td rowspan=\\"2\\"><span>2</span><span> </span><span>years, 343</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/44th_Parliament_of_Australia\\" title=\\"44th Parliament of Australia\\">44th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Turnbull_Ministry\\" title=\\"First Turnbull Ministry\\">Turnbull I</a></td></tr>", "t2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2016_Australian_federal_election\\" title=\\"2016 Australian federal election\\">2016</a> (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Turnbull_Ministry\\" title=\\"Second Turnbull Ministry\\">Turnbull II</a></td></tr>", "m1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">30</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Scott_Morrison_portrait_(3x4_cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"133\\" src=\\"assets/img/members/scott-morrison.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Scott_Morrison\\" title=\\"Scott Morrison\\">Scott Morrison</a><br><span style=\\"font-size: 85%;\\">(b. 1968)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Cook\\" title=\\"Division of Cook\\">Cook, NSW</a></span></td><td rowspan=\\"2\\">24 August 2018</td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\"><span>3</span><span> </span><span>years, 272</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Morrison_Ministry\\" title=\\"First Morrison Ministry\\">Morrison I</a></td></tr>", "m2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2019_Australian_federal_election\\" title=\\"2019 Australian federal election\\">2019</a> (<a href=\\"https://en.wikipedia.org/wiki/46th_Parliament_of_Australia\\" title=\\"46th Parliament of Australia\\">46th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Morrison_Ministry\\" title=\\"Second Morrison Ministry\\">Morrison II</a></td></tr>", "a1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">31</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Anthony_Albanese_2026_Portrait.webp\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"125\\" src=\\"assets/img/members/anthony-albanese.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Anthony_Albanese\\" title=\\"Anthony Albanese\\">Anthony Albanese</a><br><span style=\\"font-size: 85%;\\">(b. 1963)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Grayndler\\" title=\\"Division of Grayndler\\">Grayndler, NSW</a></span></td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\">Incumbent</td><td rowspan=\\"2\\"><span>4</span><span> </span><span>years, 199</span><span> </span><span>days</span><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-as_of-52\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>i<span class=\\"cite-bracket\\">]</span></span></a></sup></td><th rowspan=\\"2\\" style=\\"background:#E03A40;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Australian_Labor_Party\\" title=\\"Australian Labor Party\\">Labor</a> <img class=\\"pmico\\" src=\\"assets/img/party-icons/alp.png\\" alt=\\"\\"></td><td><a href=\\"https://en.wikipedia.org/wiki/2022_Australian_federal_election\\" title=\\"2022 Australian federal election\\">2022</a> (<a href=\\"https://en.wikipedia.org/wiki/47th_Parliament_of_Australia\\" title=\\"47th Parliament of Australia\\">47th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/First_Albanese_ministry\\" title=\\"First Albanese ministry\\">Albanese I</a></td></tr>", "a2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2025_Australian_federal_election\\" title=\\"2025 Australian federal election\\">2025</a> (<a href=\\"https://en.wikipedia.org/wiki/48th_Parliament_of_Australia\\" title=\\"48th Parliament of Australia\\">48th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/Second_Albanese_ministry\\" title=\\"Second Albanese ministry\\">Albanese II</a></td><td><a href=\\"https://en.wikipedia.org/wiki/Charles_III\\" title=\\"Charles III\\">Charles III</a><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-54\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>j<span class=\\"cite-bracket\\">]</span></span></a></sup><br><span style=\\"font-size: 85%;\\">r. 2022–present</span></td></tr>", "head2": "<tr><th>Took office</th><th>Left office</th><th>Time in office</th></tr>"};
 (function(){
@@ -3918,6 +3918,7 @@ function comparePast(panel,past){
 // One page that opens anywhere: styles and pictures go inside it, and it says what it is.
 async function articleFile(){
  const page=document.documentElement.cloneNode(true)
+ page.querySelectorAll('.wikiView').forEach(n=>{n.hidden=false})
  page.querySelectorAll('script,base,.wikiHeader nav,.contentsMenu,#pastArticle,#pastNote,#warning,.pmacts,.pmflt,[data-ibdl]').forEach(n=>n.remove())
  page.querySelectorAll('#story h2 button').forEach(b=>b.replaceWith(b.textContent))
  page.querySelectorAll('#story [hidden]').forEach(n=>{n.hidden=false})
@@ -3990,7 +3991,7 @@ function setupContents(){
  const menus=document.querySelectorAll('.wikiHeader details')
  const close=()=>menus.forEach(m=>m.open=false)
  for(const menu of document.querySelectorAll('.contentsMenu .readerMenu')){
-  for(const h of document.querySelectorAll('.wikiHeader h1,#story h2,#story h3')){
+  for(const h of menu.closest('.wikiView').querySelectorAll('.wikiHeader h1,#story h2,#story h3')){
    const link=element(menu,'button',h.textContent)
    link.dataset.jump=h.id
    link.className=h.localName
@@ -4071,6 +4072,12 @@ function historyFor(election,version,salt){
  if(saved?.enrol)EL_ENROL.set(R,saved.enrol)
  try{localStorage.setItem(key,JSON.stringify({version:1,salt:RUNNO,enrol:elEnrol(R)}))}catch{}
 }
+// One article at a time. The browser's tabs outside the page choose which.
+window.showView=view=>{
+ for(const page of document.querySelectorAll('.wikiView'))page.hidden=page.dataset.view!==view
+ document.querySelectorAll('.wikiHeader details').forEach(d=>{d.open=false})
+ window.scrollTo(0,0)
+}
 window.readElection=(election,version,archive)=>{
  finalRecord(election)
  historyFor(election,version,archive.salt)
@@ -4108,7 +4115,7 @@ window.readElection=(election,version,archive)=>{
  }
  if(pending){
   document.querySelector('.wpmr p').textContent='Pending'
-  document.querySelector('#reader>p').hidden=true
+  document.getElementById('ministersIntro').hidden=true
  }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
@@ -4119,14 +4126,14 @@ window.readElection=(election,version,archive)=>{
  setupContents()
  setupExport()
 }
-`,b=`html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
+`,S=`html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader{padding:14px clamp(14px,2vw,28px) 32px;max-width:1360px;margin:auto;font:16px/1.6 sans-serif}
 #reader .qf,#reader .pmlist{position:static!important;transform:none;visibility:visible;transition:none;box-shadow:none;padding:0;max-width:100%!important;overflow:visible;background:white}
 #reader .pmlist{width:100%;margin-top:10px!important}
 @media(max-width:849px){
  #reader{padding:12px}
 }
-#story p,#reader>p{font:16px/1.52 sans-serif;color:#202122;margin:.55em 0}
+#story p,#reader .wikiView>p{font:16px/1.52 sans-serif;color:#202122;margin:.55em 0}
 .electionColumns{display:flow-root}
 #reader #box{float:right;width:min(46%,485px);margin:10px 0 12px 20px}
 #reader #box .qf{width:100%!important;margin:0!important}
@@ -4154,7 +4161,7 @@ window.readElection=(election,version,archive)=>{
 #reader .pmacts button{font-weight:600;min-height:34px}
 #reader .pmacts #reader .pmacts #restore[hidden]{display:none}
 @media(max-width:480px){
- #reader #story p,#reader>p{font-size:15px;line-height:1.5}
+ #reader #story p,#reader .wikiView>p{font-size:15px;line-height:1.5}
 }
 #reader .wpib .wnav>div:first-child{white-space:nowrap;padding-right:2px}
 #reader{--serif:'Linux Libertine','Libertinus Serif',Georgia,'Times New Roman',serif;--rule:#a2a9b1;--link:#36c}
@@ -4167,8 +4174,8 @@ window.readElection=(election,version,archive)=>{
 #reader .wikiHeader :is(button,summary,nav>span){display:flex;align-items:center;font:inherit;background:none;color:inherit;border:0;border-radius:0;padding:0;min-height:38px;cursor:pointer;list-style:none}
 #reader .wikiHeader nav>.current{box-shadow:inset 0 -2px #202122;color:#202122}
 #reader .wikiHeader nav>span.current{cursor:default}
-#reader .wikiHeader button[data-jump]:not(.current),#reader #story a,#reader>p a{color:var(--link);text-decoration:none}
-#reader .wikiHeader button:hover,#reader #story a:hover,#reader>p a:hover{text-decoration:underline}
+#reader .wikiHeader button[data-jump]:not(.current),#reader #story a,#reader .wikiView>p a{color:var(--link);text-decoration:none}
+#reader .wikiHeader button:hover,#reader #story a:hover,#reader .wikiView>p a:hover{text-decoration:underline}
 #reader .wikiHeader details{position:relative}
 #reader .wikiHeader summary::-webkit-details-marker{display:none}
 #reader .wikiHeader summary:hover{background:#eaecf0}
@@ -4184,7 +4191,7 @@ window.readElection=(election,version,archive)=>{
 #reader .attribution{font:13px/1.5 sans-serif;margin:0 0 5px}
 #reader :is(#story h2,#list){font:normal 24px/1.375 var(--serif);color:#101418;border-bottom:1px solid var(--rule);margin:.85em 0 .25em;padding:0;overflow:hidden;letter-spacing:normal}
 #reader #story h3{font:bold 19px/1.4 sans-serif;color:#202122;margin:.75em 0 .2em;padding:0;text-transform:none;letter-spacing:normal}
-#reader #story p,#reader>p{line-height:1.6;margin:.5em 0 1em}
+#reader #story p,#reader .wikiView>p{line-height:1.6;margin:.5em 0 1em}
 #reader .resultsTable{overflow:auto;margin:1em 0}
 #reader .resultsTable table{background:#f8f9fa;border-collapse:collapse;font:14px/1.45 sans-serif;min-width:0;width:100%;color:#202122}
 #reader .resultsTable :is(th,td){border:1px solid var(--rule);padding:.3em .5em;text-align:right;font:inherit;color:inherit;letter-spacing:normal;text-transform:none;white-space:normal;cursor:default}
@@ -4247,26 +4254,28 @@ window.readElection=(election,version,archive)=>{
 #reader .resultsTable .wtri{width:11px;height:11px;vertical-align:middle;display:inline-block}
 /* The sandbox draws a second line for its sticky header. The article scrolls as one page, so one line is enough. */
 #reader .pmlist table.pmt tbody tr th{position:static!important;box-shadow:none!important}
-`;function l(e,t){return`<header class="wikiHeader">
+.wikiView[hidden]{display:none}#reader .wikiView>.wikiHeader{margin-top:0}
+`;function i(e,t){return`<header class="wikiHeader">
  <div class="titleBar"><details class="contentsMenu"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3M3 12h3M3 19h3M9 5h12M9 12h12M9 19h12" stroke="currentColor" stroke-width="2"/></svg></summary><div class="readerMenu"><strong>Contents</strong></div></details>
  <h1 id="${e}">${t}</h1></div>
  <nav aria-label="${t}">
- ${[["article","Article"],["ministers","Prime ministers"],["pastTitle","Past elections"]].map(([a,s])=>`<button data-jump="${a}"${a===e?' class="current"':""}>${s}</button>`).join("")}
+ <button data-jump="${e}" class="current">Article</button>
  <span class="current">Read</span>
- <details class="toolsMenu"><summary>Tools</summary><div class="readerMenu"><button data-jump="results">Election results</button><button data-jump="box">Election infobox</button><button data-article>Download article</button><button data-export="ibdl">Download infobox</button></div></details>
+ <details class="toolsMenu"><summary>Tools</summary><div class="readerMenu">${e==="article"?'<button data-jump="results">Election results</button><button data-jump="box">Election infobox</button>':""}<button data-article>Download article</button><button data-export="ibdl">Download infobox</button></div></details>
  </nav>
  <div class="attribution">From Wikipedia, the free encyclopedia</div>
- </header>`}const y=`<!doctype html><html lang="en-AU" data-theme="light"><head><meta charset="utf-8">
+ </header>`}const P=`<!doctype html><html lang="en-AU" data-theme="light"><head><meta charset="utf-8">
 <base href="${new URL("../",location.href).href}">
 <link rel="stylesheet" href="assets/css/site.css">
-<style>${b}</style></head><body>
+<style>${S}</style></head><body>
 <main id="reader">
 <p id="pastNote" hidden></p><span id="warning" role="status"></span>
-${l("article","2028 Australian federal election")}
-<div class="electionColumns"><div id="box"></div><div id="story"></div></div>
-${l("ministers","List of prime ministers of Australia")}
-<p>The <a href="https://en.wikipedia.org/wiki/Prime_Minister_of_Australia" target="_blank" rel="noopener">prime minister of Australia</a> is the head of the Australian Government. This <b>list of prime ministers of Australia</b> covers the period from the appointment of Malcolm Turnbull in 2015 to 29 April 2038, ten years after the simulated election.</p>
-<div id="future"></div>
-<section id="pastArticle">${l("pastTitle","Past elections")}<div id="past"></div></section></main>
+<section class="wikiView" data-view="article">${i("article","2028 Australian federal election")}
+<div class="electionColumns"><div id="box"></div><div id="story"></div></div></section>
+<section class="wikiView" data-view="ministers" hidden>${i("ministers","List of prime ministers of Australia")}
+<p id="ministersIntro">The <a href="https://en.wikipedia.org/wiki/Prime_Minister_of_Australia" target="_blank" rel="noopener">prime minister of Australia</a> is the head of the Australian Government. This <b>list of prime ministers of Australia</b> covers the period from the appointment of Malcolm Turnbull in 2015 to 29 April 2038, ten years after the simulated election.</p>
+<div id="future"></div></section>
+<section class="wikiView" data-view="past" id="pastArticle" hidden>${i("pastTitle","Past elections")}
+<p>Every campaign you have finished in this browser, newest first. Compare one with this election, or read its article.</p><div id="past"></div></section></main>
 ${["sim-data","engine","labor-split","facts-2025"].map(e=>'<script src="assets/js/'+e+'.js"><\/script>').join("")}
-<script>${f.replace(/<\/script/gi,"<\\/script")}<\/script></body></html>`;function L({election:e}){const[t]=i.useState(()=>e?u(localStorage,e):p(localStorage)[0]),[n,a]=i.useState(t),s=i.useMemo(()=>p(localStorage),[n]);if(!n||!t)return c.jsx("p",{children:"No finished campaigns yet."});const d=e&&n.id===t.id?e:n.election;return c.jsx("iframe",{className:"wikiPage",title:"Simulated election history",srcDoc:y,onLoad:m=>{const o=m.currentTarget.contentWindow;o.addEventListener("keydown",r=>{r.key==="Escape"&&window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))});try{o.readElection(d,h,{id:n.id,salt:n.salt,past:s,open:r=>a(s.find(g=>g.id===r)),...n.id===t.id?{}:{back:{label:e?"Back to your election":"Back to the latest",go:()=>a(t)}}})}catch(r){console.error(r),o.document.getElementById("reader")?.prepend("The article could not load. Reopen the campaign to retry.")}}},n.id)}export{L as default};
+<script>${L.replace(/<\/script/gi,"<\\/script")}<\/script></body></html>`;function A({election:e,view:t="article",go:l}){const[r]=a.useState(()=>e?y(localStorage,e):g(localStorage)[0]),[n,p]=a.useState(r),c=a.useMemo(()=>g(localStorage),[n]),d=a.useRef(null),m=a.useRef(t);if(m.current=t,a.useEffect(()=>{d.current?.contentWindow?.showView?.(t)},[t]),!n||!r)return u.jsx("p",{children:"No finished campaigns yet."});const h=e&&n.id===r.id?e:n.election;return u.jsx("iframe",{ref:d,className:"wikiPage",title:"Simulated election history",srcDoc:P,onLoad:f=>{const o=f.currentTarget.contentWindow;o.addEventListener("keydown",s=>{s.key==="Escape"&&window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))});try{o.readElection(h,w,{id:n.id,salt:n.salt,past:c,open:s=>{l?.("article"),p(c.find(b=>b.id===s))},...n.id===r.id?{}:{back:{label:e?"Back to your election":"Back to the latest",go:()=>{l?.("article"),p(r)}}}}),o.showView(m.current)}catch(s){console.error(s),o.document.getElementById("reader")?.prepend("The article could not load. Reopen the campaign to retry.")}}},n.id)}export{A as default};

@@ -1,5 +1,8 @@
 import {change,clock,zone,type LiveRow} from './broadcast'
-import {LiveStream,type Caption} from './LiveStream'
+import {Comments,Face,LiveStream,type Caption} from './LiveStream'
+import {Typical} from './LiveScreens'
+import type {Mood} from './chatter'
+import './liveResults.css'
 import {liveRowsOf} from './liveRows'
 import {Rewards} from './collection/Rewards'
 import {WikiStage,type Election} from './WikiStage'
@@ -77,27 +80,31 @@ export function Night({campaign,candidateId,leaderId,readyToPay,practice,deal,re
  const better=rate.better
  const stateOf=nation?.find(r=>r.name===seat)?.state
 
- const time=k?clock(k-1,booths):'6:00 pm',at=booths.map((_,i)=>clock(i,booths)),told=useMemo(()=>new Set(calls),[calls]),home=liveRows.find(r=>r.name===seat)
+ const final_=out?yours??mine:mine,time=k?clock(k-1,booths):'6:00 pm',at=booths.map((_,i)=>clock(i,booths)),told=useMemo(()=>new Set(calls),[calls]),home=liveRows.find(r=>r.name===seat)
  const called:LiveRow[]=settled?liveRows:liveRows.filter(r=>told.has(r.name)),tally=countHouse(called)
  const retained=home&&change(home.held,home.winner)==='Hold'
  const call:Caption|undefined=k>called_&&home?{key:'call',code:won?me:rival,title:seat,chip:home.state,how:retained?'Retain':'Gain',pair:won?{a:me,b:rival,v:mine}:{a:rival,b:me,v:100-mine},sub:won?(member??'The sitting member')+' returned':(member??'The sitting member')+(out?' misses the final two':' defeated')}:undefined
+ const viewer=member??leader??'Anthony Albanese',standsAt=out?0:labor??50,mood:Mood=done?won?'won':'lost':k<3||Math.abs(standsAt-50)<1.5?'close':standsAt>50?'ahead':'behind'
  const local={me,rival,seat,share:labor,k,n,pct:now?.pct??0,booths,ticks:t,times:at,primary:live,names}
  return <section className="deskOutcome night"><WikiStage clock={(k?clock(k-1,booths):'6:00 pm').replace(' pm','')} settled={settled} election={{campaign,result,seed,scenario,side,member,leader,deal,booth:out?undefined:best(booths)}}>
-  <LiveStream place={seat} time={time} zone={zone(stateOf)} phase={!done?'count':settled?'done':'nation'} call={call} note={out&&done?(member??'Your candidate')+' missed the final two':undefined} viewer={member??leader??'Anthony Albanese'}
+  <LiveStream place={seat} time={time} zone={zone(stateOf)} phase={!done?'count':settled?'done':'nation'} call={call} note={out&&done?(member??'Your candidate')+' missed the final two':undefined} viewer={viewer} mood={mood}
    banner={banner?{small:'Called · '+clock(called_,booths)+' '+zone(stateOf),text:verdict}:undefined} speed={speed} setSpeed={setSpeed} skip={()=>{setBanner(false);setK(n);setNationDone(true)}}
    shown={{rows:liveRows,called,house:tally,final:settled,votes:result.votes,local}}
    map={<NightMap me={me} seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?(k||mapReady?'count':'wait'):settled?'settled':'nation'} onReady={()=>setMapReady(true)} onHouse={setHouse} onCalls={setCalls} onNation={()=>setNationDone(true)}/>}
-   results={<div className="nAfter lvAfter">
+   results={<div className="lvAfter">
+   <header className="rsHero" data-won={won}><Face name={viewer}/><div><h2>{won?viewer+(retained?' holds ':' wins ')+seat:viewer+(retained===false&&!won?' loses ':' misses out in ')+seat}</h2><p>{out?'Missed the final two':final_.toFixed(2)+'% after preferences'} against {names[rival]??'their rival'}</p></div><b>{won?'Won':'Lost'}</b></header>
    {readyToPay&&<Rewards candidateId={candidateId} leaderId={leaderId} id={['seat',seat,scenario,seed].join('/')} practice={practice} won={won} goal={goal===undefined?won:reached} label={goal===undefined?'Seat retained':'Margin goal'}/>}
-   <div className="aSec"><span className="aTag">Campaign Rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/>{rate.stars>0&&<circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/>}</svg><b>{rate.grade}</b></div>
-     <div><h3>{rate.title}</h3><p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
-    <div className="cPct"><div className="track"><span className="me" style={{left:better+'%'}}/></div><div className="ax"><span>Lost</span><span>Better than {better}% of runs</span><span>Landslide</span></div></div>
-    <dl className="cRows"><div><dt>Result</dt><dd>{(out?yours??mine:mine).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>vs par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths</dt><dd>{out?0:booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl>
-    {goal!==undefined&&<p className={'cGoal'+(reached?' hit':'')}>Margin goal {goal}% · {reached?'reached':'missed by '+(goal-(out?yours??mine:mine)).toFixed(1)+' points'}</p>}</div></div>
+   <section className="rsCard rsStats"><h3>{rate.diff>=1?'A better night than usual':rate.diff>-1?'About what a campaign here usually gets':'A tougher night than usual'}</h3>
+    <p>Your vote finished {Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'above':'below'} a typical {seat} campaign.</p>
+    <dl><div><dt>Final Vote</dt><dd>{final_.toFixed(1)}%</dd><small className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'▲':'▼'} {Math.abs(rate.diff).toFixed(1)}</small></div><div><dt>Booths Won</dt><dd>{out?0:booths.filter(x=>x.v>=50).length}</dd><small>of {n}</small></div><div><dt>Grade</dt><dd>{rate.grade}</dd><small>{rate.title}</small></div></dl>
+    <Typical ticks={t} par={rate.par} mine={!out}/>
+    <div className="rsRank"><span>Better than <b>{better}%</b> of {seat} campaigns</span><i aria-hidden="true"><u style={{width:better+'%'}}/></i></div>
+    {goal!==undefined&&<p className={'rsGoal'+(reached?' hit':'')}>{reached?'✓ ':''}Margin goal of {goal}% {reached?'reached':'missed by '+(goal-final_).toFixed(1)+' points'}</p>}</section>
    <div className="aSec"><span className="aTag">Achievements</span><small className="aTagNote">{earned.size?earned.size+' new tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length}</small><div className="cCard">
     <div className="cHex">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
      return <div key={x.id} className={(own?'':'lock')+(fresh?' fresh':'')} style={{'--d':i} as CSSProperties} title={x.detail}><i aria-hidden="true">{own?x.icon:'🔒'}</i><span>{x.name}</span>{fresh&&<em>New</em>}</div>})}</div></div></div>
    {children&&<details className="aFull"><summary><span className="aTag">Full Count</span><i aria-hidden="true">▾</i></summary><div className="aFullBody">{children}</div></details>}
+   <Comments name={viewer} place={seat} mood={mood} seed={seed}/>
    <div className="outcomeActions nActs">{actions}</div>
   </div>}/></WikiStage><canvas ref={fx} className="nFx" aria-hidden="true"/></section>
 }

@@ -5,7 +5,7 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 @media(max-width:849px){
  #reader{padding:12px}
 }
-#story p,#reader>p{font:16px/1.52 sans-serif;color:#202122;margin:.55em 0}
+#story p,#reader .wikiView>p{font:16px/1.52 sans-serif;color:#202122;margin:.55em 0}
 .electionColumns{display:flow-root}
 #reader #box{float:right;width:min(46%,485px);margin:10px 0 12px 20px}
 #reader #box .qf{width:100%!important;margin:0!important}
@@ -33,7 +33,7 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader .pmacts button{font-weight:600;min-height:34px}
 #reader .pmacts #reader .pmacts #restore[hidden]{display:none}
 @media(max-width:480px){
- #reader #story p,#reader>p{font-size:15px;line-height:1.5}
+ #reader #story p,#reader .wikiView>p{font-size:15px;line-height:1.5}
 }
 #reader .wpib .wnav>div:first-child{white-space:nowrap;padding-right:2px}
 #reader{--serif:'Linux Libertine','Libertinus Serif',Georgia,'Times New Roman',serif;--rule:#a2a9b1;--link:#36c}
@@ -46,8 +46,8 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader .wikiHeader :is(button,summary,nav>span){display:flex;align-items:center;font:inherit;background:none;color:inherit;border:0;border-radius:0;padding:0;min-height:38px;cursor:pointer;list-style:none}
 #reader .wikiHeader nav>.current{box-shadow:inset 0 -2px #202122;color:#202122}
 #reader .wikiHeader nav>span.current{cursor:default}
-#reader .wikiHeader button[data-jump]:not(.current),#reader #story a,#reader>p a{color:var(--link);text-decoration:none}
-#reader .wikiHeader button:hover,#reader #story a:hover,#reader>p a:hover{text-decoration:underline}
+#reader .wikiHeader button[data-jump]:not(.current),#reader #story a,#reader .wikiView>p a{color:var(--link);text-decoration:none}
+#reader .wikiHeader button:hover,#reader #story a:hover,#reader .wikiView>p a:hover{text-decoration:underline}
 #reader .wikiHeader details{position:relative}
 #reader .wikiHeader summary::-webkit-details-marker{display:none}
 #reader .wikiHeader summary:hover{background:#eaecf0}
@@ -63,7 +63,7 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader .attribution{font:13px/1.5 sans-serif;margin:0 0 5px}
 #reader :is(#story h2,#list){font:normal 24px/1.375 var(--serif);color:#101418;border-bottom:1px solid var(--rule);margin:.85em 0 .25em;padding:0;overflow:hidden;letter-spacing:normal}
 #reader #story h3{font:bold 19px/1.4 sans-serif;color:#202122;margin:.75em 0 .2em;padding:0;text-transform:none;letter-spacing:normal}
-#reader #story p,#reader>p{line-height:1.6;margin:.5em 0 1em}
+#reader #story p,#reader .wikiView>p{line-height:1.6;margin:.5em 0 1em}
 #reader .resultsTable{overflow:auto;margin:1em 0}
 #reader .resultsTable table{background:#f8f9fa;border-collapse:collapse;font:14px/1.45 sans-serif;min-width:0;width:100%;color:#202122}
 #reader .resultsTable :is(th,td){border:1px solid var(--rule);padding:.3em .5em;text-align:right;font:inherit;color:inherit;letter-spacing:normal;text-transform:none;white-space:normal;cursor:default}
@@ -126,3 +126,4 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader .resultsTable .wtri{width:11px;height:11px;vertical-align:middle;display:inline-block}
 /* The sandbox draws a second line for its sticky header. The article scrolls as one page, so one line is enough. */
 #reader .pmlist table.pmt tbody tr th{position:static!important;box-shadow:none!important}
+.wikiView[hidden]{display:none}#reader .wikiView>.wikiHeader{margin-top:0}

@@ -12,6 +12,7 @@ import {Binder} from './Binder'
 import type {Nominee} from '../nominees'
 import {leaderDossiers} from './leaderDossiers'
 import {pastElections} from '../wikiArchive'
+import {wikiViews,type WikiView} from '../wikiViews'
 import './wallet.css'
 
 const Reader=lazy(()=>import('../WikiReader'))
@@ -33,7 +34,7 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
  const cards=known(value?.owned??new Set()),owned=cards.filter(c=>value?.owned.has(c.id))
 
  const dialog=useRef<HTMLDialogElement>(null),papers=useRef<HTMLDialogElement>(null)
- const [reading,read]=useState(false),[finished,recount]=useState(0)
+ const [reading,read]=useState(false),[view,look]=useState<WikiView>('past'),[finished,recount]=useState(0)
  // Escape pressed inside the article reaches the window, not the dialog around it.
  useEffect(()=>{
   if(!reading)return
@@ -93,7 +94,7 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
      </select>
      <button onClick={()=>show({items:owned,index:Math.max(0,owned.findIndex(c=>c.id===selection))})}>Inspect</button>
     </div>}
-    {finished>0&&<button className="albumPast" onClick={()=>read(true)}>Past Elections<span>{finished} ›</span></button>}
+    {finished>0&&<button className="albumPast" onClick={()=>{look('past');read(true)}}>Past Elections<span>{finished} ›</span></button>}
     <details className="payGuide">
      <summary>Earn Tokens and Dust</summary>
      <div><span>Finish a campaign</span><b>{income.tokens} tokens · {income.finish} Dust</b></div>
@@ -114,8 +115,8 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
    </div>
   </dialog>
   {reading&&<dialog className="pastDialog" ref={papers} aria-label="Past Elections" onClose={()=>read(false)}>
-   <nav><b>Past Elections</b><button onClick={()=>papers.current?.close()}>Close</button></nav>
-   <Suspense fallback={<p>Opening the article…</p>}><Reader/></Suspense></dialog>}
+   <nav>{wikiViews.map(v=><button key={v.id} type="button" aria-pressed={view===v.id} onClick={()=>look(v.id)}>{v.tab}</button>)}<button type="button" className="pastX" onClick={()=>papers.current?.close()}>Close</button></nav>
+   <Suspense fallback={<p>Opening the article…</p>}><Reader view={view} go={look}/></Suspense></dialog>}
   {value&&binder&&<Binder album={value} face={c=>archiveFace(c,render)} refresh={refresh} focus={binder} close={()=>setBinder(false)} shop={shop}/>}
   {inspect&&<Inspector origin={()=>dialog.current?.querySelector('.albumBrowse button')} cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}
  </>

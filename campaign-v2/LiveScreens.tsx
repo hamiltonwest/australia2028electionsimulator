@@ -81,3 +81,9 @@ export function SeatBoard({me,rival,seat,share,k,n,pct,primary,names,note}:Local
   <footer>{note??k+' of '+n+' polling places in'}</footer></div>
 }
 export {tpp2025,group}
+/** Your count against the range a campaign here usually finishes in. */
+export function Typical({ticks,par,mine}:{ticks:readonly Tick[],par:number,mine:boolean}){
+ const all=ticks.slice(2).map(t=>t.tpp),lo=Math.min(par-3,50,...(mine?all:[]))-1,hi=Math.max(par+3,50,...(mine?all:[]))+1,x=(p:number)=>4+p*3.36,y=(v:number)=>8+(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo)*104
+ return <figure className="rsChart"><svg viewBox="0 0 380 134" role="img" aria-label={'A typical campaign here finishes on '+par.toFixed(1)+'%.'}><rect x="4" y={y(par+1.5)} width="336" height={y(par-1.5)-y(par+1.5)} fill="#e3e6ea"/><path d={`M4 ${y(50)}H340`} stroke="#9aa1ab" strokeDasharray="3 4"/><text x="345" y={y(50)+4}>50%</text>
+  {mine&&<><path d={'M'+ticks.map(t=>x(t.pct).toFixed(1)+' '+y(t.tpp).toFixed(1)).join('L')} fill="none" stroke="#0c7fb8" strokeWidth="2.600" strokeLinejoin="round"/><circle cx={x(100)} cy={y(ticks.at(-1)!.tpp)} r="4.500" fill="#0c7fb8"/></>}<text x="4" y="131">First booth</text><text x="340" y="131" textAnchor="end">Full count</text></svg><figcaption>{mine&&<span><i style={{background:'#0c7fb8'}}/>Your count</span>}<span><i style={{background:'#d3d7dc'}}/>Typical result</span></figcaption></figure>
+}

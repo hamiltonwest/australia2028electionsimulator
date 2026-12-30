@@ -23,7 +23,7 @@ with sync_playwright() as w:
   p.locator('.nSkipBtn').click();p.locator('.natTitle').wait_for();title=p.locator('.natTitle').inner_text();seats=[int(x) for x in p.locator('.natNight .aPct').all_inner_texts()]
   p.wait_for_timeout(1500);bar=p.locator('.topBar').inner_text();assert str(seats[0]) in bar and 'Counting' not in bar
   assert ('Minority' in title)==(max(seats)<76),(title,seats)
-  assert p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.natNight .nAfter li,.natNight .nAfter button,.natNight table')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)")
+  assert p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.natNight .lvAfter li,.natNight .lvAfter button,.natNight table')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)")
   if shots:p.locator('.natTitle').scroll_into_view_if_needed();p.wait_for_timeout(900);p.screenshot(path=f'{shots}/night_{width}_result.png')
   # A real scroll reaches the last button, not only the script's own jump.
   at=p.locator('.lvResults').bounding_box();p.mouse.move(at['x']+60,min(height-60,at['y']+90));p.mouse.wheel(0,9000);p.wait_for_timeout(700);box=p.locator('.natNight .nActs button').bounding_box();assert box and 0<box['y']<height,box

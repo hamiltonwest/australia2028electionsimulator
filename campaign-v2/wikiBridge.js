@@ -48,6 +48,12 @@ function historyFor(election,version,salt){
  if(saved?.enrol)EL_ENROL.set(R,saved.enrol)
  try{localStorage.setItem(key,JSON.stringify({version:1,salt:RUNNO,enrol:elEnrol(R)}))}catch{}
 }
+// One article at a time. The browser's tabs outside the page choose which.
+window.showView=view=>{
+ for(const page of document.querySelectorAll('.wikiView'))page.hidden=page.dataset.view!==view
+ document.querySelectorAll('.wikiHeader details').forEach(d=>{d.open=false})
+ window.scrollTo(0,0)
+}
 window.readElection=(election,version,archive)=>{
  finalRecord(election)
  historyFor(election,version,archive.salt)
@@ -85,7 +91,7 @@ window.readElection=(election,version,archive)=>{
  }
  if(pending){
   document.querySelector('.wpmr p').textContent='Pending'
-  document.querySelector('#reader>p').hidden=true
+  document.getElementById('ministersIntro').hidden=true
  }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))

@@ -247,6 +247,7 @@ function comparePast(panel,past){
 // One page that opens anywhere: styles and pictures go inside it, and it says what it is.
 async function articleFile(){
  const page=document.documentElement.cloneNode(true)
+ page.querySelectorAll('.wikiView').forEach(n=>{n.hidden=false})
  page.querySelectorAll('script,base,.wikiHeader nav,.contentsMenu,#pastArticle,#pastNote,#warning,.pmacts,.pmflt,[data-ibdl]').forEach(n=>n.remove())
  page.querySelectorAll('#story h2 button').forEach(b=>b.replaceWith(b.textContent))
  page.querySelectorAll('#story [hidden]').forEach(n=>{n.hidden=false})
@@ -319,7 +320,7 @@ function setupContents(){
  const menus=document.querySelectorAll('.wikiHeader details')
  const close=()=>menus.forEach(m=>m.open=false)
  for(const menu of document.querySelectorAll('.contentsMenu .readerMenu')){
-  for(const h of document.querySelectorAll('.wikiHeader h1,#story h2,#story h3')){
+  for(const h of menu.closest('.wikiView').querySelectorAll('.wikiHeader h1,#story h2,#story h3')){
    const link=element(menu,'button',h.textContent)
    link.dataset.jump=h.id
    link.className=h.localName

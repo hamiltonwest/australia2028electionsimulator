@@ -20,8 +20,8 @@ with sync_playwright() as w:
   for _ in range(9):
    if not p.locator('.tkOffers button:enabled').count():break
    p.locator('.tkOffers button:enabled').last.click();p.wait_for_timeout(150)
-  p.get_by_role('button',name='Wikipedia').click();f=p.frame_locator('iframe.wikiPage');f.locator('#story p').first.wait_for()
-  now=f.locator('#story').inner_text();future=f.locator('.pmscroll').inner_text()
+  tab=lambda n:p.locator('.wikiDesk nav .wkTab').nth(n).click();tab(0);f=p.frame_locator('iframe.wikiPage');f.locator('#story p').first.wait_for()
+  now=f.locator('#story').inner_text();tab(1);future=f.locator('.pmscroll').inner_text();assert not f.locator('#story').is_visible();tab(2)
   assert f.locator('.pastList>div').count()==1
   f.get_by_role('button',name='Compare').click();assert f.locator('#comparison .resultsTable').first.is_visible()
   assert p.frames[-1].evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -29,10 +29,10 @@ with sync_playwright() as w:
   f.get_by_role('button',name='Read',exact=True).click();f.locator('#pastNote button').wait_for();old=f.locator('#story').inner_text();assert old!=now and 'undefined' not in old
   f.locator('#pastNote button').click();f.locator('#pastNote').wait_for(state='hidden');f.locator('#story p').first.wait_for()
   # The same election always has the same future.
-  assert f.locator('#story').inner_text()==now and f.locator('.pmscroll').inner_text()==future
+  assert f.locator('#story').inner_text()==now;tab(1);assert f.locator('.pmscroll').inner_text()==future
   p.goto('about:blank');p.goto(url);p.locator('.albumBalance').click();p.locator('.albumPast').click()
-  f=p.frame_locator('.pastDialog iframe');f.locator('#story p').first.wait_for();assert f.locator('#story').inner_text()==now and f.locator('.pmscroll').inner_text()==future
+  f=p.frame_locator('.pastDialog iframe');f.locator('.pastList').wait_for();go=lambda n:p.locator('.pastDialog nav button').nth(n).click();go(0);f.locator('#story p').first.wait_for();assert f.locator('#story').inner_text()==now;go(1);assert f.locator('.pmscroll').inner_text()==future;go(2)
   if shots:p.wait_for_timeout(500);p.screenshot(path=f'{shots}/pastdialog_{width}.png')
-  p.locator('.pastDialog nav button').click();p.locator('.pastDialog').wait_for(state='detached');assert p.locator('.albumWallet').is_visible()
+  p.locator('.pastDialog .pastX').click();p.locator('.pastDialog').wait_for(state='detached');assert p.locator('.albumWallet').is_visible()
   if shots:p.wait_for_timeout(300);p.screenshot(path=f'{shots}/pastwallet_{width}.png')
   assert not errors,errors;print(width,'passed',flush=True);p.close()

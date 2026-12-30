@@ -1,0 +1,54 @@
+/* Your results, set out like the stats a video site shows the person who made the video. */
+.cdesk .lvAfter{
+ display:grid;gap:12px;padding:14px;color:#0f1115;font:400 14px/1.45 'Inter Variable',Arial,sans-serif;letter-spacing:0;text-align:left;text-transform:none;
+ & :where(h2,h3,p,ul,dl,dd,dt,small,b,strong){margin:0;padding:0;color:inherit;font-family:inherit;letter-spacing:0;text-transform:none}
+ & .up{color:#1b7f37}& .down{color:#c0262d}
+ /* who you are and how it went */
+ & .rsHero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;padding:2px;background:none;border:0;
+  & .lvMe{width:56px;height:56px}& h2{font-size:19px;font-weight:700;line-height:1.25}& p{color:#5c636d}
+  &>b{padding:5px 13px;border-radius:16px;background:#fbe4e6;color:#a51222;font-size:13px;font-weight:600}&[data-won=true]>b{background:#dff3e4;color:#17692e}&[data-hung]>b{background:#fff0c7;color:#7a5200}}
+ & .natLine{padding:12px 14px;border-radius:12px;background:#f0f2f4;font-size:14.5px}
+ & :is(.rsCard,.aSec,.campaignPay,.aFull,.rsTalk){margin:0;padding:15px 16px 16px;border:1px solid #dfe3e7;border-radius:12px;background:#fff;box-shadow:none}
+ & h3,& .aTag,& .campaignPay>strong{display:inline-block;padding:0;background:none;color:#0f1115;font:700 16.5px/1.3 'Inter Variable',Arial,sans-serif;clip-path:none}
+ & .cCard{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font-family:inherit;box-shadow:none}
+ & .aTagNote{margin-left:9px;color:#5c636d;font-size:13px;font-weight:400}
+ /* how the campaign did */
+ & .rsStats{text-align:center;&>p{color:#5c636d}
+  & dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px -16px 12px;border-block:1px solid #e3e6ea}& dl>div{padding:11px 6px 12px}& dl>div+div{border-left:1px solid #e3e6ea}& dl>div:first-child{box-shadow:inset 0 4px #0c7fb8;background:#f6fafc}
+  & dt{color:#5c636d;font-size:13px}& dd{font-size:26px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}& dl small{color:#5c636d;font-size:13px}& dl small.up{color:#1b7f37}& dl small.down{color:#c0262d}}
+ & .rsChart{margin:0;& svg{display:block;width:100%;stroke:none}& text{fill:#5c636d;font:500 10.5px/1 'Inter Variable',Arial,sans-serif}& figcaption{display:flex;justify-content:center;gap:16px;margin-top:7px;color:#5c636d;font-size:13px}& figcaption i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;vertical-align:-1.500px}}
+ & .rsRank{display:grid;gap:7px;margin-top:14px;padding-top:13px;border-top:1px solid #e3e6ea;& b{font-weight:700}& i{height:8px;border-radius:4px;background:#e3e6ea;overflow:hidden}& u{display:block;height:100%;border-radius:4px;background:#0c7fb8}}
+ & .rsGoal{margin-top:12px;padding:8px 12px;border-radius:8px;background:#f0f2f4;color:#3c434c}& .rsGoal.hit{background:#dff3e4;color:#17692e;font-weight:600}
+ /* rewards, as a viewer's gift */
+ & .campaignPay{display:grid;gap:7px;border-color:#f0d596;background:linear-gradient(120deg,#fff6dc,#fffdf6);color:#3f3006;
+  & div:not(.careerPay){display:flex;flex-wrap:wrap;gap:8px}& div>b{padding:5px 13px;border-radius:16px;background:#f4c430;color:#1d1600;font-size:14px;font-weight:700}
+  & span{color:#5d4a14;font-size:13.5px;font-weight:400;line-height:1.45}& .careerPay{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding-top:8px;border-top:1px solid #f0d596}& .careerPay span:first-child{color:#0f1115;font-weight:600}
+  & button{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:#0f1115;color:#fff;font-weight:600}}
+ /* achievements, as channel badges */
+ & .cHex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin-top:13px;
+  &>div{position:relative;display:grid;justify-items:center;gap:6px;color:#0f1115;font-size:13px;font-weight:500;line-height:1.25;text-align:center}
+  & i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff7d8,#f4c430 62%,#e0a817);box-shadow:inset 0 0 0 2px #fff8,0 1px 3px #0003;font-size:23px;font-style:normal}
+  &>.lock{color:#5c636d}&>.lock i{background:#e9ecef;box-shadow:none;font-size:16px;filter:grayscale(1)}
+  & em{position:absolute;top:-4px;left:calc(50% + 10px);padding:3px 7px;border-radius:9px;background:#d9102b;color:#fff;font-size:11.5px;font-weight:700;font-style:normal;line-height:1}}
+ /* the whole count */
+ & .aFull{padding:0 16px;& summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;cursor:pointer;list-style:none}& summary::-webkit-details-marker{display:none}& summary i{color:#5c636d;font-style:normal;transition:rotate .2s}&[open] summary i{rotate:180deg}}
+ & .aFullBody{padding:0 0 16px;& h3{margin:10px 0 7px;font-size:14px}& .shares>div{grid-template-columns:minmax(0,118px) minmax(0,1fr) 58px;gap:10px;align-items:center}& .shares>div>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}& .shares :is(span,b){color:#0f1115}& .shares i{background:#e9ecef}
+  & .flow{display:grid;grid-template-columns:1fr auto;gap:5px 10px}& .flow :is(dt,dd){color:#0f1115}& .flow dd{font-weight:600;font-variant-numeric:tabular-nums}}
+ /* lists of seats */
+ & ul{display:grid;gap:1px;list-style:none}
+ & :is(.natMoves,.natClose) li{display:grid;grid-template-columns:30px minmax(0,auto) 1fr;align-items:center;gap:10px;min-height:36px;color:#0f1115;font-size:14px}& li>em{display:grid;place-items:center;width:30px;height:22px;border-radius:4px;background:var(--p);color:#fff;font:700 12px/1 'Inter Variable',Arial,sans-serif}& li>em img{width:72%;height:70%;object-fit:contain}& li>b{font-weight:600}& :is(.natMoves,.natClose) li>span{color:#5c636d;text-align:right}
+ & .natMoves{display:grid;gap:14px;margin-top:10px;& h3{margin-bottom:5px;font-size:14px}& p{color:#5c636d}}& .natClose{margin-top:8px}& .natClose+p{margin-top:9px;color:#5c636d}
+ & .natTable{width:100%;margin-top:9px;border-collapse:collapse;font-size:14px;& :is(th,td){height:36px;padding:0 2px;border:0;border-bottom:1px solid #e9ecef;background:none;color:#0f1115;text-align:right;text-transform:none;letter-spacing:0;font:inherit;font-variant-numeric:tabular-nums}& :is(th,td):first-child{text-align:left}& tbody th{font-weight:600}& thead th{color:#5c636d;font-size:13px}& [data-up="1"]{color:#1b7f37;font-weight:600}& [data-up="-1"]{color:#c0262d;font-weight:600}}
+ /* comments */
+ & .rsTalk{& h3 small{margin-left:6px;color:#5c636d;font-size:14px;font-weight:400}& article{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin-top:15px}& article>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-size:15px;font-style:normal;font-weight:600}& p:first-child{color:#5c636d;font-size:13px}& p b{color:#0f1115;font-weight:600}& p+p{font-size:14.5px}
+  & button{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-left:-10px;padding:0 10px;border:0;border-radius:18px;background:none;color:#5c636d;font:500 13px/1 'Inter Variable',Arial,sans-serif;cursor:pointer}& button:hover{background:#eef0f2}& button svg{width:18px;height:18px}& button[aria-pressed=true]{color:#0f1115}& button[aria-pressed=true] svg{fill:currentColor}}
+ & .nActs{position:sticky;bottom:0;z-index:2;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 -14px -14px;padding:10px 14px 12px;border:0;border-top:1px solid #e3e6ea;border-radius:0;background:#fffffff2;& button{display:grid;place-items:center;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:22px;background:#0f1115;color:#fff;font:600 14px/1.2 'Inter Variable',Arial,sans-serif;letter-spacing:0;text-transform:none;text-align:center}& button:hover{background:#30353d}& .second{background:#eef0f2;color:#0f1115}& .second:hover{background:#e0e4e8}}
+}
+@media(max-width:980px){.cdesk .lvAfter{& .rsHero .lvMe{width:48px;height:48px}& .nActs{position:static;border:0;margin:0;padding:0}}}
+@media(prefers-reduced-motion:no-preference){:root[data-pace]:not([data-pace="0"]) .lvAfter>*{animation:rsIn .5s cubic-bezier(.2,.8,.2,1) both}:root[data-pace]:not([data-pace="0"]) .lvAfter>:nth-child(2){animation-delay:.08s}:root[data-pace]:not([data-pace="0"]) .lvAfter>:nth-child(3){animation-delay:.16s}:root[data-pace]:not([data-pace="0"]) .lvAfter>:nth-child(n+4){animation-delay:.24s}}
+@keyframes rsIn{from{opacity:0;transform:translateY(12px)}}
+.cdesk .lvAfter.lvAfter .rsHero h2{color:#0f0f0f}
+.cdesk .lvAfter .rsChart text{font-size:9px}
+.cdesk .lvAfter .nActs.nActs button{line-height:1.2;text-align:center;white-space:normal}
+.cdesk .lvAfter .campaignPay :is(div,span,p,b){font-family:inherit}
+@media(max-width:600px){.cdesk .lvAfter .rsChart text{font-size:14.500px}.cdesk .lvAfter .nActs.nActs button{padding:4px 8px}}

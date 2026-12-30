@@ -1,5 +1,7 @@
 import {nationClock,type LiveRow} from './broadcast'
-import {LiveStream} from './LiveStream'
+import {Comments,Face,LiveStream} from './LiveStream'
+import type {Mood} from './chatter'
+import './liveResults.css'
 import {liveRowsOf} from './liveRows'
 // National election night: every seat declared state by state on the real map, the call, then what the campaign won and lost.
 import {useEffect,useMemo,useState,type CSSProperties,type ReactNode} from 'react'
@@ -49,17 +51,20 @@ function Night({campaign,party,leader,home,seed,scenario,result,start,goal,deal,
  const code=(c:string,name:string,state:string)=>c==='COA'?seatParty('COA',{name,state},roll):c
  const line=(c:Change)=><li key={c.name} style={{'--p':colour(c.to)} as CSSProperties}><em><Mark code={code(c.to,c.name,c.state)}/></em><b>{c.name}</b><span>{c.state}, from {names[c.from]??c.from}</span></li>
  const time=settled?'11:30 pm':nationClock(shown.n),told=useMemo(()=>new Set(calls),[calls]),liveRows=useMemo(()=>liveRowsOf(result.rows),[result]),called:LiveRow[]=settled?liveRows:liveRows.filter(r=>told.has(r.name)).sort((a,b)=>calls.indexOf(a.name)-calls.indexOf(b.name))
+ const mood:Mood=settled?mine>=76?'won':theirs>=76?'lost':!plan?'hung':(plan.g===0)===(party==='ALP')?'won':'lost':Math.abs(shown.a-shown.c)<4?'close':(shown.a>shown.c)===(party==='ALP')?'ahead':'behind'
  return <section className="deskOutcome night natNight"><WikiStage clock={time.replace(' pm','')} settled={settled} ready={!hung||!!plan} election={{campaign,asks:talks&&plan?talks.groups.filter(g=>plan.partners.some(p=>p.seats[0]===g.seats[0])).map(({code,seats,ask})=>({code,seats,ask})):undefined,plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}>
-  <LiveStream place="Australia" time={time} zone="AEST" phase={settled?'done':'nation'} viewer={leader} speed={speed} setSpeed={setSpeed} skip={()=>{setBanner(false);setSettled(true)}}
+  <LiveStream place="Australia" time={time} zone="AEST" phase={settled?'done':'nation'} viewer={leader} mood={mood} speed={speed} setSpeed={setSpeed} skip={()=>{setBanner(false);setSettled(true)}}
    banner={banner?{small:'Called · '+time+' AEST',text:(shown.a>=76?'Labor':'The Coalition')+' wins the election'}:undefined}
    shown={{rows:liveRows,called,house:shown,final:settled,votes:result.votes}}
    map={<NightMap country me={party} seat={home} booths={booths} k={booths.length} rival={party==='ALP'?'COA':'ALP'} names={names} won={own.winner===party} nation={nation} pace={pace/speed} phase={settled?'settled':ready?'nation':'wait'} onReady={()=>setReady(true)} onHouse={setHouse} onCalls={setCalls} onNation={()=>setSettled(true)}/>}
-   results={<div className="nAfter lvAfter"><h2 className="natTitle" role="status">{tale.title}</h2><p className="natLine">{tale.line} {goal&&(mine>=goal.seats?'You reached your goal of '+goal.seats+'.':'You fell '+(goal.seats-mine)+' short of your goal of '+goal.seats+'.')} {verdict}</p>
+   results={<div className="lvAfter"><header className="rsHero" data-won={mood==='won'} data-hung={mood==='hung'||undefined}><Face name={leader}/><div><h2 className="natTitle" role="status">{tale.title}</h2><p>{mine} seats for {party==='ALP'?'Labor':'the Coalition'}, {theirs} for your rival</p></div><b>{mood==='won'?'Won':mood==='hung'?'Undecided':'Lost'}</b></header>
+   <p className="natLine">{tale.line} {goal&&(mine>=goal.seats?'You reached your goal of '+goal.seats+'.':'You fell '+(goal.seats-mine)+' short of your goal of '+goal.seats+'.')} {verdict}</p>
    {talks&&<Talks state={talks} party={party} offer={offer}/>}
    {rewards}
    <div className="aSec"><span className="aTag">Seats You Won and Lost</span><small className="aTagNote">Against the forecast on day one</small><div className="cCard natMoves"><div><h3>Gained {story.gained.length}</h3><ul>{story.gained.slice(0,8).map(line)}</ul>{story.gained.length>8&&<p>and {story.gained.length-8} more</p>}{!story.gained.length&&<p>None</p>}</div>
     <div><h3>Lost {story.lost.length}</h3><ul>{story.lost.slice(0,8).map(line)}</ul>{story.lost.length>8&&<p>and {story.lost.length-8} more</p>}{!story.lost.length&&<p>None</p>}</div></div></div>
    <div className="aSec"><span className="aTag">State by State</span><div className="cCard"><table className="natTable"><thead><tr><th>State</th><th>Your seats</th><th>Change</th></tr></thead><tbody>{story.states.map(s=><tr key={s.state}><th>{s.state}</th><td>{s.now} of {s.of}</td><td data-up={Math.sign(s.now-s.was)}>{s.now===s.was?'No change':(s.now>s.was?'+':'−')+Math.abs(s.now-s.was)}</td></tr>)}</tbody></table></div></div>
    <div className="aSec"><span className="aTag">The Closest Seats</span><div className="cCard"><ul className="natClose">{story.close.map(c=><li key={c.name} style={{'--p':colour(c.winner)} as CSSProperties}><em><Mark code={code(c.winner,c.name,c.state)}/></em><b>{c.name}</b><span>{names[c.winner]??c.winner} by {c.margin.toFixed(2)} points</span></li>)}</ul><p>{result.local.name}, the leader’s own seat, was won by {names[own.winner]??own.winner}.</p></div></div>
+   <Comments name={leader} place="Australia" mood={mood} seed={seed}/>
    <div className="outcomeActions nActs">{actions}</div></div>}/></WikiStage></section>
 }
