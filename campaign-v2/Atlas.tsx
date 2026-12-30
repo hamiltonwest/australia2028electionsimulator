@@ -74,7 +74,10 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  // Leave space for the capital city boxes.
  const room=()=>{
   if(!smooth)return {}
-  const {top,bottom}=cover(),wide=innerWidth>980
+  const {top,bottom}=cover(),wide=innerWidth>980,hand=bottom>120
+  // On a computer the tools sit in the corners and the card titles leave gaps, so the country fills the space between.
+  // It stands a little to the right, which keeps Tasmania clear of the middle title.
+  if(wide&&hand)return {paddingTopLeft:[innerWidth>1200?260:130,10] as [number,number],paddingBottomRight:[innerWidth>1200||!targeting?150:330,bottom-32] as [number,number]}
   return {paddingTopLeft:[wide&&targeting?150:4,top] as [number,number],paddingBottomRight:[wide&&targeting?150:4,bottom] as [number,number]}
  }
  /** The tools float over the top of the beta map and the cards over the bottom. Frame everything in the space between. */
@@ -112,7 +115,15 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  }
  const stateView=useRef(zoomState)
  stateView.current=zoomState
- const home=()=>{into.current=undefined;if(map.current)settleZoom(map.current);map.current?.fitBounds(national,{animate:smooth&&moved.current,...room()});setOverview(true);setPlace('')}
+ /** The whole country, framed. This is as far out as the map goes, so it never becomes a small island in a lot of sea. */
+ const whole=()=>{
+  const m=map.current!,{paddingTopLeft:a=[4,4],paddingBottomRight:b=[4,4]}=room()
+  if(smooth)m.options.minZoom=1
+  const view=(m as unknown as {_getBoundsCenterZoom:(b:L.LatLngBounds,o:object)=>{center:L.LatLng,zoom:number}})._getBoundsCenterZoom(national,{paddingTopLeft:a,paddingBottomRight:b})
+  if(smooth&&m.getSize().y>=60)m.options.minZoom=view.zoom
+  return view
+ }
+ const home=()=>{into.current=undefined;if(map.current)whole();if(map.current)settleZoom(map.current);map.current?.fitBounds(national,{animate:smooth&&moved.current,...room()});setOverview(true);setPlace('')}
  useEffect(()=>{
   // Ask for the seat's own map at the same time as the national outline.
   if(smooth&&!targeting)loadArt(seat).catch(()=>{})
@@ -175,9 +186,18 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   if(smooth)L.control.zoom({position:'topright'}).addTo(m)
   if(swift){
    const g=glider=glide(m,{settle:()=>settleZoom(m),aim:view=>{land.current?.aim(view);art.current?.layer.aim(view)},still:()=>!animationPace(),
-    whole:()=>{const {paddingTopLeft:a=[4,4],paddingBottomRight:b=[4,4]}=room();return (m as unknown as {_getBoundsCenterZoom:(b:L.LatLngBounds,o:object)=>{center:L.LatLng,zoom:number}})._getBoundsCenterZoom(national,{paddingTopLeft:a,paddingBottomRight:b})}})
+    whole})
    m.zoomIn=(delta=1)=>{g.by(delta);return m}
    m.zoomOut=(delta=1)=>{g.by(-delta);return m}
+  }
+  if(smooth){
+   m.on('zoomstart',()=>{whole()})
+   // A pinch all the way out ends on the country, wherever the fingers were.
+   m.on('zoomend',()=>{
+    const view=whole()
+    if(m.getZoom()>view.zoom+.04||m.project(m.getCenter()).distanceTo(m.project(view.center))<24||el.current?.classList.contains('gliding'))return
+    window.setTimeout(()=>{if(map.current===m&&m.getZoom()<=view.zoom+.04)m.panTo(view.center,{animate:true,duration:.35})},0)
+   })
   }
   home()
   let tall=el.current!.clientHeight
@@ -337,7 +357,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     const c=cover(),g=gap()
     m.fitBounds(tour.isValid()?tour:a.getBounds(),{paddingTopLeft:[g.left,c.top+g.y],paddingBottomRight:[g.right,c.bottom+g.y],maxZoom:13,animate})
    }
-   refit.current=targeting?(animate=false)=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60){settleZoom(m);m.fitBounds(national,{animate,...room()})}}:(animate=false)=>frame(animate)
+   refit.current=targeting?(animate=false)=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60){settleZoom(m);whole();m.fitBounds(national,{animate,...room()})}}:(animate=false)=>frame(animate)
    // On the beta desk only an explicit zoom moves a national map. Picking a card never does.
    if(!targeting||(smooth?focus!==lastFocus.current:focus>0))frame(smooth&&moved.current)
    moved.current=true
@@ -650,12 +670,12 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   function states(){
    const clear=el.current!.clientHeight-cover().top-cover().bottom,tiny=clear<170,phone=el.current!.clientWidth<520||clear<330,pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true})!
    // Name size, then each chip's width, height and gap.
-   const full={head:phone?14:16,w:phone?19:22,h:phone?15:17},less={head:13,w:18,h:14},slim={head:phone?12:13,w:0,h:5},family=getComputedStyle(el.current!).getPropertyValue('--display')||'serif'
+   const full={head:phone?12:13,w:phone?17:18,h:phone?13:14},less={head:12,w:16,h:13},slim={head:phone?11:12,w:0,h:4},family=getComputedStyle(el.current!).getPropertyValue('--display')||'serif'
    const width=(text:string,font:string)=>{pen.font=font;return pen.measureText(text).width+3}
    type Size=typeof full
    const frame=el.current!.getBoundingClientRect(),view=m.getPixelBounds().min!
    const planes=[...el.current!.querySelectorAll('.basePin,.planePin:not(.ghost),.tourPin')].map(p=>p.getBoundingClientRect()).map(r=>L.bounds([r.left-frame.left+view.x,r.top-frame.top+view.y],[r.right-frame.left+view.x,r.bottom-frame.top+view.y]))
-   const plate=(name:string,rows:Line[][],t:Size,signs:number)=>[Math.ceil(Math.max(width(name,`700 ${t.head}px ${family}`),t.w&&rows.length?rows[0].length*(t.w+2)-2:tiny?0:30,signs))+(t.w?14:10),t.head+4+rows.length*(t.h+2)+(signs?22:0)+(tiny?4:t.w?9:5)]
+   const plate=(name:string,rows:Line[][],t:Size,signs:number)=>[Math.ceil(Math.max(width(name,`700 ${t.head}px ${family}`),t.w&&rows.length?rows[0].length*(t.w+2)-2:tiny?0:26,signs))+(t.w?10:8),t.head+3+rows.length*(t.h+2)+(signs?22:0)+(tiny?4:t.w?6:4)]
    for(const s of stateTally(projection!,seats).sort((a,b)=>Number(a.state==='TAS')-Number(b.state==='TAS'))){
     const stNow=stateStanding?.[s.state]??0,stWas=stateSigns.current.get(s.state)??stNow,hasSigns=!tiny&&(stNow>0||stWas>0)
     const signW=Math.max(stNow,stWas)*16+12,signH=hasSigns?22:0
@@ -692,10 +712,17 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     taken.push(L.bounds(middle.subtract([wide/2+4,tall/2+4]),middle.add([wide/2+4,tall/2+4])))
     const tip=stateText(s)+(stNow?' · standing '+stNow+'/3':'')
     const label=labelAt([s.state,wide,tall,stNow,stWas,...s.lines.map(l=>l.party+l.seats)].join("|"),m.unproject(middle),{alt:tip,zIndexOffset:-400,icon:L.divIcon({className:'seatName stateName'+(tiny?' bare':''),iconSize:[wide,tall],
-     html:'<b style="font-size:'+type.head+'px">'+s.state+'</b>'+rows.map(r=>!type.w?'<span class="stBar">'+r.map(l=>'<i style="flex:'+l.seats+';background:'+solid(l.party)+'"></i>').join('')+'</span>':'<span class="stChips">'+r.map(l=>'<i style="width:'+type.w+'px;height:'+type.h+'px;line-height:'+type.h+'px;font-size:'+(type.h-3)+'px;background:'+solid(l.party)+';color:'+onChip(l.party)+'">'+l.seats+'</i>').join('')+'</span>').join('')+(hasSigns?signRow(stNow,stWas,signParty):'')})})
+     html:'<b style="font-size:'+type.head+'px">'+s.state+'</b>'+rows.map(r=>!type.w?'<span class="stBar">'+r.map(l=>'<i style="flex:'+l.seats+';background:'+solid(l.party)+'"></i>').join('')+'</span>':'<span class="stChips">'+r.map(l=>'<i style="width:'+type.w+'px;height:'+type.h+'px;line-height:'+type.h+'px;font-size:'+(type.h-2.5)+'px;background:'+solid(l.party)+';color:'+onChip(l.party)+'">'+l.seats+'</i>').join('')+'</span>').join('')+(hasSigns?signRow(stNow,stWas,signParty):'')})})
     label?.getElement()?.setAttribute('aria-label',tip)
     // Pointing at a state names every party. A tap opens the state instead.
-    if(matchMedia('(hover:hover)').matches)label?.bindTooltip('<b>'+s.state+'<em>'+s.total+' seats</em></b>'+s.lines.map(l=>'<span><i style="background:'+solid(l.party)+'"></i>'+(partyNames[l.party]??l.name)+'<em>'+l.seats+'</em></span>').join(''),{className:'stateTip',...(middle.y-view.y>frame.height*.45?{direction:'top',offset:[0,-tall/2-4]}:{direction:'bottom',offset:[0,tall/2+4]}) as L.TooltipOptions,opacity:1})
+    if(matchMedia('(hover:hover)').matches)label?.bindTooltip('<b>'+s.state+'<em>'+s.total+' seats</em></b>'+s.lines.map(l=>'<span><i style="background:'+solid(l.party)+'"></i>'+(partyNames[l.party]??l.name)+'<em>'+l.seats+'</em></span>').join(''),{className:'stateTip',direction:'top',opacity:1})
+    // It opens towards the side with more room, wherever the map is by then.
+    label?.getElement()?.addEventListener('pointerenter',e=>{
+     const tip=label.getTooltip(),box=el.current?.getBoundingClientRect(),r=(e.currentTarget as HTMLElement).getBoundingClientRect()
+     if(!tip||!box)return
+     const up=r.top-box.top>(box.height-cover().bottom)*.45
+     tip.options.direction=up?'top':'bottom';tip.options.offset=[0,(up?-1:1)*(r.height/2+4)]
+    })
     if(!label)continue
     const open=()=>zoomState(s.state)
     label.on('click',open).on('keydown',e=>{if(['Enter',' '].includes(e.originalEvent.key)){e.originalEvent.preventDefault();open()}})

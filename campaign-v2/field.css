@@ -4,7 +4,7 @@
 /* News */
 .cdesk .news{flex:none;position:relative;z-index:8;height:36px;background:linear-gradient(#29231a,#1a1610);border-bottom:2px solid var(--gilt);color:var(--onDark)}
 .cdesk .topBar{z-index:9}
-.cdesk .newsBar{display:flex;align-items:center;width:100%;height:100%;padding:0;border:0;background:none;color:inherit;font:600 15px/1 var(--text);text-align:left;white-space:nowrap;overflow:hidden}
+.cdesk .newsBar{display:flex;align-items:center;width:100%;height:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;font:600 15px/1 var(--text);text-align:left;white-space:nowrap;overflow:hidden}
 .cdesk .newsBar:before{content:"";position:absolute;inset:-4px 0}
 .cdesk .news :focus-visible{outline-color:var(--gold);outline-offset:-4px}
 .cdesk .newsTab{position:relative;z-index:2;flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 19px 0 14px;background:linear-gradient(#fbe6a9,#e3b956);color:var(--ink);font-weight:800;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}.cdesk .newsTab svg{width:15px;height:15px;fill:var(--ink)}
