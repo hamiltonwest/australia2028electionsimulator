@@ -4,7 +4,7 @@
 
 **Mobile office.** Offers use a two-column icon and description layout beside Buy. The tab supplies the heading when Campaign Wall is available.
 
-**Beta photos.** The 142 cards in the workbook each use their own photo in `assets/img/campaign-cards/beta/`. See `betaPhotos.ts` and the About page for credits. The standard game retains its original artwork. Treasurer uses the parliamentary photograph by Hilary Wardhaugh (Getty Images). Viral Stunt is now a local photo. On 30 December 2026 the owner supplied replacements for 19 unsuitable photos, including all the old shared deck photos; several are editorial or stock with rights unverified (see About). Street Stall shows Gympie Labor at Tin Can Bay Markets. Friendly Crowd and Policy Unit use the supplied Prahran and conference room photographs. Wind Farm uses the Arthur Rylah Institute landscape.
+**Beta photos.** The 142 cards in the workbook each use their own photo in `assets/img/campaign-cards/beta/`. See `betaPhotos.ts` and the About page for credits. The standard game retains its original artwork. Treasurer uses the parliamentary photograph by Hilary Wardhaugh (Getty Images). Viral Stunt is now a local photo. On 30 December 2026 the owner supplied replacements for 19 unsuitable photos, including all the old shared deck photos; several are editorial or stock with rights unverified (see About). Street Stall shows Gympie Labor at Tin Can Bay Markets. Friendly Crowd and Policy Unit use the supplied Prahran and conference room photographs. Wind Farm uses the Arthur Rylah Institute landscape. Doorknocking uses the Canberra Daily lead photo. Whip’s Office uses the Prime Minister’s desk at Old Parliament House.
 
 New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
