@@ -2050,3 +2050,34 @@ test('Sandbox names persist through elections, lock Coalition splits and preserv
     }
   }
 });
+
+test('seat changes compare election results for the party and exclude confidence-and-supply seats', () => {
+  const { ctx, render } = loadContext({ fixedSalt: true });
+  for (let seed = 1; seed <= 30; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Anthony Albanese', real: true, g: 0, seat: 'Grayndler', st: 'NSW', chamber: 'mp',
+      date: new Date('2028-04-29T00:00:00Z'), sc: { a: 73, b: 0 }, dep: 'Richard Marles',
+      pt: { g: 4, n: 3, co: false },
+      opp28: { g: 1, name: 'Coalition', ldr: 'Angus Taylor', n: 44 },
+      seats28: { 0: 73, 1: 44, 2: 2, 3: 21, 4: 10 },
+    });
+    const grid = assertTableGeometry(html);
+    const seatBar = parliament => {
+      const row = grid.find(cells => cells.some(cell =>
+        cell.html.includes(parliament + '_Parliament_of_Australia') && !cell.html.includes('pmbar')));
+      return row?.find(cell => cell.rawHtml.includes('class="pmbar"'))?.rawHtml;
+    };
+    const before = seatBar('49th');
+    assert.match(before, /ALP .*▼ 21/);
+    assert.doesNotMatch(before, /Oth .*▼/);
+    const next = seatBar('50th');
+    const labor = next?.match(/<text [^>]*fill="#fff">(\d+)<\/text>/g);
+    if (next?.includes('fill="#E03A40"') && labor?.length === 1 && next.includes('<i>Majority</i>')) {
+      const nextSeats = Number(labor[0].match(/>(\d+)</)[1]);
+      assert.match(next, new RegExp('▲ ' + (nextSeats - 73) + '<'));
+      return;
+    }
+  }
+  assert.fail('Expected a following Labor majority in the fixed timelines');
+});

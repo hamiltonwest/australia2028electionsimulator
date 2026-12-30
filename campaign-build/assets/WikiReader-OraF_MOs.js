@@ -1,4 +1,4 @@
-import{r as a,k as y,p as g,j as u,t as w}from"./index-DoDzrwod.js";const L=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
+import{r as a,k as y,p as g,j as u,t as w}from"./index-B0-oMdcr.js";const L=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
    Rows 29-31 are copied from Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Australia). */
 const PML={"head": "<tr><th rowspan=\\"2\\" scope=\\"col\\"><abbr title=\\"Number\\">No.</abbr></th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Name<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"3\\" scope=\\"col\\">Term of office</th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Election<br><span style=\\"font-size: 85%;\\">(Parliament)</span></th><th rowspan=\\"2\\" scope=\\"col\\">Seats</th><th rowspan=\\"2\\" scope=\\"col\\">Ministry</th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Deputy Prime Minister<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Monarch(s)</th></tr>", "t1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">29</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Malcolm_Turnbull_PEO_(cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"146\\" src=\\"assets/img/members/malcolm-turnbull-commons.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Malcolm_Turnbull\\" title=\\"Malcolm Turnbull\\">Malcolm Turnbull</a><br><span style=\\"font-size: 85%;\\">(b. 1954)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Wentworth\\" title=\\"Division of Wentworth\\">Wentworth, NSW</a></span></td><td rowspan=\\"2\\">15 September 2015</td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/2018_Liberal_Party_of_Australia_leadership_spills\\" title=\\"2018 Liberal Party of Australia leadership spills\\">24 August 2018</a></td><td rowspan=\\"2\\"><span>2</span><span> </span><span>years, 343</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/44th_Parliament_of_Australia\\" title=\\"44th Parliament of Australia\\">44th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Turnbull_Ministry\\" title=\\"First Turnbull Ministry\\">Turnbull I</a></td></tr>", "t2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2016_Australian_federal_election\\" title=\\"2016 Australian federal election\\">2016</a> (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Turnbull_Ministry\\" title=\\"Second Turnbull Ministry\\">Turnbull II</a></td></tr>", "m1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">30</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Scott_Morrison_portrait_(3x4_cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"133\\" src=\\"assets/img/members/scott-morrison.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Scott_Morrison\\" title=\\"Scott Morrison\\">Scott Morrison</a><br><span style=\\"font-size: 85%;\\">(b. 1968)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Cook\\" title=\\"Division of Cook\\">Cook, NSW</a></span></td><td rowspan=\\"2\\">24 August 2018</td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\"><span>3</span><span> </span><span>years, 272</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Morrison_Ministry\\" title=\\"First Morrison Ministry\\">Morrison I</a></td></tr>", "m2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2019_Australian_federal_election\\" title=\\"2019 Australian federal election\\">2019</a> (<a href=\\"https://en.wikipedia.org/wiki/46th_Parliament_of_Australia\\" title=\\"46th Parliament of Australia\\">46th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Morrison_Ministry\\" title=\\"Second Morrison Ministry\\">Morrison II</a></td></tr>", "a1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">31</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Anthony_Albanese_2026_Portrait.webp\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"125\\" src=\\"assets/img/members/anthony-albanese.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Anthony_Albanese\\" title=\\"Anthony Albanese\\">Anthony Albanese</a><br><span style=\\"font-size: 85%;\\">(b. 1963)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Grayndler\\" title=\\"Division of Grayndler\\">Grayndler, NSW</a></span></td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\">Incumbent</td><td rowspan=\\"2\\"><span>4</span><span> </span><span>years, 199</span><span> </span><span>days</span><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-as_of-52\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>i<span class=\\"cite-bracket\\">]</span></span></a></sup></td><th rowspan=\\"2\\" style=\\"background:#E03A40;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Australian_Labor_Party\\" title=\\"Australian Labor Party\\">Labor</a> <img class=\\"pmico\\" src=\\"assets/img/party-icons/alp.png\\" alt=\\"\\"></td><td><a href=\\"https://en.wikipedia.org/wiki/2022_Australian_federal_election\\" title=\\"2022 Australian federal election\\">2022</a> (<a href=\\"https://en.wikipedia.org/wiki/47th_Parliament_of_Australia\\" title=\\"47th Parliament of Australia\\">47th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/First_Albanese_ministry\\" title=\\"First Albanese ministry\\">Albanese I</a></td></tr>", "a2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2025_Australian_federal_election\\" title=\\"2025 Australian federal election\\">2025</a> (<a href=\\"https://en.wikipedia.org/wiki/48th_Parliament_of_Australia\\" title=\\"48th Parliament of Australia\\">48th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/Second_Albanese_ministry\\" title=\\"Second Albanese ministry\\">Albanese II</a></td><td><a href=\\"https://en.wikipedia.org/wiki/Charles_III\\" title=\\"Charles III\\">Charles III</a><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-54\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>j<span class=\\"cite-bracket\\">]</span></span></a></sup><br><span style=\\"font-size: 85%;\\">r. 2022–present</span></td></tr>", "head2": "<tr><th>Took office</th><th>Left office</th><th>Time in office</th></tr>"};
 (function(){
@@ -901,8 +901,7 @@ window.pmListHTML=function(info){
   const lib25=seats.filter(s=>s.inc==='LNP'&&!s.nr).length||28,nat25=seats.filter(s=>s.inc==='LNP'&&!!s.nr).length||15;
   const BASE={0:94,1:43,2:1,3:0,4:12},prim=(g,nat,rb)=>g===1&&!rb?(nat?COL.nat:COL[1]):pCol(g,rb),part=(g,nat)=>nat?COL[1]:COL.nat;
   const ab28=(g,rb)=>brandInfo.get(rb)?.ab||(g===0?(rb==='plp'?'PLP':'ALP'):g===1?'Lib':g===2?'Grn':g===3?'ON':isNatG(g)?'Nat':isCsaG(g)?'CSA':isDlpG(g)?'DLP':((typeof P!=='undefined'&&P[g]&&P[g].ab)||'Oth'));
-  const sc28=(()=>{const q=info.sc;if(!q)return null;let qa=q.a,qb=q.b;if(selectedCoa&&info.g===1){qa+=qb;qb=0;}else if(!split&&info.g===1&&!info.nat&&qb===0&&qa>0){qb=Math.round(qa*0.3);qa-=qb;}const segs=[[qa,prim(info.g,info.nat,init28Rb)]];if(!split&&info.g===1&&qb>0)segs.push([qb,part(info.g,info.nat)]);if(split&&info.g===1&&qb>0)segs.push([qb,COL.nat]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;const prb0=pn0?initialBrand(info.pt.g):null;if(pn0)segs.push([pn0,pCol(info.pt.g,prb0)]);const tot2=segs.reduce((n,x)=>n+x[0],0);let chgs=null;if(!split&&info.g===1&&init28Rb!=='lnp'&&init28Rb!=='uap'&&init28Rb!=='natp'&&init28Rb!=='cons'){const lb=info.nat?qb:qa,nt=info.nat?qa:qb;chgs=info.nat?[{ab:'Nat',d:nt-nat25},{ab:'Lib',d:lb-lib25}]:[{ab:'Lib',d:lb-lib25},{ab:'Nat',d:nt-nat25}];if(pn0&&info.pt&&!info.pt.partners)chgs.push({ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)});}else if(pn0&&info.pt){chgs=[{ab:ab28(info.g,init28Rb),d:tot-(BASE[info.g]||0)},{ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)}];}if(info.pt?.partners&&info.g===0)chgs=chgs.slice(0,1);
- return {segs,tot:tot2,g:info.g,split,rebrand:init28Rb,chg:tot2-(BASE[info.g]||0),chgs,pn:pn0,pg:pn0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co),prb:prb0};})();
+  const sc28=(()=>{const q=info.sc;if(!q)return null;let qa=q.a,qb=q.b;if(selectedCoa&&info.g===1){qa+=qb;qb=0;}else if(!split&&info.g===1&&!info.nat&&qb===0&&qa>0){qb=Math.round(qa*0.3);qa-=qb;}const segs=[[qa,prim(info.g,info.nat,init28Rb)]];if(!split&&info.g===1&&qb>0)segs.push([qb,part(info.g,info.nat)]);if(split&&info.g===1&&qb>0)segs.push([qb,COL.nat]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;const prb0=pn0?initialBrand(info.pt.g):null;if(pn0)segs.push([pn0,pCol(info.pt.g,prb0)]);const tot2=segs.reduce((n,x)=>n+x[0],0);let chgs=null;if(!split&&info.g===1&&init28Rb!=='lnp'&&init28Rb!=='uap'&&init28Rb!=='natp'&&init28Rb!=='cons'){const lb=info.nat?qb:qa,nt=info.nat?qa:qb;chgs=info.nat?[{ab:'Nat',d:nt-nat25},{ab:'Lib',d:lb-lib25}]:[{ab:'Lib',d:lb-lib25},{ab:'Nat',d:nt-nat25}];if(pn0&&info.pt.co)chgs.push({ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)});}else if(pn0){chgs=[{ab:ab28(info.g,init28Rb),d:tot-(BASE[info.g]||0)}];if(info.pt.co)chgs.push({ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)});}return {segs,tot:tot2,g:info.g,split,rebrand:init28Rb,chg:tot-(BASE[info.g]||0),chgs,pn:pn0,pg:pn0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co),prb:prb0};})();
   const mkSc=(p,key,prev)=>{const h=hash('sc|'+key+'|'+run+'|'+info.date.getTime()),g=p.g,tot=(g<=1||(natG>=0&&g===natG)||(dlpG>=0&&g===dlpG))?72+h%22:(g===2?24+h%16:28+h%18);let segs;
     if(!split&&g===1){const nt=Math.round(tot*(0.2+((h>>>5)%8)/100));segs=p.nat?[[nt,COL.nat],[tot-nt,COL[1]]]:[[tot-nt,COL[1]],[nt,COL.nat]];}else segs=[[tot,pCol(g,p.rebrand)]];
     const pt=prev&&prev.g===g?prev.tot:52+((h>>>9)%26);return {segs,tot,g,split,rebrand:p.rebrand||null,chg:tot-pt};};
@@ -1062,8 +1061,7 @@ window.pmListHTML=function(info){
   const isCoaRb=rb=>rb==='lnp'||rb==='uap'||rb==='natp'||rb==='cons';
   const isLabRb=rb=>rb==='newlab'||rb==='sdp'||rb==='prog';
   const mk=(g,nat,tot,key,rebrand)=>{let segs;if(isCoaRb(rebrand)||isLabRb(rebrand)||rebrand==='dem'||rebrand==='plp'||rebrand==='ulp')segs=[[tot,pCol(g,rebrand)]];else if(!split&&g===1){const nt=Math.round(tot*(0.2+R('nt'+key)*0.1));segs=nat?[[nt,COL.nat],[tot-nt,COL[1]]]:[[tot-nt,COL[1]],[nt,COL.nat]];}else segs=[[tot,pCol(g,rebrand)]];return {segs,tot,g,split,rebrand:rebrand||null};};
-  const lastTot={0:94,1:43,2:1,3:0};
-  const s28=sc28||Object.assign(mk(info.g,!!info.nat,isMaj(info.g)?78:(info.g===2?30:40),'x28',init28Rb),{chg:null,pn:info.pt&&info.pt.n>0?info.pt.n:0,pg:info.pt&&info.pt.n>0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co)});lastTot[info.g]=s28.tot;
+  const s28=sc28||Object.assign(mk(info.g,!!info.nat,isMaj(info.g)?78:(info.g===2?30:40),'x28',init28Rb),{chg:null,pn:info.pt&&info.pt.n>0?info.pt.n:0,pg:info.pt&&info.pt.n>0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co)});
   // every run draws its own mix of twists: dynasties, one-term governments, Labor-Greens coalitions, hung parliaments, 2 to 4 more elections
   const xe=R('ne'),nE=xe<.2?2:xe<.55?3:4,xa=R('arch'),DYN=xa<.17,REV=!DYN&&xa<.36,GRNC=R('grn')<.3;
   let united=false;
@@ -1241,8 +1239,8 @@ window.pmListHTML=function(info){
     if(res.g===1&&!res.split&&!isCoaRb(rb)){
       const lb=segCount(res,COL[1]),nt=segCount(res,COL.nat);
       chgs=natFlag?[{ab:'Nat',d:nt-curNat},{ab:'Lib',d:lb-curLib}]:[{ab:'Lib',d:lb-curLib},{ab:'Nat',d:nt-curNat}];
-      if(part&&part.n>0&&part.g>=0)chgs.push({ab:abShort(part.g,res.prb),d:part.n-prevPartN});
-    }else if(part&&part.n>0&&part.g>=0){
+      if(part?.co&&part.n>0&&part.g>=0)chgs.push({ab:abShort(part.g,res.prb),d:part.n-prevPartN});
+    }else if(part?.co&&part.n>0&&part.g>=0){
       chgs=[{ab:abShort(res.g,rb),d:ownN-prevOwnN},{ab:abShort(part.g,res.prb),d:part.n-prevPartN}];
     }
     return chgs;
@@ -1390,7 +1388,6 @@ window.pmListHTML=function(info){
     const mp=makeParl(govG,govOwn,pObj,key,defeated?defeated.g:-1);
     const prevParl=curParl;
     curParl=mp.parl;
-    Object.keys(curParl).forEach(k=>{lastTot[k]=curParl[k];});
     const og=mp.og,on=mp.on;
     // A later reversal ends the guarantee. Entering opposition uses the normal
     // opposition rules below, with the incumbent leading the party into the poll.
@@ -1557,7 +1554,7 @@ window.pmListHTML=function(info){
     if(preWins){
       if(ls){
         preObj.els.push({y:E.getFullYear(),par:ORD(49),g:0,rb:'plp',sc:s28,subs:[{g:0,rb:'ulp',sc:reunSc}],opp:oppForEl(0,s28.tot,s28.pg,E.getFullYear(),'x28',true,pre.name)});
-        preObj.g=0;preObj.rebrand='ulp';preObj.pt=reunPt;curSc=reunSc;united=true;lastTot[0]=reunSc.tot;
+        preObj.g=0;preObj.rebrand='ulp';preObj.pt=reunPt;curSc=reunSc;united=true;
       }else{
         preObj.pt=info.pt||null;preObj.els.push({y:E.getFullYear(),par:ORD(49),sc:s28,opp:oppForEl(0,s28.tot,s28.pg,E.getFullYear(),'x28',true,pre.name)});
       }
@@ -1567,9 +1564,9 @@ window.pmListHTML=function(info){
       cur=Object.assign(P0,{pt:info.pt||null,no:33,start:E1,end:null,els:[{y:E.getFullYear(),par:ORD(49),g:info.g,rb:init28Rb,sc:s28,opp:oppForEl(P0.g,s28.tot,s28.pg,E.getFullYear(),'x28',true,P0.name)}]});
       if(ls28Wins){
         cur.els[0].subs=[{g:0,rb:'ulp',sc:reunSc}];
-        cur.g=0;cur.rebrand='ulp';cur.pt=reunPt;curSc=reunSc;united=true;lastTot[0]=reunSc.tot;
+        cur.g=0;cur.rebrand='ulp';cur.pt=reunPt;curSc=reunSc;united=true;
       }else if(ls){
-        united=true;if(info.splitOther!=null&&s28)lastTot[0]=Math.max(40,s28.tot>0?info.splitOther+20:52);
+        united=true;
       }
       plan.push(preObj,cur);
     }
@@ -1577,9 +1574,9 @@ window.pmListHTML=function(info){
     cur=Object.assign(P0,{pt:info.pt||null,no:32,start:E1,end:null,els:[{y:E.getFullYear(),par:ORD(49),g:info.g,rb:init28Rb,sc:s28,opp:oppForEl(P0.g,s28.tot,s28.pg,E.getFullYear(),'x28',true,P0.name)}]});
     if(ls28Wins){
       cur.els[0].subs=[{g:0,rb:'ulp',sc:reunSc}];
-      cur.g=0;cur.rebrand='ulp';cur.pt=reunPt;curSc=reunSc;united=true;lastTot[0]=reunSc.tot;
+      cur.g=0;cur.rebrand='ulp';cur.pt=reunPt;curSc=reunSc;united=true;
     }else if(ls){
-      united=true;if(info.splitOther!=null)lastTot[0]=Math.max(40,(info.splitOther||0)+25);
+      united=true;
     }
     if(!ls28Wins){
       const wPt0=info.pt||cur.pt||null,isGca0=gca&&wPt0&&wPt0.co&&isGcaPair(cur.g,wPt0.g),isCo0=wPt0&&wPt0.co&&wPt0.g>=0&&wPt0.g!==cur.g,depCG0=(isGca0||isCo0)?wPt0.g:cur.g;
@@ -1590,7 +1587,7 @@ window.pmListHTML=function(info){
     }
     plan.push(cur);
   }else if(ls){
-    curSc=reunSc;united=true;lastTot[0]=reunSc.tot;
+    curSc=reunSc;united=true;
   }
   const albOpp=alb?oppForEl(P0.g,s28.tot,s28.pg,E.getFullYear(),'x28',true,P0.name):null;
   // Determine whether an established challenger can put together a majority.
@@ -1689,7 +1686,7 @@ window.pmListHTML=function(info){
       cur.endNote=addNote(\`Resigned after losing confidence of the House; Governor-General commissioned \${np.name} without an election.\`);
       curOppG=curSc.g;
       oppTrack[curSc.g]=null;
-      plan.push(np);cur=np;curSc=oppSc;lastTot[oppG]=oppSc.tot;terms=1;curE=sd;
+      plan.push(np);cur=np;curSc=oppSc;terms=1;curE=sd;
       continue;
     }else if(!swapped&&!onNow&&cur&&cur.els.length&&cur.els[cur.els.length-1].y!=null&&(curSc.g===0||curSc.g===1)&&curSc.tot>=76&&curSc.tot<=77&&R('byel'+t)<0.14){
       const newOwn=curSc.tot-(curSc.pn||0)-2;
@@ -1754,7 +1751,10 @@ window.pmListHTML=function(info){
       if(isMaj(g)&&part&&targets.has(part.g)&&targets.get(part.g)>part.n+8){
         own=Math.max(own,76);part=null;
       }
-      const res=build(g,cur.nat,own,'r'+t,part,keepRb);res.chg=res.tot-curSc.tot;res.chgs=coalChgs(res,cur.nat,own,part,ownPrev,(part&&curSc.pg===part.g)?curSc.pn:(part?(curParl[part.g]||0):0),keepRb);
+      const res=build(g,cur.nat,own,'r'+t,part,keepRb);
+      const previousSeats=curParl[g]||0;
+      res.chg=own-previousSeats;
+      res.chgs=coalChgs(res,cur.nat,own,part,previousSeats,curParl[part?.g]||0,keepRb);
       if(part)cur.pt={g:part.g,n:part.n,co:part.co,repl:!!part.repl};else cur.pt=null;
       if(keepRb)cur.rebrand=keepRb;
       let elDep;
@@ -1776,7 +1776,7 @@ window.pmListHTML=function(info){
         return 'Faced sustained Senate crossbench amendments on flagship economic and energy legislation.';
       })();
       const oppRes=oppForEl(g,res.tot,res.pg,y,'r'+t,false,cur.name,null,part);
-      cur.els.push(Object.assign({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote:(ddNote||'')+(milTxt?addNote(milTxt):''),opp:oppRes},elDep?{dep:elDep}:{}));curSc=res;lastTot[g]=res.tot;syncLibNat(res,curParl);terms++;
+      cur.els.push(Object.assign({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote:(ddNote||'')+(milTxt?addNote(milTxt):''),opp:oppRes},elDep?{dep:elDep}:{}));curSc=res;syncLibNat(res,curParl);terms++;
     }else{
       const lsSplitNow=ls&&!united&&dlpG>=0;
       let w=g===0?(lsSplitNow?[[1,.75],[dlpG,.13],[2,.08],[3,.04]]:[[1,.88],[2,.08],[3,.04]]):g===1?(lsSplitNow?[[0,.44],[dlpG,.44],[2,.07],[3,.05]]:[[0,.88],[2,.07],[3,.05]]):isDlpG(g)?[[1,.55],[0,.35],[2,.06],[3,.04]]:lsSplitNow?[[0,.35],[dlpG,.20],[1,.45]]:[[0,.5],[1,.5]];
@@ -1933,8 +1933,8 @@ window.pmListHTML=function(info){
         own=Math.max(own,76);part=null;
       }
       const res=build(np.g,np.nat,own,'n'+t,part,nextRebrand);
-      const prevGovOwn=(curParl[np.g]!=null?curParl[np.g]:(lastTot[np.g]||(40+Math.round(R('lt'+t)*14)))),prevPartOwn=(part&&part.n>0&&part.g>=0?(curParl[part.g]||0):0);
-      res.chg=res.tot-(prevGovOwn+prevPartOwn);
+      const prevGovOwn=curParl[np.g]||0,prevPartOwn=curParl[part?.g]||0;
+      res.chg=own-prevGovOwn;
       res.chgs=coalChgs(res,np.nat,own,part,prevGovOwn,prevPartOwn,nextRebrand);
       if(part)np.pt={g:part.g,n:part.n,co:part.co,repl:!!part.repl};
       if(cur){
@@ -1958,7 +1958,7 @@ window.pmListHTML=function(info){
         return 'Faced sustained Senate crossbench amendments on flagship economic and energy legislation.';
       })();
       np.els.push({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote:(ddNote||'')+splitNote+rebNote+(milIn?addNote(milIn):''),opp:oppForEl(np.g,res.tot,res.pg,y,'n'+t,false,np.name,cur?{g:cur.g,p:cur,lostSeat:!!cur.lostSeat}:null,part)});np.dep=depFor(np,t+1,nextYr);
-      plan.push(np);cur=np;curSc=res;lastTot[np.g]=res.tot;syncLibNat(res,curParl);terms=1;
+      plan.push(np);cur=np;curSc=res;syncLibNat(res,curParl);terms=1;
     }
     curE=nextE;pn++;
   }
