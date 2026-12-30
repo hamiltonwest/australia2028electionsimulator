@@ -351,11 +351,15 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     if(smooth&&el.current!.clientHeight<60)return
     brink.current=Math.min(5,seatZoom()-.3)
     // Leaflet keeps its old size until told. An animated fit against that size lands in the wrong place.
-    if(smooth&&m.getSize().y!==el.current!.clientHeight){m.invalidateSize({animate:false});animate=false}
+    if(smooth&&(m.getSize().y!==el.current!.clientHeight||m.getSize().x!==el.current!.clientWidth)){m.invalidateSize({animate:false});animate=false}
     settleZoom(m)
     if(!smooth){m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[30,30],maxZoom:13,animate});return}
     const c=cover(),g=gap()
-    m.fitBounds(tour.isValid()?tour:a.getBounds(),{paddingTopLeft:[g.left,c.top+g.y],paddingBottomRight:[g.right,c.bottom+g.y],maxZoom:13,animate})
+    const bounds=tour.isValid()?tour:a.getBounds()
+    // Leave room around nearby stops on phones without limiting manual zoom.
+    const phone=innerWidth<=980&&!targeting
+    const maxZoom=phone?Math.min(12.5,seatZoom()+1):13
+    m.fitBounds(phone?bounds.pad(.2):bounds,{paddingTopLeft:[g.left,c.top+g.y],paddingBottomRight:[g.right,c.bottom+g.y],maxZoom,animate})
    }
    refit.current=targeting?(animate=false)=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60){settleZoom(m);whole();m.fitBounds(national,{animate,...room()})}}:(animate=false)=>frame(animate)
    // On the beta desk only an explicit zoom moves a national map. Picking a card never does.

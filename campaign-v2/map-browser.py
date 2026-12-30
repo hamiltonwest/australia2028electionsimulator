@@ -14,7 +14,7 @@ with sync_playwright() as w:
   p.on('pageerror',lambda e:p.errors.append(str(e)));p.on('request',lambda q:p.asked.append(q.url))
   if block:p.route('**/local/*.json*',lambda r:r.abort())
   p.goto(url)
-  p.evaluate("""([s,m])=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_'+s+'_'+m+'_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:m,orders:[],seed:6,redraw:false}))""",[seat,people[seat]])
+  p.evaluate("""([s,m])=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_'+s+'_'+m+'_anthony_albanese',JSON.stringify({experiment:true,rules:'new',office:[],deck:true,version:3,revision:1,leader:'anthony_albanese',nominee:m,orders:[],seed:6,redraw:false}))""",[seat,people[seat]])
   start_local(p,seat)
   return p
  for seat in people:
@@ -76,6 +76,8 @@ with sync_playwright() as w:
     p.mouse.move(620,260);pin=p.locator('.officePin').bounding_box()
     p.mouse.move(pin['x']+14,pin['y']+14);p.mouse.wheel(0,-240);p.wait_for_function("!document.querySelector('.geo').classList.contains('gliding')");p.wait_for_timeout(500)
     now=p.locator('.officePin').bounding_box();assert abs(now['x']-pin['x'])<3 and abs(now['y']-pin['y'])<3,('zoom slipped',pin,now)
+    # The office can be offscreen after dragging. Send the zoom-out gesture over the map.
+    p.mouse.move(350,270)
     for _ in range(16):p.mouse.wheel(0,240);p.wait_for_timeout(20)
     p.locator('.stateName').first.wait_for();p.wait_for_timeout(300);assert p.locator('.stateName').count()==8
     p.locator('.modes button').nth(1).click();p.wait_for_timeout(700)
