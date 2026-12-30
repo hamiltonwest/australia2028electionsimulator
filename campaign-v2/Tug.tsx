@@ -12,6 +12,6 @@ export function HouseBar({house,note,behind}:{house:Slice[],note:string,behind?:
   <span className="tugBar">{house.filter(s=>s.value>0).map(s=>{const share=s.value/sum,code=s.party==='COA'?'LIB':s.party
    return <span key={s.party} data-party={s.party} className={share<.045?'none':share<.1?'slim':share<.19?'tiny':undefined} title={s.party==='OPEN'?'Still counting':sliceName(s.party)+' '+s.value} style={{'--p':s.party==='OPEN'?'#2c261c':solid(code),flexGrow:share} as CSSProperties}>
     {s.party!=='OPEN'&&<>{s.party!=='OTH'&&<em><Mark code={code}/></em>}<b><Ticker value={s.value}/></b></>}</span>})}<u style={{left:(need-.5)/sum*100+'%'}}/></span>
-  <span className="tugLow"><span className={'scoreNote'+(behind?' behind':'')}>{note}</span><span className="statName">House of Representatives</span><span className="statName">{open?(sum-open)+' of '+sum+' declared':need+' to Govern'}</span></span>
+  <span className="tugLow"><span className={'scoreNote'+(behind?' behind':'')}>{note}</span><span className="statName">House of Representatives</span><span className="statName">{open?(sum-open)+' of '+sum+' called':need+' to Govern'}</span></span>
  </span>
 }
