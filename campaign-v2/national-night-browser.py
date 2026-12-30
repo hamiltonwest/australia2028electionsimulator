@@ -26,7 +26,7 @@ with sync_playwright() as w:
   assert p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.natNight .nAfter li,.natNight .nAfter button,.natNight table')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)")
   if shots:p.locator('.natTitle').scroll_into_view_if_needed();p.wait_for_timeout(900);p.screenshot(path=f'{shots}/night_{width}_result.png')
   # A real scroll reaches the last button, not only the script's own jump.
-  p.mouse.move(width-60,height-80);p.mouse.wheel(0,9000);p.wait_for_timeout(700);box=p.locator('.natNight .nActs button').bounding_box();assert box and 0<box['y']<height,box
+  at=p.locator('.lvResults').bounding_box();p.mouse.move(at['x']+60,min(height-60,at['y']+90));p.mouse.wheel(0,9000);p.wait_for_timeout(700);box=p.locator('.natNight .nActs button').bounding_box();assert box and 0<box['y']<height,box
   p.mouse.wheel(0,-9000);p.wait_for_timeout(400)
   p.get_by_role('button',name='Wikipedia').click();p.locator('.wikiPage:visible').wait_for();p.wait_for_timeout(2500)
   text=p.evaluate("()=>{const e=document.querySelector('.wikiPage'),f=e.querySelector('iframe');return (f?.contentDocument?.body?.innerText??'')+e.innerText}");assert '2028' in text and str(seats[0]) in text and str(seats[1]) in text,text[:300]

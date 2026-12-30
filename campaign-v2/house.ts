@@ -90,7 +90,8 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
   tally[winner]=(tally[winner]??0)+1
   const primary:Record<string,number>={}
   formal+=s.fv
-  tppWeighted+=seatLaborTpp(p,c,s.k,data)*s.fv
+  const laborTpp=seatLaborTpp(p,c,s.k,data)
+  tppWeighted+=laborTpp*s.fv
   p.forEach((v,i)=>{
    if(!v)return
    const party=data.groups[data.colG[i]]
@@ -98,7 +99,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
    primary[party.ab]=(primary[party.ab]??0)+v
    votes[party.ab]=(votes[party.ab]??0)+v*s.fv
   })
-  return {name:s.n,state:s.st,region:s.rg,winner,runner,margin,primary,codes,trace}
+  return {name:s.n,state:s.st,region:s.rg,winner,runner,margin,primary,codes,trace,/** Labor's two-party-preferred vote here, whoever the final two are, and the formal votes behind it. */tpp:laborTpp,formal:s.fv}
  })
  const local=rows.find(s=>s.name===home)
  if(!local)throw Error('Missing home electorate')

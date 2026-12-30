@@ -4,6 +4,8 @@ import type {Plan} from './wikiStory'
 import type {Coverage} from './wikiCoverage'
 import {keep} from './wikiArchive'
 import {animationPace} from './motion'
+import {Deck} from './LaptopDeck'
+import {Telly} from './LiveStream'
 import './wikiStage.css'
 
 const Reader=lazy(()=>import('./WikiReader'))
@@ -40,17 +42,18 @@ export function WikiStage({children,clock,settled,ready=true,election}:{children
   window.addEventListener('keydown',escape)
   return ()=>window.removeEventListener('keydown',escape)
  },[active])
- return <div className={'nLap'+(active?' reading':'')}>
+ return <div className="nRoom"><div className={'nLap'+(active?' reading':'')}>
+  <i className="nCam" aria-hidden="true"/>
   <div className="wikiDesk">
    <div className="phBar" aria-hidden="true"><time>{clock}</time><i/><span><svg viewBox="0 0 18 12"><path d="M1 8h3v4H1zM5.500 5.500h3V12h-3zM10 3h3v9h-3zM14.500 0h3v12h-3z"/></svg><svg viewBox="0 0 26 12"><path d="M3 .5h17A2.500 2.500 0 0 1 22.500 3v6a2.500 2.500 0 0 1-2.500 2.500H3A2.500 2.500 0 0 1 .5 9V3A2.500 2.500 0 0 1 3 .5z" className="phCell"/><path d="M2.500 2.500h13v7h-13zM24 4v4a2 2 0 0 0 0-4z"/></svg></span></div>
    <nav aria-label="Browser tabs">
-    <button type="button" aria-pressed={!active} onClick={close}><i className="wtLive" data-off={settled||undefined} aria-hidden="true"/><span>Election Night <u>{settled?'Results':'Live'}</u></span></button>
+    <button type="button" aria-pressed={!active} onClick={close}><i className="wtTelly" data-live={!settled||undefined} aria-hidden="true"><Telly/></i><span>Election Night <u>{settled?'Results':'Live'}</u></span></button>
     <button type="button" disabled={!final} title={!settled?'Available after both counts finish':ready?'Read the election article':'Available once there is a government'} aria-pressed={active} onClick={wiki}><i className="wtW" aria-hidden="true">W</i><span>Wikipedia</span>{final&&!visited&&<em>New</em>}{!final&&<i className="wtWait" aria-hidden="true"/>}</button>
     <span className="wtCtl" aria-hidden="true"><i/><i/><i/></span>
    </nav>
    <div className="wikiUrl">
     <button type="button" aria-label="Back" disabled={!active} onClick={close}><Arrow d="M14 5l-7 7 7 7M7.500 12H20"/></button><button type="button" aria-label="Forward" disabled={!final||active} onClick={wiki}><Arrow d="M10 5l7 7-7 7M16.500 12H4"/></button>
-    <p><Arrow d={search.typed?'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L20 20':'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3'}/><span>{active?'en.wikipedia.org/wiki/2028_Australian_federal_election':search.typed?<b data-typing={!search.found||undefined}>{search.typed}</b>:'electionnight/live/2028/'+place}</span></p>
+    <p><Arrow d={search.typed?'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L20 20':'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3'}/><span>{active?'en.wikipedia.org/wiki/2028_Australian_federal_election':search.typed?<b data-typing={!search.found||undefined}>{search.typed}</b>:'telly.au/live/election-night/'+place}</span></p>
     {active&&<small>Simulated history</small>}
     <i key={active?'w':'n'} className="wikiLoad" aria-hidden="true"/>
     {search.found&&!active&&<div className="wikiFound"><button type="button" aria-label="Read the article" onClick={wiki}><i className="wtW" aria-hidden="true">W</i><span><b>2028 Australian federal election</b><small>en.wikipedia.org</small>The results are in, and the article is already up. See how the campaign, your seat and the next ten years were written.</span></button><button type="button" className="wfX" aria-label="Close suggestion" onClick={()=>shut(true)}><Arrow d="M6 6l12 12M18 6L6 18"/></button></div>}
@@ -60,5 +63,6 @@ export function WikiStage({children,clock,settled,ready=true,election}:{children
   {opened&&settled&&<div className="wikiPage" hidden={!active}>
    <Suspense fallback={<p>Preparing the election article…</p>}><Reader election={election}/></Suspense>
   </div>}
- </div>
+  <div className="nTask" aria-hidden="true"><i/><time>{clock} pm<br/>Saturday</time></div>
+ </div><div className="nDeck" aria-hidden="true"><i/><i/><div><Deck tall={787}/></div></div></div>
 }

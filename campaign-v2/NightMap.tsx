@@ -1,6 +1,3 @@
-import {abbr,change,closing,type Item} from './broadcast'
-import {ballotParty} from './sides'
-import type {CSSProperties} from 'react'
 // Election night map (beta): the seat's own illustrated map with its real border. The camera flies to each of the
 // first booths as they report, pulls back for the rest, then zooms straight out to the nation while every seat is declared.
 // The country and the streets are painted in the background as finished pictures, each sharp at one height. A frame only
@@ -99,11 +96,11 @@ const LAND:Box=[112.6,Y(-9.8),154,Y(-43.9)],EAST:Box=[137.5,Y(-24),154,Y(-44)]
 const insets=cities.map(([name,[[s,w],[n,e]]])=>({name,box:[w,Y(n),e,Y(s)] as Box}))
 
 type Props={/** The national campaign's night: the ticker is about the country. */country?:boolean,me:string,seat:string,booths:readonly Booth[],k:number,rival:string,phase:'wait'|'count'|'nation'|'settled',nation?:readonly Row[],names:Record<string,string>,won:boolean,
- onReady:()=>void,onNation:()=>void,onHouse:(h:House)=>void,pace:number}
+ onReady:()=>void,onNation:()=>void,/** Seats called so far, by name. */onCalls:(names:string[])=>void,onHouse:(h:House)=>void,pace:number}
 
-export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,pace}:Props){
+export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,onCalls,pace}:Props){
  const box=useRef<HTMLDivElement>(null),stack=useRef<HTMLDivElement>(null),over=useRef<HTMLDivElement>(null),tag=useRef<HTMLSpanElement>(null),hint=useRef<HTMLSpanElement>(null)
- const [ready,setReady]=useState(false),[view,setView]=useState<'seat'|'nation'>('seat'),[travel,setTravel]=useState(false),[state,setState]=useState(''),[calls,setCalls]=useState<Row[]>([]),[here,setHere]=useState('')
+ const [ready,setReady]=useState(false),[view,setView]=useState<'seat'|'nation'>('seat'),[travel,setTravel]=useState(false)
  // Everything the painter needs lives outside React, so drawing a frame never re-renders the page.
  const g=useRef({cam:{x:0,y:0,w:1} as Cam,size:[0,0],dpr:1,local:undefined as Local|undefined,land:undefined as Nation|undefined,
   live:undefined as Tile|undefined,wide:[] as Tile[],crisp:undefined as Tile|undefined,streets:[] as Tile[],trim:undefined as Tile|undefined,city:undefined as HTMLCanvasElement|undefined,
@@ -327,7 +324,7 @@ export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,
   if(phase==='settled'){
    if(!nation||!g.land)return
    for(const r of nation)g.told.add(r.name)
-   onHouse(countHouse(nation));setState('');paintLand(true);return
+   onHouse(countHouse(nation));onCalls(nation.map(x=>x.name));paintLand(true);return
   }
   if(phase!=='nation'||!nation||!ready)return
   let stop=false,timer=0
@@ -342,17 +339,17 @@ export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,
    let at='',white:Row[]=[]
    for(const r of order){
     if(r.state!==at){
-     at=r.state;setHere(at);setCalls([...done]);setState(stateNames[at]??at)
+     at=r.state
      if(at==='QLD'&&!roomy())fly(nationView(),1700)
      await wait(360);if(stop)return
     }
     done.push(r);g.told.add(r.name);white.push(r)
     const next=new Map(white.length>2?[[white[0].name,colour(white.shift()!.winner)]]:[]);next.set(r.name,'#ffffff');declare(next)
-    if(done.length%6===0||done.length===order.length){onHouse(countHouse(done));setCalls([...done])}
+    if(done.length%6===0||done.length===order.length){onHouse(countHouse(done));onCalls(done.map(x=>x.name))}
     await wait(58);if(stop)return
    }
    declare(new Map(white.map(r=>[r.name,colour(r.winner)])))
-   setState('');await wait(1300);if(!stop)onNation()
+   await wait(1300);if(!stop)onNation()
   })()
   return ()=>{stop=true;clearTimeout(timer)}
  },[phase,ready])
@@ -362,7 +359,7 @@ export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,
   const el=box.current
   if(phase!=='settled'||!ready||!el)return
   let target:Cam|undefined,glide=0,last=0,drag:{x:number,y:number,cam:Cam,moved:boolean}|undefined
-  const point=(e:MouseEvent)=>{const r=el.getBoundingClientRect(),[W,H]=g.size,deg=g.cam.w/W,x=e.clientX-r.left,y=e.clientY-r.top;return {x,y,lon:g.cam.x+(x-W/2)*deg,lat:g.cam.y+(y-H/2)*deg}}
+  const point=(e:MouseEvent)=>{const r=el.getBoundingClientRect(),[W,H]=g.size,deg=g.cam.w/W,x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;return {x,y,lon:g.cam.x+(x-W/2)*deg,lat:g.cam.y+(y-H/2)*deg}}
   const step=(t:number)=>{
    if(!target){glide=0;return}
    const f=1-Math.exp(-Math.min(50,t-last)/85),c=g.cam,done=Math.abs(Math.log(target.w/c.w))<.003,w=done?target.w:c.w*Math.pow(target.w/c.w,f),q=Math.abs(target.w-c.w)<1e-9?1:(w-c.w)/(target.w-c.w)
@@ -379,7 +376,7 @@ export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,
   }
   const down=(e:PointerEvent)=>{if(e.pointerType==='touch'||(e.target as Element).closest('button'))return;halt();target=undefined;drag={x:e.clientX,y:e.clientY,cam:g.cam,moved:false};el.setPointerCapture(e.pointerId)}
   const move=(e:PointerEvent)=>{
-   if(drag){const deg=drag.cam.w/g.size[0];if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3)drag.moved=true;g.cam={...drag.cam,x:drag.cam.x-(e.clientX-drag.x)*deg,y:drag.cam.y-(e.clientY-drag.y)*deg};el.classList.add('drag');repaint();return}
+   if(drag){const deg=drag.cam.w/el.getBoundingClientRect().width;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3)drag.moved=true;g.cam={...drag.cam,x:drag.cam.x-(e.clientX-drag.x)*deg,y:drag.cam.y-(e.clientY-drag.y)*deg};el.classList.add('drag');repaint();return}
    if(e.pointerType!=='touch')tell(e)
   }
   const up=()=>{if(drag?.moved)settle();drag=undefined;el.classList.remove('drag')}
@@ -398,45 +395,17 @@ export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,
   el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',leave)
   return ()=>{cancelAnimationFrame(glide);el.removeEventListener('wheel',wheel);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('pointerleave',leave)}
  },[phase,ready])
- const last=k?booths[k-1]:undefined,showCall=phase==='count'&&last&&(k<=FIRST?!travel:last.kind!=='booth')
- const lead=won?me:rival,local=calls.filter(r=>r.state===here),gains=local.filter(r=>change(ballotParty(r.name),r.winner)==='Gain').length
- const tally=[...local.reduce((m,r)=>m.set(r.winner,(m.get(r.winner)??0)+1),new Map<string,number>())].sort((a,b)=>b[1]-a[1]).slice(0,5)
+   const lead=won?me:rival
  return <div className={'nZoom'+(phase==='settled'?' free':'')} ref={box}>
   <div ref={stack} className="nStack" role="img" aria-label={view==='nation'?'Map of Australia with every seat in its winner’s colour':'Map of '+seat+' with a pin for each booth counted'}/>
   <div ref={over} className="nDrops" aria-hidden="true"/>
   <span className="nHome" ref={tag} aria-hidden="true"><b style={{background:colour(lead)}}>{seat}</b></span>
   <span className="nHint" ref={hint} aria-hidden="true"/>
   {!ready&&<span className="nZWait">Loading the map…</span>}
-  <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span><span className="nBugName">Election ’28</span></div>
-  {last&&<div className={'nZCall'+(showCall?' in':'')} aria-live="polite"><div className="nL3Top"><small>{last.kind==='booth'?'Booth Result':last.kind==='postal'?'First Postals Counted':'Early Voting Centre'}</small><b>{last.kind==='postal'?'Postal Votes':last.name}</b></div>
-   <div className="nL3Res"><em style={{background:colour(me)}}>{names[me]??me} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></div>}
-  <div className={'nZCall nState'+(phase==='nation'&&state?' in':'')} aria-live="polite"><div className="nL3Top"><small>Results From</small><b>{state||'Australia'}</b></div>
-   <div className="nL3Tally">{tally.map(([code,n])=><em key={code} style={{'--p':colour(code)} as CSSProperties}>{abbr[code]??code}<b>{n}</b></em>)}<span>{local.length} of {nation?.filter(r=>r.state===here).length} called{gains?' · '+gains+(gains===1?' gain':' gains'):''}</span></div></div>
-  <Wire seat={seat} phase={phase} items={wireItems()}/>
   {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map View">
    <button type="button" aria-pressed={view==='seat'} onClick={()=>view==='seat'?fly(seatView(),800,settle):setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
    <button type="button" aria-pressed={view==='nation'} onClick={()=>view==='nation'?fly(nationView(),800,settle):setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}
  </div>
- /** A seat as a ticker gives it: who won, whether that's a hold or a gain, and from whom. */
- function told(r:Row):Item{const held=ballotParty(r.name),how=change(held,r.winner);return {party:r.winner,text:how+' '+r.name+(how==='Gain'?' from '+(abbr[held]??held):'')}}
- function wireItems():Item[]{
-  if(phase==='nation'||phase==='settled'){
-   const list=phase==='settled'?nation??[]:calls,news=list.filter(r=>change(ballotParty(r.name),r.winner)==='Gain'),mine:Item[]=country?[]:[told({name:seat,state:'',winner:won?me:rival})]
-   if(phase==='nation')return news.length?[...mine,...news.slice(-7).reverse().map(told)]:[...mine,...closing.map(text=>({text})),{text:'76 seats needed for a majority'}]
-   const h=countHouse(list)
-   return [...mine,...(list.length?[{party:'ALP',text:h.a+' seats'},{party:'COA',text:h.c+' seats'},{text:'Others '+h.o},{text:h.a>=76?'Labor wins a majority':h.c>=76?'Coalition wins a majority':'Hung parliament: no side reaches 76'}]:[]),...(country?news.slice(0,14).map(told):booths.slice(-4).map(line))]
-  }
-  return k?booths.slice(Math.max(0,k-5),k).reverse().map(line):[{text:'Polls have closed in '+seat},{text:'First booths expected from about 6:45 pm'},{text:'Large early voting centres report from 9:30 pm'}]
- }
- function line(b:Booth):Item{const up=b.v>=50;return {party:up?me:rival,text:(b.kind==='postal'?'Postal Votes':b.name)+' '+(up?b.v:100-b.v).toFixed(1)+'%'}}
-}
-/** The ticker takes new headlines only as it wraps round, at a steady reading speed. Changing it mid-run made it jump. */
-function Wire({seat,phase,items}:{seat:string,phase:string,items:Item[]}){
- const next=useRef(items);next.current=items
- const [run,setRun]=useState({items,n:0}),text=run.items.map(x=>x.text+(x.party?'     ':'  ')).join(' ')
- useEffect(()=>{setRun(r=>({items:next.current,n:r.n+1}))},[phase,seat])
- return <div className="nTick" aria-hidden="true"><b>{phase==='nation'?'CALLED':phase==='settled'?'RESULTS':'BOOTHS'}</b>
-  <div><span key={run.n} style={{animationDuration:Math.round((text.length*8.6+(innerWidth>980?innerWidth*.6:260))/85)+'s'}} onAnimationEnd={()=>setRun(r=>({items:next.current,n:r.n+1}))}>{run.items.map((x,i)=><s key={i}>{x.party&&<i style={{background:colour(x.party)}}>{abbr[x.party]??x.party}</i>}{x.text}</s>)}</span></div></div>
 }
 
 // The House as the sandbox draws it, in the Australian way: the Speaker at one end, the government bench along the

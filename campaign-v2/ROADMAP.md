@@ -58,7 +58,13 @@ One list of everything open, in the order to do it. Take a line out when it's do
 
 ## How it works now
 
-**Election night plays on a laptop** (`WikiStage.tsx`), in the same browser as the leadership challenge. The count is one tab and Wikipedia is the other, loading until there is a government. Then the address bar searches for who won, and the article comes up under it. Closing that or opening the article puts it away. On a phone the same page is inside a phone. `broadcast.ts` keeps the coverage true to a real count: seats are called, never declared, polls close by time zone, big early voting counts wait until 9:30 pm, seats are held or gained, and uncalled seats are in doubt.
+**Election night is an XYZ News live stream** (`LiveStream.tsx`, `liveStream.css`), on the same laptop and browser as the leadership challenge, or on a phone. The site is telly, a parody with its own name and logo, and XYZ News is the sandbox's fictional broadcaster. Neither the ABC's nor YouTube's name, logo or marks are used.
+
+- **The set** is one picture, `assets/img/night/studio.webp`, drawn with the room behind the laptop by `tools/night-art/studio.py`. Everything on it is laid out at 1280 by 720 and scaled to the player.
+- **The big screen** shows the live map or any of the screens in `LiveScreens.tsx`: chamber, primary vote, swings, seats changing, close seats, defeated members and party totals. A local campaign also has the count and its booths, and the national screens wait for the national count. On a phone the map fills the picture and the other screens open below it.
+- **Figures** come from `broadcast.ts`: seats are called, never declared, holds and gains are against who holds the seat now, and a state has no swing until all of it is called. The 2025 state votes are the AEC's final ones.
+- **Captions** use party logos, not faces. **Live chat** is in `chatter.ts`; every viewer is invented.
+- **Your Results** opens beside the video when the count closes, or straight after it on a phone. The Wikipedia tab loads until there is a government, then the address bar searches for who won and the article comes up under it.
 
 **The country map** shows each state's seats on a small paper plate: the name over one chip per party. `chipRows` and `fitText` (`states.ts`) fit each plate onto its state, clear of pins and other plates. A state without room for numbers gets a bar of its party colours instead. Pointing at a plate names every party, and a tap opens the state. In a local campaign, an area's name moves clear of pins and other names once the map is still, or waits for a closer look (`settle` in `Atlas.tsx`). The whole country, framed by `whole()`, is as far out as the map goes.
 

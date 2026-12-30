@@ -52,3 +52,15 @@ test('The coverage keeps to a real night: clocks run forward and early voting ce
  assert.ok(min(nationClock(135))>=8*60,'WA is only called after its polls close');assert.deepEqual(['WA','NT','VIC'].map(zone),['AWST','ACST','AEST'])
  assert.deepEqual([change('COA','LNP'),change('ALP','ON'),change('IND','IND')],['Hold','Gain','Hold'])
 })
+
+test('Studio screens add up: seats, party totals, first preferences and swings',async()=>{
+ const {seatsWon,partyTotals,firstPrefs,swings,gained,newsworthy,tppState2025}=await import('./broadcast.ts')
+ const row=(i,o)=>({name:'S'+i,state:'TAS',winner:'ALP',runner:'LIB',margin:5,held:'ALP',mem:'A',tpp:55,formal:100,primary:{ALP:40,COA:35,GRN:25},...o})
+ const all=[row(1),row(2,{winner:'LIB',margin:1,tpp:49,formal:300}),row(3,{winner:'ON',held:'NAT',tpp:45}),row(4,{winner:'IND',held:'IND'}),row(5,{winner:'LNP',held:'LIB'}),row(6,{state:'NT'})]
+ assert.deepEqual(seatsWon(all),{a:2,c:2,on:1,g:0,o:1})
+ assert.deepEqual(all.filter(gained).map(r=>r.name),['S2','S3']);assert.equal(newsworthy(all)[0].name,'S2')
+ const t=partyTotals(all);assert.equal(t.reduce((n,x)=>n+x.won,0),6);assert.equal(t.reduce((n,x)=>n+x.change,0),0)
+ assert.ok(Math.abs(Object.values(firstPrefs(all)).reduce((a,b)=>a+b,0)-100)<1e-9)
+ const part=swings(all.slice(0,3),all).find(s=>s.state==='TAS');assert.equal(part.swing,undefined);assert.equal(part.called,3)
+ const full=swings(all,all).find(s=>s.state==='TAS');assert.ok(Math.abs(full.tpp-(55*300+49*300+45*100)/700)<1e-9&&Math.abs(full.swing-(full.tpp-tppState2025.TAS))<1e-9)
+})

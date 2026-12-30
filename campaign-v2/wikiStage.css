@@ -9,7 +9,7 @@
 .wikiDesk nav button:disabled{color:#69746f;cursor:default}
 .wikiDesk :is(nav,.wikiUrl) button:focus-visible{outline:2px solid #1a6b50;outline-offset:-3px}
 .wikiDesk nav em{margin-left:auto;padding:3px 7px;border-radius:9px;background:#b3261e;color:#fff;font:700 11.5px/1 var(--text)}
-.wtLive{flex:none;width:18px;height:18px;border-radius:4px;background:radial-gradient(circle,#fff 0 3px,#0000 3.6px),#c22d2b}
+.wtTelly{flex:none;display:grid;place-items:center;width:20px;height:20px}.wtTelly svg.tellyMark{width:20px;height:19px;stroke:none;stroke-width:0;fill:initial}
 .wtW{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1px #a2a9b1;color:#101418;font:normal 13px/1 'Linux Libertine',Georgia,serif}
 button:disabled>.wtW{opacity:.6}
 .wtWait{flex:none;width:13px;height:13px;margin-left:auto;box-sizing:border-box;border:2px solid #8d9893;border-top-color:#0000;border-radius:50%}
@@ -36,17 +36,26 @@ button:disabled>.wtW{opacity:.6}
 .wikiPage{flex:1;min-height:0;background:#fff;color:#202122}.wikiPage>p{margin:0;padding:22px}
 iframe.wikiPage{display:block;width:100%;height:100%;border:0}
 .cdesk .deskOutcome.night{overflow:hidden}
+/* The same machine as the leadership challenge: a silver lid, its keyboard, and the campaign's election night function behind it. */
+.nRoom{position:relative;height:100%;min-height:0;display:flex;flex-direction:column}.nCam,.nTask,.nDeck{display:none}
 @media(min-width:981px){
- .nLap{padding:18px 14px 22px;border-radius:16px 16px 5px 5px;background:radial-gradient(circle at 50% 9px,#47627c 0 1.5px,#0b0f13 2px 4px,#0000 4.5px),linear-gradient(#0000 calc(100% - 12px),#777f79 calc(100% - 11px),#4b524d calc(100% - 7px),#2a2f2c calc(100% - 1px)),#0b0d0c;box-shadow:0 0 0 1px #3a403c,0 12px 26px -10px #000}
- .wikiDesk nav{border-radius:4px 4px 0 0}.nScreen,.wikiPage{border-radius:0 0 4px 4px}
- .nScreen{container-type:size}.nLap .nightRoll{padding:0 14px 0 0;box-sizing:border-box}.nLap .nStage{top:0}
- .cdesk .nLap .nTv .nZoom{border-radius:0;border:0}.nLap .nHead{padding-top:14px}
+ .cdesk.noHand:has(.deskOutcome.night) .deskMain{padding:0!important;background:#111817 url(../assets/img/night/room.webp) 50% 0/cover no-repeat}
+ .cdesk .deskOutcome.night{contain:none}
+ .nRoom{padding:12px 34px 0}
+ .nLap{flex:1;height:auto;z-index:1;padding:20px 13px 15px;border-radius:19px 19px 3px 3px;background:linear-gradient(100deg,#767970,#33352f 5%,#242623 95%,#141513);box-shadow:inset 0 1.500px 0 #c4c6b8,inset 1.500px 0 0 #a5a799,inset 0 0 0 5px #1a1c19,0 20px 50px #000a}
+ .nCam{display:block;position:absolute;left:50%;top:9px;width:7px;height:7px;translate:-50% 0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#47627c,#0b0f13 60%);box-shadow:0 0 0 1.500px #3f423c}
+ .wikiDesk nav{border-radius:4px 4px 0 0}.nScreen{container-type:size;background:#fff}
+ .nTask{display:flex;flex:none;align-items:center;height:34px;padding:0 12px 0 8px;border-radius:0 0 3px 3px;background:#1c2422;color:#e8ece9;font:500 12px/1.2 var(--text)}.nTask i{width:26px;height:26px;background:linear-gradient(#8fd3b8,#8fd3b8) 5px 5px/7px 7px no-repeat,linear-gradient(#8fd3b8,#8fd3b8) 14px 5px/7px 7px no-repeat,linear-gradient(#8fd3b8,#8fd3b8) 5px 14px/7px 7px no-repeat,linear-gradient(#8fd3b8,#8fd3b8) 14px 14px/7px 7px no-repeat}.nTask time{margin-left:auto;text-align:right}
+ .nDeck{display:block;position:relative;flex:none;height:44px;margin:0 -6px;overflow:hidden;perspective:900px;perspective-origin:50% -260px}
+ .nDeck>div{position:absolute;left:0;right:0;top:4px;height:420px;transform-origin:50% 0;transform:rotateX(58deg);border-radius:6px 6px 14px 14px;background:linear-gradient(90deg,#ffd58a2e,#0000 38%),linear-gradient(#4a4c46,#6a6d65 55%,#999b92);box-shadow:inset 0 2px 0 #aeb0a4}.nDeck svg{display:block;width:100%;height:100%}
+ .nDeck>i{position:absolute;z-index:2;top:0;left:13%;width:15%;height:9px;border-radius:0 0 6px 6px;background:linear-gradient(#9a9c91,#4a4c45 40%,#151614)}.nDeck>i+i{left:72%}
 }
+@media(min-width:981px) and (max-height:800px){.nRoom{padding-top:8px}.nTask{display:none}.nDeck{height:22px}.nLap{padding:15px 11px 12px}.nCam{top:6px;width:5px;height:5px}}
 @media(max-width:980px){
  .cdesk.noHand:has(.deskOutcome.night){height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
  .cdesk.noHand:has(.deskOutcome.night) .deskMain{flex:1;min-height:0;height:auto;padding:8px;box-sizing:border-box;background:#0c121a}
  .cdesk.noHand .deskMain>.deskOutcome.night{height:100%;contain:none;background:#0c121a}
- .nLap{max-width:460px;margin:0 auto;padding:7px;border-radius:46px;background:#0a0b0c;box-shadow:inset 0 0 0 1.5px #8b9094,inset 0 0 0 3px #2b2e31,0 0 0 1px #000,0 12px 26px -10px #000}
+ .nLap{width:100%;max-width:460px;margin:0 auto;padding:7px;border-radius:46px;background:#0a0b0c;box-shadow:inset 0 0 0 1.5px #8b9094,inset 0 0 0 3px #2b2e31,0 0 0 1px #000,0 12px 26px -10px #000}
  .phBar{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;height:40px;padding:4px 14px 0;box-sizing:border-box;border-radius:39px 39px 0 0;background:#cfd6d2;color:#101418}
  .phBar time{justify-self:center;font:700 15px/1 -apple-system,system-ui,var(--text);font-variant-numeric:tabular-nums}
  .phBar>i{height:25px;border-radius:13px;background:radial-gradient(circle at calc(100% - 13px) 50%,#26384c 0 2.5px,#0d1319 3.5px 5px,#0000 5.5px),#000}
@@ -55,8 +64,7 @@ iframe.wikiPage{display:block;width:100%;height:100%;border:0}
  .wtCtl,.wikiUrl>small,.wikiDesk nav u{display:none}
  .wikiUrl{min-height:44px}.wikiUrl>button{width:42px;height:44px}.wikiUrl p{margin-left:2px}
  .wikiFound{left:8px;right:8px}.wikiFound b{font-size:16px}
- .nScreen{border-radius:0 0 39px 39px;scrollbar-width:none;padding-bottom:18px;box-sizing:border-box}.wikiPage{border-radius:0 0 39px 39px;overflow:hidden}
- .nLap .nTv{border:0;border-radius:0}.nLap .nAfter{border-width:1px 0 0;border-radius:0}.nLap .nightRoll{gap:0}
+ .nScreen{border-radius:0 0 39px 39px;overflow:hidden;background:#fff}.wikiPage{border-radius:0 0 39px 39px;overflow:hidden}
  /* The bar you swipe up from. */
  .nLap::after{content:"";position:absolute;z-index:20;left:50%;bottom:14px;width:118px;height:4.5px;translate:-50% 0;border-radius:3px;background:#fff;mix-blend-mode:difference;opacity:.8;pointer-events:none}
 }
@@ -65,6 +73,6 @@ iframe.wikiPage{display:block;width:100%;height:100%;border:0}
  :root:not([data-pace="0"]) .wikiLoad{animation:wikiLoad .5s cubic-bezier(.2,.6,.2,1) both}
  :root:not([data-pace="0"]) .wikiFound{animation:wikiFound .3s cubic-bezier(.2,.8,.3,1) both}
  :root:not([data-pace="0"]) .wtWait{animation:wikiWait 1s linear infinite}
- :root:not([data-pace="0"]) .wtLive:not([data-off]){animation:wikiLive 1.6s ease-in-out infinite}
+ :root:not([data-pace="0"]) .wtTelly[data-live]{animation:wikiLive 1.6s ease-in-out infinite}
 }
 @keyframes wikiIn{from{opacity:0}}@keyframes wikiLoad{0%{transform:scaleX(0);opacity:1}70%{transform:none;opacity:1}100%{transform:none;opacity:0}}@keyframes wikiFound{from{opacity:0;transform:translateY(-8px)}}@keyframes wikiWait{to{rotate:360deg}}@keyframes wikiLive{50%{filter:brightness(.72)}}
