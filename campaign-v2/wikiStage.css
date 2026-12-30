@@ -1,27 +1,61 @@
-.wikiDesk{background:#101c2c;color:white;border-radius:8px;overflow:hidden}
-.wikiDesk nav{display:flex;align-items:center;gap:4px;padding:3px}
-.wikiDesk nav button{font:700 15px 'Source Sans 3',sans-serif;background:none;color:white;padding:0 12px;min-height:44px;border:0;border-radius:5px;cursor:pointer;text-align:center}
-.wikiDesk nav button[aria-pressed=true]{background:#f2d48f;color:#121c29}
-.wikiDesk nav button:disabled{opacity:.55;cursor:wait}
-.wikiDesk nav b{font:22px Georgia}
-.wikiDesk nav button:focus-visible{outline:2px solid #649fff}
-.wikiDesk nav small{margin-left:auto;color:#efd490}
-.wikiDesk .wikiExpand{margin-left:8px;background:#253950}
+/* Election night plays on the laptop, in the same browser as the leadership challenge. */
+.wikiDesk{position:relative;z-index:12;color:#161b19;font-family:var(--text)}
+.wikiDesk nav{display:flex;align-items:flex-end;gap:1px;min-height:42px;padding:6px 8px 0;background:#cfd6d2;box-sizing:border-box}
+.wikiDesk nav button{position:relative;display:flex;align-items:center;gap:9px;flex:0 1 210px;min-width:0;height:36px;min-height:0;padding:0 13px;border:0;border-radius:9px 9px 0 0;background:none;color:#3a4441;font:600 14px/1 var(--text);letter-spacing:0;white-space:nowrap;text-align:left;cursor:pointer;transition:background .18s}
+.wikiDesk nav button span{overflow:hidden;text-overflow:ellipsis}.wikiDesk nav u{text-decoration:none;color:#5b6662;font-weight:500}
+.wikiDesk nav button:hover:enabled{background:#dfe5e2}
+.wikiDesk nav button[aria-pressed=true]{background:#fbfcfb;color:#161b19;z-index:1}
+.wikiDesk nav button[aria-pressed=true]::after{content:"";position:absolute;inset:auto -8px 0;height:8px;background:radial-gradient(circle at 0 0,#0000 7.5px,#fbfcfb 8px) 0 0/8px 8px no-repeat,radial-gradient(circle at 100% 0,#0000 7.5px,#fbfcfb 8px) 100% 0/8px 8px no-repeat;pointer-events:none}
+.wikiDesk nav button:disabled{color:#69746f;cursor:default}
+.wikiDesk :is(nav,.wikiUrl) button:focus-visible{outline:2px solid #1a6b50;outline-offset:-3px}
+.wikiDesk nav em{margin-left:auto;padding:3px 7px;border-radius:9px;background:#b3261e;color:#fff;font:700 11.5px/1 var(--text)}
+.wtLive{flex:none;width:18px;height:18px;border-radius:4px;background:radial-gradient(circle,#fff 0 3px,#0000 3.6px),#c22d2b}
+.wtW{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1px #a2a9b1;color:#101418;font:normal 13px/1 'Linux Libertine',Georgia,serif}
+button:disabled>.wtW{opacity:.6}
+.wtWait{flex:none;width:13px;height:13px;margin-left:auto;box-sizing:border-box;border:2px solid #8d9893;border-top-color:#0000;border-radius:50%}
+.wikiDesk nav .wikiExpand{flex:none;margin-left:auto;padding:0 12px;border-radius:6px;margin-bottom:0}.wikiDesk nav .wikiExpand[hidden]{display:none}
+.wikiDesk svg{width:19px;height:19px;flex:none;fill:none;stroke:#4b5552;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wikiExpand svg{width:15px!important;height:15px!important}
+.wikiUrl{position:relative;display:flex;align-items:center;min-height:42px;padding:0 12px 0 6px;background:#fbfcfb;border-bottom:1px solid #dde2df;box-sizing:border-box}
+.wikiUrl>button{display:grid;place-items:center;flex:none;width:38px;height:36px;min-height:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}.wikiUrl>button:hover:enabled{background:#e4e9e6}.wikiUrl>button:disabled{opacity:.32;cursor:default}
+.wikiUrl p{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:30px;margin:0 0 0 6px;padding:0 14px;border-radius:15px;background:#e9edeb;color:#38413e;font:500 14px/30px var(--text);white-space:nowrap;overflow:hidden}
+.wikiUrl p svg{width:15px;height:15px}.wikiUrl p span{overflow:hidden;text-overflow:ellipsis}.wikiUrl p b{color:#161b19;font-weight:600}
+.wikiUrl p b[data-typing]::after{content:"";display:inline-block;width:1.5px;height:16px;margin-left:1px;vertical-align:-3px;background:#161b19}
+.wikiUrl>small{flex:none;margin-left:12px;color:#5b6662;font:600 13px/1 var(--text)}
+.wikiLoad{position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:#1a8f63;transform-origin:0 0;opacity:0}
+.wikiFound{position:absolute;top:calc(100% - 5px);left:88px;right:14px;max-width:620px;display:flex;align-items:flex-start;padding:6px;border-radius:0 0 14px 14px;background:#fbfcfb;box-shadow:0 14px 30px -10px #000a,0 0 0 1px #1a181418}
+.wikiFound button{border:0;background:none;color:inherit;cursor:pointer;min-height:0}
+.wikiFound button:first-child{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;padding:10px;border-radius:9px;text-align:left;font:500 14px/1.42 var(--text);color:#454f4b;letter-spacing:0;white-space:normal}.wikiFound button:first-child:hover{background:#eef2f0}
+.wikiFound .wtW{width:30px;height:30px;font-size:21px;border-radius:50%}
+.wikiFound b{display:block;color:#1a4fa3;font:600 17px/1.25 var(--text)}.wikiFound small{display:block;margin:1px 0 4px;color:#1d6b46;font:500 13px/1.3 var(--text)}
+.wikiFound .wfX{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}.wikiFound .wfX:hover{background:#e4e9e6}
 .wikiDesk.reading{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column}
 .wikiMap{position:relative}
 .wikiMap[inert]{visibility:hidden}
 .wikiPage{background:#fff;color:#202122;flex:1;min-height:0}
-.wikiDesk.reading.wide{position:fixed;inset:8px;z-index:1000;box-shadow:0 0 0 100vmax #091324df}
-@media(min-width:981px){.wikiMap{height:calc(100% - 50px)}}
+@media(min-width:981px){.wikiDesk.reading{inset:var(--lid);border-radius:4px;overflow:hidden}}
+.wikiDesk.reading.wide{position:fixed;inset:8px;z-index:1000;border-radius:10px;box-shadow:0 0 0 100vmax #091324df}
+@media(min-width:981px){
+ .cdesk .nStage{--lid:18px 14px 22px;display:flex;flex-direction:column;box-sizing:border-box;padding:var(--lid);border-radius:16px 16px 5px 5px;background:radial-gradient(circle at 50% 9px,#47627c 0 1.5px,#0b0f13 2px 4px,#0000 4.5px),linear-gradient(#0000 calc(100% - 12px),#777f79 calc(100% - 11px),#4b524d calc(100% - 7px),#2a2f2c calc(100% - 1px)),#0b0d0c;box-shadow:0 0 0 1px #3a403c,0 12px 26px -10px #000}
+ .wikiMap{flex:1;min-height:0}.wikiDesk:not(.reading) nav{border-radius:4px 4px 0 0}
+ .cdesk .nTv .wikiMap .nZoom{border-radius:0 0 4px 4px}
+}
 @media(max-width:980px){
  .wikiDesk.reading{position:fixed;z-index:1000;inset:0;border-radius:0}
- .wikiDesk nav small,.wikiDesk .wikiExpand{display:none}
- .wikiDesk nav button{flex:1;padding:0 3px}
+ .wikiDesk nav{padding:4px 4px 0;min-height:48px}.wikiDesk nav button{flex:1 1 0;height:44px;padding:0 10px;font-size:15px}
+ .wikiDesk nav .wikiExpand,.wikiUrl>small,.wikiDesk nav u{display:none}
+ .wikiUrl{min-height:46px}.wikiUrl>button{width:42px;height:44px}.wikiUrl p{margin-left:2px}
+ .wikiDesk:not(.reading) nav{border-radius:10px 10px 0 0}.cdesk .nTv .wikiMap .nZoom{margin-top:0;border-radius:0 0 8px 8px}
+ .wikiFound{left:8px;right:8px}.wikiFound b{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){
  :root:not([data-pace="0"]) .wikiDesk.reading .wikiPage{animation:wikiIn .16s ease-out}
+ :root:not([data-pace="0"]) .wikiLoad{animation:wikiLoad .5s cubic-bezier(.2,.6,.2,1) both}
+ :root:not([data-pace="0"]) .wikiFound{animation:wikiFound .3s cubic-bezier(.2,.8,.3,1) both}
+ :root:not([data-pace="0"]) .wtWait{animation:wikiWait 1s linear infinite}
+ :root:not([data-pace="0"]) .wtLive:not([data-off]){animation:wikiLive 1.6s ease-in-out infinite}
 }
-@keyframes wikiIn{from{opacity:0}}
+@keyframes wikiIn{from{opacity:0}}@keyframes wikiLoad{0%{transform:scaleX(0);opacity:1}70%{transform:none;opacity:1}100%{transform:none;opacity:0}}@keyframes wikiFound{from{opacity:0;transform:translateY(-8px)}}@keyframes wikiWait{to{rotate:360deg}}@keyframes wikiLive{50%{filter:brightness(.72)}}
 iframe.wikiPage{display:block;width:100%;height:100%;border:0}
 .wikiDesk[popover]{width:auto;height:auto;max-width:none;max-height:none;border:0;margin:0;padding:0}
 .wikiDesk::backdrop{background:#091324df}
