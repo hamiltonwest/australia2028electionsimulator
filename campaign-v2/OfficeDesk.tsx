@@ -1,7 +1,7 @@
+import {CardPhoto} from "./CardPhoto"
 // The campaign office screen. Four offers, one bar that buys or sells, and what you own. Rules are in office.ts.
 import {cardOf,rowNames,types} from './deck'
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
-import {artSrc} from './cardArt'
 import {ModIcon,withIcons} from './Mod'
 import {TierMark} from './PlayCard'
 import {animationPace} from './motion'
@@ -18,7 +18,7 @@ const same=(a:Pick|undefined,b:Pick)=>!!a&&a.from===b.from&&(a.from==='offer'?a.
 const rows=['Venue','Diary','Crew']
 const label=(x:Item)=>x.kind==='perk'?'Perk · '+x.tier![0].toUpperCase()+x.tier!.slice(1):x.kind==='booking'?'Booking · '+rows[x.row!]:'Advantage · Once'
 const Arrow=({d}:{d:string})=><svg viewBox="0 0 24 24"><path d={d}/></svg>
-const Picture=({x}:{x:Item})=>x.kind==='booking'?<img src={artSrc(x.id)} alt="" draggable={false}/>:<span className="ofMark"><ModIcon of={x.icon}/></span>
+const Picture=({x}:{x:Item})=>x.kind==='booking'?<CardPhoto id={x.id} alt="" draggable={false}/>:<span className="ofMark"><ModIcon of={x.icon}/></span>
 
 export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight's graph and map. */wall?:Wall,office:Office,place:'Electorate Office'|'Campaign HQ',dispatch:(d:Doing)=>void,side?:ReactNode,/** Step out to the map and come back to the same desk. */peek?:()=>void}){
  const [picked,pick]=useState<Pick>(),[sure,confirm]=useState(false),[held,hold]=useState<Pick>(),[over,hover]=useState(false),[said,say]=useState(''),[tab,turn]=useState<'offers'|'wall'>('offers')
@@ -95,7 +95,7 @@ export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight
   <div className="ofBody">{tab==='wall'&&wall?<WallTab wall={wall}/>:<div className="ofMain" role="main"><div className="ofShop">
    {s.exchange?<div className="ofSwaps"><h2>Change One Card</h2><p>Swap a card for one you left out, or a second copy of one you have. It’s free, and you can do it twice a campaign. Or keep your deck as it is. Tonight’s offers come next.</p>
     {s.exchange.map((x,k)=>{const card=types[x.row].find(c=>c.id===x.into)!,out=cardOf(x.row,x.out),call=(c:typeof card)=>x.row===0?c.text.split(' · ')[0]:c.name
-     return <button type="button" key={k} onClick={()=>dispatch({type:'exchange',pick:k})}><img src={artSrc(x.into)} alt=""/><b>Add {call(card)}</b><span>{rowNames[x.row]} · {card.cost} stamina, +{card.reach} reach · {x.fresh?'New to your deck, good':'Second copy, good'} for {x.why}. Your {x.only?'only':'spare'} {call(out)} leaves</span></button>})}
+     return <button type="button" key={k} onClick={()=>dispatch({type:'exchange',pick:k})}><CardPhoto id={x.into} alt=""/><b>Add {call(card)}</b><span>{rowNames[x.row]} · {card.cost} stamina, +{card.reach} reach · {x.fresh?'New to your deck, good':'Second copy, good'} for {x.why}. Your {x.only?'only':'spare'} {call(out)} leaves</span></button>})}
     <button type="button" className="keep" onClick={()=>dispatch({type:'exchange',pick:-1})}>Keep My Deck</button></div>:<><div className="ofHeads"><b>Tonight’s Offers</b><small>{s.stock.filter(o=>'id' in o).length} of {s.stock.length} still listed · {s.pp} PP to spend</small></div><div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
     if(!('id' in o))return <div className="ofPlace ofEmpty" key={k}><p>{'sold' in o?item(o.sold).name+' bought':o.none}</p></div>
     const x=item(o.id),why=buyBlock(s,o),cut=o.price<x.price

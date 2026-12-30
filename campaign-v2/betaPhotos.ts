@@ -1,5 +1,5 @@
 // Source links and licence details are listed in about.html.
-export const betaPhotos:Record<string,{file:string,alt:string,credit:string}>={
+export const betaPhotos:Record<string,{file:string,remote?:string,alt:string,credit:string}>={
  market:{"file": "market", "alt": "An elevated view of a bustling pedestrian shopping street in Australia featuring historic buildings with awnings on one side and modern glass shopfronts on the other, with many shoppers walking along the paved walkway.", "credit": "thrillophilia.com · Editorial · rights unverified"},
  home:{"file": "home", "alt": "Australian sports team celebrating a victory with a cheering crowd in the background.", "credit": "ABC News · Editorial · rights unverified"},
  swing:{"file": "swing", "alt": "An Australian suburban street with brick-veneer houses, tiled roofs, manicured lawns, and gum trees under a partly cloudy sky.", "credit": "User:Orderinchaos · Wikimedia Commons · CC BY-SA 3.0"},
@@ -58,7 +58,7 @@ export const betaPhotos:Record<string,{file:string,alt:string,credit:string}>={
  photo:{"file": "photo", "alt": "An Australian politician speaking at a press conference podium outside a government building with an Australian flag and reporters present.", "credit": "theaustralian.com.au · Editorial · rights unverified"},
  budget:{"file": "budget", "alt": "Peter Dutton speaking from the dispatch box in the green House of Representatives chamber with MPs seated behind him.", "credit": "bloomberg.com · Editorial · rights unverified"},
  lunch:{"file": "lunch", "alt": "People networking at a corporate function lunch in an Australian venue with a grazing table and modern lighting.", "credit": "fossix.com.au · Editorial · rights unverified"},
- stunt:{"file": "stunt", "alt": "Australian politicians posing with a cardboard cut-out head of a colleague during an outdoor campaign event.", "credit": "illawarramercury.com.au · Editorial · rights unverified"},
+ stunt:{"file":"stunt","remote":"https://content.api.news/v3/images/bin/260bacb1ee6aad4f02a5f6d1b42ac1ab","alt":"Members of Parliament with a cardboard cut-out in the House of Representatives.","credit":"The Daily Telegraph · Fallback photo from Illawarra Mercury · Editorial · rights unverified"},
  cross:{"file": "deck-diary", "alt": "People campaigning and handing out flyers along an Australian city street outside Victoria University.", "credit": "upstart.net.au · Editorial · rights unverified"},
  doorstop:{"file": "doorstop", "alt": "Prime Minister Julia Gillard speaking at a podium to a large gathering of journalists and media personnel in Parliament House.", "credit": "Kate Lundy from Canberra, Australia · Wikimedia Commons · CC BY 2.0"},
  charity:{"file": "charity", "alt": "A diverse group of runners smiling and giving thumbs up while participating in a charity fun run across the Sydney Harbour Bridge.", "credit": "worldsmarathons.com · Editorial · rights unverified"},

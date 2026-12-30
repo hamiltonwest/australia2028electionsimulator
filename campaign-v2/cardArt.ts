@@ -1,7 +1,7 @@
 import {daily} from "./days"
 import {betaPhotos} from "./betaPhotos"
 // Standard game and cards outside the beta photo set.
-export type Art={x:number,y:number,alt:string,credit:string}
+export type Art={remote?:string,x:number,y:number,alt:string,credit:string}
 export const cardArt:Record<string,Art>={
  rival:{x:50,y:62,alt:"A country main street with old shopfronts",credit:"Sheba_Also · Wikimedia Commons · CC BY-SA 2.0"},
  market:{x:50,y:58,alt:"A suburban shopping strip with parked cars",credit:"Nick-D · Wikimedia Commons · CC BY-SA 4.0"},
@@ -158,8 +158,8 @@ export const cardArt:Record<string,Art>={
 /** Lab cards borrow a printed card's picture until they earn their own. */
 const borrowed:Record<string,string>={apology:'listen'}
 if(daily){
- for(const [id,{alt,credit}] of Object.entries(betaPhotos)){
-  cardArt[id]={x:50,y:50,alt,credit}
+ for(const [id,{alt,credit,remote}] of Object.entries(betaPhotos)){
+  cardArt[id]={x:50,y:50,alt,credit,remote}
  }
 }
 export function artSrc(id:string){

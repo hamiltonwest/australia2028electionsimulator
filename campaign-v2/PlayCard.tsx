@@ -1,3 +1,4 @@
+import {CardPhoto} from "./CardPhoto"
 import {memo} from 'react'
 import {daily} from './days'
 import {everyday} from './everyday'
@@ -22,7 +23,7 @@ export type Face={row:number,id:string,name:string,cost:number,reach:number,tag:
 const same=(a:Face,b:Face)=>(Object.keys({...a,...b}) as (keyof Face)[]).every(k=>k==='rules'||k==='delta'?JSON.stringify(a[k])===JSON.stringify(b[k]):a[k]===b[k])
 const Photo=({id}:{id:string})=>{
  const art=cardArt[id]
- return <img src={artSrc(id)} alt="" width="600" height="400" loading="lazy" draggable={false} style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>
+ return <CardPhoto id={id} alt="" width="600" height="400" loading="lazy" draggable={false} style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>
 }
 const Line=({row,tag,reach}:{row:number,tag:string,reach:number})=><span className="pcLine"><Glyph row={row}/><span className="srOnly">{rows[row]} · </span><span>{tag}</span>
  <span className="pcReach"><ModIcon of="reach"/>+{reach}<small>reach</small></span></span>
