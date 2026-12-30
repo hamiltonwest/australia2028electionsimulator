@@ -1,3 +1,6 @@
+import {abbr,change,closing,type Item} from './broadcast'
+import {ballotParty} from './sides'
+import type {CSSProperties} from 'react'
 // Election night map (beta): the seat's own illustrated map with its real border. The camera flies to each of the
 // first booths as they report, pulls back for the rest, then zooms straight out to the nation while every seat is declared.
 // The country and the streets are painted in the background as finished pictures, each sharp at one height. A frame only
@@ -100,7 +103,7 @@ type Props={/** The national campaign's night: the ticker is about the country. 
 
 export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,pace}:Props){
  const box=useRef<HTMLDivElement>(null),stack=useRef<HTMLDivElement>(null),over=useRef<HTMLDivElement>(null),tag=useRef<HTMLSpanElement>(null),hint=useRef<HTMLSpanElement>(null)
- const [ready,setReady]=useState(false),[view,setView]=useState<'seat'|'nation'>('seat'),[travel,setTravel]=useState(false),[state,setState]=useState('')
+ const [ready,setReady]=useState(false),[view,setView]=useState<'seat'|'nation'>('seat'),[travel,setTravel]=useState(false),[state,setState]=useState(''),[calls,setCalls]=useState<Row[]>([]),[here,setHere]=useState('')
  // Everything the painter needs lives outside React, so drawing a frame never re-renders the page.
  const g=useRef({cam:{x:0,y:0,w:1} as Cam,size:[0,0],dpr:1,local:undefined as Local|undefined,land:undefined as Nation|undefined,
   live:undefined as Tile|undefined,wide:[] as Tile[],crisp:undefined as Tile|undefined,streets:[] as Tile[],trim:undefined as Tile|undefined,city:undefined as HTMLCanvasElement|undefined,
@@ -339,13 +342,13 @@ export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,
    let at='',white:Row[]=[]
    for(const r of order){
     if(r.state!==at){
-     at=r.state;setState(stateNames[at]??at)
+     at=r.state;setHere(at);setCalls([...done]);setState(stateNames[at]??at)
      if(at==='QLD'&&!roomy())fly(nationView(),1700)
      await wait(360);if(stop)return
     }
     done.push(r);g.told.add(r.name);white.push(r)
     const next=new Map(white.length>2?[[white[0].name,colour(white.shift()!.winner)]]:[]);next.set(r.name,'#ffffff');declare(next)
-    if(done.length%6===0||done.length===order.length)onHouse(countHouse(done))
+    if(done.length%6===0||done.length===order.length){onHouse(countHouse(done));setCalls([...done])}
     await wait(58);if(stop)return
    }
    declare(new Map(white.map(r=>[r.name,colour(r.winner)])))
@@ -396,41 +399,44 @@ export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,
   return ()=>{cancelAnimationFrame(glide);el.removeEventListener('wheel',wheel);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('pointerleave',leave)}
  },[phase,ready])
  const last=k?booths[k-1]:undefined,showCall=phase==='count'&&last&&(k<=FIRST?!travel:last.kind!=='booth')
- const lead=won?me:rival
+ const lead=won?me:rival,local=calls.filter(r=>r.state===here),gains=local.filter(r=>change(ballotParty(r.name),r.winner)==='Gain').length
+ const tally=[...local.reduce((m,r)=>m.set(r.winner,(m.get(r.winner)??0)+1),new Map<string,number>())].sort((a,b)=>b[1]-a[1]).slice(0,5)
  return <div className={'nZoom'+(phase==='settled'?' free':'')} ref={box}>
   <div ref={stack} className="nStack" role="img" aria-label={view==='nation'?'Map of Australia with every seat in its winner’s colour':'Map of '+seat+' with a pin for each booth counted'}/>
   <div ref={over} className="nDrops" aria-hidden="true"/>
   <span className="nHome" ref={tag} aria-hidden="true"><b style={{background:colour(lead)}}>{seat}</b></span>
   <span className="nHint" ref={hint} aria-hidden="true"/>
   {!ready&&<span className="nZWait">Loading the map…</span>}
-  <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span>{phase!=='settled'&&<span className="nBugName">Election ’28</span>}</div>
-  {last&&<div className={'nZCall'+(showCall?' in':'')} aria-live="polite"><div className="nL3Top"><small>{last.kind==='booth'?'Booth Declared':last.kind==='postal'?'Postal Votes':'Pre-Poll Centre'}</small><b>{last.kind==='postal'?'Postal Votes':last.name}</b></div>
+  <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span><span className="nBugName">Election ’28</span></div>
+  {last&&<div className={'nZCall'+(showCall?' in':'')} aria-live="polite"><div className="nL3Top"><small>{last.kind==='booth'?'Booth Result':last.kind==='postal'?'First Postals Counted':'Early Voting Centre'}</small><b>{last.kind==='postal'?'Postal Votes':last.name}</b></div>
    <div className="nL3Res"><em style={{background:colour(me)}}>{names[me]??me} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></div>}
-  <div className={'nZCall nState'+(phase==='nation'&&state?' in':'')} aria-live="polite"><div className="nL3Top"><small>Now Declaring</small><b>{state||'Australia'}</b></div></div>
+  <div className={'nZCall nState'+(phase==='nation'&&state?' in':'')} aria-live="polite"><div className="nL3Top"><small>Results From</small><b>{state||'Australia'}</b></div>
+   <div className="nL3Tally">{tally.map(([code,n])=><em key={code} style={{'--p':colour(code)} as CSSProperties}>{abbr[code]??code}<b>{n}</b></em>)}<span>{local.length} of {nation?.filter(r=>r.state===here).length} called{gains?' · '+gains+(gains===1?' gain':' gains'):''}</span></div></div>
   <Wire seat={seat} phase={phase} items={wireItems()}/>
   {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map View">
    <button type="button" aria-pressed={view==='seat'} onClick={()=>view==='seat'?fly(seatView(),800,settle):setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
    <button type="button" aria-pressed={view==='nation'} onClick={()=>view==='nation'?fly(nationView(),800,settle):setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}
  </div>
- function wireItems(){
+ /** A seat as a ticker gives it: who won, whether that's a hold or a gain, and from whom. */
+ function told(r:Row):Item{const held=ballotParty(r.name),how=change(held,r.winner);return {party:r.winner,text:how+' '+r.name+(how==='Gain'?' from '+(abbr[held]??held):'')}}
+ function wireItems():Item[]{
   if(phase==='nation'||phase==='settled'){
-   const call=seat+' called: '+(won?(names[me]??me)+(me==='LIB'||me==='NAT'||me==='GRN'?' hold':' retains'):(names[rival]??rival)+' wins')
-   const h0=countHouse(nation??[])
-   if(country)return phase==='nation'?['Polls have closed across Australia',state?'Counting now in '+state:'National count under way','76 seats to govern']:['House: '+h0.a+' '+(names.ALP??'Labor')+', '+h0.c+' Coalition, '+h0.o+' others',h0.a>=76||h0.c>=76?(h0.a>=76?'Labor':'The Coalition')+' forms government':'Hung Parliament']
-   if(phase==='nation')return [call,state?'Counting now in '+state:'National count under way']
-   const h=countHouse(nation??[]);return [call,...(nation?['House: '+h.a+' '+(names.ALP??'Labor')+', '+h.c+' Coalition, '+h.o+' others']:[]),...booths.slice(-4).map(line)]
+   const list=phase==='settled'?nation??[]:calls,news=list.filter(r=>change(ballotParty(r.name),r.winner)==='Gain'),mine:Item[]=country?[]:[told({name:seat,state:'',winner:won?me:rival})]
+   if(phase==='nation')return news.length?[...mine,...news.slice(-7).reverse().map(told)]:[...mine,...closing.map(text=>({text})),{text:'76 seats needed for a majority'}]
+   const h=countHouse(list)
+   return [...mine,...(list.length?[{party:'ALP',text:h.a+' seats'},{party:'COA',text:h.c+' seats'},{text:'Others '+h.o},{text:h.a>=76?'Labor wins a majority':h.c>=76?'Coalition wins a majority':'Hung parliament: no side reaches 76'}]:[]),...(country?news.slice(0,14).map(told):booths.slice(-4).map(line))]
   }
-  return k?booths.slice(Math.max(0,k-5),k).reverse().map(line):['Polls have closed','Counting under way in '+seat]
+  return k?booths.slice(Math.max(0,k-5),k).reverse().map(line):[{text:'Polls have closed in '+seat},{text:'First booths expected from about 6:45 pm'},{text:'Large early voting centres report from 9:30 pm'}]
  }
- function line(b:Booth){return (b.kind==='postal'?'Postal Votes':b.name)+': '+(b.v>=50?(names[me]??me)+' '+b.v.toFixed(1):(names[rival]??rival)+' '+(100-b.v).toFixed(1))+'%'}
+ function line(b:Booth):Item{const up=b.v>=50;return {party:up?me:rival,text:(b.kind==='postal'?'Postal Votes':b.name)+' '+(up?b.v:100-b.v).toFixed(1)+'%'}}
 }
 /** The ticker takes new headlines only as it wraps round, at a steady reading speed. Changing it mid-run made it jump. */
-function Wire({seat,phase,items}:{seat:string,phase:string,items:string[]}){
+function Wire({seat,phase,items}:{seat:string,phase:string,items:Item[]}){
  const next=useRef(items);next.current=items
- const [run,setRun]=useState({items,n:0}),text=run.items.join('  ◆  ')+'  ◆'
+ const [run,setRun]=useState({items,n:0}),text=run.items.map(x=>x.text+(x.party?'     ':'  ')).join(' ')
  useEffect(()=>{setRun(r=>({items:next.current,n:r.n+1}))},[phase,seat])
- return <div className="nTick" aria-hidden="true"><b>{phase==='nation'?'NATIONAL':phase==='settled'?'RESULT':'LATEST'}</b>
-  <div><span key={run.n} style={{animationDuration:Math.round((text.length*8.6+(innerWidth>980?innerWidth*.6:260))/85)+'s'}} onAnimationEnd={()=>setRun(r=>({items:next.current,n:r.n+1}))}>{text}</span></div></div>
+ return <div className="nTick" aria-hidden="true"><b>{phase==='nation'?'CALLED':phase==='settled'?'RESULTS':'BOOTHS'}</b>
+  <div><span key={run.n} style={{animationDuration:Math.round((text.length*8.6+(innerWidth>980?innerWidth*.6:260))/85)+'s'}} onAnimationEnd={()=>setRun(r=>({items:next.current,n:r.n+1}))}>{run.items.map((x,i)=><s key={i}>{x.party&&<i style={{background:colour(x.party)}}>{abbr[x.party]??x.party}</i>}{x.text}</s>)}</span></div></div>
 }
 
 // The House as the sandbox draws it, in the Australian way: the Speaker at one end, the government bench along the

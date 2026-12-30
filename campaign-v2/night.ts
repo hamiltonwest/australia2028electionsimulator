@@ -125,10 +125,3 @@ export function achievementLog(storage:Storage|undefined,seed:number,seat:string
  try{storage?.setItem(KEY,JSON.stringify(store))}catch{}
  return {fresh,owned:new Set(Object.keys(store).filter(k=>!k.startsWith('room:')))}
 }
-
-/** "6:00 pm" to about "11:40 pm" across the count. */
-export function clock(i:number,n:number){
- const m=18*60+Math.round((i+1)/n*340)
- const h=Math.floor(m/60),mm=m%60
- return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+' pm'
-}

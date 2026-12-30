@@ -1,3 +1,4 @@
+import {nationClock,tpp2025} from './broadcast'
 // National election night: every seat declared state by state on the real map, the call, then what the campaign won and lost.
 import {useEffect,useMemo,useState,type CSSProperties,type ReactNode} from 'react'
 import {seats as roll} from './data'
@@ -46,17 +47,21 @@ function Night({campaign,party,leader,home,seed,scenario,result,start,goal,deal,
  useEffect(()=>{if(!called)return;setBanner(true);const id=setTimeout(()=>setBanner(false),2800*pace/speed);return ()=>clearTimeout(id)},[called])
  const code=(c:string,name:string,state:string)=>c==='COA'?seatParty('COA',{name,state},roll):c
  const line=(c:Change)=><li key={c.name} style={{'--p':colour(c.to)} as CSSProperties}><em><Mark code={code(c.to,c.name,c.state)}/></em><b>{c.name}</b><span>{c.state}, from {names[c.from]??c.from}</span></li>
- const top=Math.max(shown.a,shown.c,76)
- return <section className="deskOutcome night natNight"><WikiStage clock={settled?'11:40':(6+Math.floor(shown.n/32))+':'+String(shown.n*60/32%60|0).padStart(2,'0')} settled={settled} ready={!hung||!!plan} election={{campaign,asks:talks&&plan?talks.groups.filter(g=>plan.partners.some(p=>p.seats[0]===g.seats[0])).map(({code,seats,ask})=>({code,seats,ask})):undefined,plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}><div className={'nightRoll'+(settled?' nDone':'')}><div className="nTv">
-  <div className="nHead"><div className="aTop"><span className={'aLive'+(settled?' off':'')}>{settled?'Final':'Live'}</span><span className="aSeat">Australia<small>76 of 150 seats to govern</small></span><span className="aClock">{settled?'Final':shown.n+' of 150'}<small>Sat 29 April</small></span></div>
-   <div className="aScore">{([[party,party==='ALP'?shown.a:shown.c,leader],[party==='ALP'?'COA':'ALP',party==='ALP'?shown.c:shown.a,'']] as const).map(([code,v,who])=><div key={code} className={'aRow'+(v===Math.max(shown.a,shown.c)&&shown.a!==shown.c?' lead':'')} style={{'--p':colour(code)} as CSSProperties}><i/><b>{names[code]??code}<small>{who||'Your rival'}</small></b><span/><span className="aPct">{v}</span></div>)}
-    <div className="natBars" aria-hidden="true">{(['ALP','COA'] as const).map(c=><i key={c} style={{width:100*(c==='ALP'?shown.a:shown.c)/top+'%',background:colour(c)}}/>)}<u style={{left:100*76/top+'%'}}/></div></div>
+ const top=Math.max(shown.a,shown.c,76)*1.06,time=settled?'11:30 pm':nationClock(shown.n),swing=result.tpp-tpp2025
+ return <section className="deskOutcome night natNight"><WikiStage clock={time.replace(' pm','')} settled={settled} ready={!hung||!!plan} election={{campaign,asks:talks&&plan?talks.groups.filter(g=>plan.partners.some(p=>p.seats[0]===g.seats[0])).map(({code,seats,ask})=>({code,seats,ask})):undefined,plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}><div className={'nightRoll'+(settled?' nDone':'')}><div className="nTv">
+  <div className="nHead"><div className="aTop"><span className={'aLive'+(settled?' off':'')}>{settled?'Final':'Live'}</span><span className="aSeat">Australia<small>{shown.n} of 150 called</small></span><span className="aClock">{time}<small>AEST · Sat 29 April</small></span></div>
+   <div className="aScore">{([[party,party==='ALP'?shown.a:shown.c,leader],[party==='ALP'?'COA':'ALP',party==='ALP'?shown.c:shown.a,'']] as const).map(([code,v,who])=><div key={code} className={'aRow'+(v===Math.max(shown.a,shown.c)&&shown.a!==shown.c?' lead':'')} style={{'--p':colour(code)} as CSSProperties}><i/><b>{names[code]??code}<small>{who||roles[code].name}</small></b><span/><span className="aPct">{v}</span></div>)}
+    <div className="natBars" aria-hidden="true">{(['ALP','COA'] as const).map(c=><i key={c} style={{width:100*(c==='ALP'?shown.a:shown.c)/top+'%',background:colour(c)}}/>)}<u style={{left:100*76/top+'%'}}><b>76</b></u></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}<button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setSettled(true)}}>Skip ›</button></div>}</div>
   <div className="nStage">
    <NightMap country me={party} seat={home} booths={booths} k={booths.length} rival={party==='ALP'?'COA':'ALP'} names={names} won={own.winner===party} nation={nation} pace={pace/speed} phase={settled?'settled':ready?'nation':'wait'} onReady={()=>setReady(true)} onHouse={setHouse} onNation={()=>setSettled(true)}/>
-   <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called</small><b>{(shown.a>=76?'Labor':'The Coalition')+' forms government'}</b></div>
+   <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {time} AEST</small><b>{(shown.a>=76?'Labor':'The Coalition')+' wins the election'}</b></div>
   </div>
-  <div className="nBody"><HousePanel house={shown} total={150} names={names} gov={all.a>=all.c?'ALP':'COA'}/></div></div>
+  <div className="nBody"><HousePanel house={shown} total={150} names={names} gov={all.a>=all.c?'ALP':'COA'}/>
+   {settled&&<div className="aSec"><span className="aTag">National Vote</span><div className="aVote">
+    <div className="aTpp"><span style={{flex:result.tpp,background:colour('ALP')}}>ALP <b>{result.tpp.toFixed(1)}</b></span><span style={{flex:100-result.tpp,background:colour('COA')}}><b>{(100-result.tpp).toFixed(1)}</b> L/NP</span></div>
+    <p>Two-party-preferred · {Math.abs(swing).toFixed(1)}% swing to {swing>0?'ALP':'L/NP'} since 2025</p>
+    <div className="aFirst">{(['ALP','COA','ON','GRN','IND'] as const).map(c=><div key={c} style={{'--p':colour(c)} as CSSProperties}><b>{(result.votes[c]??0).toFixed(1)}</b>{c==='COA'?'L/NP':c}</div>)}</div><p>First preferences, %</p></div></div>}</div></div>
   {settled&&<div className="nAfter"><h2 className="natTitle" role="status">{tale.title}</h2><p className="natLine">{tale.line} {goal&&(mine>=goal.seats?'You reached your goal of '+goal.seats+'.':'You fell '+(goal.seats-mine)+' short of your goal of '+goal.seats+'.')} {verdict}</p>
    {talks&&<Talks state={talks} party={party} offer={offer}/>}
    {rewards}

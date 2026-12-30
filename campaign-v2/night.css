@@ -458,3 +458,21 @@
 @media(prefers-reduced-motion:reduce){.natNight .natBars i{transition:none}}
 /* Phones: election night is a page that scrolls. The campaign screen's fixed height would hide the result. */
 
+
+/* Broadcast detail pass (30 Dec): called, not declared; the time on screen; holds, gains and seats in doubt */
+.nL3Tally{display:flex;align-items:stretch;background:#101820;box-shadow:0 6px 16px #0005}
+.nL3Tally em{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--p);color:#fff;font:800 12px/1 'Source Sans 3',sans-serif;letter-spacing:.04em}
+.nL3Tally em b{font-size:18px;font-variant-numeric:tabular-nums}
+.nL3Tally span{margin-left:auto;padding:0 12px;align-self:center;color:#c9d2de;font:700 12px/1.2 'Source Sans 3',sans-serif;text-align:right}
+.nTick s{display:inline-block;margin-right:30px;text-decoration:none}.nTick s i{display:inline-block;margin-right:8px;padding:0 7px;border-radius:2px;color:#fff;font:800 12px/20px 'Source Sans 3',sans-serif;letter-spacing:.06em}
+.aHN{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.aHN span{padding:5px 0 0;border-top:4px solid var(--p);align-items:center;letter-spacing:.03em;white-space:nowrap}.aHN .aDoubt{border-top-color:#3a4656;color:#9aa6b5}
+.cdesk .aHouse p{display:flex;justify-content:space-between;margin:9px 0 0;padding:5px 8px;border-radius:2px;background:#18222f;color:#c9d2de;font:800 12px/1.3 'Source Sans 3',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.cdesk .aHouse p.gA{background:#c22d33;color:#fff}.cdesk .aHouse p.gC{background:#1c4f9c;color:#fff}.cdesk .aHouse p.gH{background:#f3d58a;color:#101820}.aHouse p em{font-style:normal;opacity:.8}
+.natNight .natBars{margin:8px 10px 24px;}.natNight .natBars u b{position:absolute;top:100%;left:50%;translate:-50% 2px;color:#fff;font:800 12px/1 'Source Sans 3',sans-serif}
+.aVote{margin-top:6px;padding:10px;border-radius:4px;background:#101820;color:#fff}
+.aTpp{display:flex;border-radius:2px;overflow:hidden}.aTpp span{display:flex;align-items:baseline;gap:6px;padding:5px 9px;font:800 12px/1 'Source Sans 3',sans-serif;letter-spacing:.05em}.aTpp span+span{justify-content:flex-end}.aTpp b{font-size:21px;font-variant-numeric:tabular-nums}
+.cdesk .aVote p{margin:6px 0 0;color:#9aa6b5;font:600 13px/1.3 'Source Sans 3',sans-serif}
+.aFirst{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:12px}.aFirst div{padding-top:5px;border-top:4px solid var(--p);text-align:center;font:800 12px/1.1 'Source Sans 3',sans-serif}.aFirst b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.aHouse{grid-template-columns:38% minmax(0,1fr)}
+.cdesk .night :is(.nL3Res,.nL3Tally) :is(em,em b){color:#fff;font-family:'Source Sans 3',sans-serif}.cdesk .night .nL3Res em{font-weight:800}.cdesk .night .nL3Tally em b{font-weight:800}

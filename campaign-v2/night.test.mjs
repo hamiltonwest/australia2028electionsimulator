@@ -41,3 +41,14 @@ test('safe seats have a margin goal above par, close seats do not',()=>{
  const b=nightBooths('Grayndler',1,goal),base={won:true,booths:b,t:ticks(b),primary:{},diff:2,goal}
  assert.ok(earnedTonight({...base,share:goal}).has('mandate'));assert.ok(!earnedTonight({...base,share:goal-1}).has('mandate'))
 })
+
+test('The coverage keeps to a real night: clocks run forward and early voting centres wait until 9:30',async()=>{
+ const {clock,nationClock,zone,change}=await import('./broadcast.ts'),min=t=>{const [,h,m]=t.match(/(\d+):(\d+) pm/);return +h*60+ +m}
+ for(const seat of ['Corio','Dickson','Grayndler']){
+  const b=nightBooths(seat,5,52),at=b.map((_,i)=>min(clock(i,b)))
+  assert.ok(at.every((t,i)=>!i||t>=at[i-1]),seat);assert.ok(at[0]>=6*60+40&&at.at(-1)<=11*60+45)
+  b.forEach((x,i)=>{if(x.kind!=='booth')assert.ok(at[i]>=9*60+30,seat+' '+x.name)})
+ }
+ assert.ok(min(nationClock(135))>=8*60,'WA is only called after its polls close');assert.deepEqual(['WA','NT','VIC'].map(zone),['AWST','ACST','AEST'])
+ assert.deepEqual([change('COA','LNP'),change('ALP','ON'),change('IND','IND')],['Hold','Gain','Hold'])
+})

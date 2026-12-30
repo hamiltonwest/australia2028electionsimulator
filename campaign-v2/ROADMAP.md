@@ -58,7 +58,7 @@ One list of everything open, in the order to do it. Take a line out when it's do
 
 ## How it works now
 
-**Election night plays on a laptop** (`WikiStage.tsx`), in the same browser as the leadership challenge. The count is one tab and Wikipedia is the other, loading until there is a government. Then the address bar searches for who won, and the article comes up under it. Closing that or opening the article puts it away.
+**Election night plays on a laptop** (`WikiStage.tsx`), in the same browser as the leadership challenge. The count is one tab and Wikipedia is the other, loading until there is a government. Then the address bar searches for who won, and the article comes up under it. Closing that or opening the article puts it away. On a phone the same page is inside a phone. `broadcast.ts` keeps the coverage true to a real count: seats are called, never declared, polls close by time zone, big early voting counts wait until 9:30 pm, seats are held or gained, and uncalled seats are in doubt.
 
 **The country map** shows each state's seats on a small paper plate: the name over one chip per party. `chipRows` and `fitText` (`states.ts`) fit each plate onto its state, clear of pins and other plates. A state without room for numbers gets a bar of its party colours instead. Pointing at a plate names every party, and a tap opens the state. In a local campaign, an area's name moves clear of pins and other names once the map is still, or waits for a closer look (`settle` in `Atlas.tsx`). The whole country, framed by `whole()`, is as far out as the map goes.
 

@@ -1,3 +1,4 @@
+import {change,clock,zone} from './broadcast'
 import {Rewards} from './collection/Rewards'
 import {WikiStage,type Election} from './WikiStage'
 // Election night (beta): live count, booth map, call, campaign rating and achievements.
@@ -5,7 +6,7 @@ import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} fro
 import {official,partyNames,seatParty} from './partyColours'
 import {seats} from './data'
 import {animationPace} from './motion'
-import {marginGoal,achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
+import {marginGoal,achievementLog,achievements,callAt,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
 import {Chamber,NightMap,FIRST,countHouse,type House} from './NightMap'
 import {Mark} from './Mark'
 import {ballotParty,type Side} from './sides'
@@ -73,20 +74,20 @@ export function Night({campaign,candidateId,leaderId,readyToPay,practice,deal,re
  const feed=booths.slice(Math.max(0,k-4),k).map((x,i)=>({x,i:Math.max(0,k-4)+i})).reverse()
  const winName=names[won?me:rival]??'Labor'
  const plural=(c:string)=>c==='LIB'||c==='NAT'||c==='GRN'
- const verdict=won?(side==='ALP'?'Labor retains ':side==='IND'?(member??'The independent')+' retains ':plural(me)?'The '+(me==='GRN'?'Greens':me==='LIB'?'Liberals':'Nationals')+' retain ':winName+' retains ')+seat:(winName+' wins '+seat)
+ const verdict=won?(side==='ALP'?'Labor retains ':side==='IND'?(member??'The independent')+' retains ':plural(me)?'The '+(me==='GRN'?'Greens':me==='LIB'?'Liberals':'Nationals')+' retain ':winName+' retains ')+seat:(winName+(plural(rival)?' gain ':' gains ')+seat)
  const better=rate.better
  const gov=useMemo(()=>{const h=countHouse(nation??[]);return h.c>h.a?'COA' as const:'ALP' as const},[nation])
  const stateOf=nation?.find(r=>r.name===seat)?.state
  const swing=k>1?t[k-1].tpp-t[k-2].tpp:0
 
- return <section className="deskOutcome night"><WikiStage clock={k?clock(k-1,n).replace(/ ?pm/,''):'6:00'} settled={settled} election={{campaign,result,seed,scenario,side,member,leader,deal,booth:out?undefined:best(booths)}}><div className={'nightRoll'+(done?' nDone':'')}>
+ return <section className="deskOutcome night"><WikiStage clock={(k?clock(k-1,booths):'6:00 pm').replace(' pm','')} settled={settled} election={{campaign,result,seed,scenario,side,member,leader,deal,booth:out?undefined:best(booths)}}><div className={'nightRoll'+(done?' nDone':'')}>
   <div className="nTv">
    <div className="nHead">
    <div className="aTop"><span className={'aLive'+(done?' off':'')}>{done?'Final':'Live'}</span>
     <span className="aSeat">{seat}<small>{[stateOf,(partyNames[ballotParty(seat)]??ballotParty(seat))+' held'].filter(Boolean).join(' · ')}</small></span>
-    <span className="aClock">{k?clock(k-1,n):'6:00 pm'}<small>Sat 29 April</small></span></div>
-   <div className="aProg" aria-label={Math.round(now?.pct??0)+'% counted'}><i style={{width:(now?.pct??0)+'%'}}/></div>
-   <div className="aProgL"><span>{Math.round(now?.pct??0)}% counted</span><span>{k} of {n} polling places</span></div>
+    <span className="aClock">{k?clock(k-1,booths):'6:00 pm'}<small>{zone(stateOf)} · Sat 29 April</small></span></div>
+   <div className="aProg" aria-label={Math.round(now?.pct??0)+'% of tonight’s count'}><i style={{width:(now?.pct??0)+'%'}}/></div>
+   <div className="aProgL"><span>{Math.round(now?.pct??0)}% of tonight’s count</span><span>{k} of {n} polling places</span></div>
    <div className="aScore">
     {[[me,labor,out?(names[me]??me)+' candidate':member??'Your candidate'],[rival,labor===undefined?undefined:100-labor,(names[rival]??rival)+' candidate']].map(([code,v,who],r)=>{const up=r===0?swing:-swing,l=lead===undefined?false:r===0?lead:!lead
      return <div key={code as string} className={'aRow'+(l?' lead':'')} style={{'--p':colour(code as string)} as CSSProperties}><i/><b>{names[code as string]??code}<small>{who as string}</small></b>
@@ -99,14 +100,14 @@ export function Night({campaign,candidateId,leaderId,readyToPay,practice,deal,re
    </div>
    <div className="nStage">
     <NightMap me={me} seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?(k||mapReady?'count':'wait'):settled?'settled':'nation'} onReady={()=>setMapReady(true)} onHouse={setHouse} onNation={()=>setNationDone(true)}/>
-    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
+    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,booths)} {zone(stateOf)}</small><b>{verdict}</b></div>
    </div>
    <div className="nBody">
    {house&&nation&&<HousePanel house={house} total={nation.length} names={names} gov={gov}/>}
    <div className="aSec"><span className="aTag">First Preferences</span>
     <div className="aPrim">{Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="aP" style={{'--p':colour(code)} as CSSProperties}><em><Mark code={code}/></em><div className="aT"><u style={{width:(k?v/top*100:0)+'%'}}/><span>{names[code]??code}</span></div><b>{k?v.toFixed(1)+'%':'–'}</b></div>)}</div></div>
-   <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to Report':'Results Wire'}</span>
-    <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?me:rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em><Mark code={l?me:rival}/> {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
+   <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to Report':'Latest Booths'}</span>
+    <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?me:rival)} as CSSProperties}><time>{clock(i,booths).replace(' pm','')}</time><b>{label(x)}</b><em><Mark code={l?me:rival}/> {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
    </div>
   </div>
   
@@ -130,8 +131,8 @@ export function HousePanel({house,total,names,gov}:{house:House,total:number,nam
  const majority=Math.floor(total/2)+1,open=house.n<total
  return <div className="aSec"><span className="aTag">House of Representatives</span>
   <div className={'aHouse'+(open?'':' final')}><Chamber house={house} gov={gov}/>
-   <div><div className="aHN"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
-    <p className={open?'':house.a>=majority?'gA':house.c>=majority?'gC':'gH'}>{open?house.n+' of '+total+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung Parliament'}</p></div></div></div>
+   <div><div className="aHN"><span style={{'--p':colour('ALP')} as CSSProperties}><b>{house.a}</b>ALP</span><span style={{'--p':colour('COA')} as CSSProperties}><b>{house.c}</b>L/NP</span><span style={{'--p':'#8c96a3'} as CSSProperties}><b>{house.o}</b>Others</span><span className="aDoubt"><b>{total-house.n}</b>In Doubt</span></div>
+    <p className={open?'':house.a>=majority?'gA':house.c>=majority?'gC':'gH'}>{open?house.n+' of '+total+' called':house.a>=majority?'Labor Majority':house.c>=majority?'Coalition Majority':'Hung Parliament'}<em>{majority} to win</em></p></div></div></div>
 }
 function best(booths:readonly Booth[]){
  const b=booths.filter(x=>x.kind==='booth').sort((x,y)=>y.v-x.v)[0]

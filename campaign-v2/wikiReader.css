@@ -116,3 +116,4 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 /* The three tabs stay on one line on a narrow phone. */
 #reader .wikiHeader nav button{white-space:nowrap}
 @media(max-width:400px){#reader .wikiHeader nav{gap:9px;font-size:12.5px}#reader .wikiHeader nav>span.current{display:none}#reader .wikiHeader nav>.toolsMenu{margin-left:auto}}
+@media(max-width:345px){#reader .wikiHeader nav button{white-space:normal}}
