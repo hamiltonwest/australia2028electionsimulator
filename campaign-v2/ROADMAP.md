@@ -36,7 +36,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 One list of everything open, in the order to do it. Take a line out when it's done.
 
-1. **Campaign card pictures.** 19 that don't show the card and 10 that fit loosely, plus the borrowed ones, listed in [CARD-PICTURES](CARD-PICTURES.md).
+1. **Campaign card pictures.** 19 that don't show the card, 10 that fit loosely, the borrowed ones, and the 35 drawn instead of photographed, all listed in [CARD-PICTURES](CARD-PICTURES.md).
 2. **Very safe seats.** They are still won nearly every time, and the Margin Goal is the only challenge there. Run the [Party Room](PARTY-ROOM.md#still-open)'s 1,000-seed study at the same time.
 3. **Cabinet promises** in talks after a hung result, and what breaking them costs. Rest of [Phase F](#phase-f--forming-a-government).
 4. **Real party branches** by electorate, checked against a source.

@@ -94,7 +94,7 @@ with sync_playwright() as w:
    if shown:
     for k,want in enumerate(shown):
      if not want:continue
-     names=p.locator(f'.s{k} .pcName').all_inner_texts() if k else p.locator('.s0 .siteTag').all_inner_texts();whole=' | '.join(names).replace('\u2011','-');total[1]+=1
+     names=p.locator(f'.s{k} .pcName').all_inner_texts();whole=' | '.join(names).replace('\u2011','-');total[1]+=1
      if want in whole:total[0]+=1
      else:missed.append((width,day,k,want,whole))
    p.evaluate(choose);p.wait_for_timeout(40)

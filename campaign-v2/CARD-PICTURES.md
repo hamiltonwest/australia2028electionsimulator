@@ -60,6 +60,39 @@ Shopping Strip, Marginal Area, Hostile Turf, Station, Town Hall, Road Trip, Offi
 3. **The field set:** Phone Bank, Headquarters, Friendly Crowd, Listening Session, Reply to Residents, Research Desk, Media Advisers, Press Delegation and Stand Down.
 4. **The improvements list.**
 
+## Drawn, not photographed (35)
+
+These 35 cards carry an original flat illustration made for the game (`tools/card-art.py`), not a photograph. They are listed here so they can be swapped for real photos when good ones are found; until then they are safe to ship, since nothing in them is anyone's copyright. Every other card uses a real photo. To redraw one, edit its scene in `tools/card-art.py`, run the file, and save the SVG as `assets/img/campaign-cards/<id>.webp` at 600 × 400.
+
+**Venue cards (8)**
+
+| Card | id | The drawing shows |
+| --- | --- | --- |
+| Retirement Village | `village` | Two neighbours sharing a letter outside a row of villas |
+| Factory Floor | `factory` | Workers in hard hats outside a factory |
+| Library | `library` | A reading table in front of full bookshelves |
+| Airport | `airport` | A plane taking off at dusk |
+| Main Street Parade | `parade` | A marching band under bunting on a main street |
+| Outside Broadcast Van | `van` | A broadcast van with its dish up |
+| Courthouse Steps | `courthouse` | A speaker at microphones on courthouse steps |
+| Rival Heartland | `heartland` | A lone campaigner walking a road lined with signs at sunset |
+
+**Diary cards (11)**
+
+| Card | id | The drawing shows |
+| --- | --- | --- |
+| Two-Town Tour | `twotown` | A campaign bus on the road between two towns |
+| Street Stall | `stall` | A street stall with leaflets under an awning |
+| Press Conference | `presser` | A speaker behind a lectern of microphones |
+| Night Shift Visit | `nightshift` | Hospital workers outside at night |
+| Sunday at Home | `sunday` | A quiet house with a hills view and a white fence |
+| Strategy Retreat | `retreat` | A whiteboard by a creek with stools around it |
+| Campaign Review | `review` | Two people sorting cards on a pin board |
+| Pledge Signing | `signing` | A hand signing a large pledge |
+| Exclusive Story | `exclusive_story` | A front page with a press pass and a coffee |
+| Early Voting Push | `evpush` | A line of voters outside an early voting centre |
+| Final Pitch | `finalpitch` | A speaker on a lit stage before a crowd |
+
 ## Borrowed photos on the N2 and N3 cards
 
 The 62 newest cards use photos the site already had, cropped differently from any other card. They are all public domain or Creative Commons, with credits in `cardArt.ts`, but many show a related subject and not the thing itself. Source these after the four groups above, starting with the cards that show people: Celebrity Guest, Interns, Pollsters and Canvassers.

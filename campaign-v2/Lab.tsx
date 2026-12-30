@@ -115,7 +115,7 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
   const rules:Rule[]=cardRules({card:c,row:k,national:false,last:false,previous:state.previous,turn:state.day,...(at?{area:{name:at.name,size:at.size,held:state.standing[at.index]},travel:!at.near&&picked[2]?.id!=='drivers'}:{})}).filter(r=>r.kind!=='pair')
   if(k===1&&c.tag===deal.issue)rules.unshift({kind:'gain',when:'Today’s Issue',text:'+9 reach'})
   if(plus&&c.id==='doors')rules.push({kind:'gain',when:'If it works',text:'Places a team'})
-  return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&!!c.contested,site:at?site(c.id)+' · '+at.name:undefined,rules,
+  return {id:c.id,name:(k===0?(j+1)+' · '+site(c.id):c.name),cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&!!c.contested,site:k===0?c.name+(at?' · '+at.name:''):undefined,rules,
    hint:hint&&(selection[k]===j)===!!all?hint:undefined,fresh:!c.carried,carried:!!c.carried,blocked:last?'Test ends today':c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,state.day-1),swap:swapTo?.changes,delta:swapTo?.delta}
  }))
  const name=all?title(all):'',x=a?.pay

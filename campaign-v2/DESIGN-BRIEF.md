@@ -1133,6 +1133,10 @@ Keep the main menu and Options in dark brown with gold accents and cream labels.
 
 [Card pickup](BUILD-BRIEF.md#card-pickup) should feel reversible and tactile. Start at the tapped portrait or card, hide the resting source card (`data-lifted`) while it is held up so it never doubles up, and return to the current edition on any click or tap outside the card (or Escape). Preserve the underlying filters, scroll position and pack reveal. Lift along a 3D spring arc with a diagonal foil sheen sweep, responsive 3D tilt and specular glare. Honour reduced motion and the animation speed control throughout.
 
+### Location cards: the venue leads (30 December 2026)
+
+A stop card names the venue first and the place under it: **Fire Station** over *Highton*, **Station** over *Sth Geelong*, **Local Studio** over *Corangamite · VIC* on a national card. The number in the corner still ties the card to its pin on the map, and the pin carries the place name. The second line adds the area, the state or a shared centre when that is news and there is room for it; a polling stop keeps its ballot box, and the longest names drop back to their main word so nothing is cut on a 320 px phone. Set in `Table.tsx`, `TourHand.tsx` and `Lab.tsx`, drawn by `Where` in `PlayCard.tsx`.
+
 ### Hand cards: nothing covers the picture (27 December 2026)
 
 The owner likes the PC cards as they are: the fan, the angles and the order. Only visibility changed, and phones now use the same card at nearly the same size.

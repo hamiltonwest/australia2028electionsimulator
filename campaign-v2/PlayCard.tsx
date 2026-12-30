@@ -90,22 +90,29 @@ export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
 }
 /** Short names for polling stops. The ballot box beside them already says what they are. */
 const stops:Record<string,string>={'Early Voting Centre':'Early Voting','Shopping Centre Pre-Poll':'Shops','Pre-Poll Queue':'Queue','Church Hall Booth':'Church Hall','Showground Booth':'Showground','Mobile Polling Team':'Mobile Team','School Polling Place':'School','Democracy Sausage Stall':'Sausage Stall'}
-/** What kind of stop it is. The area follows when it's news and there is room. The map and the reader always have it. */
-function Kind({site,place,poll}:{site:string,place:string,poll:boolean}){
- const [kind,area]=site.split(/ · |, /),plain=poll?kind.replace(/ (Pre-Poll|Booth)$/,''):kind,name=(stops[kind]??(plain===place?kind.slice(plain.length+1)||kind:plain)).replace('Shared centre in','In').replace(/^(South|North|West|East)(?= .{7})|(?<=.{6}) (Terrace|Heights|Gardens|Junction|Downs)$/g,d=>poll?({South:'Sth',North:'Nth',West:'W',East:'E',' Terrace':' Tce',' Heights':' Hts',' Gardens':' Gdns',' Junction':' Jn',' Downs':' Dns'} as Record<string,string>)[d]:d),show=area&&area!==place&&(name+area).length<(poll?14:20)
- return <><span aria-hidden="true" data-long={name.length>10||undefined}>{name}{show&&<i> · {area}</i>}</span><span className="srOnly">{site}. </span></>
+/** Where the stop is. The area or state follows when it is news and there is room. The map and the reader always have it. */
+function Where({site,place,poll}:{site:string,place:string,poll:boolean}){
+ const [spot,extra]=site.split(/ · |, /)
+ const trim=(t:string)=>t.replace(/^(South|North|West|East)(?= .{7})|(?<=.{6}) (Terrace|Heights|Gardens|Junction|Downs)$/g,d=>({South:'Sth',North:'Nth',West:'W',East:'E',' Terrace':' Tce',' Heights':' Hts',' Gardens':' Gdns',' Junction':' Jn',' Downs':' Dns'} as Record<string,string>)[d])
+ // A polling stop keeps the ballot box beside its place, so the longest names drop back to their main word.
+ const full=trim(spot.replace(/ (Pre-Poll|Booth)$/,'')),first=full.split(' ')[0]
+ const name=poll&&full.length>10&&first.length>4?first:full,at=extra?.replace('Shared centre in','In')
+ const show=at&&at!==name&&at!==place&&!at.startsWith(name.split(' ')[0])&&!name.startsWith(at.split(' ')[0])&&(name+at).length<=15
+ return <><span aria-hidden="true" data-long={name.length>10||undefined}>{name}{show&&<i> · {trim(at)}</i>}</span><span className="srOnly">{site}. </span></>
 }
 /** Sits above the card, so nothing covers the picture. The button inside says the same to a screen reader. */
 export const CardTab=({hint,delta}:Pick<Face,'hint'|'delta'>)=>delta||hint?<span className="cardTab" aria-hidden="true">{delta?<Swap delta={delta}/>:<Hint text={hint!}/>}</span>:null
 /** A card in the hand. Every zone keeps its size whatever is printed in it: photo, two lines of name, tag and reach, two lines of effects. */
 export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,rival,site,hint,delta}:Face){
- const [,no,title]=name.match(/^(?:(\d) · )?(.*)$/)!,polling=rules.some(r=>r.when==='Polling place')
+ const [,no,named]=name.match(/^(?:(\d) · )?(.*)$/)!,polling=rules.some(r=>r.when==='Polling place')
+ // The venue leads the card and the place follows under it. A polling stop uses its short name, because the ballot box already says what it is.
+ const title=polling?stops[named]??named:named
  const lines=effectLines(rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'&&!r.quiet))
  return <span className="pcard">
   <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined}><span className="srOnly">Stop </span>{no}{rival&&<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span className="srOnly">, rival here</span></>}</span>}
   </span>
   <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('Pre-Poll','Pre\u2011Poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
-  {site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<Kind site={site} place={title} poll={polling}/></span>}
+  {site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<Where site={site} place={title} poll={polling}/></span>}
   {(delta||hint)&&<span className="srOnly">{delta?<Swap delta={delta}/>:hint}. </span>}
   <Line {...{row,tag,reach}}/>
   <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<6||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>
