@@ -106,12 +106,23 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
  }
  if(a.trait.note&&leader){
   const person=leaders[leader]
-  const score=a.trait.reach+a.trait.discount*4+Math.round(a.trait.odds/2)
+  const t=a.trait
+  const score=t.reach+t.discount*4+Math.round(t.odds/2)+(t.sup??0)+(t.uni??0)+(t.pp??0)+(t.stand??0)*4-(t.rival??0)+(t.shield??0)/2+(t.freeTravel?4:0)+(t.noRepeat?8:0)+(t.onIssue?8:0)+(t.early??0)/2
   const positive=score>=0
   const effect=[
-   a.trait.reach?signed(a.trait.reach)+' reach':'',
-   a.trait.discount?signed(-a.trait.discount)+' stamina':'',
-   a.trait.odds?signed(a.trait.odds)+'% odds':''
+   t.reach?signed(t.reach)+' reach':'',
+   t.discount?signed(-t.discount)+' stamina':'',
+   t.odds?signed(t.odds)+'% odds':'',
+   t.sup?signed(t.sup)+' Support':'',
+   t.uni?signed(t.uni)+' Unity':'',
+   t.pp?signed(t.pp)+' PP':'',
+   t.stand?signed(t.stand)+' Standing':'',
+   t.freeTravel?'free travel':'',
+   t.rival?(t.rival<=-12?'pressure frozen':signed(t.rival)+' rival pressure'):'',
+   t.shield?'−'+t.shield+' backfire loss':'',
+   t.noRepeat?'no repeat penalty':'',
+   t.onIssue?'counts on issue':'',
+   t.early?signed(t.early)+'% early scale':''
   ].filter(Boolean).join(' · ')
   cards.push({
    key:'leader',
@@ -122,7 +133,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
    number:person.number,
    total:person.total,
    art:person.art,
-   trait:a.trait.on?.length?a.trait.on.join(' and '):positive?person.strength:person.liability,
+   trait:t.on?.length?t.on.join(' and '):positive?person.strength:person.liability,
    effect,
    positive
   })
@@ -167,13 +178,24 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
  }
  if(a.trait.note&&leader){
   const person=leaders[leader]
-  const score=a.trait.reach+a.trait.discount*4+Math.round(a.trait.odds/2)
+  const t=a.trait
+  const score=t.reach+t.discount*4+Math.round(t.odds/2)+(t.sup??0)+(t.uni??0)+(t.pp??0)+(t.stand??0)*4-(t.rival??0)+(t.shield??0)/2+(t.freeTravel?4:0)+(t.noRepeat?8:0)+(t.onIssue?8:0)+(t.early??0)/2
   const positive=score>=0
-  const traitName=a.trait.on?.length?a.trait.on.join(' and '):positive?person.strength:person.liability
+  const traitName=t.on?.length?t.on.join(' and '):positive?person.strength:person.liability
   const parts=[
-   a.trait.reach?signed(a.trait.reach)+' reach':'',
-   a.trait.discount?signed(-a.trait.discount)+' stamina':'',
-   a.trait.odds?signed(a.trait.odds)+'% odds':''
+   t.reach?signed(t.reach)+' reach':'',
+   t.discount?signed(-t.discount)+' stamina':'',
+   t.odds?signed(t.odds)+'% odds':'',
+   t.sup?signed(t.sup)+' Support':'',
+   t.uni?signed(t.uni)+' Unity':'',
+   t.pp?signed(t.pp)+' PP':'',
+   t.stand?signed(t.stand)+' Standing':'',
+   t.freeTravel?'free travel':'',
+   t.rival?(t.rival<=-12?'pressure frozen':signed(t.rival)+' rival pressure'):'',
+   t.shield?'−'+t.shield+' backfire loss':'',
+   t.noRepeat?'no repeat penalty':'',
+   t.onIssue?'counts on issue':'',
+   t.early?signed(t.early)+'% early scale':''
   ].filter(Boolean).join(', ')
   lines.push({
    key:'leader',

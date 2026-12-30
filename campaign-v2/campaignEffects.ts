@@ -31,7 +31,7 @@ export function resolveEffects(before:Attributes,changes:Change[],/** Political 
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0,/** Office purchases. */office?:{success:Change[],backfire:Change[],floor?:boolean}){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0,/** Office purchases. */office?:{success:Change[],backfire:Change[],floor?:boolean},extra?:Change){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -58,6 +58,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(!crew.meeting&&crew.id==='mentors'&&previous[2]?.id!=='mentors'&&
     (before.scope==='local'?atRival(venue)&&diary.tag!=='rest':!success))add(crew,10,0)
   if(office)changes.push(...office[success?'success':'backfire'])
+  if(extra)changes.push(extra)
   return resolveEffects(before,changes,office?.floor)
  }
  return {success:branch(true),backfire:branch(false)}

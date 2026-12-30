@@ -172,7 +172,7 @@ test('a pin in every row leaves four fresh cards at 50/50 and replays with the n
  for(let seed=0;seed<100;seed++){
   let save={...begin(seed,'anthony_albanese'),experiment:true}
   const {current,stamina}=play(save,sites)
-  const cards=combinations(current).filter(p=>cost(p)<=stamina&&p[0].id!=='rival')
+  const cards=combinations(current).filter(p=>cost(p)<=stamina&&p[0].id!=='rival'&&p.reduce((n,c)=>n+c.cost,0)>6)
    .find(p=>!['rally','prep'].includes(p[1].id)&&!['blitz','mentors'].includes(p[2].id))
   if(!cards)continue
   const keep=current.map((row,k)=>{

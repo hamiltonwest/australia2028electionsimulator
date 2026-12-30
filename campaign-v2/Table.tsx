@@ -215,7 +215,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  // New rules: both branches of what the plan leaves on the map, and the tracks that follow from them.
  const facts={due,stamina},mapOk=all&&a?leaves(g,all,a,true,convert,facts):undefined,mapBad=all&&a&&a.odds<100?leaves(g,all,a,false,convert,facts):undefined
  const tracksOf=(plan:Pick3,t:ReturnType<typeof assess>,future:ReturnType<typeof hearing>|undefined,converted:boolean)=>{
-  const run=(ok:boolean)=>previewEffects(g.tracks,plan,previous,future,save.queued,false,converted,leaves(g,plan,t,ok,converted)?.unity,purchases(g,plan,t,future?.support===10))
+  const extra=t.trait.sup||t.trait.uni?{source:'leader-trait',name:leader?leaders[leader].name:'Leader',unity:t.trait.uni??0,support:t.trait.sup??0}:undefined
+  const run=(ok:boolean)=>previewEffects(g.tracks,plan,previous,future,save.queued,false,converted,leaves(g,plan,t,ok,converted)?.unity,purchases(g,plan,t,future?.support===10),extra)
   return {success:run(true).success,backfire:run(false).backfire}
  }
  const {plans,pace}=useHandMotion(pp?0:dealNumber,!pp&&leader&&a?.pair.name?all:null)

@@ -12,12 +12,19 @@ test('Every leader has a pair of their own, and no strength is printed twice',()
  const good=ids.flatMap(i=>leaderTraits[i].filter((_,k)=>k===0&&!dud(i)).map(words)),bad=ids.flatMap(i=>leaderTraits[i].filter((_,k)=>k===1||dud(i)).map(words))
  const names=ids.flatMap(i=>leaderTraits[i].map(h=>h[0]))
  assert.equal(new Set(good).size,good.length,good.filter((x,k)=>good.indexOf(x)!==k).join());assert.equal(new Set(bad).size,bad.length,bad.filter((x,k)=>bad.indexOf(x)!==k).join());assert.equal(new Set(names).size,names.length)
- for(const half of [good,bad]){const n={};for(const w of half){const s=w.replace(/ (gains?|loses?|costs?|is|are) .*/,'');n[s]=(n[s]??0)+1}for(const [s,k] of Object.entries(n))assert(k<=5,s+' '+k)}
- for(const i of ids)for(const h of leaderTraits[i]){assert(h[0].length<=34,h[0]);assert(words(h).length<=80,words(h));assert(!words(h).includes('undefined'))}
+ for(const half of [good,bad]){const n={};for(const w of half){const s=w.replace(/ (gains?|loses?|costs?|is|are|adds?|earns?|waives?|freezes?|cuts?|counts?) .*/,'');n[s]=(n[s]??0)+1}for(const [s,k] of Object.entries(n))assert(k<=5,s+' '+k)}
+ for(const i of ids)for(const h of leaderTraits[i]){assert(h[0].length<=34,h[0]);assert(words(h).length<=95,words(h));assert(!words(h).includes('undefined'))}
 })
+const isGood=(k,v)=>k==='rival'?v<0:typeof v==='boolean'?v===true:v>0
+const isBad=(k,v)=>k==='rival'?v>0:typeof v==='number'&&v<0
 test('Latham has two weaknesses, and everyone else has one strength and one weakness',()=>{
  const found=cards.filter(c=>c.kind==='leader'&&c.hidden).map(c=>c.person);assert.equal(found.length,23)
- for(const i of ids){const n=leaderTraits[i].map(h=>Object.values(h[2]));assert(n[0].every(x=>i==='mark_latham'?x<0:x>0),i);assert.equal(dud(i),i==='mark_latham');assert.equal(hurts(leaderTraits[i][0][0]),dud(i),i);assert(n[1].every(x=>x<0),i)}
+ for(const i of ids){
+  const [p0,p1]=leaderTraits[i].map(h=>Object.entries(h[2]))
+  assert(p0.every(([k,v])=>i==='mark_latham'?isBad(k,v):isGood(k,v)),i)
+  assert.equal(dud(i),i==='mark_latham');assert.equal(hurts(leaderTraits[i][0][0]),dud(i),i)
+  assert(p1.every(([k,v])=>isBad(k,v)),i)
+ }
 })
 test('Everyone on a Vault Legend has two cards that work together',async()=>{
  const {candidateTraits}=await import('./candidateTraits.ts'),{good,bad,risky}=await import('./memberEffects.ts'),{guests}=await import('./guests.ts')

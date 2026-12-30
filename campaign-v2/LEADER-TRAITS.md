@@ -8,56 +8,56 @@ Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one 
 
 | Leader | Strength | Weakness |
 | --- | --- | --- |
-| Robert Menzies | **The Forgotten People** · Morning Radio gains 14 reach and costs 1 less stamina. | **Communist Party Ban** · Union Organisers lose 6 reach. |
-| John Howard | **Howard’s Battlers** · Talkback Calls gain 16 reach. | **WorkChoices** · Union Organisers lose 7 reach. |
-| John McEwen | **Black Jack’s Tariff Wall** · A place where you hold Standing gains 6 reach. | **Three Weeks as PM** · In the last week, plans lose 4 reach. |
-| Malcolm Fraser | **Life Wasn’t Meant to Be Easy** · A plan of cards costing 10 or more gains 9 reach. | **Kerr’s Cur** · A Hostile Turf stop loses 6 reach. |
-| Joh Bjelke-Petersen | **Feeding the Chooks** · A Press Delegation gains 11 reach and costs 1 less stamina. | **Fitzgerald Inquiry** · A Forum or Listening Session loses 4 reach. |
-| Harold Holt | **All the Way with LBJ** · A Diary you didn’t play yesterday gains 5 reach. | **Vietnam Backlash** · A Media Crew loses 5 reach. |
-| John Gorton | **I Did It My Way** · A Diary off today’s issue gains 8 reach. | **Casting Vote** · A Marginal Area stop loses 6 reach. |
-| Doug Anthony | **PM from the Caravan** · A Road Trip gains 13 reach and costs 1 less stamina. | **Caravan Payphone** · A Phone Bank loses 6 reach. |
-| Tim Fischer | **Akubra Diplomacy** · A hearing with a Media Crew gains 15 reach and costs 1 less stamina. | **Gun Law Backlash** · A Local Diary far from your office loses 5 reach. |
-| Bob Brown | **Franklin River Blockade** · A Hostile Turf stop gains 13 reach and costs 1 less stamina. | **Heckling George Bush** · A TV Studio stop loses 6 reach. |
-| Bob Katter | **Let a Thousand Blossoms Bloom** · A stop that costs travel gains 7 reach and costs 1 less stamina. | **Crocodile Tangent** · A Media Diary loses 2 reach. |
-| Bob Hawke | **The Accord** · Union Organisers gain 9 reach and cost 2 less stamina. | **No Child in Poverty** · A Policy Launch loses 6 reach. |
-| John Curtin | **Look to America** · In the last week, plans gain 8 reach. | **Conscription Fight** · Union Organisers lose 5 reach. |
-| Paul Keating | **The Big Picture** · A Diary costing 4 or more gains 10 reach. | **The Recession We Had to Have** · A Shopping Strip stop loses 8 reach. |
-| Ben Chifley | **Light on the Hill** · A Marathon Rally gains 8 reach and costs 2 less stamina. | **Bank Nationalisation** · A Media Crew loses 3 reach. |
-| Gough Whitlam | **It’s Time** · In the second week, plans gain 8 reach. | **The Loans Affair** · A Press Delegation loses 6 reach. |
-| Natasha Stott Despoja | **Youngest Woman in the Senate** · A Media Crew gains 7 reach. | **Rolled by Her Own Senators** · Under 45% Unity, plans lose 5 reach. |
-| Don Chipp | **Keep the Bastards Honest** · Your rival’s stop with a Local Diary gains 9 reach. | **Minor-Party Budget** · A Crew costing 4 or more loses 6 reach. |
+| Robert Menzies | **The Forgotten People** · Morning Radio gains 10 reach, costs 1 less stamina and adds 8 Support. | **Communist Party Ban** · Union Organisers lose 6 reach and loses 6 Unity. |
+| John Howard | **Howard’s Battlers** · Talkback Calls gain 10 reach, add 4 Support and adds 1 Standing. | **WorkChoices** · Union Organisers lose 7 reach and loses 6 Support. |
+| John McEwen | **Black Jack’s Tariff Wall** · A place where you hold Standing gains 5 reach, earns 4 PP and adds 1 Standing. | **Three Weeks as PM** · In the last week, plans lose 4 reach and loses 4 Unity. |
+| Malcolm Fraser | **Life Wasn’t Meant to Be Easy** · A plan of cards costing 10 or more gains 7 reach, earns 6 PP and cuts backfire loss by 8. | **Kerr’s Cur** · A Hostile Turf stop loses 6 reach and loses 5 Support. |
+| Joh Bjelke-Petersen | **Feeding the Chooks** · A Press Delegation gains 9 reach, costs 1 less stamina and cuts rival pressure by 4. | **Fitzgerald Inquiry** · A Forum or Listening Session loses 4 reach and loses 6 Support. |
+| Harold Holt | **All the Way with LBJ** · A Diary you didn’t play yesterday gains 4 reach, adds 4 Support and waives travel stamina. | **Vietnam Backlash** · A Media Crew loses 5 reach and loses 5 Support. |
+| John Gorton | **I Did It My Way** · A Diary off today’s issue adds 4 Unity and counts as on today’s issue. | **Casting Vote** · A Marginal Area stop loses 6 reach and loses 5 Unity. |
+| Doug Anthony | **PM from the Caravan** · A Road Trip gains 9 reach, costs 1 less stamina and waives travel stamina. | **Caravan Payphone** · A Phone Bank loses 6 reach and costs 3 PP. |
+| Tim Fischer | **Akubra Diplomacy** · A hearing with a Media Crew gains 10 reach, costs 1 less stamina and adds 6 Support. | **Gun Law Backlash** · A Local Diary far from your office loses 5 reach and loses 5 Unity. |
+| Bob Brown | **Franklin River Blockade** · A Hostile Turf stop gains 10 reach, costs 1 less stamina and adds 6 Unity. | **Heckling George Bush** · A TV Studio stop loses 6 reach and is 6 points riskier. |
+| Bob Katter | **Let a Thousand Blossoms Bloom** · A stop that costs travel gains 6 reach, earns 4 PP and waives travel stamina. | **Crocodile Tangent** · A Media Diary loses 3 reach and loses 4 Support. |
+| Bob Hawke | **The Accord** · Union Organisers gain 6 reach, cost 2 less stamina and add 8 Unity. | **No Child in Poverty** · A Policy Launch loses 6 reach and loses 5 Support. |
+| John Curtin | **Look to America** · In the last week, plans gain 6 reach, add 5 Unity and cut backfire loss by 10. | **Conscription Fight** · Union Organisers lose 5 reach and loses 6 Unity. |
+| Paul Keating | **The Big Picture** · A Diary costing 4 or more gains 8 reach and earns 6 PP. | **The Recession We Had to Have** · A Shopping Strip stop loses 7 reach and loses 6 Support. |
+| Ben Chifley | **Light on the Hill** · A Marathon Rally gains 6 reach, costs 2 less stamina and adds 6 Unity. | **Bank Nationalisation** · A Media Crew loses 4 reach and loses 4 Support. |
+| Gough Whitlam | **It’s Time** · In the second week, plans gain 6 reach, add 4 Support and adds 15% early vote scale. | **The Loans Affair** · A Press Delegation is 8 points riskier and loses 5 Unity. |
+| Natasha Stott Despoja | **Youngest Woman in the Senate** · A Media Crew gains 5 reach, earns 5 PP and adds 10% early vote scale. | **Rolled by Her Own Senators** · Under 45% Unity, plans lose 5 reach and loses 5 Unity. |
+| Don Chipp | **Keep the Bastards Honest** · Your rival’s stop with a Local Diary gains 7 reach and adds 5 Support. | **Minor-Party Budget** · A Crew costing 4 or more loses 5 reach and costs 3 PP. |
 
 ## Labor
 
 | Leader | Strength | Weakness |
 | --- | --- | --- |
-| Anthony Albanese | **Safe Hands** · A plan of cards costing 6 or less gains 5 reach. | **Third-Term Itch** · Repeating yesterday’s Diary loses 6 reach. |
+| Anthony Albanese | **Safe Hands** · A plan of cards costing 6 or less gains 4 reach, adds 4 Unity and cuts backfire loss by 10. | **Third-Term Itch** · Repeating yesterday’s Diary loses 6 reach and loses 5 Unity. |
 | Jim Chalmers | **Budget Night** · A Policy Launch gains 6 reach and costs 1 less stamina. | **Cost-of-Living Squeeze** · A Shopping Strip stop loses 6 reach. |
-| Tanya Plibersek | **Voice of Inner Sydney** · A hearing with a Local Crew gains 8 reach. | **Mining-State Backlash** · A Media Diary far from your office loses 5 reach. |
-| Chris Bowen | **Charts at the Press Club** · A Media Diary with a Media Crew gains 6 reach. | **The $275 Promise** · Doorknocking loses 7 reach. |
-| Richard Marles | **Defence White Paper** · Your rival’s stop with a Local Diary gains 8 reach. | **AUKUS Backlash** · A Press Delegation loses 7 reach. |
-| Tony Burke | **Same Job, Same Pay** · Union Organisers gain 6 reach and cost 1 less stamina. | **Canberra Bubble** · A stop in a small area loses 3 reach. |
-| Mark Butler | **Bulk-Billing Boost** · A Listening Session gains 9 reach. | **Quiet Achiever** · A Marathon Rally loses 8 reach. |
-| Jason Clare | **Cabramatta Kid** · A Diary you didn’t play yesterday gains 2 reach. | **Next in Line** · Your rival’s stop with a Media Diary is 10 points riskier. |
+| Tanya Plibersek | **Voice of Inner Sydney** · A hearing with a Local Crew gains 6 reach and adds 5 Support. | **Mining-State Backlash** · A Media Diary far from your office loses 5 reach and loses 4 Support. |
+| Chris Bowen | **Charts at the Press Club** · A Media Diary with a Media Crew gains 5 reach and earns 5 PP. | **The $275 Promise** · Doorknocking loses 6 reach and loses 4 Support. |
+| Richard Marles | **Defence White Paper** · Your rival’s stop with a Media Diary gains 6 reach and freezes rival pressure. | **AUKUS Backlash** · A Press Delegation costs 1 more stamina and loses 5 Support. |
+| Tony Burke | **Same Job, Same Pay** · Union Organisers cost 1 less stamina, add 5 Unity and earn 4 PP. | **Canberra Bubble** · A stop in a small area loses 3 reach and loses 3 Support. |
+| Mark Butler | **Bulk-Billing Boost** · A Listening Session gains 7 reach and adds 6 Support. | **Quiet Achiever** · A Marathon Rally loses 6 reach and loses 4 Unity. |
+| Jason Clare | **Cabramatta Kid** · A Diary you didn’t play yesterday gains 3 reach and adds 4 Support. | **Next in Line** · Your rival’s stop with a Media Diary is 10 points riskier and loses 4 Unity. |
 | Clare O'Neil | **Help to Buy** · A Station stop gains 9 reach. | **1.2 Million Homes** · A Friendly Crowd stop loses 6 reach. |
 | Anika Wells | **Road to Brisbane 2032** · A Photo Opportunity gains 8 reach. | **Social Media Ban Grilling** · A TV Debate is 12 points riskier. |
 | Madeleine King | **Friend of the Pilbara** · A stop costing 4 or more gains 6 reach. | **Eastern-States Blind Spot** · A Media Diary near your office loses 4 reach. |
 | Ed Husic | **Straight Talker** · A Local Diary with a Media Crew gains 6 reach. | **Off Message** · A Diary off today’s issue loses 3 reach. |
 | Stephen Conroy | **Factional Heavyweight** · At 55% Unity or more, plans gain 3 reach. | **Internet Filter Fight** · The Digital Team loses 8 reach. |
 | Kristina Keneally | **Former NSW Premier** · A Local stop with a Media Diary gains 6 reach. | **Parachuted into Fowler** · Doorknocking loses 5 reach. |
-| Daniel Andrews | **Level Crossing Removals** · A Station stop gains 7 reach and costs 1 less stamina. | **Lockdown Legacy** · On weekends, plans lose 2 reach. |
+| Daniel Andrews | **Big Build Rail** · A Station stop gains 6 reach, costs 1 less stamina and adds 1 Standing. | **Lockdown Legacy** · On weekends, plans lose 3 reach and loses 4 Support. |
 | Bill Shorten | **AWU Organiser** · Union Organisers gain 10 reach. | **The Unlosable Election** · In the last week, plans lose 3 reach. |
 | Stephen Smith | **High Commissioner** · A Town Hall stop gains 9 reach. | **Out of the Game** · A Social Post loses 5 reach. |
-| Kevin Rudd | **Kevin 07** · A Social Post gains 12 reach. | **Micromanager** · A Crew costing 4 or more loses 5 reach. |
+| Kevin Rudd | **Kevin 07** · A Social Post gains 9 reach, earns 4 PP and adds 12% early vote scale. | **Micromanager** · A Crew costing 4 or more loses 5 reach and loses 5 Unity. |
 | Annastacia Palaszczuk | **Queenslander!** · On weekends, plans gain 6 reach. | **Federal Novice** · A TV Studio stop loses 8 reach. |
-| Mark McGowan | **Hard Border Hero** · A place where you hold Standing gains 4 reach. | **Unknown Over East** · A stop in a large area loses 3 reach. |
-| Penny Wong | **Forensic Calm** · A Media Diary is 12 points safer. | **Senate Estimates Stare** · A Street Walk loses 6 reach. |
-| Katy Gallagher | **Razor Gang** · A Diary costing 2 or less gains 4 reach. | **Canberra Insider** · A Road Trip loses 8 reach. |
+| Mark McGowan | **Hard Border Hero** · A place where you hold Standing gains 4 reach, adds 1 Standing and cuts backfire loss by 8. | **Unknown Over East** · A stop in a large area loses 3 reach and loses 3 Support. |
+| Penny Wong | **Forensic Calm** · A Media Diary is 12 points safer and cuts backfire loss by 8. | **Senate Estimates Stare** · A Street Walk loses 5 reach and loses 4 Support. |
+| Katy Gallagher | **Razor Gang** · A Diary costing 2 or less gains 4 reach and earns 5 PP. | **Canberra Insider** · A Road Trip loses 6 reach and loses 4 Support. |
 | Andrew Leigh | **ANU Economist** · The Research Desk gains 11 reach. | **Long Answers** · A Diary costing 4 or more loses 4 reach. |
 | Michelle Rowland | **Greenway Grafter** · A stop in a medium area gains 4 reach. | **Gambling Ads Delay** · Media Advisers lose 6 reach. |
 | Murray Watt | **Mr Fix-It** · Under 45% Unity, plans gain 7 reach. | **Live Sheep Export Ban** · A Local Diary far from your office loses 4 reach. |
-| Julia Gillard | **Seventeen-Day Deal** · In the last week, plans gain 5 reach. | **Carbon Tax Talkback** · Morning Radio loses 6 reach. |
-| Wayne Swan | **GFC Stimulus** · A Local stop with a Local Diary gains 4 reach. | **The Surplus That Wasn’t** · Station Greetings lose 7 reach. |
+| Julia Gillard | **Seventeen-Day Deal** · In the last week, plans gain 5 reach, add 4 Unity and earn 6 PP. | **Carbon Tax Talkback** · Morning Radio loses 6 reach and loses 5 Support. |
+| Wayne Swan | **GFC Stimulus** · A Local stop with a Local Diary gains 4 reach and earns 5 PP. | **The Surplus That Wasn’t** · Station Greetings lose 6 reach and are 6 points riskier. |
 | Chris Minns | **Build More Homes** · Doorknocking gains 5 reach and costs 1 less stamina. | **Train Strike Fallout** · A Station stop loses 7 reach. |
 | Peter Malinauskas | **Gather Round** · A Marathon Rally gains 6 reach and costs 1 less stamina. | **Famous in Adelaide** · A stop that costs travel loses 4 reach. |
 | Roger Cook | **Made in WA** · A Crew costing 4 or more gains 8 reach. | **McGowan’s Shadow** · In the first week, plans lose 3 reach. |
@@ -101,25 +101,25 @@ Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one 
 | Ted O'Brien | **Seven Nuclear Sites** · A Policy Launch gains 9 reach. | **Show Us the Costings** · A Local Studio stop loses 7 reach. |
 | Matt Kean | **Renewables Roadmap** · A Media stop with a Local Diary gains 7 reach. | **Blue on Blue** · Under 45% Unity, plans lose 4 reach. |
 | Peter Costello | **Back in Surplus** · A Diary costing 4 or more gains 6 reach. | **Never Challenged** · At 55% Unity or more, plans lose 2 reach. |
-| Alex Hawke | **Numbers Man** · Your Volunteers gain 5 reach and cost 1 less stamina. | **Preselection Wars** · Branch Mentors lose 7 reach. |
-| Julie Bishop | **The Death Stare** · A Press Delegation gains 9 reach. | **Eleven Votes** · Under 45% Unity, plans are 10 points riskier. |
+| Alex Hawke | **Numbers Man** · Your Volunteers gain 4 reach, cost 1 less stamina and add 5 Unity. | **Preselection Wars** · Branch Mentors lose 6 reach and loses 5 Unity. |
+| Julie Bishop | **The Death Stare** · A Press Delegation gains 7 reach, is 6 points safer and cuts rival pressure by 4. | **Eleven Votes** · Under 45% Unity, plans are 10 points riskier and lose 5 Unity. |
 | David Crisafulli | **Adult Crime, Adult Time** · A Diary on today’s issue gains 5 reach. | **Not in the Plan** · A TV Debate loses 7 reach. |
 | Jane Hume | **Breakfast TV Regular** · A Local Studio stop gains 12 reach. | **Work-from-Home Row** · Your Volunteers lose 6 reach. |
 | Dan Tehan | **Western District Local** · Reply to Residents gains 9 reach. | **Low Profile** · A Camera Operator loses 7 reach. |
-| Jeff Kennett | **You’ve Been Jeffed** · A Hostile Turf stop gains 9 reach. | **jeff.com.au** · The Digital Team loses 7 reach. |
+| Jeff Kennett | **You’ve Been Jeffed** · A Hostile Turf stop gains 7 reach and adds 10% early vote scale. | **jeff.com.au** · The Digital Team loses 6 reach and loses 4 Support. |
 | Mike Baird | **Manly Surfer** · A Friendly Crowd stop gains 8 reach. | **Greyhound Backflip** · A plan of three Media cards loses 6 reach. |
 | Michaelia Cash | **High-Vis Regular** · A hearing at your rival’s stop gains 11 reach. | **Whiteboard Incident** · A Photo Opportunity loses 7 reach. |
 | Josh Frydenberg | **JobKeeper Treasurer** · Station Greetings gain 8 reach. | **Back in Black Mugs** · A Diary off today’s issue is 8 points riskier. |
-| Christopher Pyne | **The Fixer** · Under 45% Unity, plans cost 2 less stamina. | **Winners’ Circle Leak** · Talkback Calls lose 8 reach. |
+| Christopher Pyne | **The Fixer** · Under 45% Unity, plans cost 2 less stamina, add 6 Unity and earn 4 PP. | **Winners’ Circle Leak** · Talkback Calls lose 6 reach and loses 4 Support. |
 | Zoe McKenzie | **Mornington Peninsula Local** · A stop in a small area gains 9 reach. | **Still New Here** · Branch Mentors lose 6 reach. |
 | Steven Marshall | **Furniture Factory Floor** · A Local Crew gains 3 reach. | **One-Term Premier** · In the last week, plans are 8 points riskier. |
 | James Paterson | **Cyber Hawk** · The Digital Team gains 9 reach. | **IPA Old Boy** · A Listening Session loses 5 reach. |
 | Dominic Perrottet | **Asset Recycling** · A plan of cards costing 10 or more gains 8 reach. | **Pokies Fight** · On weekends, plans are 10 points riskier. |
-| Sussan Ley | **Outback Pilot** · Volunteer Drivers gain 11 reach. | **Coalition Split** · Under 45% Unity, plans lose 3 reach. |
-| Tony Abbott | **Stop the Boats** · Repeating yesterday’s Diary gains 13 reach. | **Raw Onion** · A Shopping Strip stop loses 7 reach. |
-| Peter Dutton | **Queensland Copper** · Your rival’s stop gains 6 reach. | **Lost Dickson** · A Marginal Area stop loses 5 reach. |
+| Sussan Ley | **Outback Pilot** · Volunteer Drivers gain 8 reach and waive travel stamina. | **Coalition Split** · Under 45% Unity, plans lose 3 reach and loses 5 Unity. |
+| Tony Abbott | **Stop the Boats** · Repeating yesterday’s Diary cuts rival pressure by 4 and waives the repeat penalty. | **Raw Onion** · A Shopping Strip stop loses 6 reach and loses 5 Support. |
+| Peter Dutton | **Queensland Copper** · Your rival’s stop gains 6 reach and cuts backfire loss by 10. | **Lost Dickson** · A Marginal Area stop loses 5 reach and loses 5 Support. |
 | Campbell Newman | **Can-Do Campbell** · A plan of cards costing 6 or less gains 2 reach and costs 1 less stamina. | **Public Service Cuts** · Union Organisers lose 9 reach. |
-| Scott Morrison | **Up the Sharks** · On weekends, plans gain 7 reach. | **I Don’t Hold a Hose** · A stop costing 4 or more loses 5 reach. |
+| Scott Morrison | **Up the Sharks** · On weekends, plans gain 6 reach, add 5 Support and earn 4 PP. | **I Don’t Hold a Hose** · A stop costing 4 or more loses 5 reach and loses 5 Support. |
 
 ## Nationals
 
@@ -129,7 +129,7 @@ Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one 
 | John Anderson | **Gentleman Farmer** · A plan with no Media cards gains 4 reach. | **Not a Shouter** · Your rival’s stop with a Media Diary loses 6 reach. |
 | David Littleproud | **Bush Banker** · A Local Diary far from your office gains 7 reach. | **Coalition Walkout** · At 55% Unity or more, plans lose 3 reach. |
 | Anne Webster | **Mallee Doctors Push** · A stop in a small area gains 6 reach and costs 1 less stamina. | **Bring Back the Train** · A Station stop loses 6 reach. |
-| Warren Truss | **Steady Wide Bay** · A Diary off today’s issue gains 4 reach. | **Quiet Operator** · A TV Studio stop loses 9 reach. |
+| Warren Truss | **Steady Wide Bay** · A Diary off today’s issue cuts backfire loss by 6 and counts as on today’s issue. | **Quiet Operator** · A TV Studio stop loses 7 reach and loses 4 Support. |
 | Darren Chester | **Middle of the Road** · A plan mixing Local and Media gains 4 reach. | **Off the Front Bench** · A Crew costing 4 or more is 8 points riskier. |
 | Bridget McKenzie | **Country Kitchen Table** · A Local Diary with a Media Crew gains 3 reach and costs 1 less stamina. | **Sports Grants Row** · A Photo Opportunity loses 5 reach. |
 | Michael McCormack | **Wagga Newspaper Editor** · A Letterbox Run gains 9 reach. | **Parkes Elvis Festival** · Morning Radio loses 7 reach. |
@@ -154,7 +154,7 @@ Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one 
 | Max Chandler-Mather | **Free School Breakfasts** · Doorknocking gains 9 reach. | **Shouted Down** · A Town Hall stop loses 6 reach. |
 | Elizabeth Watson-Brown | **Architect’s Eye** · A stop in a large area gains 5 reach. | **Flight Noise Fatigue** · On weekends, plans lose 5 reach. |
 | Richard Di Natale | **Otways GP** · A Forum or Listening Session gains 6 reach. | **Black Turtleneck Shoot** · A Photo Opportunity loses 8 reach. |
-| Nick McKim | **Grilled the Supermarkets** · A Shopping Strip stop gains 9 reach and costs 1 less stamina. | **Only Known in Tassie** · A stop that costs travel loses 3 reach. |
+| Nick McKim | **Grilled the Supermarkets** · A Shopping Strip stop gains 7 reach, costs 1 less stamina and adds 5 Support. | **Only Known in Tassie** · A stop that costs travel loses 3 reach and loses 3 Support. |
 | Steph Hodgins-May | **Three Cracks at It** · Your Volunteers gain 8 reach. | **New to the Chamber** · In the first week, plans are 8 points riskier. |
 | Christine Milne | **Wesley Vale Mill Fight** · Your rival’s stop with a Local Diary gains 4 reach and costs 1 less stamina. | **Voted Down the CPRS** · A Media Diary with a Media Crew loses 4 reach. |
 | Penny Allman-Payne | **Gladstone Teacher** · Branch Mentors gain 9 reach. | **Coal-Town Green** · A stop costing 4 or more loses 6 reach. |
@@ -165,7 +165,7 @@ Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one 
 | --- | --- | --- |
 | Monique Ryan | **Paediatrician Next Door** · A stop near your office gains 3 reach. | **Knife-Edge Kooyong** · A Marginal Area stop loses 7 reach. |
 | Zali Steggall | **Nagano Bronze** · A Diary you didn’t play yesterday gains 3 reach. | **Insular Peninsula** · A stop that costs travel loses 6 reach. |
-| Malcolm Turnbull | **Innovation Nation** · A Media stop with a Media Diary gains 10 reach. | **Rolled by the Party Room** · Under 45% Unity, plans are 8 points riskier. |
+| Malcolm Turnbull | **Innovation Nation** · A Media stop with a Media Diary gains 7 reach, earns 6 PP and cuts backfire loss by 8. | **Rolled by the Party Room** · Under 45% Unity, plans are 8 points riskier and lose 6 Unity. |
 | Allegra Spender | **Business Breakfast** · A Media Diary with a Local Crew gains 6 reach. | **Eastern-Suburbs Label** · A stop in a small area loses 4 reach. |
 | Kerryn Phelps | **Medevac Law** · A Listening Session gains 6 reach and costs 1 less stamina. | **Seven-Month Member** · In the last week, plans lose 2 reach. |
 | Simon Holmes à Court | **Climate 200** · A plan of cards costing 10 or more gains 3 reach and costs 1 less stamina. | **Not on the Ballot** · A polling place loses 2 reach. |
@@ -177,7 +177,7 @@ Hidden until the Vault Legend is pulled. Slightly stronger than usual, with one 
 | Leader | Strength | Weakness |
 | --- | --- | --- |
 | Pauline Hanson | **Please Explain** · Your rival’s stop gains 7 reach. | **Same Old Speech** · Repeating yesterday’s Diary loses 5 reach. |
-| Barnaby Joyce | **Weatherboard and Iron** · A Road Trip gains 9 reach. | **Defected from the Nats** · At 55% Unity or more, plans are 6 points riskier. |
+| Barnaby Joyce | **Weatherboard and Iron** · A Road Trip gains 7 reach, adds 1 Standing and waives travel stamina. | **Defected from the Nats** · At 55% Unity or more, plans are 6 points riskier and lose 5 Unity. |
 | Malcolm Roberts | **Empirical Evidence** · The Research Desk gains 6 reach and costs 1 less stamina. | **Fact-Checked** · A TV Debate loses 6 reach. |
 | Cory Bernardi | **Weekly Dose of Common Sense** · Reply to Residents gains 10 reach. | **Party of One** · Your Volunteers lose 5 reach. |
 
@@ -187,7 +187,7 @@ No strength at all.
 
 | Leader | Weakness | Second weakness |
 | --- | --- | --- |
-| Mark Latham | **L-Plate Latham** · A plan of cards costing 10 or more loses 5 reach. | **That Handshake** · A hearing at your rival’s stop loses 8 reach. |
+| Mark Latham | **L-Plate Latham** · A plan of cards costing 10 or more loses 5 reach and loses 5 Unity. | **That Handshake** · A hearing at your rival’s stop loses 6 reach and adds 4 rival pressure. |
 
 ## The same people as candidates
 

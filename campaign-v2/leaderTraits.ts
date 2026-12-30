@@ -30,39 +30,44 @@ export const scenes={
  issue:['A Diary on today’s issue',p=>!!p.issue],offIssue:['A Diary off today’s issue',p=>!p.issue&&p.d.tag!=='rest'],repeat:['Repeating yesterday’s Diary',p=>p.repeat],change:['A Diary you didn’t play yesterday',p=>!p.repeat&&p.d.tag!=='rest'],united:['At 55% Unity or more, plans',p=>(p.unity??50)>=55],split:['Under 45% Unity, plans',p=>(p.unity??50)<45]
 } satisfies Record<string,[string,Test]>
 export type SceneId=keyof typeof scenes
-/** Reach, stamina and points on the success check. */
-export type Pays={r?:number,s?:number,o?:number}
-type Half=[name:string,when:SceneId,pays:Pays]
+/** Reach, stamina, odds and beta campaign levers on the success check. */
+export type Pays={
+ r?:number,s?:number,o?:number,
+ sup?:number,uni?:number,pp?:number,stand?:number,
+ freeTravel?:boolean,rival?:number,shield?:number,
+ noRepeat?:boolean,onIssue?:boolean,early?:number
+}
+type Half=[name:string,when:SceneId,pays:Pays,cards?:readonly string[]]
 const r=(n:number):Pays=>({r:n}),s=(n:number,more:Pays={}):Pays=>({s:n,...more}),o=(n:number,more:Pays={}):Pays=>({o:n,...more})
 export const leaderTraits:Record<string,[Half,Half]>={
  // Labor
- anthony_albanese:[['Safe Hands','cheap',r(5)],['Third-Term Itch','repeat',r(-6)]],
+ anthony_albanese:[['Safe Hands','cheap',{r:4,uni:4,shield:10}],['Third-Term Itch','repeat',{r:-6,uni:-5}]],
  jim_chalmers:[['Budget Night','policy',s(1,{r:6})],['Cost-of-Living Squeeze','market',r(-6)]],
- tanya_plibersek:[['Voice of Inner Sydney','hearingL',r(8)],['Mining-State Backlash','farM',r(-5)]],
- chris_bowen:[['Charts at the Press Club','MM',r(6)],['The $275 Promise','doors',r(-7)]],
- richard_marles:[['Defence White Paper','rivalL',r(8)],['AUKUS Backlash','press',r(-7)]],
- tony_burke:[['Same Job, Same Pay','union',s(1,{r:6})],['Canberra Bubble','small',r(-3)]],
- mark_butler:[['Bulk-Billing Boost','listen',r(9)],['Quiet Achiever','rally',r(-8)]],
- jason_clare:[['Cabramatta Kid','change',r(2)],['Next in Line','rivalM',o(-10)]],
+ tanya_plibersek:[['Voice of Inner Sydney','hearingL',{r:6,sup:5},['forum','listen']],['Mining-State Backlash','farM',{r:-5,sup:-4}]],
+ chris_bowen:[['Charts at the Press Club','MM',{r:5,pp:5},['press','policy']],['The $275 Promise','doors',{r:-6,sup:-4}]],
+ richard_marles:[['Defence White Paper','rivalM',{r:6,rival:-12},['night','policy']],['AUKUS Backlash','press',{s:-1,sup:-5}]],
+ tony_burke:[['Same Job, Same Pay','union',{s:1,uni:5,pp:4}],['Canberra Bubble','small',{r:-3,sup:-3}]],
+ mark_butler:[['Bulk-Billing Boost','listen',{r:7,sup:6}],['Quiet Achiever','rally',{r:-6,uni:-4}]],
+ jason_clare:[['Cabramatta Kid','change',{r:3,sup:4}],['Next in Line','rivalM',{o:-10,uni:-4}]],
  clare_oneil:[['Help to Buy','platform',r(9)],['1.2 Million Homes','home',r(-6)]],
  anika_wells:[['Road to Brisbane 2032','photo',r(8)],['Social Media Ban Grilling','night',o(-12)]],
  madeleine_king:[['Friend of the Pilbara','bigStop',r(6)],['Eastern-States Blind Spot','nearM',r(-4)]],
  ed_husic:[['Straight Talker','LM',r(6)],['Off Message','offIssue',r(-3)]],
  stephen_conroy:[['Factional Heavyweight','united',r(3)],['Internet Filter Fight','digital',r(-8)]],
  kristina_keneally:[['Former NSW Premier','LVM',r(6)],['Parachuted into Fowler','doors',r(-5)]],
- daniel_andrews:[['Level Crossing Removals','platform',s(1,{r:7})],['Lockdown Legacy','weekend',r(-2)]],
+ daniel_andrews:[['Big Build Rail','platform',{s:1,r:6,stand:1}],['Lockdown Legacy','weekend',{r:-3,sup:-4}]],
  bill_shorten:[['AWU Organiser','union',r(10)],['The Unlosable Election','late',r(-3)]],
  stephen_smith:[['High Commissioner','hall',r(9)],['Out of the Game','post',r(-5)]],
- kevin_rudd:[['Kevin 07','post',r(12)],['Micromanager','bigCrew',r(-5)]],
+ kevin_rudd:[['Kevin 07','post',{r:9,early:12,pp:4}],['Micromanager','bigCrew',{r:-5,uni:-5}]],
  annastacia_palaszczuk:[['Queenslander!','weekend',r(6)],['Federal Novice','tv',r(-8)]],
- mark_mcgowan:[['Hard Border Hero','held',r(4)],['Unknown Over East','large',r(-3)]],
- penny_wong:[['Forensic Calm','mediaDiary',o(12)],['Senate Estimates Stare','walk',r(-6)]],
- katy_gallagher:[['Razor Gang','cheapDiary',r(4)],['Canberra Insider','road',r(-8)]],
+ mark_mcgowan:[['Hard Border Hero','held',{r:4,stand:1,shield:8}],['Unknown Over East','large',{r:-3,sup:-3}]],
+ penny_wong:[['Forensic Calm','mediaDiary',{o:12,shield:8}],['Senate Estimates Stare','walk',{r:-5,sup:-4}]],
+ katy_gallagher:[['Razor Gang','cheapDiary',{r:4,pp:5}],['Canberra Insider','road',{r:-6,sup:-4}]],
  andrew_leigh:[['ANU Economist','research',r(11)],['Long Answers','bigDiary',r(-4)]],
  michelle_rowland:[['Greenway Grafter','medium',r(4)],['Gambling Ads Delay','media',r(-6)]],
  murray_watt:[['Mr Fix-It','split',r(7)],['Live Sheep Export Ban','farL',r(-4)]],
- julia_gillard:[['Seventeen-Day Deal','late',r(5)],['Carbon Tax Talkback','radio',r(-6)]],
- wayne_swan:[['GFC Stimulus','VL',r(4)],['The Surplus That Wasn’t','commute',r(-7)]],
+ julia_gillard:[['Seventeen-Day Deal','late',{r:5,pp:6,uni:4}],['Carbon Tax Talkback','radio',{r:-6,sup:-5}]],
+ wayne_swan:[['GFC Stimulus','VL',{r:4,pp:5}],['The Surplus That Wasn’t','commute',{r:-6,o:-6}]],
  chris_minns:[['Build More Homes','doors',s(1,{r:5})],['Train Strike Fallout','platform',r(-7)]],
  peter_malinauskas:[['Gather Round','rally',s(1,{r:6})],['Famous in Adelaide','far',r(-4)]],
  roger_cook:[['Made in WA','bigCrew',r(8)],['McGowan’s Shadow','early',r(-3)]],
@@ -104,31 +109,31 @@ export const leaderTraits:Record<string,[Half,Half]>={
  ted_obrien:[['Seven Nuclear Sites','policy',r(9)],['Show Us the Costings','studio',r(-7)]],
  matt_kean:[['Renewables Roadmap','MVL',r(7)],['Blue on Blue','split',r(-4)]],
  peter_costello:[['Back in Surplus','bigDiary',r(6)],['Never Challenged','united',r(-2)]],
- alex_hawke:[['Numbers Man','volunteers',s(1,{r:5})],['Preselection Wars','mentors',r(-7)]],
- julie_bishop:[['The Death Stare','press',r(9)],['Eleven Votes','split',o(-10)]],
+ alex_hawke:[['Numbers Man','volunteers',{s:1,r:4,uni:5}],['Preselection Wars','mentors',{r:-6,uni:-5}]],
+ julie_bishop:[['The Death Stare','press',{r:7,rival:-4,o:6}],['Eleven Votes','split',{o:-10,uni:-5}]],
  david_crisafulli:[['Adult Crime, Adult Time','issue',r(5)],['Not in the Plan','night',r(-7)]],
  jane_hume:[['Breakfast TV Regular','studio',r(12)],['Work-from-Home Row','volunteers',r(-6)]],
  dan_tehan:[['Western District Local','letters',r(9)],['Low Profile','camera',r(-7)]],
- jeff_kennett:[['You’ve Been Jeffed','hostile',r(9)],['jeff.com.au','digital',r(-7)]],
+ jeff_kennett:[['You’ve Been Jeffed','hostile',{r:7,early:10}],['jeff.com.au','digital',{r:-6,sup:-4}]],
  mike_baird:[['Manly Surfer','home',r(8)],['Greyhound Backflip','allMedia',r(-6)]],
  michaelia_cash:[['High-Vis Regular','rivalH',r(11)],['Whiteboard Incident','photo',r(-7)]],
  josh_frydenberg:[['JobKeeper Treasurer','commute',r(8)],['Back in Black Mugs','offIssue',o(-8)]],
- christopher_pyne:[['The Fixer','split',s(2)],['Winners’ Circle Leak','callin',r(-8)]],
+ christopher_pyne:[['The Fixer','split',{s:2,uni:6,pp:4}],['Winners’ Circle Leak','callin',{r:-6,sup:-4}]],
  zoe_mckenzie:[['Mornington Peninsula Local','small',r(9)],['Still New Here','mentors',r(-6)]],
  steven_marshall:[['Furniture Factory Floor','localCrew',r(3)],['One-Term Premier','late',o(-8)]],
  james_paterson:[['Cyber Hawk','digital',r(9)],['IPA Old Boy','listen',r(-5)]],
  dominic_perrottet:[['Asset Recycling','dear',r(8)],['Pokies Fight','weekend',o(-10)]],
- sussan_ley:[['Outback Pilot','drivers',r(11)],['Coalition Split','split',r(-3)]],
- tony_abbott:[['Stop the Boats','repeat',r(13)],['Raw Onion','market',r(-7)]],
- peter_dutton:[['Queensland Copper','rival',r(6)],['Lost Dickson','swing',r(-5)]],
+ sussan_ley:[['Outback Pilot','drivers',{r:8,freeTravel:true}],['Coalition Split','split',{r:-3,uni:-5}]],
+ tony_abbott:[['Stop the Boats','repeat',{noRepeat:true,rival:-4}],['Raw Onion','market',{r:-6,sup:-5}]],
+ peter_dutton:[['Queensland Copper','rival',{r:6,shield:10}],['Lost Dickson','swing',{r:-5,sup:-5}]],
  campbell_newman:[['Can-Do Campbell','cheap',s(1,{r:2})],['Public Service Cuts','union',r(-9)]],
- scott_morrison:[['Up the Sharks','weekend',r(7)],['I Don’t Hold a Hose','bigStop',r(-5)]],
+ scott_morrison:[['Up the Sharks','weekend',{r:6,sup:5,pp:4}],['I Don’t Hold a Hose','bigStop',{r:-5,sup:-5}]],
  // Nationals
  matt_canavan:[['Coal in the Blood','allLocal',r(6)],['Net Zero Brawl','mediaCrew',r(-4)]],
  john_anderson:[['Gentleman Farmer','noMedia',r(4)],['Not a Shouter','rivalM',r(-6)]],
  david_littleproud:[['Bush Banker','farL',r(7)],['Coalition Walkout','united',r(-3)]],
  anne_webster:[['Mallee Doctors Push','small',s(1,{r:6})],['Bring Back the Train','platform',r(-6)]],
- warren_truss:[['Steady Wide Bay','offIssue',r(4)],['Quiet Operator','tv',r(-9)]],
+ warren_truss:[['Steady Wide Bay','offIssue',{onIssue:true,shield:6}],['Quiet Operator','tv',{r:-7,sup:-4}]],
  darren_chester:[['Middle of the Road','mixed',r(4)],['Off the Front Bench','bigCrew',o(-8)]],
  bridget_mckenzie:[['Country Kitchen Table','LM',s(1,{r:3})],['Sports Grants Row','photo',r(-5)]],
  michael_mccormack:[['Wagga Newspaper Editor','leaflet',r(9)],['Parkes Elvis Festival','radio',r(-7)]],
@@ -149,14 +154,14 @@ export const leaderTraits:Record<string,[Half,Half]>={
  max_chandler_mather:[['Free School Breakfasts','doors',r(9)],['Shouted Down','hall',r(-6)]],
  elizabeth_watson_brown:[['Architect’s Eye','large',r(5)],['Flight Noise Fatigue','weekend',r(-5)]],
  richard_di_natale:[['Otways GP','hearing',r(6)],['Black Turtleneck Shoot','photo',r(-8)]],
- nick_mckim:[['Grilled the Supermarkets','market',s(1,{r:9})],['Only Known in Tassie','far',r(-3)]],
+ nick_mckim:[['Grilled the Supermarkets','market',{s:1,r:7,sup:5}],['Only Known in Tassie','far',{r:-3,sup:-3}]],
  steph_hodgins_may:[['Three Cracks at It','volunteers',r(8)],['New to the Chamber','early',o(-8)]],
  christine_milne:[['Wesley Vale Mill Fight','rivalL',s(1,{r:4})],['Voted Down the CPRS','MM',r(-4)]],
  penny_allman_payne:[['Gladstone Teacher','mentors',r(9)],['Coal-Town Green','bigStop',r(-6)]],
  // Independents
  monique_ryan:[['Paediatrician Next Door','near',r(3)],['Knife-Edge Kooyong','swing',r(-7)]],
  zali_steggall:[['Nagano Bronze','change',r(3)],['Insular Peninsula','far',r(-6)]],
- malcolm_turnbull:[['Innovation Nation','VM',r(10)],['Rolled by the Party Room','split',o(-8)]],
+ malcolm_turnbull:[['Innovation Nation','VM',{r:7,pp:6,shield:8},['tv','policy']],['Rolled by the Party Room','split',{o:-8,uni:-6}]],
  allegra_spender:[['Business Breakfast','ML',r(6)],['Eastern-Suburbs Label','small',r(-4)]],
  kerryn_phelps:[['Medevac Law','listen',s(1,{r:6})],['Seven-Month Member','late',r(-2)]],
  simon_holmes_a_court:[['Climate 200','dear',s(1,{r:3})],['Not on the Ballot','poll',r(-2)]],
@@ -164,53 +169,82 @@ export const leaderTraits:Record<string,[Half,Half]>={
  campaign_manager:[['Local Machine','nearL',r(4)],['No Party Behind You','mediaDiary',r(-3)]],
  // One Nation
  pauline_hanson:[['Please Explain','rival',r(7)],['Same Old Speech','repeat',r(-5)]],
- barnaby_joyce:[['Weatherboard and Iron','road',r(9)],['Defected from the Nats','united',o(-6)]],
+ barnaby_joyce:[['Weatherboard and Iron','road',{r:7,freeTravel:true,stand:1}],['Defected from the Nats','united',{o:-6,uni:-5}]],
  malcolm_roberts:[['Empirical Evidence','research',s(1,{r:6})],['Fact-Checked','night',r(-6)]],
  cory_bernardi:[['Weekly Dose of Common Sense','letters',r(10)],['Party of One','volunteers',r(-5)]],
  // The one dud: two weaknesses, by the owner's decision
- mark_latham:[['L-Plate Latham','dear',r(-5)],['That Handshake','rivalH',r(-8)]],
+ mark_latham:[['L-Plate Latham','dear',{r:-5,uni:-5}],['That Handshake','rivalH',{r:-6,rival:4}]],
  // Found with a Vault Legend: a slightly stronger strength
- robert_menzies:[['The Forgotten People','radio',s(1,{r:14})],['Communist Party Ban','union',r(-6)]],
- john_howard:[['Howard’s Battlers','callin',r(16)],['WorkChoices','union',r(-7)]],
- john_mcewen:[['Black Jack’s Tariff Wall','held',r(6)],['Three Weeks as PM','late',r(-4)]],
- malcolm_fraser:[['Life Wasn’t Meant to Be Easy','dear',r(9)],['Kerr’s Cur','hostile',r(-6)]],
- joh_bjelke_petersen:[['Feeding the Chooks','press',s(1,{r:11})],['Fitzgerald Inquiry','hearing',r(-4)]],
- harold_holt:[['All the Way with LBJ','change',r(5)],['Vietnam Backlash','mediaCrew',r(-5)]],
- john_gorton:[['I Did It My Way','offIssue',r(8)],['Casting Vote','swing',r(-6)]],
- doug_anthony:[['PM from the Caravan','road',s(1,{r:13})],['Caravan Payphone','phones',r(-6)]],
- tim_fischer:[['Akubra Diplomacy','hearingM',s(1,{r:15})],['Gun Law Backlash','farL',r(-5)]],
- bob_brown:[['Franklin River Blockade','hostile',s(1,{r:13})],['Heckling George Bush','tv',r(-6)]],
- bob_katter:[['Let a Thousand Blossoms Bloom','far',s(1,{r:7})],['Crocodile Tangent','mediaDiary',r(-2)]],
- bob_hawke:[['The Accord','union',s(2,{r:9})],['No Child in Poverty','policy',r(-6)]],
- john_curtin:[['Look to America','late',r(8)],['Conscription Fight','union',r(-5)]],
- paul_keating:[['The Big Picture','bigDiary',r(10)],['The Recession We Had to Have','market',r(-8)]],
- ben_chifley:[['Light on the Hill','rally',s(2,{r:8})],['Bank Nationalisation','mediaCrew',r(-3)]],
- gough_whitlam:[['It’s Time','middle',r(8)],['The Loans Affair','press',r(-6)]],
- natasha_stott_despoja:[['Youngest Woman in the Senate','mediaCrew',r(7)],['Rolled by Her Own Senators','split',r(-5)]],
- don_chipp:[['Keep the Bastards Honest','rivalL',r(9)],['Minor-Party Budget','bigCrew',r(-6)]]
+ robert_menzies:[['The Forgotten People','radio',{s:1,r:10,sup:8}],['Communist Party Ban','union',{r:-6,uni:-6}]],
+ john_howard:[['Howard’s Battlers','callin',{r:10,stand:1,sup:4}],['WorkChoices','union',{r:-7,sup:-6}]],
+ john_mcewen:[['Black Jack’s Tariff Wall','held',{r:5,stand:1,pp:4}],['Three Weeks as PM','late',{r:-4,uni:-4}]],
+ malcolm_fraser:[['Life Wasn’t Meant to Be Easy','dear',{r:7,pp:6,shield:8}],['Kerr’s Cur','hostile',{r:-6,sup:-5}]],
+ joh_bjelke_petersen:[['Feeding the Chooks','press',{s:1,r:9,rival:-4}],['Fitzgerald Inquiry','hearing',{r:-4,sup:-6}]],
+ harold_holt:[['All the Way with LBJ','change',{r:4,freeTravel:true,sup:4}],['Vietnam Backlash','mediaCrew',{r:-5,sup:-5}]],
+ john_gorton:[['I Did It My Way','offIssue',{onIssue:true,uni:4}],['Casting Vote','swing',{r:-6,uni:-5}]],
+ doug_anthony:[['PM from the Caravan','road',{s:1,r:9,freeTravel:true}],['Caravan Payphone','phones',{r:-6,pp:-3}]],
+ tim_fischer:[['Akubra Diplomacy','hearingM',{s:1,r:10,sup:6},['forum','listen']],['Gun Law Backlash','farL',{r:-5,uni:-5}]],
+ bob_brown:[['Franklin River Blockade','hostile',{s:1,r:10,uni:6}],['Heckling George Bush','tv',{r:-6,o:-6}]],
+ bob_katter:[['Let a Thousand Blossoms Bloom','far',{freeTravel:true,r:6,pp:4}],['Crocodile Tangent','mediaDiary',{r:-3,sup:-4}]],
+ bob_hawke:[['The Accord','union',{s:2,r:6,uni:8}],['No Child in Poverty','policy',{r:-6,sup:-5}]],
+ john_curtin:[['Look to America','late',{r:6,shield:10,uni:5}],['Conscription Fight','union',{r:-5,uni:-6}]],
+ paul_keating:[['The Big Picture','bigDiary',{r:8,pp:6}],['The Recession We Had to Have','market',{r:-7,sup:-6}]],
+ ben_chifley:[['Light on the Hill','rally',{s:2,r:6,uni:6}],['Bank Nationalisation','mediaCrew',{r:-4,sup:-4}]],
+ gough_whitlam:[['It’s Time','middle',{r:6,early:15,sup:4}],['The Loans Affair','press',{o:-8,uni:-5}]],
+ natasha_stott_despoja:[['Youngest Woman in the Senate','mediaCrew',{r:5,pp:5,early:10}],['Rolled by Her Own Senators','split',{r:-5,uni:-5}]],
+ don_chipp:[['Keep the Bastards Honest','rivalL',{r:7,sup:5},['doors','forum']],['Minor-Party Budget','bigCrew',{r:-5,pp:-3}]]
 }
 /** The words for one half: what it looks for, then what it pays. */
 export function words([,when,pays]:Half){
- const part=[pays.r&&(pays.r>0?'gains ':'loses ')+Math.abs(pays.r)+' reach',pays.s&&(pays.s>0?'costs '+pays.s+' less stamina':'costs '+-pays.s+' more stamina'),pays.o&&(pays.o>0?'is '+pays.o+' points safer':'is '+-pays.o+' points riskier')].filter(Boolean) as string[]
- const many=/plans$|^(Station Greetings|Talkback Calls|Your Volunteers|Media Advisers|Union Organisers|Volunteer Drivers|Branch Mentors)$/.test(scenes[when][0]),text=part.join(' and ')
- return scenes[when][0]+' '+(many?text.replace(/\bgains\b/,'gain').replace(/\bloses\b/,'lose').replace(/\bcosts\b/,'cost').replace(/\bis\b/,'are'):text)+'.'
+ const part=[
+  pays.r&&(pays.r>0?'gains ':'loses ')+Math.abs(pays.r)+' reach',
+  pays.s&&(pays.s>0?'costs '+pays.s+' less stamina':'costs '+-pays.s+' more stamina'),
+  pays.o&&(pays.o>0?'is '+pays.o+' points safer':'is '+-pays.o+' points riskier'),
+  pays.sup&&(pays.sup>0?'adds ':'loses ')+Math.abs(pays.sup)+' Support',
+  pays.uni&&(pays.uni>0?'adds ':'loses ')+Math.abs(pays.uni)+' Unity',
+  pays.pp&&(pays.pp>0?'earns ':'costs ')+Math.abs(pays.pp)+' PP',
+  pays.stand&&(pays.stand>0?'adds ':'loses ')+Math.abs(pays.stand)+' Standing',
+  pays.freeTravel&&'waives travel stamina',
+  pays.rival&&(pays.rival<=-12?'freezes rival pressure':pays.rival<0?'cuts rival pressure by '+Math.abs(pays.rival):'adds '+pays.rival+' rival pressure'),
+  pays.shield&&'cuts backfire loss by '+pays.shield,
+  pays.noRepeat&&'waives the repeat penalty',
+  pays.onIssue&&'counts as on today’s issue',
+  pays.early&&'adds '+pays.early+'% early vote scale'
+ ].filter(Boolean) as string[]
+ const many=/plans$|^(Station Greetings|Talkback Calls|Your Volunteers|Media Advisers|Union Organisers|Volunteer Drivers|Branch Mentors)$/.test(scenes[when][0])
+ const text=part.length>2?part.slice(0,-1).join(', ')+' and '+part.at(-1):part.join(' and ')
+ return scenes[when][0]+' '+(many?text.replace(/\bgains\b/,'gain').replace(/\bloses\b/,'lose').replace(/\bcosts\b/,'cost').replace(/\bis\b/,'are').replace(/\badds\b/,'add').replace(/\bearns\b/,'earn').replace(/\bwaives\b/,'waive').replace(/\bfreezes\b/,'freeze').replace(/\bcuts\b/,'cut').replace(/\bcounts\b/,'count'):text)+'.'
 }
 /** Name and words for both halves, in the order the cards print them. */
 export const pairOf=(id:string):string[]=>leaderTraits[id].flatMap(h=>[h[0],words(h)])
 export const personal=(id?:string)=>!!id&&Object.hasOwn(leaderTraits,id)
 /** Both halves hurt. */
-export const dud=(id:string)=>!!leaderTraits[id]&&Object.values(leaderTraits[id][0][2]).every(n=>n<0)
+export const dud=(id:string)=>!!leaderTraits[id]&&Object.values(leaderTraits[id][0][2]).every(n=>typeof n==='number'&&n<0)
 /** What today's plan gets from one leader. */
 export function traitsFor(id:string,p:Scene){
- let reach=0,discount=0,odds=0;const on:string[]=[]
+ let reach=0,discount=0,odds=0,sup=0,uni=0,pp=0,stand=0,rival=0,shield=0,early=0,freeTravel=false,noRepeat=false,onIssue=false
+ const on:string[]=[]
  for(const half of leaderTraits[id]??[]){
   if(!scenes[half[1]][1](p))continue
-  const x=half[2];reach+=x.r??0;discount+=x.s??0;odds+=x.o??0;on.push(half[0])
+  const x=half[2]
+  reach+=x.r??0;discount+=x.s??0;odds+=x.o??0
+  sup+=x.sup??0;uni+=x.uni??0;pp+=x.pp??0;stand+=x.stand??0
+  rival+=x.rival??0;shield+=x.shield??0;early+=x.early??0
+  if(x.freeTravel)freeTravel=true
+  if(x.noRepeat)noRepeat=true
+  if(x.onIssue)onIssue=true
+  on.push(half[0])
  }
- return {reach,discount,odds,on}
+ return {reach,discount,odds,sup,uni,pp,stand,rival,shield,early,freeTravel,noRepeat,onIssue,on}
 }
-/** The cards a leader's traits name. A deck holds two of each card that helps them, and one of a card that hurts. */
-export const named=(id:string)=>(leaderTraits[id]??[]).flatMap((h,k)=>/^(market|home|swing|hostile|studio|platform|hall|tv|road|office|radio|rally|walk|post|policy|doors|listen|forum|commute|callin|night|letters|photo|leaflet|volunteers|media|blitz|research|phones|press|union|camera|drivers|digital|mentors)$/.test(h[1])?k===0&&!dud(id)?[h[1],h[1]]:[h[1]]:[])
+const singleCard=/^(market|home|swing|hostile|studio|platform|hall|tv|road|office|radio|rally|walk|post|policy|doors|listen|forum|commute|callin|night|letters|photo|leaflet|volunteers|media|blitz|research|phones|press|union|camera|drivers|digital|mentors)$/
+/** The cards a leader's traits name. A deck holds up to three of a single signature strength card, two for multi-card strengths, and one of a card that hurts. */
+export const named=(id:string)=>(leaderTraits[id]??[]).flatMap((h,k)=>{
+ const list=h[3]?.length?[...h[3]]:singleCard.test(h[1])?[h[1]]:[]
+ if(!list.length)return []
+ if(k===0&&!dud(id))return list.length===1?[list[0],list[0],list[0]]:list.flatMap(c=>[c,c])
+ return list
+})
 const sore=new Set(Object.keys(leaderTraits).filter(dud).map(i=>leaderTraits[i][0][0]))
 /** The first panel is red when even that half hurts. */
 export const hurts=(name:string)=>sore.has(name)
