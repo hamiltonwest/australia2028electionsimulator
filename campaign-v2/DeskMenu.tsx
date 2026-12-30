@@ -84,9 +84,11 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
  /** Zooming goes straight for the one point that doesn't move, so nothing swings wide on the way. */
  const between=(a:Look,b:Look,t:number):Look=>{
   const k=a.k*(b.k/a.k)**t,mix=(x:number,y:number)=>x+(y-x)*t,near=Math.abs(b.k/a.k-1)<.05
-  const fix=(i0:number,c0:number,i1:number,c1:number)=>{const x=(c1-c0+a.k*i0-b.k*i1)/(a.k-b.k);return {x,f:c0+a.k*(x-i0)}}
-  const p=near?undefined:fix(a.ix,a.cx,b.ix,b.cx),q=near?undefined:fix(a.iy,a.cy,b.iy,b.cy)
-  return {k,ix:p?p.x:mix(a.ix,b.ix),cx:p?p.f:mix(a.cx,b.cx),iy:q?q.x:mix(a.iy,b.iy),cy:q?q.f:mix(a.cy,b.cy),iz:mix(a.iz,b.iz),rx:mix(a.rx,b.rx),ry:mix(a.ry,b.ry),rz:mix(a.rz??0,b.rz??0)}
+  // That point, allowing for the turn that straightens the paper. Without the turn it would aim beside the target and snap across at the end.
+  const c0=Math.cos((a.rz??0)*Math.PI/180)*a.k,s0=Math.sin((a.rz??0)*Math.PI/180)*a.k,c1=Math.cos((b.rz??0)*Math.PI/180)*b.k,s1=Math.sin((b.rz??0)*Math.PI/180)*b.k
+  const m=c0-c1,n=s0-s1,u=b.cx-c1*b.ix+s1*b.iy-a.cx+c0*a.ix-s0*a.iy,v=b.cy-s1*b.ix-c1*b.iy-a.cy+s0*a.ix+c0*a.iy,x=(m*u+n*v)/(m*m+n*n),y=(m*v-n*u)/(m*m+n*n)
+  const still=near?undefined:{ix:x,iy:y,cx:a.cx+c0*(x-a.ix)-s0*(y-a.iy),cy:a.cy+s0*(x-a.ix)+c0*(y-a.iy)}
+  return {k,...(still??{ix:mix(a.ix,b.ix),cx:mix(a.cx,b.cx),iy:mix(a.iy,b.iy),cy:mix(a.cy,b.cy)}),iz:mix(a.iz,b.iz),rx:mix(a.rx,b.rx),ry:mix(a.ry,b.ry),rz:mix(a.rz??0,b.rz??0)}
  }
  /** Every trip is worked out before it starts and handed to the browser whole, so it plays smoothly even while the shop or binder is being built. */
  const travel=(a:Look,b:Look,len:number,curve:(t:number)=>number,sway:(e:number)=>number)=>{
@@ -191,10 +193,24 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
   // The menu goes and the screen settles in the same frame, so nothing shows in between.
   act.play();for(const m of [shot,...inks])m.cancel();screen.style.zIndex=''
  }
+ /** Prints that very screen on page 3, so nothing changes when the real one takes over from it. */
+ const print=(el:HTMLElement)=>{
+  const p=page.current?.querySelector<HTMLElement>('.dkPlate');if(!p||busy.current&&!flight.current)return
+  // It lives in its own shadow, so the newspaper's styles can't reach it.
+  const box=document.createElement('div'),room=box.attachShadow({mode:'open'}),body=getComputedStyle(document.body),c=el.cloneNode(true) as HTMLElement,still=document.createElement('style')
+  c.className='';c.removeAttribute('style');c.querySelectorAll('dialog').forEach(d=>d.remove());still.textContent='*,*::before,*::after{animation:none!important;transition:none!important;will-change:auto!important}'
+  box.className='dkTwin';Object.assign(box.style,{width:innerWidth+'px',height:innerHeight+'px',font:body.font,color:body.color,transform:`scale(${p.offsetWidth/innerWidth})`,visibility:'hidden'})
+  const sheets=[...document.querySelectorAll<HTMLLinkElement|HTMLStyleElement>('link[rel=stylesheet],head style')].map(e=>e.cloneNode(true) as HTMLElement)
+  room.append(...sheets,still,c);p.querySelector('.dkTwin')?.remove();p.append(box)
+  void Promise.all(sheets.map(e=>e instanceof HTMLLinkElement?new Promise(ok=>{e.onload=e.onerror=ok}):undefined)).then(()=>{
+   const from=el.querySelectorAll('*'),to=c.querySelectorAll('*');if(from.length===to.length)from.forEach((e,i)=>{if(e.scrollTop||e.scrollLeft){to[i].scrollTop=e.scrollTop;to[i].scrollLeft=e.scrollLeft}})
+   box.style.visibility=''
+  })
+ }
  // The next screen is built while the camera is still gliding, which the browser does by itself, so the desk never stutters for it.
  const ready=useRef(act.ready);ready.current=act.ready
- const prepare=(ms:number)=>{clearTimeout(soon.current);if(pace)soon.current=window.setTimeout(()=>{if(!busy.current||flight.current)void ready.current()},ms*pace)},soon=useRef(0)
- useEffect(()=>{prepare(700);return ()=>clearTimeout(soon.current)},[pace])
+ const prepare=(ms:number)=>{clearTimeout(soon.current);if(pace)soon.current=window.setTimeout(()=>{if(!busy.current||flight.current)void ready.current().then(print)},ms*pace)},soon=useRef(0)
+ useEffect(()=>{prepare(700);return ()=>clearTimeout(soon.current)},[pace,L])
  const plate='../assets/menu/build-'+(size[0]>=981?'w':'p')+'-print.webp',shot='../assets/menu/shop-'+(laptop?'w':'p')+'.webp'
  useEffect(()=>{for(const src of [plate,shot])new Image().src=src},[plate,shot])
  const {paper:P,binder:B,device:D}=L,ratio=size[0]/size[1],plateW=L.wide?Math.min(P.w*.916,P.h*.5*ratio):Math.min(P.w*.46,(P.h-P.w*.165)*ratio),thick=L.wide?4:8,/** Page 3 is drawn bigger than it lies, so its words hold up as the camera nears. */sharp=2

@@ -17,6 +17,7 @@ with sync_playwright() as w:
   p.screenshot(path=f'/tmp/album{width}.png')
   assert '789' in wallet.inner_text() and '4' in wallet.inner_text()
   assert wallet.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+  p.locator('.payGuide summary').last.click()
   with p.expect_download() as download:p.locator('.albumActions button').click()
   assert download.value.suggested_filename.endswith('.json')
   p.locator('.albumBrowse select').select_option('leader:andrew_hastie')

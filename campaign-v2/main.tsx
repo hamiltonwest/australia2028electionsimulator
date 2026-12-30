@@ -28,6 +28,7 @@ import type {Leader} from './calendar'
 import {PartyRoom,type Handover} from './PartyRoom'
 import {type BaseCity} from './states'
 import {resetMap} from './mapReady'
+import {animationPace} from './motion'
 import './board.css'
 import './edges.css'
 
@@ -76,13 +77,13 @@ function App(){const [federal,lead]=useState(false);const [playing,set]=useState
  const [loading,load]=useState(false)
  const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario,base?:BaseCity,leader?:Leadership['leader'],opening?:Leadership['opening']}}>()
  const [setup,setSetup]=useState(()=>location.hash==='#play')
- /** Which copy of the build screen is waiting behind the menu, or 0. */const [waiting,wait]=useState(0),arrived=useRef<(screen:HTMLElement)=>void>(undefined)
+ /** Which copy of the build screen is waiting behind the menu, or 0. */const [waiting,wait]=useState(0),/** It arrived by newspaper. */[flew,fly]=useState(false),arrived=useRef<(screen:HTMLElement)=>void>(undefined)
  const [ticket,pick]=useState<Ticket>(),[lab,setLab]=useState(()=>location.hash==='#lab'),[office,setOffice]=useState(()=>location.hash==='#office'),[bid,bidFor]=useState<{who:Challenger,scenario:Scenario}>(),[room,setRoom]=useState(()=>location.hash==='#partyroom')
  useEffect(()=>{
   if(!trial)return
   function route(){
    const next=location.hash==='#play'
-   if(!next){wait(0);load(false);build(undefined);pick(undefined);bidFor(undefined)}
+   if(!next){wait(0);fly(false);load(false);build(undefined);pick(undefined);bidFor(undefined)}
    setSetup(next);setLab(location.hash==='#lab');setOffice(location.hash==='#office');setRoom(location.hash==='#partyroom')
   }
   window.addEventListener('hashchange',route)
@@ -97,8 +98,8 @@ function App(){const [federal,lead]=useState(false);const [playing,set]=useState
   if(built?.national){const n=built.national;return <><Federal start={n} back={shut}/>{loading&&<Loading kind="national" title="Australia" line={profileOf(n).name+' · '+scenarios[n.scenario].title} done={()=>load(false)}/>}</>}
   if(room||bid)return <PartyRoom start={bid} can={bid?owns:undefined} leave={()=>{bidFor(undefined);if(room)location.hash=''}} begin={h=>{startOver(h);open({national:h})}} defend={seat=>{bidFor(undefined);pick({seat:seat as SeatName,nominee:homes[seat as SeatName],leader:challengers_(seat)});location.hash='play'}}/>
   // The menu's newspaper flies into the real build screen, so it waits behind the menu, already drawn. The screen is never mounted twice.
-  return <>{!setup&&<MainMenu ready={()=>new Promise(done=>{arrived.current=done;wait(n=>n+1)})} play={choice=>{flushSync(()=>{pick(choice);setSetup(true);if(choice)wait(n=>n+1)});location.hash='play'}}/>}
-  {(setup||waiting>0)&&<div key={waiting} inert={!setup} aria-hidden={!setup||undefined} ref={e=>{if(e&&arrived.current){const done=arrived.current;arrived.current=undefined;done(e)}}} className={'bdScreen'+(setup?'':' bdFlying')}><Build ticket={ticket} home={()=>{location.hash=''}} local={s=>open({local:s})} national={(party,scenario,base,leader)=>open({national:{party,scenario,base,leader}})} challenge={(who,scenario)=>bidFor({who,scenario})}/></div>}</>
+  return <>{!setup&&<MainMenu ready={()=>new Promise(done=>{arrived.current=done;wait(n=>n+1)})} play={choice=>{flushSync(()=>{pick(choice);setSetup(true);if(choice)wait(n=>n+1);else fly(animationPace()>0)});location.hash='play'}}/>}
+  {(setup||waiting>0)&&<div key={waiting} inert={!setup} aria-hidden={!setup||undefined} ref={e=>{if(e&&arrived.current){const done=arrived.current;arrived.current=undefined;done(e)}}} className={'bdScreen'+(!setup?' bdFlying':flew?' bdLanded':'')}><Build ticket={ticket} home={()=>{location.hash=''}} local={s=>open({local:s})} national={(party,scenario,base,leader)=>open({national:{party,scenario,base,leader}})} challenge={(who,scenario)=>bidFor({who,scenario})}/></div>}</>
  }
  return <><header><strong>Campaign ’28</strong><small>Federal Election · Preview</small><a href="../index.html">Simulator ↗</a></header>
 {federal?<Federal back={()=>lead(false)}/>:table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{trial&&!playing&&<p className="betaNotice">Beta campaigns reset with each update. Your original campaign and collection stay intact.</p>}{!playing&&<Roster national={()=>lead(true)} cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}

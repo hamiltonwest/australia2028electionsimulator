@@ -58,18 +58,22 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
    <b>Campaign ’28</b><span>{value?<>{value.owned.size} cards <i/> {value.tokens} {value.tokens===1?'token':'tokens'} <i/> {value.dust.toLocaleString()} Dust</>:'My Collection'} <strong>›</strong></span>
   </button>}
   <dialog className="albumWallet" ref={dialog} aria-labelledby="albumTitle">
-   <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection">×</button>
-   <small>CAMPAIGN ’28</small><h2 id="albumTitle">My Collection</h2>
+   <header className="albumTop">
+    <h2 id="albumTitle">My Collection<small>Campaign ’28</small></h2>
+    <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+    {value&&<div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div>{value.legends.size>0&&<div><b>{value.legends.size}</b>Vault {value.legends.size===1?'Legend':'Legends'}</div>}<div><b>{value.tokens.toLocaleString()}</b>Pack {value.tokens===1?'Token':'Tokens'}</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>}
+   </header>
+   <div className="albumInside">
    <div className="albumNav">
-   {value&&<button className="albumSwitch" onClick={()=>openBinder()}>Card Binder →</button>}
-   {value&&(shop?<div className="packPick"><button onClick={shop}>Pack Store →</button></div>:
+   {value&&<button className="albumSwitch" onClick={()=>openBinder()}>Card Binder</button>}
+   {value&&(shop?<div className="packPick"><button onClick={shop}>Pack Store</button></div>:
     <Packs play={ticket=>{dialog.current?.close();play(ticket)}} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={openBinder}/>)}
    </div>
-      {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div>{value.legends.size>0&&<div><b>{value.legends.size}</b>Vault {value.legends.size===1?'Legend':'Legends'}</div>}<div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
+   {value?<><div className="albumRows">
     {(['candidate','leader'] as const).map((kind,i)=>{
      const group=cards.filter(c=>c.kind===kind),n=group.filter(c=>value.owned.has(c.id)).length
      return <div className="albumRow" key={kind}><b>{['Candidates','Party Leaders'][i]}</b><span>{n} / {group.length}</span><progress value={n} max={group.length}/></div>
-    })}
+    })}</div>
     {owned.length>0&&<div className="albumBrowse">
      <select aria-label="Collected edition" value={selection||owned[0].id} onChange={e=>select(e.target.value)}>
       {owned.map(c=><option key={c.id} value={c.id}>{c.number} · {c.name}</option>)}
@@ -84,13 +88,16 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
      <p>Reach the margin goal where shown, otherwise retain your seat. National campaigns use the seat target. Start a new campaign to earn again. Replays and developer skips are practice.</p>
      <p>A pack costs {PACK} token and holds three candidates and a leader. Each gives 40 Dust, plus 50–360 per duplicate.</p>
     </details>
-    <h3>Collection Backup</h3>
-    <p>Restore a JSON backup into an empty profile. To merge progress across devices, use Save / Load Profile in Options.</p>
-    <div className="albumActions"><button onClick={download}>Save Backup</button>
-     <label>Restore Backup<input type="file" accept=".json" onChange={e=>{recover(e.target.files?.[0]);e.target.value=''}}/></label></div></>:
+    <details className="payGuide">
+     <summary>Back Up Your Collection</summary>
+     <p>Restore a JSON backup into an empty profile. To merge progress across devices, use Save / Load Profile in Options.</p>
+     <div className="albumActions"><button onClick={download}>Save Backup</button>
+      <label>Restore Backup<input type="file" accept=".json" onChange={e=>{recover(e.target.files?.[0]);e.target.value=''}}/></label></div>
+    </details></>:
     <p role="alert">Collection unavailable. Your stored records have been left untouched.</p>}
    {message&&<p role="alert">{message}</p>}
-   <a href="../index.html">Classic Collection and Simulator ↗</a>
+   <a className="albumOld" href="../index.html">Classic Collection and Simulator ↗</a>
+   </div>
   </dialog>
   {value&&binder&&<Binder album={value} face={c=>archiveFace(c,render)} refresh={refresh} focus={binder} close={()=>setBinder(false)} shop={shop}/>}
   {inspect&&<Inspector origin={()=>dialog.current?.querySelector('.albumBrowse button')} cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}

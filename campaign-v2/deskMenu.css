@@ -47,11 +47,16 @@
 @keyframes dkLift{to{opacity:.8}}@keyframes dkSettle{0%,30%{opacity:.9}to{opacity:0}}
 .dkPage.inside::before{content:"";position:absolute;inset:0;z-index:2;opacity:.6;pointer-events:none;background:linear-gradient(90deg,#1a1008b0,#1a100840)}.to-paper .dkPage.inside::before{opacity:0;transition:opacity calc(.7s*var(--pace)) ease calc(.12s*var(--pace))}
 
-.dkPlate img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0}
+.dkPlate>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0}
 /* The turning page needs the space beside it, so the lamp swings off and the tall things sink a little */
 .dkLamp,.dkBook,.to-paper .dkBinder{transition:transform calc(.42s*var(--pace)) cubic-bezier(.4,0,.3,1)}.to-paper .dkLamp{transform:translate3d(-300px,-260px,0)}.wide.to-paper .dkBinder{transform:scale3d(1,1,.03) rotateZ(var(--rz))}.to-paper .dkBook{transform:scale3d(1,1,.03)}
 /* The real build screen, on its way up from page 3 */
-.bdScreen{display:contents}.bdFlying{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform,opacity,filter;contain:layout paint}
+.bdScreen{display:contents}
+/* It lands exactly as it flew, on its own layer, so its words aren't drawn again. */
+.bdLanded{display:block;position:fixed;inset:0;overflow:hidden;will-change:transform;contain:layout paint}
+/* A copy of the player's own build screen, printed on page 3. */
+.dkPlate>.dkTwin{all:initial;position:absolute;left:0;top:0;display:block;overflow:hidden;contain:strict;transform-origin:0 0;pointer-events:none;filter:grayscale(1) contrast(.86) brightness(1.16)}
+.bdFlying{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform,opacity,filter;contain:layout paint}
 
 /* The binder. Its cover is the binder's own. */
 .cdesk .dkOut.outside{background:url(../assets/menu/leather.webp) 0 0/calc(var(--pw)*.27),radial-gradient(900px 520px at 5% 0,#3d5f52,#0000 70%),#1c3d32;transform:none;backface-visibility:visible}.dkTop{position:absolute;inset:0}.dkBinder .dkFall{border-radius:0 6px 6px 0}

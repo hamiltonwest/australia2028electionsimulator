@@ -99,7 +99,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const best=legend||special?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
   {launcher?launcher(launch):<div className="packPick">
-   <button onClick={launch}>Pack Store →</button>
+   <button onClick={launch}>Pack Store</button>
   </div>}
   {shop&&<Store album={album} cart={cart} setCart={setCart} face={face} close={()=>visit(false)} binder={()=>binder()} open={keys=>{if(show3D)return stage(receipt?[receipt.key]:keys);if(!receipt)choose({key:keys[0]});line(keys.slice(1));open()}}/>}
   {staged&&<PackStage packs={staged} spent={used} refresh={refresh} leave={(how,opening)=>{

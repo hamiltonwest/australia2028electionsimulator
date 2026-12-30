@@ -410,7 +410,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 .bd-goal small{font:600 13px var(--text)}.bd-goal b{font:700 17px var(--display,Fraunces,serif)}.bd-goal span{grid-column:1/-1;font:400 13px/1.35 var(--text);color:#5a5140}
 
 /* Ticket thumbnails stay monochrome at every ownership level. */
-.bd-ticket>img,.bd-pick button:enabled img,.bd-faces img{filter:grayscale(1)}
+/* Colour means you own them. */
 .bd-ticket:not(.ready)>img{filter:grayscale(1) brightness(.65)}
 .bd-rules{margin:8px 2px 0;font-size:14px;line-height:1.35;color:#4a4132}
 

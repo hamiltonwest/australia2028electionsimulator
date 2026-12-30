@@ -3,32 +3,10 @@
 .albumBalance i{display:inline-block;width:3px;height:3px;vertical-align:middle;border-radius:50%;background:var(--gold);margin:0 2px}
 .albumBalance strong{font-size:15px;color:var(--gold)}
 .albumBalance:hover span{text-decoration:underline}
-.cdesk dialog.albumWallet{position:fixed;inset:0;margin:auto;width:min(430px,95vw);max-height:92dvh;overflow:auto;background:#fbf6e9;color:#231d16;padding:24px;border:0;border-radius:14px;border-top:4px solid #d6b262;font:15px/1.38 var(--text);text-align:left}
 .albumWallet::backdrop{background:#100c08c9}
-.albumWallet h2{font:800 28px var(--display);margin:4px 0 16px}
-.albumWallet small{font-weight:800;letter-spacing:.14em;color:#7b5e24}
-.albumWallet .albumX{position:absolute;right:10px;top:10px;background:none;color:#31291d;border:0;width:44px;height:44px;font-size:24px;cursor:pointer}
-.albumTotals,.albumActions{display:flex;gap:8px;margin:14px 0}
-.albumTotals div{flex:1;display:grid;gap:4px;border-radius:7px;background:#eee4cb;padding:10px 6px;font-size:13px;text-align:center}
-.albumTotals b{font:800 18px var(--display)}
-.albumRow{display:grid;grid-template-columns:1fr auto;margin:10px 0;gap:4px}
-.albumRow progress{grid-column:1/-1;width:100%;height:9px;accent-color:#866228}
-.albumWallet p{margin:14px 0;color:#574a35}
-.albumActions button,.albumActions label{position:relative;overflow:hidden;display:grid;place-items:center;flex:1;min-height:44px;background:#f5d988;color:#211b12;border:1px solid #be9b4f;border-radius:8px;font:800 14px var(--text);cursor:pointer}
-.albumActions label{background:#fffaf0}
-.albumActions label:focus-within{outline:2px solid #423018}
-.albumActions input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.albumWallet a{color:#604312;font-weight:700}
 @media(max-width:980px){.albumBalance span{font-size:0}.albumBalance span::before{content:'My Collection';font-size:12px}.albumBalance i{display:none}.bd-brand .albumBalance{gap:0}}
-@media(max-width:380px){.albumWallet .albumTotals b{font-size:15px}.cdesk dialog.albumWallet{padding:18px 13px}}
-.albumBrowse{display:flex;gap:8px;margin:14px 0}
-.albumBrowse select,.albumBrowse button{min-height:44px;border:1px solid #c8ae77;border-radius:7px;padding:0 9px;font:700 14px var(--text);color:#302317;background:#fffaf0;cursor:pointer}
-.albumBrowse select{flex:1;min-width:0}
-.albumBrowse button{background:var(--gold)}
-.cdesk dialog.albumWallet.expanded{width:min(920px,96vw);height:92dvh}
-.albumWallet .albumSwitch,.binderKinds button,.binderTools>*{text-align:center;color:#31271a;background:#fffaf0;border:1px solid #cbb688;font:700 14px var(--text);border-radius:8px;padding:9px;min-height:42px;min-width:0;cursor:pointer}
-.albumWallet .albumSwitch,.binderKinds button[aria-pressed=true]{background:#30261a;color:#ffe197}
-.albumWallet .albumSwitch{width:100%;text-align:center}
+.binderKinds button,.binderTools>*{text-align:center;color:#31271a;background:#fffaf0;border:1px solid #cbb688;font:700 14px var(--text);border-radius:8px;padding:9px;min-height:42px;min-width:0;cursor:pointer}
+.binderKinds button[aria-pressed=true]{background:#30261a;color:#ffe197}
 .binderKinds,.binderTools{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .binderKinds button,.binderTools>*{flex:1 1 auto}
 .binderTools{display:grid;grid-template-columns:2fr repeat(3,1fr)}.binderTools input{cursor:text}
@@ -46,31 +24,12 @@
 .albumWallet .binderStar{position:absolute;right:7px;top:32px;display:grid;place-items:center;padding:0;width:36px;height:36px;border:0;border-radius:50%;background:#231d16e8;color:white;font-size:22px;cursor:pointer}
 .albumWallet .binderStar[aria-pressed=true]{color:#ffda74}
 @media(max-width:540px){.binderGrid,.binderKinds,.binderTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.albumWallet .binderFace{padding:6px;font-size:11px}.binderFace b{font-size:14px}.binderTools input{grid-column:1/-1;font-size:16px}.binderTools select:first-of-type{grid-column:1/-1}.binderKinds button{font-size:13px;padding:4px}}
-.albumWallet.expanded .albumX{position:sticky;float:right;top:0;background:#efe1be;z-index:2;border-radius:50%}
-.albumWallet .payGuide{padding:12px;border-radius:9px;background:#eee4cb;font-size:14px}
-.payGuide summary{cursor:pointer;font-weight:800}
-.payGuide>div{display:flex;justify-content:space-between;gap:10px;margin-top:9px}
-.payGuide b{white-space:nowrap;color:#695021}
-.payGuide p:last-child{margin-bottom:0}
 .binder .masteryNote{background:#efe3c8;border-left:3px solid #986116;padding:9px 12px;margin:10px 0;font:600 14px/1.35 var(--text)}
 .binder .binderRank{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700}
 .binder .binderRank span{color:#995a09;font:700 15px/1.1 var(--text)}
 
-.cdesk dialog.albumWallet{width:min(460px,95vw);padding:clamp(14px,3vw,24px);overscroll-behavior:contain}
-.albumWallet .albumX,.albumWallet.expanded .albumX{display:grid;place-items:center;position:sticky;float:right;top:0;z-index:2;padding:0;line-height:1;border:1px solid #cbb688;background:var(--soft);border-radius:50%}
-.albumWallet h2{margin:0 0 12px;font-size:clamp(22px,5vw,28px)}
-.albumWallet h3{font:800 19px var(--display);margin:16px 0 0}
-.albumWallet h3+p{margin:6px 0 12px}
-.albumNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;clear:both}
-.albumNav .packPick{margin:0}
-.albumNav .albumSwitch,.albumNav .packPick button,.binderKinds button,.binderTools>*{min-height:44px;padding:6px;line-height:1.15}
-.albumWallet .albumTotals div{align-content:center;min-width:0;overflow-wrap:anywhere}
-.albumWallet .albumBrowse select,.albumWallet .binderTools>*{margin:0;width:100%;height:44px;text-align:left;font-size:16px}
-.albumWallet .albumBrowse select{width:0}
-.albumWallet .albumRow progress{appearance:none;background:#e6d8b7;border:none;border-radius:8px;overflow:hidden;height:7px}
-.albumRow progress::-webkit-progress-bar{background:#e6d8b7}
-.albumRow progress::-webkit-progress-value{background:#527457;border-radius:8px}
-.albumRow progress::-moz-progress-bar{background:#527457}
+.binderKinds button,.binderTools>*{min-height:44px;padding:6px;line-height:1.15}
+.albumWallet .binderTools>*{margin:0;width:100%;height:44px;text-align:left;font-size:16px}
 .binder .masteryNote{padding:0 12px;border:0;border-radius:9px;margin:10px 0;background:#f0e6ce}
 .binder .masteryNote summary{line-height:44px;cursor:pointer;font-weight:750}
 .binder .masteryNote summary::after{content:"★★★★★";float:right;color:#916213;letter-spacing:2px}
@@ -89,3 +48,44 @@
  .albumWallet .binderTools select{font-size:14px;padding:2px}
 }
 @media(max-width:375px){.binder .binderTools{grid-template-columns:repeat(2,minmax(0,1fr))}.binder .binderTools select:first-of-type{grid-column:1/-1}}
+
+/* My Collection. The same green leather as the binder on top, paper underneath. */
+.cdesk dialog.albumWallet{position:fixed;inset:0;margin:auto;width:min(470px,95vw);max-height:92dvh;padding:0;border:0;border-radius:16px;overflow:hidden;background:#fbf6e9;color:#231d16;font:15px/1.4 var(--text);text-align:left}
+.cdesk dialog.albumWallet[open]{display:flex;flex-direction:column}
+.albumWallet .albumTop{display:block;position:relative;flex:none;padding:22px 24px 20px;color:#f6ecd0;background:url(../../assets/menu/leather.webp) 0 0/150px,radial-gradient(520px 260px at 8% 0,#3d5f52,#0000 72%),#1c3d32;border-bottom:3px solid #c99a3a}
+.albumWallet .albumTop h2{margin:0 56px 18px 0;font:800 clamp(24px,5.5vw,30px)/1.1 var(--display);color:#f3d58a;text-shadow:0 1px 2px #0008}
+.albumWallet .albumTop h2 small{display:block;margin-top:5px;font:600 14px/1.2 var(--text);color:#d3dccf}
+.albumWallet .albumX{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #f3d58a66;border-radius:50%;background:#0f261e80;color:#f3d58a;cursor:pointer}
+.albumTotals{display:flex}
+.albumTotals div{flex:1;min-width:0;display:grid;align-content:center;gap:3px;padding:0 6px;font:600 13px/1.25 var(--text);color:#d3dccf;text-align:center;overflow-wrap:anywhere}
+.albumTotals div+div{border-left:1px solid #f3d58a40}
+.albumTotals b{font:800 22px/1.1 var(--display);color:#fff6dc;white-space:nowrap}
+.albumInside{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:20px;padding:20px 24px 24px}
+.albumNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.albumNav .packPick{margin:0}
+.albumWallet :is(.albumSwitch,.packPick button,.albumBrowse button,.albumActions button,.albumActions label){position:relative;display:grid;place-items:center;width:100%;min-height:46px;padding:6px 14px;overflow:hidden;border:1px solid #b98d3c;border-radius:10px;background:linear-gradient(#f8dfa0,#eec76d);box-shadow:inset 0 1px #fff8;color:#2a2013;font:750 15px/1.15 var(--text);cursor:pointer}
+.albumWallet .albumNav .albumSwitch{border-color:#143026;background:linear-gradient(#2c5546,#1c3d32);box-shadow:inset 0 1px #ffffff26;color:#f7e3ab}
+.albumRows{display:grid;gap:14px}
+.albumRow{display:grid;grid-template-columns:1fr auto;gap:7px}
+.albumRow span{color:#6b5c42;font-variant-numeric:tabular-nums}
+.albumWallet .albumRow progress{grid-column:1/-1;appearance:none;width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;background:#e6d8b7}
+.albumRow progress::-webkit-progress-bar{background:#e6d8b7}
+.albumRow progress::-webkit-progress-value{border-radius:8px;background:linear-gradient(90deg,#c99a3a,#e9c364)}
+.albumRow progress::-moz-progress-bar{border-radius:8px;background:#d3a648}
+.albumBrowse{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.albumWallet .albumBrowse select{width:100%;min-width:0;height:46px;margin:0;padding:0 10px;border:1px solid #cbb688;border-radius:10px;background:#fffdf6;color:#302317;font:650 16px var(--text);cursor:pointer}
+.albumWallet .payGuide{border-top:1px solid #dccba3;font-size:14.5px}.albumWallet .payGuide+.payGuide{margin-top:-20px}
+.payGuide summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;font:750 15px var(--text);cursor:pointer;list-style:none}
+.payGuide summary::-webkit-details-marker{display:none}
+.payGuide summary::after{content:"";width:8px;height:8px;margin:-4px 5px 0 0;border:solid #a87b2c;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .25s ease,margin .25s ease}
+.payGuide[open] summary::after{rotate:225deg;margin-top:4px}
+.payGuide>div:not(.albumActions){display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ebe0c4}
+.payGuide b{white-space:nowrap;color:#695021}
+.cdesk .albumWallet .payGuide p{margin:12px 0;color:#574a35}.cdesk .albumWallet .payGuide summary+p{margin-top:0}
+.albumWallet .albumActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.albumWallet .albumActions label{border-color:#cbb688;background:#fffdf6}
+.albumActions label:focus-within{outline:2px solid #423018}
+.albumActions input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.albumWallet .albumOld{justify-self:center;margin:0;color:#6b4f1c;font-size:14px;font-weight:650}
+.payGuide:has(+.albumOld){margin-bottom:-6px}
+@media(max-width:380px){.albumWallet .albumTop{padding:16px 14px}.albumWallet .albumTop h2{margin-bottom:14px}.albumInside{padding:16px 14px 20px;gap:16px}.albumWallet .payGuide+.payGuide{margin-top:-16px}.albumTotals b{font-size:18px}.albumWallet .albumX{right:10px;top:10px}}
