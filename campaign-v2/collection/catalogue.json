@@ -4199,9 +4199,9 @@
    },
    "traits": [
     "Known All Over Tasmania",
-    "A stop in a small area gains 8 reach.",
+    "A stop in a small area gains 6 reach and adds 1 Standing.",
     "Three Tries at Premier",
-    "A place where you hold 2 or more Standing loses 4 reach."
+    "A place where you hold 2 or more Standing loses 4 reach and loses 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4223,9 +4223,9 @@
    },
    "traits": [
     "Riverland Roses",
-    "A Local Diary far from your office gains 8 reach.",
+    "A Local Diary far from your office gains 6 reach and adds 5 Support.",
     "Cashless Debit Card",
-    "A Town Hall stop loses 5 reach."
+    "A Town Hall stop loses 5 reach and loses 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4247,9 +4247,9 @@
    },
    "traits": [
     "Tampa Case Lawyer",
-    "A Hostile Turf stop gains 8 reach.",
+    "A Hostile Turf stop gains 6 reach and is 8 points safer.",
     "High Court Ruling",
-    "A Diary on today’s issue loses 3 reach."
+    "A Diary on today’s issue loses 3 reach and loses 5 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4271,9 +4271,9 @@
    },
    "traits": [
     "Reporter’s Notebook",
-    "A TV Studio stop gains 11 reach.",
+    "A TV Studio stop gains 8 reach and earns 4 PP.",
     "Lost Corangamite",
-    "A Local Diary near your office loses 4 reach."
+    "A Local Diary near your office loses 4 reach and loses 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4295,9 +4295,9 @@
    },
    "traits": [
     "Campaign Director",
-    "In the second week, plans gain 6 reach.",
+    "In the second week, plans gain 5 reach and add 5 Unity.",
     "Backroom Reputation",
-    "A Camera Operator loses 6 reach."
+    "A Camera Operator loses 5 reach and loses 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4319,9 +4319,9 @@
    },
    "traits": [
     "Yale Economist",
-    "The Research Desk gains 10 reach.",
+    "The Research Desk gains 7 reach and earns 5 PP.",
     "The Fine Print",
-    "A Social Post loses 6 reach."
+    "A Social Post loses 5 reach and loses 3 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4343,9 +4343,9 @@
    },
    "traits": [
     "National President",
-    "A Phone Bank gains 10 reach.",
+    "A Phone Bank gains 7 reach and adds 5 Unity.",
     "NDIS Overhaul",
-    "A Listening Session loses 7 reach."
+    "A Listening Session loses 6 reach and loses 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4367,9 +4367,9 @@
    },
    "traits": [
     "Youngest Mayor",
-    "The Digital Team gains 10 reach.",
+    "The Digital Team gains 7 reach and adds 5 Support.",
     "Says What He Thinks",
-    "A Press Delegation loses 5 reach."
+    "A Press Delegation loses 5 reach and loses 4 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -4391,9 +4391,9 @@
    },
    "traits": [
     "Law Society President",
-    "A Community Forum gains 9 reach.",
+    "A Community Forum gains 7 reach and cuts backfire loss by 6.",
     "West Coast Hours",
-    "A TV Debate loses 5 reach."
+    "A TV Debate loses 5 reach and costs 1 more stamina."
    ],
    "ticket": [],
    "adapted": true,
@@ -4415,9 +4415,9 @@
    },
    "traits": [
     "Saxophone Solo",
-    "On weekends, plans gain 5 reach.",
+    "On weekends, plans gain 4 reach and add 5 Support.",
     "Gold Coast Traffic",
-    "Station Greetings lose 6 reach."
+    "Station Greetings lose 5 reach and cost 1 more stamina."
    ],
    "ticket": [],
    "adapted": true,
@@ -4439,9 +4439,9 @@
    },
    "traits": [
     "How to Fix Super",
-    "A Local Diary with a Media Crew gains 5 reach.",
+    "A Local Diary with a Media Crew gains 4 reach and earns 4 PP.",
     "Party Room Moderate",
-    "At 55% Unity or more, plans are 8 points riskier."
+    "At 55% Unity or more, plans are 6 points riskier and lose 4 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -4463,9 +4463,9 @@
    },
    "traits": [
     "Risk Adviser",
-    "A weekday Media Diary gains 6 reach.",
+    "A weekday Media Diary gains 5 reach and cuts backfire loss by 6.",
     "Estimates Night Shift",
-    "A Friendly Crowd stop loses 5 reach."
+    "A Friendly Crowd stop loses 5 reach and loses 3 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -4487,9 +4487,9 @@
    },
    "traits": [
     "Great Ocean Road",
-    "Volunteer Drivers gain 9 reach.",
+    "Volunteer Drivers gain 7 reach and waive travel stamina.",
     "Torquay to Geelong",
-    "A stop that costs travel loses 5 reach."
+    "A stop that costs travel loses 5 reach and loses 3 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4511,9 +4511,9 @@
    },
    "traits": [
     "Community Housing",
-    "A Local stop gains 4 reach.",
+    "A Local stop gains 4 reach and adds 4 Support.",
     "Preselection Scare",
-    "Branch Mentors lose 5 reach."
+    "Branch Mentors lose 5 reach and loses 4 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -4535,9 +4535,9 @@
    },
    "traits": [
     "Ambassador at 37",
-    "A Press Delegation gains 10 reach.",
+    "A Press Delegation gains 8 reach and is 6 points safer.",
     "Lost Wentworth",
-    "A Local stop with a Local Diary loses 3 reach."
+    "A Local stop with a Local Diary loses 3 reach and loses 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4559,9 +4559,9 @@
    },
    "traits": [
     "Townsville Veteran",
-    "A place where you hold no Standing gains 3 reach.",
+    "A place where you hold no Standing gains 3 reach and adds 1 Standing.",
     "Off the Cuff",
-    "Talkback Calls lose 7 reach."
+    "Talkback Calls lose 4 reach and are 8 points riskier."
    ],
    "ticket": [],
    "adapted": true,
@@ -4583,9 +4583,9 @@
    },
    "traits": [
     "Bega Valley Mayor",
-    "A Road Trip gains 10 reach.",
+    "A Road Trip gains 7 reach and waives travel stamina.",
     "735 Votes",
-    "A Marginal Area stop loses 4 reach."
+    "A Marginal Area stop loses 3 reach and is 8 points riskier."
    ],
    "ticket": [],
    "adapted": true,
@@ -4607,9 +4607,9 @@
    },
    "traits": [
     "Ship’s Officer",
-    "A stop costing 4 or more gains 5 reach.",
+    "A stop costing 4 or more gains 4 reach and waives travel stamina.",
     "Long Haul from Bunbury",
-    "A Road Trip loses 7 reach."
+    "A Road Trip loses 6 reach and costs 1 more stamina."
    ],
    "ticket": [],
    "adapted": true,
@@ -4631,9 +4631,9 @@
    },
    "traits": [
     "GFC Adviser",
-    "A Crew costing 2 or less gains 4 reach.",
+    "A Crew costing 2 or less gains 4 reach and earns 4 PP.",
     "New to Parramatta",
-    "A Street Walk loses 7 reach."
+    "A Street Walk loses 6 reach and loses 3 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4655,9 +4655,9 @@
    },
    "traits": [
     "Labor State Secretary",
-    "Full Mobilisation gains 10 reach.",
+    "Full Mobilisation gains 7 reach and adds 6 Unity.",
     "Fresh to the Front Bench",
-    "A TV Studio stop loses 7 reach."
+    "A TV Studio stop loses 5 reach and loses 4 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -4679,9 +4679,9 @@
    },
    "traits": [
     "Five-Time Olympian",
-    "A place where you hold 2 or more Standing gains 6 reach.",
+    "A place where you hold 2 or more Standing gains 5 reach and adds 5 Unity.",
     "Coal and Climate",
-    "A Policy Launch loses 7 reach."
+    "A Policy Launch loses 6 reach and loses 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4703,9 +4703,9 @@
    },
    "traits": [
     "Family Story",
-    "A Friendly Crowd stop gains 9 reach.",
+    "A Friendly Crowd stop gains 7 reach and adds 5 Support.",
     "Burwood to Drummoyne",
-    "A stop in a medium area loses 3 reach."
+    "A stop in a medium area loses 3 reach and loses 3 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -4727,9 +4727,9 @@
    },
    "traits": [
     "The AI Portfolio",
-    "A Social Post gains 10 reach.",
+    "A Social Post gains 8 reach and earns 4 PP.",
     "Casey by a Whisker",
-    "A polling place loses 3 reach."
+    "A polling place loses 3 reach and is 5 points riskier."
    ],
    "ticket": [],
    "adapted": true,
@@ -4751,9 +4751,9 @@
    },
    "traits": [
     "McKinsey Partner",
-    "A stop costing 2 or less gains 4 reach.",
+    "A stop costing 2 or less gains 4 reach and earns 4 PP.",
     "New to the Shire",
-    "A stop near your office loses 2 reach."
+    "A stop near your office loses 2 reach and loses 3 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -4775,9 +4775,9 @@
    },
    "traits": [
     "Franchise Council Boss",
-    "A Shopping Strip stop gains 11 reach.",
+    "A Shopping Strip stop gains 8 reach and adds 4 Support.",
     "Took On the Incumbent",
-    "A place where you hold Standing loses 2 reach."
+    "A place where you hold Standing loses 2 reach and loses 4 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -4799,9 +4799,9 @@
    },
    "traits": [
     "Giant Killer",
-    "Your rival’s stop gains 8 reach.",
+    "Your rival’s stop gains 6 reach and adds 4 Support.",
     "Third Time Lucky",
-    "In the first week, plans lose 4 reach."
+    "In the first week, plans lose 4 reach and are 6 points riskier."
    ],
    "ticket": [],
    "adapted": true,
@@ -8451,7 +8451,7 @@
     "Fremantle Journalist",
     "Media Diary cards with a Local Crew card gain 5 reach.",
     "Long Rail Trips",
-    "Stops that cost travel lose 3 reach."
+    "Stops that cost travel lose 1 reach and cost 1 more stamina."
    ],
    "ticket": [],
    "adapted": true,
@@ -8474,9 +8474,9 @@
    },
    "traits": [
     "Soldier Settler",
-    "Local stops with a Local Diary card gain 4 reach.",
+    "Three Local cards together gain 4 reach and add 1 Standing.",
     "Stern Look",
-    "Media crews lose 3 reach."
+    "Media crews lose 2 reach and lose 4 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -8524,7 +8524,7 @@
    },
    "traits": [
     "Higgins Host",
-    "Local Diary cards with a Local Crew card gain 4 reach.",
+    "Polling places gain 4 reach and add 1 Standing.",
     "Hard Act to Follow",
     "Stops in large areas lose 2 reach."
    ],
@@ -8551,7 +8551,7 @@
     "Kingaroy Peanut Farmer",
     "Stops in small areas gain 5 reach.",
     "Don’t You Worry About That",
-    "Media Diary cards lose 3 reach."
+    "Media Diary cards lose 1 reach and cost 1 more stamina."
    ],
    "ticket": [],
    "adapted": true,
@@ -8574,7 +8574,7 @@
    },
    "traits": [
     "Fighter Pilot",
-    "Media Diary cards with a Media Crew card gain 5 reach.",
+    "Media stops with a Media Diary card gain 4 reach and cut rival pressure by 4.",
     "Own Drummer",
     "Forums and listening sessions lose 4 reach."
    ],
@@ -8599,7 +8599,7 @@
    },
    "traits": [
     "Werriwa Giant",
-    "Forums and listening sessions with a Media Crew card gain 8 reach.",
+    "Forums and listening sessions gain 4 reach and add 5 Support.",
     "Crash Through or Crash",
     "Repeating a Diary card costs 6 reach."
    ],
@@ -8626,7 +8626,7 @@
     "Wannon Grazier",
     "Stops in large areas gain 3 reach.",
     "Stiff Collar",
-    "Forums and listening sessions lose 4 reach."
+    "Forums and listening sessions lose 3 reach and lose 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -8649,7 +8649,7 @@
    },
    "traits": [
     "Tweed Dairy Farmer",
-    "Stops that cost travel gain 5 reach.",
+    "Stops that cost travel waive travel stamina and gain 3 reach.",
     "City Press",
     "Media Diary cards lose 3 reach."
    ],
@@ -8674,7 +8674,7 @@
    },
    "traits": [
     "Hotham Maverick",
-    "A Diary card you did not play yesterday gains 2 reach.",
+    "A Diary card you did not play yesterday gains 2 reach and earns 3 PP.",
     "Small-Party Budget",
     "Stops in large areas lose 2 reach."
    ],
@@ -8699,9 +8699,9 @@
    },
    "traits": [
     "Bankstown Boy",
-    "Visit your rival’s stop to gain 5 reach.",
+    "Visit your rival’s stop to gain 4 reach and cut backfire loss by 8.",
     "Sharp Tongue",
-    "Forums and listening sessions lose 4 reach."
+    "Forums and listening sessions lose 3 reach and lose 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -8724,7 +8724,7 @@
    },
    "traits": [
     "Bennelong Regular",
-    "Local Diary cards gain 3 reach.",
+    "Polling places gain 4 reach and add 1 Standing.",
     "Lazarus Moment",
     "Checks at your rival’s stop lose 10 percentage points."
    ],
@@ -8749,7 +8749,7 @@
    },
    "traits": [
     "Everybody’s Mate",
-    "Every Local or Media Crew card gains 2 reach.",
+    "Local Diary cards with a Local Crew card gain 3 reach and add 4 Unity.",
     "Consensus Takes Time",
     "Repeating a Diary card costs 6 reach."
    ],
@@ -8774,7 +8774,7 @@
    },
    "traits": [
     "Rapid Speaker",
-    "Diary and Crew cards of different kinds gain 4 reach.",
+    "A Diary card you did not play yesterday gains 2 reach and earns 3 PP.",
     "Hard to Transcribe",
     "Media Diary checks lose 10 percentage points."
    ],
@@ -8799,9 +8799,9 @@
    },
    "traits": [
     "Queenscliff Lifesaver",
-    "Stops near the electorate office gain 2 reach.",
+    "Stops near the electorate office gain 1 reach and save 1 stamina.",
     "Three-Word Slogans",
-    "Forums and listening sessions lose 4 reach."
+    "Forums and listening sessions lose 3 reach and lose 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -8824,7 +8824,7 @@
    },
    "traits": [
     "Campus Organiser",
-    "Forums and listening sessions gain 5 reach.",
+    "Forums and listening sessions gain 4 reach and add 5 Support.",
     "Upper-House Habits",
     "Stops in large areas lose 2 reach."
    ],
@@ -8849,7 +8849,7 @@
    },
    "traits": [
     "Bushwalkers’ Friend",
-    "Local Diary cards at stops that cost travel gain 7 reach.",
+    "Stops that cost travel waive travel stamina and gain 3 reach.",
     "Timber Town Tension",
     "Checks at your rival’s stop lose 10 percentage points."
    ],
@@ -8876,7 +8876,7 @@
     "Education Reformer",
     "Forums and listening sessions at your rival’s stop gain 9 reach.",
     "Harsh Headlines",
-    "Media crews lose 3 reach."
+    "Media crews lose 2 reach and lose 4 Unity."
    ],
    "ticket": [],
    "adapted": true,
@@ -8899,7 +8899,7 @@
    },
    "traits": [
     "Griffith Selfies",
-    "Local Diary cards with a Media Crew card gain 5 reach.",
+    "A Diary card you did not play yesterday gains 2 reach and earns 3 PP.",
     "Late-Night Edits",
     "Repeating a Diary card costs 6 reach."
    ],
@@ -8949,9 +8949,9 @@
    },
    "traits": [
     "Tourism Ad Man",
-    "Media Diary cards with a Media Crew card gain 5 reach.",
+    "Media Diary cards with a Media Crew card gain 4 reach and add 8% odds.",
     "Five Extra Portfolios",
-    "Stops in large areas lose 2 reach."
+    "Forums and listening sessions lose 3 reach and lose 4 Support."
    ],
    "ticket": [],
    "adapted": true,
@@ -9102,7 +9102,7 @@
     "Perth Statesman",
     "Media stops with a Media Diary card gain 6 reach.",
     "Rusty Doorknocker",
-    "Local Diary cards lose 2 reach."
+    "Local Diary cards lose 2 reach and lose 3 Support."
    ],
    "ticket": [],
    "adapted": true
@@ -9125,7 +9125,7 @@
    },
    "traits": [
     "Nambour High Boy",
-    "Three Local cards together gain 6 reach.",
+    "Three Local cards together gain 4 reach and add 1 Standing.",
     "Springsteen Economics",
     "Media Diary cards lose 3 reach."
    ],
@@ -9200,9 +9200,9 @@
    },
    "traits": [
     "Branch Networker",
-    "Local crews gain 3 reach.",
+    "Local Diary cards with a Local Crew card gain 3 reach and add 4 Unity.",
     "Faceless Man",
-    "Forums and listening sessions lose 4 reach."
+    "Forums and listening sessions lose 3 reach and lose 4 Support."
    ],
    "ticket": [],
    "adapted": true
@@ -9250,7 +9250,7 @@
    },
    "traits": [
     "Rockingham Regular",
-    "Local stops with a Local Diary card gain 4 reach.",
+    "Three Local cards together gain 4 reach and add 1 Standing.",
     "Press Conference Fatigue",
     "Repeating a Diary card costs 6 reach."
    ],
@@ -9325,9 +9325,9 @@
    },
    "traits": [
     "Community Services Roots",
-    "Forums and listening sessions with a Local Crew card gain 7 reach.",
+    "Forums and listening sessions gain 4 reach and add 5 Support.",
     "Budget Week",
-    "Media Diary cards lose 3 reach."
+    "Media Diary cards lose 1 reach and cost 1 more stamina."
    ],
    "ticket": [],
    "adapted": true
@@ -9375,9 +9375,9 @@
    },
    "traits": [
     "Committee Room Calm",
-    "Media Diary cards at your rival’s stop gain 8 reach.",
+    "Media stops with a Media Diary card gain 4 reach and cut rival pressure by 4.",
     "Doorstep Reserve",
-    "Local crews lose 2 reach."
+    "Local Diary cards lose 2 reach and lose 3 Support."
    ],
    "ticket": [],
    "adapted": true
@@ -9400,9 +9400,9 @@
    },
    "traits": [
     "Mulgrave Doorstep",
-    "Local Diary cards gain 3 reach.",
+    "Three Local cards together gain 4 reach and add 1 Standing.",
     "Statewide Baggage",
-    "Your rival’s stop costs 4 reach."
+    "Your rival’s stop costs 3 reach and adds 3 rival pressure."
    ],
    "ticket": [],
    "adapted": true
@@ -9475,7 +9475,7 @@
    },
    "traits": [
     "Clear Communicator",
-    "Media Diary cards gain 4 reach.",
+    "Media Diary cards with a Media Crew card gain 4 reach and add 8% odds.",
     "New to the Area",
     "Stops near the electorate office lose 1 reach."
    ],
@@ -9550,7 +9550,7 @@
    },
    "traits": [
     "Inala Roots",
-    "Local Diary cards with a Local Crew card gain 4 reach.",
+    "Polling places gain 4 reach and add 1 Standing.",
     "State Record",
     "Checks at your rival’s stop lose 10 percentage points."
    ],
@@ -9650,7 +9650,7 @@
    },
    "traits": [
     "Picket-Line Regular",
-    "Local Diary cards at your rival’s stop gain 7 reach.",
+    "Visit your rival’s stop to gain 4 reach and cut backfire loss by 8.",
     "Zinger Trouble",
     "Media Diary checks lose 10 percentage points."
    ],
@@ -9675,9 +9675,9 @@
    },
    "traits": [
     "Health Portfolio",
-    "Forums and listening sessions gain 5 reach.",
+    "Forums and listening sessions gain 4 reach and add 5 Support.",
     "Quiet Second",
-    "Your rival’s stop costs 4 reach."
+    "Your rival’s stop costs 3 reach and adds 3 rival pressure."
    ],
    "ticket": [],
    "adapted": true
@@ -9700,7 +9700,7 @@
    },
    "traits": [
     "Disaster Recovery",
-    "Stops in small areas gain 5 reach.",
+    "Stops that cost travel waive travel stamina and gain 3 reach.",
     "Always on Call",
     "Stops near the electorate office lose 1 reach."
    ],
@@ -10125,7 +10125,7 @@
    },
    "traits": [
     "Shop-Union Start",
-    "Local crews gain 3 reach.",
+    "Local Diary cards with a Local Crew card gain 3 reach and add 4 Unity.",
     "Big Event Bills",
     "Stops in large areas lose 2 reach."
    ],
@@ -10150,9 +10150,9 @@
    },
    "traits": [
     "Kogarah Neighbour",
-    "Stops near the electorate office gain 2 reach.",
+    "Stops near the electorate office gain 1 reach and save 1 stamina.",
     "State Shift Work",
-    "Stops that cost travel lose 3 reach."
+    "Stops that cost travel lose 1 reach and cost 1 more stamina."
    ],
    "ticket": [],
    "adapted": true

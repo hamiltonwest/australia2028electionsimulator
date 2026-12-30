@@ -64,9 +64,9 @@ test('A leader and the same person as a candidate have separate traits, and both
    const a=assess(s.g,[v,d,c],s.previous),sum=k=>(half(a.trait.on,x)[k]??0)+(half(a.trait.on,y)[k]??0)
    assert.equal(a.trait.reach,sum('r'));assert.equal(a.trait.discount,sum('s'));assert.equal(a.trait.odds,sum('o'))
    if(candidateTraits[nominee]){
-    const [g,up,b,down]=candidateTraits[nominee],area=a.area,p={v,d,c,repeat:a.repeat,area},off=(bad[down]??risky[down])
-    assert.equal(a.local.reach,(good[up][2](p)?good[up][1]:0)+(bad[down]&&off[2](p)?off[1]:0));assert.equal(a.local.odds,risky[down]&&off[2](p)?off[1]:0)
-    assert.deepEqual(a.local.on,[...(good[up][2](p)?[g]:[]),...(off[2](p)?[b]:[])])
+    const exp=candidateEffect(nominee,{v,d,c,repeat:a.repeat,area:a.area})
+    assert.equal(a.local.reach,exp.reach);assert.equal(a.local.odds,exp.odds)
+    assert.deepEqual(a.local.on,exp.on)
    }
   }
  }

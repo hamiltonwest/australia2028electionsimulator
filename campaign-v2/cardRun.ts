@@ -23,7 +23,7 @@ import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,sh
 
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
 import {newDeck} from './deck.ts'
-import {candidateEffect,candidateWords,ownCandidate} from './candidateTraits.ts'
+import {candidateEffect,candidateNamed,candidateWords,ownCandidate} from './candidateTraits.ts'
 import {named,pairOf,personal,traitsFor,type Scene} from './leaderTraits.ts'
 import {courted} from './everyday.ts'
 import {closeDeck,deckHand,dusk,has,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,stateOf,banksStory,deepens,guarded,spoiled,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
@@ -51,29 +51,30 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  // The beta gives every leader a pair of their own. Their candidate card is a separate pair, so both can be at work.
  const scene={v,d,c,repeat,area,turn:g.orders.length+1,issue:matched,held:area?g.standing?.[area.index]??0:0,unity:g.tracks?.unity}
  const trait=g.experiment&&personal(g.leader)?ownEffect(g.leader!,scene):leaderEffect(g.leader,cards,repeat,!!g.experiment&&g.leader===g.nominee)
- const local:{reach:number,odds:number,note:string,on?:string[]}=g.experiment&&ownCandidate(g.nominee)?ownLocal(g.nominee!,scene):localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
- const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'&&!now?.calm&&!((trait.shield??0)>0)?8:0
- const hq=g.hq&&now?officeTerms(g.hq,cards,g.orders.length+1,{off:trait.discount,held:g.standing?.[areaOf(g.sites?.seat,v.name)?.index??-1]??0,others:(areasOf(g.sites?.seat??'')?.areas??[]).flatMap((z,k)=>k===areaOf(g.sites?.seat,v.name)?.index?[]:[[z.name,g.standing?.[k]??0] as const]),far:(z=>!!z&&!z.near)(areaOf(g.sites?.seat,v.name)),unity:g.tracks?.unity??0,place:areaOf(g.sites?.seat,v.name)?.name}):undefined
+ const local:{reach:number,odds:number,discount?:number,sup?:number,uni?:number,pp?:number,stand?:number,rival?:number,shield?:number,freeTravel?:boolean,note:string,on?:string[]}=g.experiment&&ownCandidate(g.nominee)?ownLocal(g.nominee!,scene):localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
+ const totalShield=(trait.shield??0)+(local.shield??0),totalDiscount=trait.discount+(local.discount??0)
+ const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'&&!now?.calm&&!(totalShield>0)?8:0
+ const hq=g.hq&&now?officeTerms(g.hq,cards,g.orders.length+1,{off:totalDiscount,held:g.standing?.[areaOf(g.sites?.seat,v.name)?.index??-1]??0,others:(areasOf(g.sites?.seat??'')?.areas??[]).flatMap((z,k)=>k===areaOf(g.sites?.seat,v.name)?.index?[]:[[z.name,g.standing?.[k]??0] as const]),far:(z=>!!z&&!z.near)(areaOf(g.sites?.seat,v.name)),unity:g.tracks?.unity??0,place:areaOf(g.sites?.seat,v.name)?.name}):undefined
  const chance=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100,odds=Math.min(100,chance+(hq?risk?hq.odds:Math.min(0,hq.odds):0))
  const opponent=g.leader&&!now?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
- const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)&&(now?.travels??true)&&!hq?.freeTravel&&!trait.freeTravel?1:0
+ const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)&&(now?.travels??true)&&!hq?.freeTravel&&!trait.freeTravel&&!local.freeTravel?1:0
  const size=area?sizeReach[area.size]:0
  // M4: standing in the area adds 2 reach a step, or 3 at a polling place once voting opens.
  const held=area&&g.standing?g.standing[area.index]??0:0
  const standing=held*(v.poll?3:2)
  const onIssue=matched||!!trait.onIssue,repeatPenalty=repeat&&!trait.noRepeat?9:0
  const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(onIssue?9:0)-repeatPenalty+knock+size+standing+(now?.extra??0)+(hq?.reach??0)
- const riskCost=Math.max(10,(now?now.cost:g.revision?46:31)-(trait.shield??0))
+ const riskCost=Math.max(10,(now?now.cost:g.revision?46:31)-totalShield)
  const rivalPressure=g.leader?g.rivalPressure??0:0
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
- const after=hq?.hush?Math.floor(rivalPressure/2):rivalPressure,baseNext=g.leader&&!covered&&!now?.clears?(mobilised?after:Math.min(12,after+4)):0,nextPressure=Math.max(0,Math.min(12,baseNext+(trait.rival??0)))
+ const after=hq?.hush?Math.floor(rivalPressure/2):rivalPressure,baseNext=g.leader&&!covered&&!now?.clears?(mobilised?after:Math.min(12,after+4)):0,nextPressure=Math.max(0,Math.min(12,baseNext+(trait.rival??0)+(local.rival??0)))
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)-(now?numbers.ease:0)
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll||hq?.full)+(g.postal?.1:0)+(turn<=14?(trait.early??0)/100:0)):turn>8?.6:1
  const early=scale<1
  const lands=(success:boolean)=>Math.round((power+(success?hq?.wins??0:0)-pressure-(success?0:riskCost))*scale*(g.leader?.6:1)),swing=(success:boolean)=>!success&&hq?.shield?Math.max(0,lands(false)):success&&hq&&(hq.echo.length||hq.viral)?lands(true)+Math.max(0,Math.round(lands(true)*.5*(hq.echo.length+Number(hq.viral)))):lands(success)
- return {...(now?{intent,now}:{}),...(hq?{hq}:{}),area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched:onIssue,repeat:repeat&&!trait.noRepeat,cost:Math.max(0,cards.reduce((n,x)=>n+x.cost,0)-pair.discount+travel-trait.discount-(hq?.discount??0)-(action==='extra'?1:0)),next:Math.min(15,nextStamina(cards)+(now?.next??0)+(hq?.next??0)),swing}
+ return {...(now?{intent,now}:{}),...(hq?{hq}:{}),area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched:onIssue,repeat:repeat&&!trait.noRepeat,cost:Math.max(0,cards.reduce((n,x)=>n+x.cost,0)-pair.discount+travel-totalDiscount-(hq?.discount??0)-(action==='extra'?1:0)),next:Math.min(15,nextStamina(cards)+(now?.next??0)+(hq?.next??0)),swing}
 }
 export type TurnResult={
  /** New rules only: what changed on the map, and why. */
@@ -97,7 +98,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  if(save.office!==undefined&&(save.rules!=='new'||!Array.isArray(save.office)))throw Error('Invalid office')
  if(save.deck!==undefined&&(save.deck!==true||!save.office))throw Error('Invalid deck')
  const pp=save.experiment?treasury('candidate',seed,!!save.office):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:{...newState(),...(save.deck?{decks:true as const}:{})}}:{}),...(save.office?{hq:{...newHQ(campaignOffice(seed,'candidate')),...(save.deck?{deck:newDeck(seed,named(save.leader??''))}:{})}}:{})} as Playing,journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:{...newState(),...(save.deck?{decks:true as const}:{})}}:{}),...(save.office?{hq:{...newHQ(campaignOffice(seed,'candidate')),...(save.deck?{deck:newDeck(seed,[...named(save.leader??''),...candidateNamed(save.nominee)])}:{})}}:{})} as Playing,journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
@@ -230,8 +231,9 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    g.standing=map.standing;g.built=map.built;g.lastArea=map.lastArea;g.standingLog.push(map.change)
    g.fresh={...(g.fresh.decks?{decks:true}:{}),teams:map.teams,planted:map.planted,lostIn:map.lostIn,story:map.story,kept:g.fresh.kept-map.used,intents:[...g.fresh.intents,a.intent!.kind]}
   }else if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
-  if(a.trait.stand&&sites.seat&&a.area&&g.standing&&(success||a.trait.stand<0)){
-   const was=g.standing[a.area.index]??0,nowStand=Math.max(-3,Math.min(3,was+a.trait.stand))
+  const dStand=(a.trait.stand&&((success||a.trait.stand<0))?a.trait.stand:0)+(a.local.stand&&((success||a.local.stand<0))?a.local.stand:0)
+  if(dStand&&sites.seat&&a.area&&g.standing){
+   const was=g.standing[a.area.index]??0,nowStand=Math.max(-3,Math.min(3,was+dStand))
    if(nowStand!==was){
     g.standing[a.area.index]=nowStand
     const name=leaders[g.leader!].name,msg=(nowStand>was?'+':'')+(nowStand-was)+' Standing in '+a.area.name
@@ -279,8 +281,9 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(order.flip&&!(g.hq?.deck&&a.pair.name==='Morning Rush'&&i+1<dates.length))throw Error('No Diary to bring forward')
   // Before the evening clears today's Advantage, because Encore sends a card back.
   if(g.hq)closeDeck(g.hq,carry,i+1,order.flip,cards)
-  if(pp&&a.trait.pp){
-   const dpp=Math.max(-pp.balance,a.trait.pp)
+  const traitPP=(a.trait.pp??0)+(a.local.pp??0)
+  if(pp&&traitPP){
+   const dpp=Math.max(-pp.balance,traitPP)
    if(dpp){officePost(pp,i+1,leaders[g.leader!].name,dpp);journal.push(dates[i]+' · '+leaders[g.leader!].name+' · '+(dpp<0?'−':'+')+Math.abs(dpp)+' PP');g.power=pp.balance}
   }
   if(h&&pp&&i+1<dates.length){
@@ -370,9 +373,23 @@ function ownEffect(id:string,scene:Scene):Effect{
  ].filter(Boolean).join(', ')
  return {...x,note:bits?leaders[id as Leader].name+' · '+bits:''}
 }
-export const traitChange=(a:Pick<ReturnType<typeof assess>,'trait'>,leader?:Leader)=>a.trait.sup||a.trait.uni?{source:'leader-trait',name:leader?leaders[leader].name:'Leader',unity:a.trait.uni??0,support:a.trait.sup??0}:undefined
+export const traitChange=(a:Pick<ReturnType<typeof assess>,'trait'|'local'>,leader?:Leader)=>{
+ const unity=(a.trait.uni??0)+(a.local.uni??0),support=(a.trait.sup??0)+(a.local.sup??0)
+ return unity||support?{source:'leader-trait',name:leader?leaders[leader].name:'Leader',unity,support}:undefined
+}
 function ownLocal(id:Nominee,scene:Scene){
- const x=candidateEffect(id,scene),bits=[x.reach?(x.reach>0?'+':'')+x.reach+' reach':'',x.odds?x.odds+' odds':''].filter(Boolean).join(', ')
+ const x=candidateEffect(id,scene),bits=[
+  x.discount?(x.discount>0?'−':'+')+Math.abs(x.discount)+' stamina':'',
+  x.reach?(x.reach>0?'+':'')+x.reach+' reach':'',
+  x.odds?(x.odds>0?'+':'')+x.odds+' odds':'',
+  x.sup?(x.sup>0?'+':'')+x.sup+' Support':'',
+  x.uni?(x.uni>0?'+':'')+x.uni+' Unity':'',
+  x.pp?(x.pp>0?'+':'')+x.pp+' PP':'',
+  x.stand?(x.stand>0?'+':'')+x.stand+' Standing':'',
+  x.freeTravel?'free travel':'',
+  x.rival?(x.rival>0?'+':'')+x.rival+' pressure':'',
+  x.shield?'−'+x.shield+' backfire':''
+ ].filter(Boolean).join(', ')
  return {...x,note:bits?'Candidate · '+nominees[id].name+' '+bits:''}
 }
 /** The four lines on a leader's card: name and words, twice. */

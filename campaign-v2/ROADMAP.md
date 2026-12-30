@@ -24,7 +24,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **In the beta now**
 
-- **Leader trait rework (Phases 1 & 2, 30 December).** Extended `Pays` in `leaderTraits.ts` beyond reach (Support, Unity, Political Power, Standing, travel waivers, rival pressure control, backfire shields, issue/repeat waivers, early-vote scale), raised signature deck weighting to 3 copies in `deck.ts`, and reworked all Tier P, Vault Legend, Tier A leaders (including Marles, Albanese, Wong, Burke, Dutton) and Mark Latham. See [Trait rework](TRAIT-REWORK.md) and [Leader traits](LEADER-TRAITS.md).
+- **Leader & candidate trait rework (Phases 1–3, 30 December).** Extended `Pays` in `leaderTraits.ts` beyond reach (Support, Unity, Political Power, Standing, travel waivers, rival pressure control, backfire shields, issue/repeat waivers, early-vote scale), raised signature deck weighting to 3 copies in `deck.ts`, reworked all 143 leaders across Tiers E–P and Vault Legends, and expanded `memberEffects.ts` + `candidateTraits.ts` with 16 non-reach candidate effects and deck hooks. See [Trait rework](TRAIT-REWORK.md) and [Leader traits](LEADER-TRAITS.md).
 
 - **Main menu** opens the beta with Play, Shop, Binder, Options and Quit Game. Use [direct setup](https://electionsimulator2028.au/campaign-build/?effects=1#play) to skip it. The menu shares the setup screen’s typography and rounded controls. The map respects reduced motion. [Menu brief](BUILD-BRIEF.md#main-menu).
 

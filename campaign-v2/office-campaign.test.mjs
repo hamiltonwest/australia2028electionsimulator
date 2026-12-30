@@ -69,7 +69,7 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
    save=commit(save,p);const after=look(),hist=after.history.at(-1),told=leaves(now.g,p,a,hist.success,false,facts)
    ledger(hist,homes[seat],leadersOf(seat)[0])
    assert.deepEqual(hist.receipts,told.receipts)
-   const fx=previewEffects(now.g.tracks,p,now.previous,future,undefined,false,false,told.unity,purchases(now.g,p,a,future.support===10),traitChange(a,now.g.leader))[hist.success?'success':'backfire']
+   const fx=previewEffects(now.g.tracks,p,now.previous,future,undefined,false,false,told.unity,purchases(now.g,p,a,future.support===10),traitChange(a,now.g.leader,now.g.nominee))[hist.success?'success':'backfire']
    assert.deepEqual(hist.effects,fx);assert.equal(hist.delta===undefined,false)
   }
   const {pp,g}=look(),by=x=>pp.entries.filter(e=>e.source===x).length

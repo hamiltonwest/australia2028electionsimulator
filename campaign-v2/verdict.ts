@@ -84,11 +84,20 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
  const {assessment:a}=entry
  const cards:AbilityShowcase[]=[]
  if(a.local.note&&nominee){
-  const person=nominees[nominee]
-  const positive=a.local.reach+a.local.odds/2>0
+  const person=nominees[nominee],l=a.local
+  const score=l.reach+(l.discount??0)*4+Math.round(l.odds/2)+(l.sup??0)+(l.uni??0)+(l.pp??0)+(l.stand??0)*4-(l.rival??0)+(l.shield??0)/2+(l.freeTravel?4:0)
+  const positive=score>0
   const effect=[
-   a.local.reach?signed(a.local.reach)+' reach':'',
-   a.local.odds?signed(a.local.odds)+'% odds':''
+   l.reach?signed(l.reach)+' reach':'',
+   l.discount?signed(-l.discount)+' stamina':'',
+   l.odds?signed(l.odds)+'% odds':'',
+   l.sup?signed(l.sup)+' Support':'',
+   l.uni?signed(l.uni)+' Unity':'',
+   l.pp?signed(l.pp)+' PP':'',
+   l.stand?signed(l.stand)+' Standing':'',
+   l.freeTravel?'free travel':'',
+   l.rival?signed(l.rival)+' rival pressure':'',
+   l.shield?'−'+l.shield+' backfire loss':''
   ].filter(Boolean).join(' · ')
   cards.push({
    key:'candidate',
@@ -99,7 +108,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
    number:person.number,
    total:person.total,
    art:person.art,
-   trait:a.local.on?.length?a.local.on.join(' and '):positive?localTraits[nominee][0]:localTraits[nominee][2],
+   trait:l.on?.length?l.on.join(' and '):positive?localTraits[nominee][0]:localTraits[nominee][2],
    effect,
    positive
   })
@@ -160,12 +169,21 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
   lines.push({key:'repeat',kind:'bad',mark:'✕',label:'Repeated diary card',value:'−9 reach'})
  }
  if(a.local.note&&nominee){
-  const person=nominees[nominee]
-  const positive=a.local.reach+a.local.odds/2>0
-  const traitName=a.local.on?.length?a.local.on.join(' and '):positive?localTraits[nominee][0]:localTraits[nominee][2]
+  const person=nominees[nominee],l=a.local
+  const score=l.reach+(l.discount??0)*4+Math.round(l.odds/2)+(l.sup??0)+(l.uni??0)+(l.pp??0)+(l.stand??0)*4-(l.rival??0)+(l.shield??0)/2+(l.freeTravel?4:0)
+  const positive=score>0
+  const traitName=l.on?.length?l.on.join(' and '):positive?localTraits[nominee][0]:localTraits[nominee][2]
   const parts=[
-   a.local.reach?signed(a.local.reach)+' reach':'',
-   a.local.odds?signed(a.local.odds)+'% odds':''
+   l.reach?signed(l.reach)+' reach':'',
+   l.discount?signed(-l.discount)+' stamina':'',
+   l.odds?signed(l.odds)+'% odds':'',
+   l.sup?signed(l.sup)+' Support':'',
+   l.uni?signed(l.uni)+' Unity':'',
+   l.pp?signed(l.pp)+' PP':'',
+   l.stand?signed(l.stand)+' Standing':'',
+   l.freeTravel?'free travel':'',
+   l.rival?signed(l.rival)+' rival pressure':'',
+   l.shield?'−'+l.shield+' backfire loss':''
   ].filter(Boolean).join(', ')
   lines.push({
    key:'candidate',

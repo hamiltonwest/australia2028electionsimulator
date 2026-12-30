@@ -172,10 +172,11 @@ Currently `leadership.ts` only checks `fx` from `nationalLeaders.ts` (Albanese a
    - *Remaining from Phase 1 for Phase 3:* soft tag weighting on `open` slots in `deck.ts` and passing `candidateNamed(nominee)` into `newDeck()` at `cardRun.ts:99`.
 2. **Phase 2 · Tier P, Vault Legends & Tier A Leaders — DONE (30 Dec 2026):**
    - Reworked all 9 Tier P leaders, all 18 Vault Legend entries, Mark Latham, and all Tier A leaders (45 leaders total, including `richard_marles`, `anthony_albanese`, `penny_wong`, `tony_burke`, `peter_dutton`, `bob_hawke`, `paul_keating`, `gough_whitlam`, `robert_menzies`, etc.) and regenerated `LEADER-TRAITS.md`.
-3. **Phase 3 · Tier B–E Leaders & Candidate Sweep — NEXT:**
-   - Rework the remaining Tier B–E leaders (~98 entries in `leaderTraits.ts`) in batches so every tier has distinct mechanical flavour.
-   - Add the new non-reach keys to `memberEffects.ts` and update `candidateTraits.ts` + `members.ts`, plus pass candidate card hooks into `newDeck()` at `cardRun.ts:99`.
-   - Run `node trait-value.mjs` and `npm run check -- --all` to verify balance across tiers.
-4. **Phase 4 · National `fx` Hook & Docs — PENDING:**
+3. **Phase 3 · Tier B–E Leaders & Candidate Sweep — DONE (30 Dec 2026):**
+   - Reworked all remaining Tier B–E leaders in `leaderTraits.ts` (all 143 entries now use varied non-reach levers appropriate to their tier) and regenerated `LEADER-TRAITS.md`.
+   - Expanded `memberEffects.ts` with 10 new non-reach `good` keys (`localUnity`, `forumSupport`, `farTravel`, `nearStamina`, `pollStanding`, `rivalShield`, `freshPP`, `mediaSafe`, `grassroots`, `rivalCalm`) and 6 new non-reach `bad` keys (`unityLoss`, `supportLoss`, `heavyTravel`, `mediaCost`, `localDrain`, `rivalHeat`), all gated behind `ownCandidate()` / `experiment` so the standard game is untouched.
+   - Wired `memberExtra()` and `candidateNamed()` into `candidateTraits.ts`, `cardRun.ts` (including `newDeck()`), `Table.tsx`, and `verdict.ts`, and upgraded sitting members and Vault Legend candidates in `candidateTraits.ts`.
+   - *Optional follow-up:* `members.ts` (regular sitting MPs without an override in `candidateTraits.ts`) still uses the original reach/odds list unless overridden in `candidateTraits.ts`.
+4. **Phase 4 · National `fx` Hook & Docs — NEXT:**
    - Wire `nationalTraits` into `leadership.ts` (`fx`) for national campaigns.
-   - Regenerate `LEADER-TRAITS.md` via `leader-traits-doc.mjs` and update `ROADMAP.md` and `BALANCE-B2.md`.
+   - Update `ROADMAP.md` and `BALANCE-B2.md`.
