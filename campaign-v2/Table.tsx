@@ -44,6 +44,7 @@ import type {GroupId} from './groups'
 import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
+import {playAgain} from './playAgain'
 import {Fragment,useCallback,useMemo,useRef,type CSSProperties,type ReactNode} from 'react'
 import {eligible,homes,seatNames,progress,recordSeat,type SeatName} from './progress'
 import {leaderId} from './collection/access'
@@ -541,7 +542,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       readyToPay={!save.review&&!pending} practice={save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
       yours={alp} share={inFinal(local,side)?shareOf(local,side):50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
-      <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
+      <button type="button" onClick={()=>void playAgain(slot(leader,nominee,seat,scenario))}>New Campaign</button>
       <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>

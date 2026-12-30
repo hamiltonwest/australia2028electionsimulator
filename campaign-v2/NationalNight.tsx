@@ -66,5 +66,5 @@ function Night({campaign,party,leader,home,seed,scenario,result,start,goal,deal,
    <div className="aSec"><span className="aTag">State by State</span><div className="cCard"><table className="natTable"><thead><tr><th>State</th><th>Your seats</th><th>Change</th></tr></thead><tbody>{story.states.map(s=><tr key={s.state}><th>{s.state}</th><td>{s.now} of {s.of}</td><td data-up={Math.sign(s.now-s.was)}>{s.now===s.was?'No change':(s.now>s.was?'+':'−')+Math.abs(s.now-s.was)}</td></tr>)}</tbody></table></div></div>
    <div className="aSec"><span className="aTag">The Closest Seats</span><div className="cCard"><ul className="natClose">{story.close.map(c=><li key={c.name} style={{'--p':colour(c.winner)} as CSSProperties}><em><Mark code={code(c.winner,c.name,c.state)}/></em><b>{c.name}</b><span>{names[c.winner]??c.winner} by {c.margin.toFixed(2)} points</span></li>)}</ul><p>{result.local.name}, the leader’s own seat, was won by {names[own.winner]??own.winner}.</p></div></div>
    <Comments name={leader} place="Australia" mood={mood} seed={seed}/>
-   <div className="outcomeActions nActs">{actions}</div></div>}/></WikiStage></section>
+   {/* A hung result is played out before the campaign can be cleared. */(!hung||!!plan)&&<div className="outcomeActions nActs">{actions}</div>}</div>}/></WikiStage></section>
 }
