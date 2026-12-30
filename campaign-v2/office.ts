@@ -91,7 +91,9 @@ export function stockFor(s:Office):{stock:Slot[],seen:string[]}{
  }
  // On the first evening one of the two upper perks is always affordable.
  for(const k of [0,1])if(!place('perk',k,k===0&&s.day===1&&!s.refreshes?s.pp:Infinity))out[k]={none:'No perks left to offer'}
- const open=kindsLeft(s)
+ // Saves replay purchases by slot. Keep the original lower-slot mix after five purchases.
+ // The two upper slots always offer replacement perks.
+ const open=kindsLeft(s).filter(kind=>kind!=="perk"||!s.live||s.bought.length<PERK_LIMIT)
  for(const k of [2,3]){
   const can=(Object.keys(lower) as Kind[]).filter(kind=>open.includes(kind)&&legal(kind).length)
   if(!can.length||!place(weighted(can.map(c=>[c,lower[c]]),draw(k,'kind')),k))out[k]={none:'Nothing you could use tonight'}
@@ -111,7 +113,7 @@ const blank=(setup:Setup):Office=>({setup,revision:0,day:setup.day??1,pp:0,stock
 /** Simulations only: perks a campaign starts with, to measure what each is worth. Always empty in the game. */
 export const trial={perks:[] as string[]}
 /** An office with its doors still shut, for a campaign to open on each visit. */
-export const campaignOffice=(seed:number,role:Role):Office=>({...blank({seed,role,variant:'lifetime'}),live:true,closed:true,...(trial.perks.length?{perks:trial.perks.map((id,n)=>({uid:900+n,id,paid:0,day:0}))}:{})})
+export const campaignOffice=(seed:number,role:Role):Office=>({...blank({seed,role,variant:'active'}),live:true,closed:true,...(trial.perks.length?{perks:trial.perks.map((id,n)=>({uid:900+n,id,paid:0,day:0}))}:{})})
 /** Open the doors for one evening of a campaign. */
 export function enter(old:Office,day:number,pp:number,tomorrow:Tomorrow,exchange?:Swap[]):Office{
  const s=structuredClone(old);s.day=day;s.pp=pp;s.tomorrow=tomorrow;s.posts=[];s.closed=false;delete s.before;delete s.booking;delete s.exchange;delete s.swapped

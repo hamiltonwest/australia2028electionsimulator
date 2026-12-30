@@ -74,7 +74,7 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
   }
   const {pp,g}=look(),by=x=>pp.entries.filter(e=>e.source===x).length
   assert.equal(by('income'),20);assert.ok(pp.entries.every(e=>e.balance>=0&&e.balance<=100));assert.equal(new Set(pp.entries.map(e=>e.turn+e.source)).size,pp.entries.length)
-  assert.equal(pp.entries.reduce((t,e)=>t+e.change,0),pp.balance);assert.ok(g.hq.office.bought.length<=5)
+  assert.equal(pp.entries.reduce((t,e)=>t+e.change,0),pp.balance);assert.ok(g.hq.office.perks.length<=5)
  }
  trial.perks=[]
  assert.equal(visits,4*few(14,2)*10);assert.equal(booked,delivered);inFull(()=>{assert.ok(booked>50&&undone>5,[booked,loans,undone].join())})
@@ -300,4 +300,22 @@ test('the office graph has the start and one honest figure for each day, and loo
   save=commit(save,combinations(s.current).find(p=>assess(s.g,p,s.previous).cost<=s.stamina))
  }
  assert.equal(was.length,22);if(process.env.WHY)console.log(was.map(n=>n.toFixed(2)).join(' '))
+})
+
+test('selling one of five held perks lets either campaign buy a replacement immediately',()=>{
+ for(const role of ['candidate','leader']){
+  const held=perks.slice(0,5).map(({id},uid)=>({id,uid:uid+1,paid:15,day:1}))
+  const full=enter({...campaignOffice(3,role),uid:5,perks:held,bought:held.map(p=>p.id)},3,70,plainDay)
+  const apply=(s,a)=>step(s,act(s,a))
+  assert.equal(buyBlock(full,full.stock[0]),'5 perks held. Sell one first')
+  const sold=apply(full,{type:'sell',uid:1})
+  assert.equal(buyBlock(sold,sold.stock[0]),'')
+  const legacy={...sold,setup:{...sold.setup,variant:'lifetime'}}
+  assert.deepEqual(enter(sold,5,70,plainDay).stock,enter(legacy,5,70,plainDay).stock)
+  const replaced=apply(sold,{type:'buy',slot:0})
+  assert.equal(replaced.perks.length,5)
+  assert.equal(replaced.bought.length,6)
+  assert.equal(buyBlock(replaced,replaced.stock[1]),'5 perks held. Sell one first')
+  assert.deepEqual(apply(replaced,{type:'undo'}).perks,sold.perks)
+ }
 })

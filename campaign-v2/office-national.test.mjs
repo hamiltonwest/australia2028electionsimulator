@@ -62,7 +62,7 @@ test('full national campaigns: the forecast is the result, trades settle once, a
    if(me.backfire&&extra.use?.id==='crisis'){shields++;assert.equal(me.effect,0)}
   }
   const {pp,hq}=run(save);assert.equal(pp.entries.filter(e=>e.source==='income').length,20);assert.equal(pp.entries.reduce((t,e)=>t+e.change,0),pp.balance)
-  assert.equal(new Set(pp.entries.map(e=>e.turn+e.source)).size,pp.entries.length);assert.ok(hq.office.bought.length<=5)
+  assert.equal(new Set(pp.entries.map(e=>e.turn+e.source)).size,pp.entries.length);assert.ok(hq.office.perks.length<=5)
  }
  trial.perks=[]
  inFull(()=>{assert.ok(booked>25,String(booked));assert.ok(advantages.filter(x=>used[x.id]).length>=15,JSON.stringify(used))})

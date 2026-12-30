@@ -15,6 +15,22 @@ with sync_playwright() as w:
    else:
     start=lambda:start_local(p,'Corio');start()
     p.locator('.menuButton').first.click();p.locator('.devSkip summary').click();p.locator('.devSkip select').select_option('22');p.locator('.devSkip button.menuRow').click()
+   if width<980:
+    p.locator('.nSkipBtn').wait_for()
+    # Scroll the controls behind the sticky player and check what receives taps.
+    assert p.locator('.lvBody').evaluate("""async body=>{
+     const player=body.querySelector('.lvPlay'), controls=body.querySelector('.nControls')
+     const rect=e=>e.getBoundingClientRect()
+     body.scrollTop=rect(controls).top-rect(player).top-rect(player).height/2
+     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+     const b=rect(controls), y=b.top+b.height/2
+     const clear=y<rect(player).bottom && [...controls.children].every(button=>{
+      const x=rect(button).left+rect(button).width/2
+      return !document.elementFromPoint(x,y)?.closest('.nControls')
+     })
+     body.scrollTop=0
+     return clear
+    }"""),(kind,'count controls covering video')
    p.locator('.nSkipBtn').click();new=p.get_by_role('button',name='New Campaign');new.wait_for();p.wait_for_timeout(1200)
    saves=lambda:p.evaluate("Object.keys(localStorage).filter(k=>{try{return JSON.parse(localStorage[k]).orders?.length>=20}catch{return false}})")
    assert len(saves())==1,saves()

@@ -71,6 +71,8 @@ with sync_playwright() as w:
    start('fifth',limit=limit);card('Personal Brand').click();p.locator('.ofGo').click();assert pp()==65
    mine('Personal Brand').click();text=p.locator('.ofBar').inner_text();assert '+7 PP' in text,text;shot('fifth_'+limit);p.locator('.ofGo').click();assert pp()==72
    assert ('That is the limit' in card('Grassroots').inner_text())==(limit=='lifetime');check('fifth')
+   if limit=='active':
+    card('Grassroots').click();p.locator('.ofGo').click();assert pp()==52 and 'Holding 5/5' in p.locator('.ofOwned').inner_text()
   # H08: no wasteful sale at the cap.
   start('cap');mine('Friendly Press').click();assert p.locator('.ofGo').is_disabled() and 'Spend 14 PP first' in p.locator('.ofGo').inner_text();check('cap');shot('cap')
   # H10: a gift needs a second tap to throw away.

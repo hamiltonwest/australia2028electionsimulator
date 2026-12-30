@@ -1,5 +1,9 @@
 # Campaign V2 roadmap
 
+**Phone election night.** The playback controls scroll behind the pinned video, including when the local count is running.
+
+**Perk limit.** Both local and national campaigns allow five perks at a time. Selling one opens a slot immediately. Sold perks remain out of the offer pool.
+
 **Phone map.** Local campaign views leave extra space around the route and limit automatic zoom for clustered stops. Manual zoom is unchanged.
 
 **Campaign office prices.** Halve the original PP cost of each perk, advantage, booking and refresh, rounding down to a multiple of 5. Apply earned discounts afterwards. Refunds still use the amount paid.
@@ -8,7 +12,7 @@
 
 **Mobile office.** Offers use a two-column icon and description layout beside Buy. The tab supplies the heading when Campaign Wall is available.
 
-**Beta photos.** The 142 cards in the workbook each use their own photo in `assets/img/campaign-cards/beta/`. See `betaPhotos.ts` and the About page for credits. The standard game retains its original artwork. Treasurer uses the parliamentary photograph by Hilary Wardhaugh (Getty Images). Viral Stunt is now a local photo. On 30 December 2026 the owner supplied replacements for 19 unsuitable photos, including all the old shared deck photos; several are editorial or stock with rights unverified (see About). Street Stall shows Gympie Labor at Tin Can Bay Markets. Friendly Crowd and Policy Unit use the supplied Prahran and conference room photographs. Wind Farm uses the Arthur Rylah Institute landscape. Doorknocking uses the Canberra Daily lead photo. Whip’s Office uses the Prime Minister’s desk at Old Parliament House. Talkback Calls shows Tony Abbott on 2GB. Doorstop Interview uses Tony Burke’s Parliament House press photo. Handwritten Notes uses a satirical image from Have I Got News For You. Route Planners shows the Melway street directory photographed by Felicity Greenland.
+**Beta photos.** The 142 cards in the workbook each use their own photo in `assets/img/campaign-cards/beta/`. See `betaPhotos.ts` and the About page for credits. The standard game retains its original artwork. Treasurer uses the parliamentary photograph by Hilary Wardhaugh (Getty Images). Viral Stunt is now a local photo. On 30 December 2026 the owner supplied replacements for 19 unsuitable photos, including all the old shared deck photos; several are editorial or stock with rights unverified (see About). Street Stall shows Gympie Labor at Tin Can Bay Markets. Friendly Crowd and Policy Unit use the supplied Prahran and conference room photographs. Wind Farm uses the Arthur Rylah Institute landscape. Doorknocking uses the Canberra Daily lead photo. Whip’s Office uses the Prime Minister’s desk at Old Parliament House. Talkback Calls shows Tony Abbott on 2GB. Doorstop Interview uses Tony Burke’s Parliament House press photo. Handwritten Notes uses a satirical image from Have I Got News For You. Route Planners shows the Melway street directory photographed by Felicity Greenland. Showground Booth and School Polling Place have dedicated photos in addition to the 142 original slots.
 
 New to this project? Read [AGENTS.md](../AGENTS.md) first.
 

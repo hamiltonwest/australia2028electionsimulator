@@ -1,5 +1,7 @@
 // Source links and licence details are listed in about.html.
 export const betaPhotos:Record<string,{file:string,alt:string,credit:string}>={
+ showground:{"file":"showground","alt":"Visitors at the Melbourne Royal Show with carnival rides in the background.","credit":"Urban List · Melbourne Royal Show · Rights unverified"},
+ schoolbooth:{"file":"schoolbooth","alt":"The red-brick Brookman Building on North Terrace in Adelaide.","credit":"Andrew Shipway · Wikimedia Commons · CC BY-SA 2.0"},
  market:{"file": "market", "alt": "An elevated view of a bustling pedestrian shopping street in Australia featuring historic buildings with awnings on one side and modern glass shopfronts on the other, with many shoppers walking along the paved walkway.", "credit": "thrillophilia.com · Editorial · rights unverified"},
  home:{"file": "home", "alt": "A campaigner smiles while talking to a local resident on a sunny street in Prahran.", "credit": "Brad Battin MP · Facebook · Editorial · rights unverified"},
  swing:{"file": "swing", "alt": "An Australian suburban street with brick-veneer houses, tiled roofs, manicured lawns, and gum trees under a partly cloudy sky.", "credit": "User:Orderinchaos · Wikimedia Commons · CC BY-SA 3.0"},
