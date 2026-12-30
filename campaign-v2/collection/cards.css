@@ -115,3 +115,5 @@
 .cdesk dialog.inspectCard .tcard.flipped{touch-action:pan-y}
 .inspectCard .interactiveCard::after{content:"";position:absolute;inset:-12px;z-index:-1}
 :root[data-pace="0"] .inspectCard .tcard :is(.tc-3d,.tc-flip){transition:none!important}
+/* Service stars sit on the card and never take a row of their own. Binder pages are too small for them. */
+.tcard .tc-flip>.tc-stars{position:absolute}.mini .tcard .tc-stars{display:none}

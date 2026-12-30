@@ -10,8 +10,9 @@ with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page(viewport={'width':1366,'height':900},device_scale_factor=6.8 if '--backs' not in sys.argv else 3,reduced_motion='reduce')
  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play');p.evaluate('v=>localStorage.setItem("es2028_campaign_cards_v1",v)',json.dumps({'dust':0,'dustCredited':1,'opened':0,'owned':{},'betaCards':[c['id'] for c in C]}));p.reload()
  p.locator('.albumBalance').click();p.locator('.albumSwitch').click();p.wait_for_timeout(600);p.add_style_tag(content='.pocket::before,.pocket::after,.side .shade{display:none!important}');got={'candidate:'+f[:-5] for f in os.listdir(O) if f.endswith('.webp')} if '--missing' in sys.argv else set()
+ p.evaluate('document.fonts.ready');p.wait_for_timeout(1500)
  for _ in range(60 if '--backs' not in sys.argv else 0):
-  p.wait_for_timeout(350)
+  p.wait_for_timeout(1200)
   for e in p.locator('.side:not([inert]) .pocket.mini[data-card]').all():
    i=e.get_attribute('data-card')
    if i in got or not i.startswith('candidate:'):continue
