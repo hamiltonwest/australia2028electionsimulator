@@ -1,9 +1,8 @@
-import {CardPhoto} from "./CardPhoto"
 // Picking cards on a phone. Three cards sit side by side and the plan stays in a tray above End turn.
 import {Fragment,useRef,useSyncExternalStore,type TouchEvent} from 'react'
 import type {Spot} from './DeskHand'
 import type {PairGap,PairPlan} from './compare'
-import {cardArt} from './cardArt'
+import {artSrc,cardArt} from './cardArt'
 import {Glyph,rows} from './PlayCard'
 import {ModIcon} from './Mod'
 
@@ -59,7 +58,7 @@ export function Tray({hand,selected,pins,combo,view,open}:{hand:Spot[][],selecte
   return <Fragment key={k}>{k>0&&<i className="thread" data-on={combo[k-1]&&combo[k]||undefined} aria-hidden="true"/>}
    <button type="button" data-slot={k} data-row={k} data-filled={!!c||undefined} aria-current={view===k||undefined} data-pair={combo[k]||undefined} onClick={()=>open(k)}
     aria-label={rows[k]+', '+(c?plain(c.name)+'. Tap to change':'choose from '+cards.length+(waiting?'. '+waiting+' is possible here':''))+(pins[k]>=0?'. One card pinned':'')}>
-    {c?<CardPhoto id={c.id} alt="" style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>:<Glyph row={k}/>}
+    {c?<img src={artSrc(c.id)} alt="" style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>:<Glyph row={k}/>}
     <span><small>{rows[k]}</small><b>{c?plain(c.name):'Choose'}</b></span>
     {waiting&&<i className="waiting" aria-hidden="true">★</i>}{pins[k]>=0&&<em aria-hidden="true"/>}</button></Fragment>})}</nav>
 }
@@ -70,7 +69,7 @@ export function PairSheet({pairs,gaps,hand,selected,apply}:{pairs:PairPlan[],gap
  const list=(rows:PairPlan[])=><ul>{rows.map(p=>{
   const now=p.cards.every((j,k)=>selected[k]===j)
   return <li key={p.name+p.cards.join()}><button type="button" disabled={now} onClick={()=>{sheet.current?.close();apply(p.cards)}}>
-   <span className="pairArt" aria-hidden="true">{p.cards.map((j,k)=><CardPhoto key={k} id={hand[k][j].id} alt=""/>)}</span>
+   <span className="pairArt" aria-hidden="true">{p.cards.map((j,k)=><img key={k} src={artSrc(hand[k][j].id)} alt=""/>)}</span>
    <span className="pairText"><b>★ {p.name} +{p.boost}</b><span>{p.cards.map((j,k)=>plain(hand[k][j].name)).join(' · ')}</span>
     <span className="pairCost"><ModIcon of="reach"/>{p.reach} reach <ModIcon of="stamina"/>{p.spent} stamina{p.discount?', '+p.discount+' saved':''}{now&&' · Your Plan'}</span></span></button></li>})}</ul>
  return <><button type="button" className="pairsButton" onClick={()=>sheet.current?.showModal()}>★<span className="pairsLabel" aria-hidden="true"> Pairs{special.length?' · '+special.length:''}</span><span className="srOnly"> Pairs in this hand. {special.length} special pairs ready</span></button>

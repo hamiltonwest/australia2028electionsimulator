@@ -2,7 +2,7 @@
 
 **Mobile office.** Offers use a two-column icon and description layout beside Buy. The tab supplies the heading when Campaign Wall is available.
 
-**Beta photos.** The 142 cards in the workbook use 131 individual photos and three deck defaults in `assets/img/campaign-cards/beta/`. See `betaPhotos.ts` and the About page for credits. The standard game retains its original artwork. Treasurer uses the parliamentary photograph by Hilary Wardhaugh (Getty Images). Viral Stunt requests the supplied News Corp image without a referrer and keeps the previous local photo as fallback.
+**Beta photos.** The 142 cards in the workbook each use their own photo in `assets/img/campaign-cards/beta/`. See `betaPhotos.ts` and the About page for credits. The standard game retains its original artwork. Treasurer uses the parliamentary photograph by Hilary Wardhaugh (Getty Images). Viral Stunt is now a local photo. On 30 December 2026 the owner supplied replacements for 19 unsuitable photos, including all the old shared deck photos; several are editorial or stock with rights unverified (see About).
 
 New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
