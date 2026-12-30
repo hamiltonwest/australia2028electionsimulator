@@ -87,11 +87,12 @@
 .office[data-pace] .ofMini{animation:ofIn .2s var(--settle)}.office[data-pace] .ofPower b{animation:ofPop .24s var(--settle)}@keyframes ofPop{from{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.office *{animation:none!important}}
 @container office (max-width:780px){
- .cdesk.office .ofCard{grid-template-rows:none}
+ .cdesk.office .ofCard{grid-template-columns:46px minmax(0,1fr);grid-template-rows:repeat(4,auto);column-gap:10px;min-height:0;padding:12px 0 12px 12px}
+ .office:has(.ofTabs) .ofHeads b{display:none}
  .ofTabs_,.ofTask,.ofNv,.ofCtl{display:none}.ofUrl{height:40px;gap:8px;padding:0 10px;background:#f3f2f0;border-bottom:1px solid #e2e0da}.cdesk .ofUrl p{justify-content:center;height:30px;line-height:30px;background:#fff;box-shadow:inset 0 0 0 1px #e2e0da}
  .cdesk .ofTop{gap:9px;padding:9px 13px;flex-wrap:wrap}.cdesk .ofTop h1{flex:1 1 auto;font-size:19px}.ofFind{display:none}.ofTopRight{gap:8px}.cdesk .ofPeek{padding:0 11px}.cdesk .ofPower{padding:6px 11px;font-size:17px}.cdesk .ofWhen{order:3;flex:1 0 100%;max-width:none;text-align:left}
  .ofMeta{padding:4px 13px}.ofFind{display:none}.ofTabs{flex:1;gap:16px}.cdesk .ofTabs button{flex:1;margin:0;font-size:14px}
- .ofMain{display:block;padding:0}.ofSwaps{padding:12px 13px 0}.ofHeads{padding:9px 13px 7px}.ofGrid .ofPlace{grid-template-columns:minmax(0,1fr) 74px;gap:6px;padding-right:11px}.cdesk .ofCard{grid-template-columns:52px minmax(0,1fr) auto;column-gap:11px;min-height:0;padding:10px 0 10px 11px}.ofArt{align-self:start;width:52px;height:52px}.ofArt .ofMark .mi{font-size:27px}
+ .ofMain{display:block;padding:0}.ofSwaps{padding:12px 13px 0}.ofHeads{padding:9px 13px 7px}.ofGrid .ofPlace{grid-template-columns:minmax(0,1fr) 74px;gap:6px;padding-right:11px}.ofArt{align-self:start;width:46px;height:46px}.ofArt .ofMark .mi{font-size:27px}
  .ofPrice{grid-column:2;grid-row:4;justify-self:start;align-self:start;font-size:16.500px}.ofPrice s{display:inline;margin-right:6px}.ofWhy{grid-row:5}.cdesk .ofBuy{width:74px}
  .ofBar{display:grid;gap:9px;margin:10px 11px;padding:9px 12px}.cdesk .ofGo{width:100%}.ofOwned{gap:9px;padding:6px 11px 14px}
  .ofFoot{gap:7px;padding:9px 11px calc(11px + env(safe-area-inset-bottom))}.cdesk .ofFoot button{flex:1;min-width:0;padding:4px 6px;font-size:13px}.cdesk .ofFoot .ofOn{flex:1.2;padding-inline:6px;font-size:14.500px}
