@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {house,scenarios} from './house.ts'
-import {stateTally,stateSettings,fitText} from './states.ts'
+import {stateTally,chipRows,fitText} from './states.ts'
 import {coalitionParty,official,solid,tint} from './partyColours.ts'
 import {readFileSync} from 'node:fs'
 const require=createRequire(import.meta.url)
@@ -32,8 +32,11 @@ test('summary text lands wholly on its state when there is room',()=>{
  const at=fitText(land,w,h,[[30,16],[50,14],[50,14]])
  assert.ok(at.cover>.985&&at.x+25<=60)
  assert.ok(fitText(land,w,h,[[110,16],[110,14],[110,14]]).cover<.985)
- const s=stateSettings([{party:'ALP',name:'Labor',seats:21},{party:'IND',name:'Independent',seats:1}])
- assert.deepEqual([s[0],s.at(-1)],[['21 Labor','1 Independent'],['21 ALP, 1 IND']])
+ for(const n of [1,2,3,4,5,6,7]){
+  const lines=Array.from({length:n},(_,i)=>({party:'P'+i,name:'P'+i,seats:n-i}))
+  for(const rows of chipRows(lines))assert.deepEqual(rows.flat(),lines)
+  assert.ok(chipRows(lines)[0].length<=2)
+ }
 })
 
 test('party colours match the main simulator',()=>{

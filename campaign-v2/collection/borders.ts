@@ -9,7 +9,7 @@ export const cardSets:CardSet[]=[
  set('labpm','Labor Prime Ministers','#c8102e','john_curtin ben_chifley gough_whitlam bob_hawke paul_keating kevin_rudd julia_gillard anthony_albanese'),
  set('coapm','Coalition Prime Ministers','#1c4f9c','robert_menzies harold_holt john_mcewen john_gorton malcolm_fraser john_howard tony_abbott malcolm_turnbull scott_morrison'),
  set('nats','Country and Nationals Leaders','#2f7d4f','john_mcewen doug_anthony tim_fischer john_anderson mark_vaile warren_truss barnaby_joyce michael_mccormack david_littleproud'),
- set('greens','Greens Leaders','#10a043','bob_brown christine_milne richard_di_natale adam_bandt larissa_waters'),
+ set('greens','Greens Leaders','#10a043','bob_brown christine_milne richard_di_natale adam_bandt larissa_waters david_shoebridge'),
  set('premiers','The Premiers','#8a5a00','jeff_kennett joh_bjelke_petersen daniel_andrews annastacia_palaszczuk mark_mcgowan gladys_berejiklian dominic_perrottet mike_baird campbell_newman steven_marshall kristina_keneally chris_minns peter_malinauskas roger_cook david_crisafulli'),
  set('treas','The Treasurers','#6b4fa0','ben_chifley harold_holt john_howard paul_keating peter_costello wayne_swan chris_bowen scott_morrison josh_frydenberg jim_chalmers'),
  set('crossbench','The Crossbench','#00a3ad','cathy_mcgowan kerryn_phelps zali_steggall allegra_spender monique_ryan bob_katter don_chipp natasha_stott_despoja')

@@ -36,18 +36,17 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 One list of everything open, in the order to do it. Take a line out when it's done.
 
-1. **Small fixes.** Area names overlap in Lingiari's far north when zoomed right out. The Greens Leaders border set (`collection/borders.ts`) leaves out Shoebridge.
-2. **Campaign card pictures.** 19 that don't show the card and 10 that fit loosely, plus the borrowed ones, listed in [CARD-PICTURES](CARD-PICTURES.md).
-3. **Very safe seats.** They are still won nearly every time, and the Margin Goal is the only challenge there. Run the [Party Room](PARTY-ROOM.md#still-open)'s 1,000-seed study at the same time.
-4. **Cabinet promises** in talks after a hung result, and what breaking them costs. Rest of [Phase F](#phase-f--forming-a-government).
-5. **Real party branches** by electorate, checked against a source.
-6. **Party Room, third candidates** as a full contest.
-7. **Wikipedia.** More in the article (WIKI-5), then an archive of past campaigns to export and compare (WIKI-6). [Plan](#wikipedia-delivery-plan).
-8. **Party Room, the bigger pieces.** A Nationals room and Coalition bargaining, governing between elections, and historical challenges.
-9. **Phase G.** More leaders, parties, electorates, start dates and polling baselines.
-10. **[Zero to 76](#zero-to-76--minor-party-revival)**, the minor-party Easter egg. Optional, and it needs a third party in national campaigns, so it follows Phase G.
-11. **Release checks (7.0).** Final audio and balance, and remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
-12. **Last step, before the beta replaces the standard game.**
+1. **Campaign card pictures.** 19 that don't show the card and 10 that fit loosely, plus the borrowed ones, listed in [CARD-PICTURES](CARD-PICTURES.md).
+2. **Very safe seats.** They are still won nearly every time, and the Margin Goal is the only challenge there. Run the [Party Room](PARTY-ROOM.md#still-open)'s 1,000-seed study at the same time.
+3. **Cabinet promises** in talks after a hung result, and what breaking them costs. Rest of [Phase F](#phase-f--forming-a-government).
+4. **Real party branches** by electorate, checked against a source.
+5. **Party Room, third candidates** as a full contest.
+6. **Wikipedia.** More in the article (WIKI-5), then an archive of past campaigns to export and compare (WIKI-6). [Plan](#wikipedia-delivery-plan).
+7. **Party Room, the bigger pieces.** A Nationals room and Coalition bargaining, governing between elections, and historical challenges.
+8. **Phase G.** More leaders, parties, electorates, start dates and polling baselines.
+9. **[Zero to 76](#zero-to-76--minor-party-revival)**, the minor-party Easter egg. Optional, and it needs a third party in national campaigns, so it follows Phase G.
+10. **Release checks (7.0).** Final audio and balance, and remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
+11. **Last step, before the beta replaces the standard game.**
     - Photo credits for the 19 Vault Legends, in the binder's Photo Credits. For now they are only in `assets/legends/CREDITS.md`.
     - A real iPhone check of the menu zooms (smooth, and text stays sharp), pack opening, the Vault Legend reveal, the border drawer, and grabbing, spinning and flicking cards in hand.
     - Testing with real players on real phones and PCs. Everything marked "waiting for players" below has only been checked by script and simulated players.
@@ -59,6 +58,8 @@ One list of everything open, in the order to do it. Take a line out when it's do
 **Keep up to date:** roles on cards after any reshuffle (last checked 30 December 2026), the Chalmers surplus line after each budget, and the O'Neil housing line.
 
 ## How it works now
+
+**The country map** shows each state's seats on a small paper plate: the name over one chip per party. `chipRows` and `fitText` (`states.ts`) fit each plate onto its state, clear of pins and other plates. A state without room for numbers gets a bar of its party colours instead. Pointing at a plate names every party, and a tap opens the state. In a local campaign, an area's name moves clear of pins and other names once the map is still, or waits for a closer look (`settle` in `Atlas.tsx`).
 
 **The main menu is a desk seen from above** (`DeskMenu.tsx`). The newspaper turns to page 3 and becomes the build screen. The phone, or a laptop on a computer, becomes the shop. The binder comes up to the camera and opens. `collection/seam.ts` joins them: what opens waits, unseen, until the camera has brought its object to the same place. If the build screen or shop front changes a lot, retake the pictures with `menu-pictures.py`. The camera's trips are worked out up front and played by the browser, so they stay smooth while a screen is being built. Don't move the camera frame by frame during a trip. The newspaper's words and layout are in `DeskPaper.tsx` and `deskPaper.css`: black and white, one gap size, a whole broadsheet on a computer and folded in half on a phone. What to press is part of each object (`.dkGo`, `.dkFoil`, `.dkBuy`) and must stay inside its edges, because Safari slices anything that hangs over the side of a 3D object. Everything on the desk is sized from real millimetres (`MM`) against the newspaper. `edges.css` colours the strips above and below the page on iPhones, one colour per screen, so give any new full-screen thing a line there. The desk lamp is the only light, and `cast()` works out every shadow from it. The binder is one shape on every screen (`SHAPE` in `collection/Binder.tsx`). The build screen is mounted and drawn behind the menu while it sits idle (`warm` in `MainMenu.tsx`), so opening the newspaper only moves things that already exist: the page turns and the camera travels as one 1.3-second move. Page 3 carries a live copy of that same screen in its own shadow root (`print` in `DeskMenu.tsx`), so nothing changes when the real one takes over, and it lands on its own layer (`bdLanded`) so its words aren't redrawn. `between` allows for the turn that straightens the paper; without it the camera aims beside the target and snaps across at the end.
 

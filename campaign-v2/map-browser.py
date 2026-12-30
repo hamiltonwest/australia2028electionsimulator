@@ -91,7 +91,7 @@ with sync_playwright() as w:
   if width<980:p.locator('.mapToggle').click();p.wait_for_timeout(600)
   # Far out, plain text over each state counts its seats, and none of it overlaps.
   states=p.locator('.stateName');p.wait_for_timeout(500);assert states.count()==8
-  words=states.evaluate_all('es=>es.map(e=>e.title)');assert sum(int(x) for t in words for x in re.findall(r'\b(\d+) ',t))==150,words
+  words=states.evaluate_all('es=>es.map(e=>e.getAttribute("aria-label"))');assert sum(int(x) for t in words for x in re.findall(r'\b(\d+) ',t))==150,words
   boxes=states.evaluate_all('es=>es.map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]})')
   assert not [(a,c) for i,a in enumerate(boxes) for c in boxes[:i] if a[0]+4<c[2] and c[0]+4<a[2] and a[1]+4<c[3] and c[1]+4<a[3]],boxes
   if width<980:

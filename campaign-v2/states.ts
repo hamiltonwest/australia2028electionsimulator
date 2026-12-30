@@ -33,11 +33,10 @@ export function stateTally(house:House,seats:Primary[]):{state:State,total:numbe
 }
 /** The ACT is a dot at this size, so its line sits in the sea beside it. Every other summary goes inside its state. */
 export const actSpot:{wide:[number,number],phone:[number,number]}={wide:[-36.4,153.6],phone:[-37.6,154.4]}
-const codes:Record<string,string>={ALP:'ALP',GRN:'Greens',IND:'IND',KAP:'KAP',CSA:'CSA',XEN:'CA'}
-/** Ways to set a summary, best first: whole names, then ballot-paper initials for a state too small for them. */
-export function stateSettings(lines:Line[]):string[][]{
- const set=(each:string[])=>[1,2,3].filter(by=>by===1||each.length>by-1).map(by=>Array.from({length:Math.ceil(each.length/by)},(_,i)=>each.slice(i*by,i*by+by).join(', ')))
- return [...set(lines.map(l=>l.seats+' '+l.name)),...set(lines.map(l=>l.seats+' '+(codes[l.party]??l.party)))]
+/** Ways to lay out a state's seat counts as rows of chips, best first. A narrow state stacks them in twos or ones. */
+export function chipRows(lines:Line[]):Line[][][]{
+ const n=lines.length,across=n<4?[n,2,1]:[Math.ceil(n/2),n,3,2]
+ return [...new Set(across.filter(by=>by&&by<=n))].map(by=>Array.from({length:Math.ceil(n/by)},(_,i)=>lines.slice(i*by,i*by+by)))
 }
 /** Find where every line of text lies on land. `land` is a row-by-row mask, 1 on land, 0 at sea and below 0 where nothing may go; rows are [width, height] with the heading first.
  * Returns the middle of the block and how much of it is on land. */
@@ -48,7 +47,7 @@ export function fitText(land:Int8Array,w:number,h:number,rows:[number,number][])
  mx/=area||1;my/=area||1
  const tall=rows.reduce((n,r)=>n+r[1],0),spans:[number,number][]=[]
  let top=0,full=0
- for(const [wide,high] of rows){for(const at of [.25,.5,.8]){spans.push([Math.round(top+high*at-tall/2),Math.ceil(wide/2)]);full+=Math.ceil(wide/2)*2}top+=high}
+ for(const [wide,high] of rows){for(const at of [.05,.5,.95]){spans.push([Math.round(top+high*at-tall/2),Math.ceil(wide/2)]);full+=Math.ceil(wide/2)*2}top+=high}
  let best={x:mx,y:my,cover:-1},score=-Infinity
  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
   let on=0

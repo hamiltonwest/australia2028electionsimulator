@@ -1,7 +1,7 @@
 import {boundaries} from './Boundaries'
 import type {House} from './house'
 import {trial} from './beta'
-import {partyNames,seatParty,tint as softTint} from './partyColours'
+import {onChip,partyNames,seatParty,solid,tint as softTint} from './partyColours'
 const forecastColours:Record<string,string>={ALP:'#b03445',COA:'#245789',GRN:'#347852',IND:'#887043',Other:'#684e85'}
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {animationPace} from './motion'
@@ -9,7 +9,7 @@ import {parties,partyOf} from './service'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
-import {actSpot,fitText,stateSettings,stateTally} from './states'
+import {actSpot,chipRows,fitText,stateTally,type Line} from './states'
 import offices from './offices.json'
 import {mapStage} from './mapReady'
 import {glide,stopGlide,type Glide} from './glide'
@@ -432,6 +432,26 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    el.current?.toggleAttribute('data-small',z<Math.min(innerWidth<=980?8.2:8.9,seatZoom()-.4))
    for(const [mark,width] of names)mark.getElement()?.classList.toggle('tight',width*2**z<78)
   }
+  // Once the map is still, a name moves clear of the pins and other names, or waits for a closer look.
+  let settling=0
+  const settle=()=>{
+   clearTimeout(settling)
+   settling=window.setTimeout(()=>{
+    const box=el.current
+    if(!box)return
+    const used=[...box.querySelectorAll('.venuePin,.pinName:not([data-side=none]),.officePin,.busPin:not(.ghost),.seatName')].map(e=>e.getBoundingClientRect()).filter(r=>r.width)
+    for(const [mark] of names){
+     const e=mark.getElement()
+     if(!e||e.classList.contains('tight'))continue
+     const was=parseFloat(e.style.getPropertyValue('--shift'))||0,r=e.getBoundingClientRect(),top=r.top-was
+     const by=[0,26,-26,46,-46].find(y=>!used.some(u=>r.left<u.right+3&&r.right>u.left-3&&top+y<u.bottom+2&&top+y+r.height>u.top-2))
+     e.classList.toggle('crowd',by===undefined)
+     if(by===undefined)continue
+     e.style.setProperty('--shift',by+'px')
+     used.push(new DOMRect(r.left,top+by,r.width,r.height))
+    }
+   },260)
+  }
   for(const a of zones){
    if(!detail){
     const near=a.near?' near':' far'
@@ -443,7 +463,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    names.push([mark,(Math.max(...lons)-Math.min(...lons))*256/360])
   }
   group.addTo(m)
-  if(trial){near();m.on('zoom zoomend',near)}
+  if(trial){near();settle();m.on('zoom zoomend',near).on('moveend',settle)}
   for(const a of zones)signs.current.set(a.name,a.standing??0)
   // Signs change once the day's report has closed, so the change is seen.
   const box=el.current!
@@ -451,7 +471,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   let wait=0
   const go=()=>{if(document.querySelector('dialog[open]')||document.documentElement.dataset.flying)wait=window.setTimeout(go,150);else box.classList.remove('signWait')}
   wait=window.setTimeout(go,100)
-  return ()=>{clearTimeout(wait);m.off('zoom zoomend',near);el.current?.removeAttribute('data-small');group.remove()}
+  return ()=>{clearTimeout(wait);clearTimeout(settling);m.off('zoom zoomend',near).off('moveend',settle);el.current?.removeAttribute('data-small');group.remove()}
  },[status,zoneKey,final,smooth,detail])
  // The rival's bus: it drives in from yesterday's stop as the day starts, and a faint trail points to where it is likely to go next.
  const here=stops&&rival>=0?stops[rival]:undefined
@@ -629,14 +649,19 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   }
   function states(){
    const clear=el.current!.clientHeight-cover().top-cover().bottom,tiny=clear<170,phone=el.current!.clientWidth<520||clear<330,pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true})!
-   const full={head:phone?14:15,size:12,high:phone?13:14},less={head:12,size:11,high:11.5},least={head:11,size:10,high:10},family=getComputedStyle(el.current!).getPropertyValue('--text')||'sans-serif'
+   // Name size, then each chip's width, height and gap.
+   const full={head:phone?14:16,w:phone?19:22,h:phone?15:17},less={head:13,w:18,h:14},slim={head:phone?12:13,w:0,h:5},family=getComputedStyle(el.current!).getPropertyValue('--display')||'serif'
    const width=(text:string,font:string)=>{pen.font=font;return pen.measureText(text).width+3}
+   type Size=typeof full
+   const frame=el.current!.getBoundingClientRect(),view=m.getPixelBounds().min!
+   const planes=[...el.current!.querySelectorAll('.basePin,.planePin:not(.ghost),.tourPin')].map(p=>p.getBoundingClientRect()).map(r=>L.bounds([r.left-frame.left+view.x,r.top-frame.top+view.y],[r.right-frame.left+view.x,r.bottom-frame.top+view.y]))
+   const plate=(name:string,rows:Line[][],t:Size,signs:number)=>[Math.ceil(Math.max(width(name,`700 ${t.head}px ${family}`),t.w&&rows.length?rows[0].length*(t.w+2)-2:tiny?0:30,signs))+(t.w?14:10),t.head+4+rows.length*(t.h+2)+(signs?22:0)+(tiny?4:t.w?9:5)]
    for(const s of stateTally(projection!,seats).sort((a,b)=>Number(a.state==='TAS')-Number(b.state==='TAS'))){
     const stNow=stateStanding?.[s.state]??0,stWas=stateSigns.current.get(s.state)??stNow,hasSigns=!tiny&&(stNow>0||stWas>0)
     const signW=Math.max(stNow,stWas)*16+12,signH=hasSigns?22:0
     // A very small map has room for the initials only. Tapping a state shows the rest.
-    const settings=tiny?[[]]:stateSettings(s.lines)
-    let lines=settings[phone&&s.state==='ACT'&&!tiny?settings.length/2:0],type=full,at=L.latLng(phone?actSpot.phone:actSpot.wide)
+    const settings=tiny?[[]]:chipRows(s.lines)
+    let rows=settings[0],type=phone&&s.state==='ACT'?less:full,at=L.latLng(phone?actSpot.phone:actSpot.wide)
     if(s.state!=='ACT'){
      // Draw the state, less any numbered stops, then find the fullest wording that lies wholly on it.
      const shapes=projection!.rows.flatMap(r=>r.state===s.state?areas.current.get(r.name)??[]:[])
@@ -648,25 +673,29 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
       pen.fill('evenodd');pen.stroke()
      }
      pen.globalCompositeOperation='destination-out'
-     for(const n of sites??[]){const p=areas.current.get(n)?.getBounds().getCenter();if(!p)continue;const q=m.project(p).subtract(o);pen.beginPath();pen.arc(q.x,q.y,16,0,7);pen.fill()}
+     for(const n of sites??[]){const p=areas.current.get(n)?.getBounds().getCenter();if(!p)continue;const q=m.project(p).subtract(o);pen.beginPath();pen.arc(q.x,q.y,18,0,7);pen.fill()}
+     for(const t of planes){pen.fillRect(t.min!.x-o.x,t.min!.y-o.y,t.max!.x-t.min!.x,t.max!.y-t.min!.y)}
      const image=pen.getImageData(0,0,w,h).data,land=new Int8Array(w*h)
      for(let i=0;i<land.length;i++)land[i]=image[i*4+3]>127?1:0
      // Where a summary has to spill, it spills into the sea and not over another state's text.
      for(const t of taken)for(let y=Math.max(0,Math.floor(t.min!.y-o.y));y<Math.min(h,t.max!.y-o.y);y++)for(let x=Math.max(0,Math.floor(t.min!.x-o.x));x<Math.min(w,t.max!.x-o.x);x++)land[y*w+x]=-60
-     // Only a state too small for initials at full size drops a step or two. Tapping it zooms in.
-     const tries=[full,less,least].flatMap(type=>(type===full||tiny?settings:settings.slice(settings.length/2)).map(l=>({l,type,
-      fit:fitText(land,w,h,[[width(s.state,`700 ${type.head}px ${family}`),type.head+2],...l.map(t=>[width(t,`600 ${type.size}px ${family}`),type.high] as [number,number]),...(hasSigns?[[signW,signH]] as [number,number][]:[])])})))
-     const won=tries.find(t=>t.fit.cover>.985)??tries.reduce((a,b)=>b.fit.cover>a.fit.cover+.01?b:a)
-     lines=won.l;type=won.type;at=m.unproject(o.add([won.fit.x,won.fit.y]))
+     // A state too small for its numbers shows a bar of its colours. Pointing at it or tapping it gives the numbers.
+     const tries=[full,less].flatMap(type=>settings.map(l=>({l,type,fit:fitText(land,w,h,[plate(s.state,l,type,hasSigns?signW:0) as [number,number]])})))
+     const bar=()=>({l:[s.lines],type:slim,fit:fitText(land,w,h,[plate(s.state,[s.lines],slim,hasSigns?signW:0) as [number,number]])})
+     const won=tries.find(t=>t.fit.cover>.985)??tries.find(t=>t.fit.cover>.93)??(tiny?tries[0]:bar())
+     rows=won.l;type=won.type;at=m.unproject(o.add([won.fit.x,won.fit.y]))
     }
-    const wide=Math.ceil(Math.max(width(s.state,`700 ${type.head}px ${family}`),...lines.map(l=>width(l,`600 ${type.size}px ${family}`)),hasSigns?signW:0)+4),tall=lines.length*type.high+type.head+2+signH
+    const [wide,tall]=plate(s.state,rows,type,hasSigns?signW:0)
     let middle=m.project(at)
     // Tasmania has open sea below it, so it makes way for Victoria.
     if(s.state==='TAS')for(const t of taken)if(t.intersects(L.bounds(middle.subtract([wide/2,tall/2]),middle.add([wide/2,tall/2]))))middle=L.point(middle.x,t.max!.y+tall/2)
-    taken.push(L.bounds(middle.subtract([wide/2,tall/2]),middle.add([wide/2,tall/2])))
+    taken.push(L.bounds(middle.subtract([wide/2+4,tall/2+4]),middle.add([wide/2+4,tall/2+4])))
     const tip=stateText(s)+(stNow?' · standing '+stNow+'/3':'')
-    const label=labelAt([s.state,wide,tall,stNow,stWas,...lines].join("|"),m.unproject(middle),{title:tip,alt:tip,zIndexOffset:-400,icon:L.divIcon({className:'seatName stateName',iconSize:[wide,tall],
-     html:'<b style="font-size:'+type.head+'px;line-height:'+(type.head+2)+'px">'+s.state+'</b>'+lines.map(l=>'<span style="font-size:'+type.size+'px;line-height:'+type.high+'px">'+l+'</span>').join('')+(hasSigns?signRow(stNow,stWas,signParty):'')})})
+    const label=labelAt([s.state,wide,tall,stNow,stWas,...s.lines.map(l=>l.party+l.seats)].join("|"),m.unproject(middle),{alt:tip,zIndexOffset:-400,icon:L.divIcon({className:'seatName stateName'+(tiny?' bare':''),iconSize:[wide,tall],
+     html:'<b style="font-size:'+type.head+'px">'+s.state+'</b>'+rows.map(r=>!type.w?'<span class="stBar">'+r.map(l=>'<i style="flex:'+l.seats+';background:'+solid(l.party)+'"></i>').join('')+'</span>':'<span class="stChips">'+r.map(l=>'<i style="width:'+type.w+'px;height:'+type.h+'px;line-height:'+type.h+'px;font-size:'+(type.h-3)+'px;background:'+solid(l.party)+';color:'+onChip(l.party)+'">'+l.seats+'</i>').join('')+'</span>').join('')+(hasSigns?signRow(stNow,stWas,signParty):'')})})
+    label?.getElement()?.setAttribute('aria-label',tip)
+    // Pointing at a state names every party. A tap opens the state instead.
+    if(matchMedia('(hover:hover)').matches)label?.bindTooltip('<b>'+s.state+'<em>'+s.total+' seats</em></b>'+s.lines.map(l=>'<span><i style="background:'+solid(l.party)+'"></i>'+(partyNames[l.party]??l.name)+'<em>'+l.seats+'</em></span>').join(''),{className:'stateTip',...(middle.y-view.y>frame.height*.45?{direction:'top',offset:[0,-tall/2-4]}:{direction:'bottom',offset:[0,tall/2+4]}) as L.TooltipOptions,opacity:1})
     if(!label)continue
     const open=()=>zoomState(s.state)
     label.on('click',open).on('keydown',e=>{if(['Enter',' '].includes(e.originalEvent.key)){e.originalEvent.preventDefault();open()}})

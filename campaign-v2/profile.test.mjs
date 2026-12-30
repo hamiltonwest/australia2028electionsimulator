@@ -223,7 +223,7 @@ test('buying a candidate with Dust pays its border price once, and leaders are n
 })
 test('borders are bought once with Dust, swapped freely, and set frames wait for the whole set',()=>{
  const s=memory()
- const id='leader:larissa_waters',set='bob_brown christine_milne richard_di_natale adam_bandt larissa_waters'.split(' ')
+ const id='leader:larissa_waters',set='bob_brown christine_milne richard_di_natale adam_bandt larissa_waters david_shoebridge'.split(' ')
  const put=v=>s.setItem(cards,JSON.stringify({dust:0,owned:{},opened:0,...v}))
  put({dust:3900,dustCredited:1,betaCards:[id,'candidate:anthony_albanese']})
  const dust=()=>JSON.parse(s.getItem(cards)).dust,on=c=>profile(s).finishes.get(c)
@@ -234,7 +234,7 @@ test('borders are bought once with Dust, swapped freely, and set frames wait for
  assert.throws(()=>wearBorder(s,id,'set:greens'),/whole set/)
  assert.throws(()=>wearBorder(s,id,'set:nats'),/fit/)
  assert.throws(()=>wearBorder(s,'leader:bob_brown','f1'),/fit/)
- const w=JSON.parse(s.getItem(cards));w.betaCards=[...w.betaCards,...set.slice(0,4).map(p=>'leader:'+p)];put(w)
+ const w=JSON.parse(s.getItem(cards));w.betaCards=[...w.betaCards,...set.map(p=>'leader:'+p)];put(w)
  wearBorder(s,id,'set:greens');assert.equal(dust(),400);assert.equal(on(id),'set:greens')
  const before=s.getItem(cards);assert.throws(()=>wearBorder(s,'leader:bob_brown','f1'),/Dust/);assert.equal(s.getItem(cards),before)
 })
