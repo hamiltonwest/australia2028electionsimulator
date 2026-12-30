@@ -23,7 +23,7 @@
 .inspectCard[open]{display:flex}
 .cdesk dialog.inspectCard::backdrop{background:radial-gradient(ellipse at center,#3d301ff5,#0e0c0aff 80%)}
 .inspectInner{--cs:1;width:calc(var(--card-w) * var(--cs));height:calc(var(--card-h) * var(--cs));margin:auto;padding:0;text-align:left;overflow:visible}
-.cdesk dialog.inspectCard .tcard{cursor:grab;touch-action:none;perspective:2200px}
+.cdesk dialog.inspectCard .tcard{cursor:zoom-in;touch-action:none;perspective:2200px}
 :is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-flip{position:relative}
 .inspectCard .tc-flip .tc-back{position:absolute;inset:0;display:flex;text-align:left}
 .inspectCard .tcard .tc-face{box-shadow:0 1px 0 #ffffff66 inset,0 0 32px #f3d28436,0 28px 44px -10px #000e,0 10px 18px -4px #000a}
@@ -112,6 +112,6 @@
 .interactiveCard :is(.tc-3d,.tc-3d.tc-3d){transition:none}.interactiveCard.tilting .tc-3d{will-change:transform}
 .interactiveCard :is(.tc-3d,.tc-3d *){pointer-events:none}.interactiveCard.flipped .cr-sheet.cr-sheet{pointer-events:auto}
 /* Grab it and spin it. The back can be longer than the card, so there a finger can still scroll up and down. */
-.cdesk dialog.inspectCard .tcard.flipped{touch-action:pan-y}.cdesk dialog.inspectCard .tcard:active{cursor:grabbing}
+.cdesk dialog.inspectCard .tcard.flipped{touch-action:pan-y}
 .inspectCard .interactiveCard::after{content:"";position:absolute;inset:-12px;z-index:-1}
 :root[data-pace="0"] .inspectCard .tcard :is(.tc-3d,.tc-flip){transition:none!important}
