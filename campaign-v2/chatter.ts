@@ -23,7 +23,7 @@ export {group}
 export type Mood='ahead'|'close'|'behind'|'won'|'lost'|'hung'
 export const tones=['kind','critical','mean','funny'] as const
 export type Tone=typeof tones[number]
-/* {n} is the candidate's surname and {p} the seat, or Australia. Even the mean ones are about the campaign and the count, never the person's looks, family or private life, and they claim nothing as fact. */
+/* {n} is the candidate's first name or surname, half and half, and {p} the seat, or Australia. Even the mean ones are about the campaign and the count, never the person's looks, family or private life, and they claim nothing as fact. */
 const said:Record<Mood,Record<Tone,string[]>>={
  ahead:{
   kind:['{n} IN THE CHAT 🎉','looking good {n}, keep going','you’ve earned this one {n}','{n} doing the work and it shows','so proud of the volunteers tonight'],
@@ -58,12 +58,16 @@ const said:Record<Mood,Record<Tone,string[]>>={
 }
 const toEmoji:Record<string,string[]>={'👏':['{n} clapping for {n} 💀','who is the clap for {n}'],'😮':['even {n} didn’t see that coming','{n} is as shocked as the rest of us'],'😬':['when the CANDIDATE does the grimace…','not the grimace {n} 😭'],'🌭':['{n} on the snags while we sweat','onions on top or underneath {n}? careful, this will cost you votes','the only policy we all agree on']}
 const mash=['{n} is just mashing the button now','ok {n} we get it','someone’s staffer just fainted','{n} discovered reactions tonight']
-const fill=(text:string,name:string,place:string)=>text.replaceAll('{n}',name.split(' ').at(-1)!).replaceAll('{p}',place)
-/** Deals lines so that every tone gets its turn and nothing repeats until its pile runs out. */
+const fill=(text:string,call:string,place:string)=>text.replaceAll('{n}',call).replaceAll('{p}',place)
 /** Turns a seed and a name into a starting point, so every count and every pile of lines begins somewhere of its own. */
 function spot(seed:number,key:string){let h=(seed^0x9e3779b9)>>>0;for(const c of key){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return (h^h>>>13)>>>0}
+/** Deals lines so that every tone gets its turn and nothing repeats until its pile runs out. */
 export function crowd(name:string,place:string,seed=0){
- const at=new Map<string,number>(),take=(key:string,list:readonly string[])=>{const i=at.get(key)??spot(seed,key)%list.length;at.set(key,i+1);return fill(list[i%list.length],name,place)}
+ const at=new Map<string,number>(),take=(key:string,list:readonly string[])=>{const i=at.get(key)??spot(seed,key)%list.length;at.set(key,i+1);const text=list[i%list.length];return fill(text,text.includes('{n}')?call():'',place)}
+ // Lines that name the candidate come in twos, one by first name and one by surname, in either order.
+ const words=name.replace(/^(Dr|Hon|Mr|Mrs|Ms|Senator)\.? /,'').split(' ')
+ let named=0
+ function call(){const k=named++;return (spot(seed,'call'+(k>>1))+k)%2?words[0]:words.at(-1)!}
  let tone=spot(seed,'tone')%4
  const one=(mood:Mood,want?:Tone)=>{const t=want??tones[tone++%4];return take(mood+t,said[mood][t])}
  return {one,

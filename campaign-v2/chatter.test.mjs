@@ -24,3 +24,12 @@ test('each game gets its own comments, one of each tone, most liked first',()=>{
  assert.ok(sets.size>45,String(sets.size))
  assert.deepEqual(comments('Marles','Corio','won',5),comments('Marles','Corio','won',5))
 })
+
+test('viewers use the first name half the time and never both in one line',()=>{
+ let first=0,last=0
+ for(let seed=1;seed<=40;seed++){
+  const c=crowd('Richard Marles','Corio',seed)
+  for(let i=0;i<40;i++){const l=c.one('behind'),f=l.includes('Richard'),s=l.includes('Marles');assert.ok(!(f&&s),l);first+=+f;last+=+s}
+ }
+ assert.ok(first>300&&Math.abs(first-last)<=40,first+' '+last)
+})

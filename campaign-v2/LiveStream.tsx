@@ -61,7 +61,7 @@ export function LiveStream({shown,map,place,note,time,zone,phase,call,banner,spe
  const booth=local&&local.k?local.booths[local.k-1]:undefined
  const caption:Caption|undefined=phase==='count'?call??(booth&&local?{key:'b'+booth.name,code:booth.v>=50?local.me:local.rival,title:booth.kind==='postal'?'Postal Votes':booth.name,chip:booth.kind==='booth'?'BOOTH':booth.kind==='postal'?'POSTALS':'EARLY VOTING',pair:booth.v>=50?{a:local.me,b:local.rival,v:booth.v}:{a:local.rival,b:local.me,v:100-booth.v},sub:local.times[local.k-1]+' · '+local.k+' of '+local.n+' polling places in'}:{key:'open',code:'',title:place,chip:'POLLS CLOSED',sub:'First results from about 6:45 pm '+zone}):cap??(call||{key:'open',code:'',title:local?'Around the Country':'Polls Closed',sub:'76 of 150 seats are needed to govern'})
  // The chat keeps up with the captions.
- const talk=useMemo(()=>crowd(viewer,place,place.length),[viewer,place])
+ const talk=useMemo(()=>crowd(viewer,place,Math.floor(Math.random()*2**32)),[viewer,place])
  const [lines,add]=useState<Line[]>(()=>done?[line(0,'That’s the count for '+place+'. Thanks for watching.','host'),...Array.from({length:9},(_,i)=>line(i+1,talk.one(mood)))]:opening(place)),next=useRef(100),heard=useRef(0)
  const post=(text:string,from?:'host'|'you')=>add(x=>[...x.slice(-24),line(next.current++,text,from,viewer)])
  // People take a moment to type.
