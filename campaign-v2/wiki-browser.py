@@ -42,8 +42,6 @@ with sync_playwright() as playwright:
     assert frame.locator('#senate').evaluate('el=>document.activeElement===el')
     box = frame.locator('.qf table.wpib').inner_text()
     assert '29 April 2028' in box
-    page.locator('.wikiExpand').click()
-    page.locator('.wikiExpand').click()
     pending = 'Pending' in box
     if not pending:
         original = frame.locator('.pmscroll').inner_text()

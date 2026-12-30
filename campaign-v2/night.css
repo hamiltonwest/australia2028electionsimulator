@@ -389,6 +389,7 @@
 /* ===== One-canvas map and the PC broadcast stage (23 Dec) ===== */
 .nHead,.nBody,.nStage{min-width:0}
 .nStage{position:relative}
+.wikiPage[hidden]{display:none}
 .nZoom>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .nHome{position:absolute;left:0;top:0;z-index:2;width:0;height:0;pointer-events:none;opacity:0}
 .nHome b{position:absolute;left:0;bottom:12px;translate:-50% 0;padding:3px 9px;border:2px solid #f3d58a;border-radius:3px;color:#fff;font:800 12px/1.2 'Source Sans 3',sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:0 3px 8px #0006}
@@ -456,4 +457,4 @@
 .natNight .nActs{grid-template-columns:1fr!important}
 @media(prefers-reduced-motion:reduce){.natNight .natBars i{transition:none}}
 /* Phones: election night is a page that scrolls. The campaign screen's fixed height would hide the result. */
-@media(max-width:980px){.cdesk.noHand:has(.deskOutcome.night){height:auto;min-height:100dvh;overflow:visible;overflow-x:clip}}
+

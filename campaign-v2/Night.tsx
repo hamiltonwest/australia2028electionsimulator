@@ -79,7 +79,7 @@ export function Night({campaign,candidateId,leaderId,readyToPay,practice,deal,re
  const stateOf=nation?.find(r=>r.name===seat)?.state
  const swing=k>1?t[k-1].tpp-t[k-2].tpp:0
 
- return <section className="deskOutcome night"><div className={'nightRoll'+(done?' nDone':'')}>
+ return <section className="deskOutcome night"><WikiStage clock={k?clock(k-1,n).replace(/ ?pm/,''):'6:00'} settled={settled} election={{campaign,result,seed,scenario,side,member,leader,deal,booth:out?undefined:best(booths)}}><div className={'nightRoll'+(done?' nDone':'')}>
   <div className="nTv">
    <div className="nHead">
    <div className="aTop"><span className={'aLive'+(done?' off':'')}>{done?'Final':'Live'}</span>
@@ -97,10 +97,10 @@ export function Night({campaign,candidateId,leaderId,readyToPay,practice,deal,re
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
    <button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setK(n);setNationDone(true)}}>Skip ›</button></div>}
    </div>
-   <WikiStage settled={settled} election={{campaign,result,seed,scenario,side,member,leader,deal,booth:out?undefined:best(booths)}}>
+   <div className="nStage">
     <NightMap me={me} seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?(k||mapReady?'count':'wait'):settled?'settled':'nation'} onReady={()=>setMapReady(true)} onHouse={setHouse} onNation={()=>setNationDone(true)}/>
     <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
-   </WikiStage>
+   </div>
    <div className="nBody">
    {house&&nation&&<HousePanel house={house} total={nation.length} names={names} gov={gov}/>}
    <div className="aSec"><span className="aTag">First Preferences</span>
@@ -123,7 +123,7 @@ export function Night({campaign,candidateId,leaderId,readyToPay,practice,deal,re
    {children&&<details className="aFull"><summary><span className="aTag">Full Count</span><i aria-hidden="true">▾</i></summary><div className="aFullBody">{children}</div></details>}
    <div className="outcomeActions nActs">{actions}</div>
   </div>}
- </div><canvas ref={fx} className="nFx" aria-hidden="true"/></section>
+ </div></WikiStage><canvas ref={fx} className="nFx" aria-hidden="true"/></section>
 }
 
 export function HousePanel({house,total,names,gov}:{house:House,total:number,names:Record<string,string>,gov:'ALP'|'COA'}){

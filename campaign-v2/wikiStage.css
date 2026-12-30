@@ -1,4 +1,4 @@
-/* Election night plays on the laptop, in the same browser as the leadership challenge. */
+/* Election night plays in the same browser as the leadership challenge. */
 .wikiDesk{position:relative;z-index:12;color:#161b19;font-family:var(--text)}
 .wikiDesk nav{display:flex;align-items:flex-end;gap:1px;min-height:42px;padding:6px 8px 0;background:#cfd6d2;box-sizing:border-box}
 .wikiDesk nav button{position:relative;display:flex;align-items:center;gap:9px;flex:0 1 210px;min-width:0;height:36px;min-height:0;padding:0 13px;border:0;border-radius:9px 9px 0 0;background:none;color:#3a4441;font:600 14px/1 var(--text);letter-spacing:0;white-space:nowrap;text-align:left;cursor:pointer;transition:background .18s}
@@ -13,9 +13,7 @@
 .wtW{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1px #a2a9b1;color:#101418;font:normal 13px/1 'Linux Libertine',Georgia,serif}
 button:disabled>.wtW{opacity:.6}
 .wtWait{flex:none;width:13px;height:13px;margin-left:auto;box-sizing:border-box;border:2px solid #8d9893;border-top-color:#0000;border-radius:50%}
-.wikiDesk nav .wikiExpand{flex:none;margin-left:auto;padding:0 12px;border-radius:6px;margin-bottom:0}.wikiDesk nav .wikiExpand[hidden]{display:none}
 .wikiDesk svg{width:19px;height:19px;flex:none;fill:none;stroke:#4b5552;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.wikiExpand svg{width:15px!important;height:15px!important}
 .wikiUrl{position:relative;display:flex;align-items:center;min-height:42px;padding:0 12px 0 6px;background:#fbfcfb;border-bottom:1px solid #dde2df;box-sizing:border-box}
 .wikiUrl>button{display:grid;place-items:center;flex:none;width:38px;height:36px;min-height:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}.wikiUrl>button:hover:enabled{background:#e4e9e6}.wikiUrl>button:disabled{opacity:.32;cursor:default}
 .wikiUrl p{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:30px;margin:0 0 0 6px;padding:0 14px;border-radius:15px;background:#e9edeb;color:#38413e;font:500 14px/30px var(--text);white-space:nowrap;overflow:hidden}
@@ -29,35 +27,44 @@ button:disabled>.wtW{opacity:.6}
 .wikiFound .wtW{width:30px;height:30px;font-size:21px;border-radius:50%}
 .wikiFound b{display:block;color:#1a4fa3;font:600 17px/1.25 var(--text)}.wikiFound small{display:block;margin:1px 0 4px;color:#1d6b46;font:500 13px/1.3 var(--text)}
 .wikiFound .wfX{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}.wikiFound .wfX:hover{background:#e4e9e6}
-.wikiDesk.reading{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column}
-.wikiMap{position:relative}
-.wikiMap[inert]{visibility:hidden}
-.wikiPage{background:#fff;color:#202122;flex:1;min-height:0}
-@media(min-width:981px){.wikiDesk.reading{inset:var(--lid);border-radius:4px;overflow:hidden}}
-.wikiDesk.reading.wide{position:fixed;inset:8px;z-index:1000;border-radius:10px;box-shadow:0 0 0 100vmax #091324df}
+.wtCtl{display:flex;align-self:stretch;margin:-6px -8px 0 auto}.wtCtl i{position:relative;width:42px}.wtCtl i::after{content:"";position:absolute;left:16px;top:20px;width:10px;height:1px;background:#3a4441}.wtCtl i:nth-child(2)::after{height:9px;top:15px;box-sizing:border-box;background:none;border:1px solid #3a4441}.wtCtl i:nth-child(3)::after{rotate:45deg}.wtCtl i:nth-child(3)::before{content:"";position:absolute;left:16px;top:20px;width:10px;height:1px;background:#3a4441;rotate:-45deg}
+.phBar{display:none}
+/* The machine: a laptop's lid and hinge, or a phone. The browser stays put and the page scrolls under it. */
+.nLap{position:relative;display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0}
+.nScreen{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:#0c121a}
+.nLap.reading .nScreen{display:none}
+.wikiPage{flex:1;min-height:0;background:#fff;color:#202122}.wikiPage>p{margin:0;padding:22px}
+iframe.wikiPage{display:block;width:100%;height:100%;border:0}
+.cdesk .deskOutcome.night{overflow:hidden}
 @media(min-width:981px){
- .cdesk .nStage{--lid:18px 14px 22px;display:flex;flex-direction:column;box-sizing:border-box;padding:var(--lid);border-radius:16px 16px 5px 5px;background:radial-gradient(circle at 50% 9px,#47627c 0 1.5px,#0b0f13 2px 4px,#0000 4.5px),linear-gradient(#0000 calc(100% - 12px),#777f79 calc(100% - 11px),#4b524d calc(100% - 7px),#2a2f2c calc(100% - 1px)),#0b0d0c;box-shadow:0 0 0 1px #3a403c,0 12px 26px -10px #000}
- .wikiMap{flex:1;min-height:0}.wikiDesk:not(.reading) nav{border-radius:4px 4px 0 0}
- .cdesk .nTv .wikiMap .nZoom{border-radius:0 0 4px 4px}
+ .nLap{padding:18px 14px 22px;border-radius:16px 16px 5px 5px;background:radial-gradient(circle at 50% 9px,#47627c 0 1.5px,#0b0f13 2px 4px,#0000 4.5px),linear-gradient(#0000 calc(100% - 12px),#777f79 calc(100% - 11px),#4b524d calc(100% - 7px),#2a2f2c calc(100% - 1px)),#0b0d0c;box-shadow:0 0 0 1px #3a403c,0 12px 26px -10px #000}
+ .wikiDesk nav{border-radius:4px 4px 0 0}.nScreen,.wikiPage{border-radius:0 0 4px 4px}
+ .nScreen{container-type:size}.nLap .nightRoll{padding:0 14px 0 0;box-sizing:border-box}.nLap .nStage{top:0}
+ .cdesk .nLap .nTv .nZoom{border-radius:0;border:0}.nLap .nHead{padding-top:14px}
 }
 @media(max-width:980px){
- .wikiDesk.reading{position:fixed;z-index:1000;inset:0;border-radius:0}
- .wikiDesk nav{padding:4px 4px 0;min-height:48px}.wikiDesk nav button{flex:1 1 0;height:44px;padding:0 10px;font-size:15px}
- .wikiDesk nav .wikiExpand,.wikiUrl>small,.wikiDesk nav u{display:none}
- .wikiUrl{min-height:46px}.wikiUrl>button{width:42px;height:44px}.wikiUrl p{margin-left:2px}
- .wikiDesk:not(.reading) nav{border-radius:10px 10px 0 0}.cdesk .nTv .wikiMap .nZoom{margin-top:0;border-radius:0 0 8px 8px}
+ .cdesk.noHand:has(.deskOutcome.night){height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ .cdesk.noHand:has(.deskOutcome.night) .deskMain{flex:1;min-height:0;height:auto;padding:8px;box-sizing:border-box;background:#0c121a}
+ .cdesk .deskOutcome.night{height:100%;contain:none;background:none}
+ .nLap{max-width:460px;margin:0 auto;padding:7px;border-radius:46px;background:#0a0b0c;box-shadow:inset 0 0 0 1.5px #8b9094,inset 0 0 0 3px #2b2e31,0 0 0 1px #000,0 12px 26px -10px #000}
+ .phBar{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;height:40px;padding:4px 14px 0;box-sizing:border-box;border-radius:39px 39px 0 0;background:#cfd6d2;color:#101418}
+ .phBar time{justify-self:center;font:700 15px/1 -apple-system,system-ui,var(--text);font-variant-numeric:tabular-nums}
+ .phBar>i{height:25px;border-radius:13px;background:radial-gradient(circle at calc(100% - 13px) 50%,#26384c 0 2.5px,#0d1319 3.5px 5px,#0000 5.5px),#000}
+ .phBar>span{display:flex;gap:6px;justify-self:center}.wikiDesk .phBar svg{width:auto;height:11px;fill:#101418;stroke:none}.wikiDesk .phBar .phCell{fill:none;stroke:#1014187a}
+ .wikiDesk nav{padding:2px 6px 0;min-height:44px}.wikiDesk nav button{flex:1 1 0;height:42px;padding:0 10px;font-size:15px}
+ .wtCtl,.wikiUrl>small,.wikiDesk nav u{display:none}
+ .wikiUrl{min-height:44px}.wikiUrl>button{width:42px;height:44px}.wikiUrl p{margin-left:2px}
  .wikiFound{left:8px;right:8px}.wikiFound b{font-size:16px}
+ .nScreen{border-radius:0 0 39px 39px;scrollbar-width:none;padding-bottom:18px;box-sizing:border-box}.wikiPage{border-radius:0 0 39px 39px;overflow:hidden}
+ .nLap .nTv{border:0;border-radius:0}.nLap .nAfter{border-width:1px 0 0;border-radius:0}.nLap .nightRoll{gap:0}
+ /* The bar you swipe up from. */
+ .nLap::after{content:"";position:absolute;z-index:20;left:50%;bottom:14px;width:118px;height:4.5px;translate:-50% 0;border-radius:3px;background:#fff;mix-blend-mode:difference;opacity:.8;pointer-events:none}
 }
 @media(prefers-reduced-motion:no-preference){
- :root:not([data-pace="0"]) .wikiDesk.reading .wikiPage{animation:wikiIn .16s ease-out}
+ :root:not([data-pace="0"]) .wikiPage:not([hidden]){animation:wikiIn .16s ease-out}
  :root:not([data-pace="0"]) .wikiLoad{animation:wikiLoad .5s cubic-bezier(.2,.6,.2,1) both}
  :root:not([data-pace="0"]) .wikiFound{animation:wikiFound .3s cubic-bezier(.2,.8,.3,1) both}
  :root:not([data-pace="0"]) .wtWait{animation:wikiWait 1s linear infinite}
  :root:not([data-pace="0"]) .wtLive:not([data-off]){animation:wikiLive 1.6s ease-in-out infinite}
 }
 @keyframes wikiIn{from{opacity:0}}@keyframes wikiLoad{0%{transform:scaleX(0);opacity:1}70%{transform:none;opacity:1}100%{transform:none;opacity:0}}@keyframes wikiFound{from{opacity:0;transform:translateY(-8px)}}@keyframes wikiWait{to{rotate:360deg}}@keyframes wikiLive{50%{filter:brightness(.72)}}
-iframe.wikiPage{display:block;width:100%;height:100%;border:0}
-.wikiDesk[popover]{width:auto;height:auto;max-width:none;max-height:none;border:0;margin:0;padding:0}
-.wikiDesk::backdrop{background:#091324df}
-.cdesk:has(.wikiDesk.wide) .topBar{visibility:hidden}
-@media(max-width:980px){.cdesk:has(.wikiDesk.reading) .topBar{visibility:hidden}}

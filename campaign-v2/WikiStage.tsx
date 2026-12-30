@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react"
+import {lazy,Suspense,useEffect,useState,type ReactNode} from "react"
 import type {House} from './house'
 import type {Plan} from './wikiStory'
 import type {Coverage} from './wikiCoverage'
@@ -24,45 +24,29 @@ function useSearch(on:boolean){
 }
 const Arrow=({d}:{d:string})=><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d}/></svg>
 
-export function WikiStage({children,settled,ready=true,election}:{children:ReactNode,settled:boolean,/** False while a government is still being formed. */ready?:boolean,election:Election}){
- const [reading,read]=useState(false),[opened,open]=useState(false),[wide,expand]=useState(false)
+/** Election night on a laptop, or a phone on a phone. `children` is the results page. */
+export function WikiStage({children,clock,settled,ready=true,election}:{children:ReactNode,/** The time on the phone. */clock:string,settled:boolean,/** False while a government is still being formed. */ready?:boolean,election:Election}){
+ const [reading,read]=useState(false),[opened,open]=useState(false)
 
  const active=settled&&reading,final=settled&&ready
  // A finished campaign joins the archive whether or not its article is read.
  useEffect(()=>{if(final)keep(localStorage,election)},[final])
  const [closed,shut]=useState(false),[visited,visit]=useState(false),search=useSearch(final&&!visited&&!closed),wiki=()=>{open(true);read(true);visit(true)}
  const place=election.member?election.result.local.name.toLowerCase().replace(/[^a-z]+/g,'-'):'australia'
- const desk=useRef<HTMLDivElement>(null)
- // Open in the top layer above the desk's sticky score bar. Reparenting the
- // iframe would discard its scroll position and reload the PM generator.
- useLayoutEffect(()=>{
-  const el=desk.current
-  if(!el||!active||!el.showPopover)return
-  const mobile=matchMedia('(max-width:980px)')
-  function update(){
-   if(!el)return
-   if(wide||mobile.matches){
-    el.popover='manual'
-    if(!el.matches(':popover-open'))el.showPopover()
-   }else el.removeAttribute('popover')
-  }
-  update()
-  mobile.addEventListener('change',update)
-  return ()=>{mobile.removeEventListener('change',update);el.removeAttribute('popover')}
- },[active,wide])
- function close(){read(false);expand(false)}
+ function close(){read(false)}
  useEffect(()=>{
   if(!active)return
-  function escape(e:KeyboardEvent){if(e.key==='Escape')wide?expand(false):close()}
+  function escape(e:KeyboardEvent){if(e.key==='Escape')close()}
   window.addEventListener('keydown',escape)
   return ()=>window.removeEventListener('keydown',escape)
- },[active,wide])
- return <div className="nStage">
-  <div ref={desk} className={'wikiDesk'+(active?' reading':'')+(wide?' wide':'')}>
+ },[active])
+ return <div className={'nLap'+(active?' reading':'')}>
+  <div className="wikiDesk">
+   <div className="phBar" aria-hidden="true"><time>{clock}</time><i/><span><svg viewBox="0 0 18 12"><path d="M1 8h3v4H1zM5.500 5.500h3V12h-3zM10 3h3v9h-3zM14.500 0h3v12h-3z"/></svg><svg viewBox="0 0 26 12"><path d="M3 .5h17A2.500 2.500 0 0 1 22.500 3v6a2.500 2.500 0 0 1-2.500 2.500H3A2.500 2.500 0 0 1 .5 9V3A2.500 2.500 0 0 1 3 .5z" className="phCell"/><path d="M2.500 2.500h13v7h-13zM24 4v4a2 2 0 0 0 0-4z"/></svg></span></div>
    <nav aria-label="Browser tabs">
     <button type="button" aria-pressed={!active} onClick={close}><i className="wtLive" data-off={settled||undefined} aria-hidden="true"/><span>Election Night <u>{settled?'Results':'Live'}</u></span></button>
     <button type="button" disabled={!final} title={!settled?'Available after both counts finish':ready?'Read the election article':'Available once there is a government'} aria-pressed={active} onClick={wiki}><i className="wtW" aria-hidden="true">W</i><span>Wikipedia</span>{final&&!visited&&<em>New</em>}{!final&&<i className="wtWait" aria-hidden="true"/>}</button>
-    <button type="button" className="wikiExpand" hidden={!active} aria-label={wide?'Collapse':'Expand'} title={wide?'Collapse':'Expand'} onClick={()=>expand(!wide)}><Arrow d={wide?'M5 12h14':'M5.500 5.500h13v13h-13z'}/></button>
+    <span className="wtCtl" aria-hidden="true"><i/><i/><i/></span>
    </nav>
    <div className="wikiUrl">
     <button type="button" aria-label="Back" disabled={!active} onClick={close}><Arrow d="M14 5l-7 7 7 7M7.500 12H20"/></button><button type="button" aria-label="Forward" disabled={!final||active} onClick={wiki}><Arrow d="M10 5l7 7-7 7M16.500 12H4"/></button>
@@ -71,10 +55,10 @@ export function WikiStage({children,settled,ready=true,election}:{children:React
     <i key={active?'w':'n'} className="wikiLoad" aria-hidden="true"/>
     {search.found&&!active&&<div className="wikiFound"><button type="button" aria-label="Read the article" onClick={wiki}><i className="wtW" aria-hidden="true">W</i><span><b>2028 Australian federal election</b><small>en.wikipedia.org</small>The results are in, and the article is already up. See how the campaign, your seat and the next ten years were written.</span></button><button type="button" className="wfX" aria-label="Close suggestion" onClick={()=>shut(true)}><Arrow d="M6 6l12 12M18 6L6 18"/></button></div>}
    </div>
-   {opened&&settled&&<div className="wikiPage" hidden={!active}>
-    <Suspense fallback={<p>Preparing the election article…</p>}><Reader election={election}/></Suspense>
-   </div>}
   </div>
-  <div className="wikiMap" inert={active}>{children}</div>
+  <div className="nScreen" inert={active}>{children}</div>
+  {opened&&settled&&<div className="wikiPage" hidden={!active}>
+   <Suspense fallback={<p>Preparing the election article…</p>}><Reader election={election}/></Suspense>
+  </div>}
  </div>
 }

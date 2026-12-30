@@ -113,3 +113,6 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader #comparison h3{font:bold 19px/1.4 sans-serif;margin:1.2em 0 .2em;color:#202122;text-transform:none;letter-spacing:normal}
 #reader .exportNote{padding:8px 12px;background:#fef6e7;border:1px solid #a66200;font-size:14px;margin:0 0 12px}
 @media(max-width:600px){#reader .pastList>div{flex-direction:column;align-items:stretch;gap:8px}#reader .pastList button{flex:1;min-height:44px}}
+/* The three tabs stay on one line on a narrow phone. */
+#reader .wikiHeader nav button{white-space:nowrap}
+@media(max-width:400px){#reader .wikiHeader nav{gap:9px;font-size:12.5px}#reader .wikiHeader nav>span.current{display:none}#reader .wikiHeader nav>.toolsMenu{margin-left:auto}}

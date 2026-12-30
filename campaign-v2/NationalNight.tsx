@@ -47,15 +47,15 @@ function Night({campaign,party,leader,home,seed,scenario,result,start,goal,deal,
  const code=(c:string,name:string,state:string)=>c==='COA'?seatParty('COA',{name,state},roll):c
  const line=(c:Change)=><li key={c.name} style={{'--p':colour(c.to)} as CSSProperties}><em><Mark code={code(c.to,c.name,c.state)}/></em><b>{c.name}</b><span>{c.state}, from {names[c.from]??c.from}</span></li>
  const top=Math.max(shown.a,shown.c,76)
- return <section className="deskOutcome night natNight"><div className={'nightRoll'+(settled?' nDone':'')}><div className="nTv">
+ return <section className="deskOutcome night natNight"><WikiStage clock={settled?'11:40':(6+Math.floor(shown.n/32))+':'+String(shown.n*60/32%60|0).padStart(2,'0')} settled={settled} ready={!hung||!!plan} election={{campaign,asks:talks&&plan?talks.groups.filter(g=>plan.partners.some(p=>p.seats[0]===g.seats[0])).map(({code,seats,ask})=>({code,seats,ask})):undefined,plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}><div className={'nightRoll'+(settled?' nDone':'')}><div className="nTv">
   <div className="nHead"><div className="aTop"><span className={'aLive'+(settled?' off':'')}>{settled?'Final':'Live'}</span><span className="aSeat">Australia<small>76 of 150 seats to govern</small></span><span className="aClock">{settled?'Final':shown.n+' of 150'}<small>Sat 29 April</small></span></div>
    <div className="aScore">{([[party,party==='ALP'?shown.a:shown.c,leader],[party==='ALP'?'COA':'ALP',party==='ALP'?shown.c:shown.a,'']] as const).map(([code,v,who])=><div key={code} className={'aRow'+(v===Math.max(shown.a,shown.c)&&shown.a!==shown.c?' lead':'')} style={{'--p':colour(code)} as CSSProperties}><i/><b>{names[code]??code}<small>{who||'Your rival'}</small></b><span/><span className="aPct">{v}</span></div>)}
     <div className="natBars" aria-hidden="true">{(['ALP','COA'] as const).map(c=><i key={c} style={{width:100*(c==='ALP'?shown.a:shown.c)/top+'%',background:colour(c)}}/>)}<u style={{left:100*76/top+'%'}}/></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}<button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setSettled(true)}}>Skip ›</button></div>}</div>
-  <WikiStage settled={settled} ready={!hung||!!plan} election={{campaign,asks:talks&&plan?talks.groups.filter(g=>plan.partners.some(p=>p.seats[0]===g.seats[0])).map(({code,seats,ask})=>({code,seats,ask})):undefined,plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}>
+  <div className="nStage">
    <NightMap country me={party} seat={home} booths={booths} k={booths.length} rival={party==='ALP'?'COA':'ALP'} names={names} won={own.winner===party} nation={nation} pace={pace/speed} phase={settled?'settled':ready?'nation':'wait'} onReady={()=>setReady(true)} onHouse={setHouse} onNation={()=>setSettled(true)}/>
    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called</small><b>{(shown.a>=76?'Labor':'The Coalition')+' forms government'}</b></div>
-  </WikiStage>
+  </div>
   <div className="nBody"><HousePanel house={shown} total={150} names={names} gov={all.a>=all.c?'ALP':'COA'}/></div></div>
   {settled&&<div className="nAfter"><h2 className="natTitle" role="status">{tale.title}</h2><p className="natLine">{tale.line} {goal&&(mine>=goal.seats?'You reached your goal of '+goal.seats+'.':'You fell '+(goal.seats-mine)+' short of your goal of '+goal.seats+'.')} {verdict}</p>
    {talks&&<Talks state={talks} party={party} offer={offer}/>}
@@ -65,5 +65,5 @@ function Night({campaign,party,leader,home,seed,scenario,result,start,goal,deal,
    <div className="aSec"><span className="aTag">State by State</span><div className="cCard"><table className="natTable"><thead><tr><th>State</th><th>Your seats</th><th>Change</th></tr></thead><tbody>{story.states.map(s=><tr key={s.state}><th>{s.state}</th><td>{s.now} of {s.of}</td><td data-up={Math.sign(s.now-s.was)}>{s.now===s.was?'No change':(s.now>s.was?'+':'−')+Math.abs(s.now-s.was)}</td></tr>)}</tbody></table></div></div>
    <div className="aSec"><span className="aTag">The Closest Seats</span><div className="cCard"><ul className="natClose">{story.close.map(c=><li key={c.name} style={{'--p':colour(c.winner)} as CSSProperties}><em><Mark code={code(c.winner,c.name,c.state)}/></em><b>{c.name}</b><span>{names[c.winner]??c.winner} by {c.margin.toFixed(2)} points</span></li>)}</ul><p>{result.local.name}, the leader’s own seat, was won by {names[own.winner]??own.winner}.</p></div></div>
    <div className="outcomeActions nActs">{actions}</div></div>}
- </div></section>
+ </div></WikiStage></section>
 }
