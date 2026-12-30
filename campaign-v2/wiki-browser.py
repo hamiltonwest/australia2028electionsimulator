@@ -36,7 +36,7 @@ with sync_playwright() as playwright:
     assert frame.locator('#story h2').all_text_contents()[:4] == ['Background', 'Electoral system', 'Campaign', 'Results']
     assert frame.locator('#results + h3').inner_text() == 'House of Representatives'
     assert frame.locator('#house ~ .resultsTable tbody').first.evaluate(
-        'body => Array.from(body.rows).slice(0,-1).reduce((sum,row)=>sum+Number(row.cells[2].textContent),0)') == 150
+        'body => Array.from(body.rows).slice(0,-1).reduce((sum,row)=>sum+Number(row.cells[row.cells.length-2].textContent),0)') == 150
     frame.locator('.contentsMenu summary').first.click()
     frame.locator('.contentsMenu [data-jump="senate"]').first.click()
     assert frame.locator('#senate').evaluate('el=>document.activeElement===el')

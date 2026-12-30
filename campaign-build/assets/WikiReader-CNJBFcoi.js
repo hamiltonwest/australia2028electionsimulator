@@ -1,4 +1,4 @@
-import{r as i,k as u,p,j as c,t as h}from"./index-CubLG6Jt.js";const f=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
+import{r as i,k as u,p,j as c,t as h}from"./index-DIdKAvZF.js";const f=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
    Rows 29-31 are copied from Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Australia). */
 const PML={"head": "<tr><th rowspan=\\"2\\" scope=\\"col\\"><abbr title=\\"Number\\">No.</abbr></th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Name<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"3\\" scope=\\"col\\">Term of office</th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Election<br><span style=\\"font-size: 85%;\\">(Parliament)</span></th><th rowspan=\\"2\\" scope=\\"col\\">Seats</th><th rowspan=\\"2\\" scope=\\"col\\">Ministry</th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Deputy Prime Minister<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Monarch(s)</th></tr>", "t1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">29</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Malcolm_Turnbull_PEO_(cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"146\\" src=\\"assets/img/members/malcolm-turnbull-commons.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Malcolm_Turnbull\\" title=\\"Malcolm Turnbull\\">Malcolm Turnbull</a><br><span style=\\"font-size: 85%;\\">(b. 1954)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Wentworth\\" title=\\"Division of Wentworth\\">Wentworth, NSW</a></span></td><td rowspan=\\"2\\">15 September 2015</td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/2018_Liberal_Party_of_Australia_leadership_spills\\" title=\\"2018 Liberal Party of Australia leadership spills\\">24 August 2018</a></td><td rowspan=\\"2\\"><span>2</span><span> </span><span>years, 343</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/44th_Parliament_of_Australia\\" title=\\"44th Parliament of Australia\\">44th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Turnbull_Ministry\\" title=\\"First Turnbull Ministry\\">Turnbull I</a></td></tr>", "t2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2016_Australian_federal_election\\" title=\\"2016 Australian federal election\\">2016</a> (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Turnbull_Ministry\\" title=\\"Second Turnbull Ministry\\">Turnbull II</a></td></tr>", "m1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">30</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Scott_Morrison_portrait_(3x4_cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"133\\" src=\\"assets/img/members/scott-morrison.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Scott_Morrison\\" title=\\"Scott Morrison\\">Scott Morrison</a><br><span style=\\"font-size: 85%;\\">(b. 1968)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Cook\\" title=\\"Division of Cook\\">Cook, NSW</a></span></td><td rowspan=\\"2\\">24 August 2018</td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\"><span>3</span><span> </span><span>years, 272</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Morrison_Ministry\\" title=\\"First Morrison Ministry\\">Morrison I</a></td></tr>", "m2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2019_Australian_federal_election\\" title=\\"2019 Australian federal election\\">2019</a> (<a href=\\"https://en.wikipedia.org/wiki/46th_Parliament_of_Australia\\" title=\\"46th Parliament of Australia\\">46th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Morrison_Ministry\\" title=\\"Second Morrison Ministry\\">Morrison II</a></td></tr>", "a1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">31</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Anthony_Albanese_2026_Portrait.webp\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"125\\" src=\\"assets/img/members/anthony-albanese.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Anthony_Albanese\\" title=\\"Anthony Albanese\\">Anthony Albanese</a><br><span style=\\"font-size: 85%;\\">(b. 1963)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Grayndler\\" title=\\"Division of Grayndler\\">Grayndler, NSW</a></span></td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\">Incumbent</td><td rowspan=\\"2\\"><span>4</span><span> </span><span>years, 199</span><span> </span><span>days</span><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-as_of-52\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>i<span class=\\"cite-bracket\\">]</span></span></a></sup></td><th rowspan=\\"2\\" style=\\"background:#E03A40;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Australian_Labor_Party\\" title=\\"Australian Labor Party\\">Labor</a> <img class=\\"pmico\\" src=\\"assets/img/party-icons/alp.png\\" alt=\\"\\"></td><td><a href=\\"https://en.wikipedia.org/wiki/2022_Australian_federal_election\\" title=\\"2022 Australian federal election\\">2022</a> (<a href=\\"https://en.wikipedia.org/wiki/47th_Parliament_of_Australia\\" title=\\"47th Parliament of Australia\\">47th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/First_Albanese_ministry\\" title=\\"First Albanese ministry\\">Albanese I</a></td></tr>", "a2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2025_Australian_federal_election\\" title=\\"2025 Australian federal election\\">2025</a> (<a href=\\"https://en.wikipedia.org/wiki/48th_Parliament_of_Australia\\" title=\\"48th Parliament of Australia\\">48th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/Second_Albanese_ministry\\" title=\\"Second Albanese ministry\\">Albanese II</a></td><td><a href=\\"https://en.wikipedia.org/wiki/Charles_III\\" title=\\"Charles III\\">Charles III</a><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-54\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>j<span class=\\"cite-bracket\\">]</span></span></a></sup><br><span style=\\"font-size: 85%;\\">r. 2022–present</span></td></tr>", "head2": "<tr><th>Took office</th><th>Left office</th><th>Time in office</th></tr>"};
 (function(){
@@ -3678,22 +3678,41 @@ function element(parent,tag,text){
  return node
 }
 
+// Every table is built like the infobox's Senate table: a strip of the party's colour beside its linked name.
 function resultsTable(labels,parent,kind=''){
  const wrap=element(parent,'div')
  wrap.className='resultsTable'+kind
  const t=element(wrap,'table')
  const h=element(element(t,'thead'),'tr')
- for(const label of labels)element(h,'th',label).scope='col'
+ const lines=[labels.map(label=>{const th=element(h,'th',label);th.scope='col';return th})],keyed=new Set()
  const body=element(t,'tbody')
- return (values,group)=>{
-  const tr=element(body,'tr')
-  const label=element(tr,'th',values[0])
-  label.scope='row'
-  if(group!==undefined)label.style.borderLeft='6px solid '+col(group)
-  for(const v of values.slice(1))element(tr,'td',v)
+ return values=>{
+  const tr=element(body,'tr'),line=[]
+  values.forEach((v,i)=>{
+   const {text=v,g,link,bold,delta}=v&&typeof v==='object'?v:{text:v}
+   if(g>=0){
+    // A colour takes a narrow column of its own. Cells without one span both.
+    if(!keyed.has(i)){keyed.add(i);for(const l of lines){l[i].colSpan=2;l[i].classList.add('party')}}
+    const key=element(tr,'td')
+    key.className='key';key.style.background=col(g)
+   }
+   const cell=element(tr,i?'td':'th')
+   if(!i)cell.scope='row'
+   if(keyed.has(i)){cell.classList.add('party');if(!(g>=0))cell.colSpan=2}
+   if(delta!==undefined)cell.innerHTML=trend(delta)
+   else if(link)cell.innerHTML=wl(text,link)
+   else if(bold)element(cell,'b',text)
+   else cell.textContent=text
+   line.push(cell)
+  })
+  lines.push(line)
   return tr
  }
 }
+const mark=(label,shape)=>'<svg class="wtri" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="'+label+'">'+shape+'</svg>'
+const trend=v=>v>0?mark('Increase','<path d="M5.5 1 10.6 10H.4z" fill="#58c848"/>')+' '+v:v<0?mark('Decrease','<path d="M5.5 10 10.6 1H.4z" fill="#e8301f"/>')+' '+-v:mark('Steady','<rect x="1" y="3.5" width="9" height="4" fill="#4a7fd4"/>')
+/** A party in a table: its colour, then its name as a link. */
+const party=(code,text)=>{const g=typeof code==='number'?code:GI(code),name=g===4?'Independent':g>=0?P[g].n:text;return {text:text??name,g:g>=0?g:undefined,link:g>=0?name:text??name}}
 const shortParty=code=>({ALP:'Labor',COA:'Coalition',ON:'One Nation',GRN:'Greens',IND:'Ind.',XEN:'CA'}[code]||code)
 
 function renderElectionText(election,paragraphs,info,defeated){
@@ -3782,10 +3801,10 @@ function renderElectionText(election,paragraphs,info,defeated){
  for(const g of groups){
   const seats=R.likeCount[g],delta=seats-(DATA.last[g]||0)
   rest+=R.primary[g]
-  addParty([g===4?'Independents':P[g].n,(R.primary[g]*100).toFixed(2)+'%',seats,delta===0?'–':(delta>0?'+':'−')+Math.abs(delta)],g)
+  addParty([party(g,g===4?'Independents':undefined),(R.primary[g]*100).toFixed(2)+'%',{text:seats,bold:true},{delta}])
  }
- if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',0,'–'])
- addParty(['Total','100.00%',result.rows.length,'–'])
+ if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',{text:0,bold:true},{delta:0}])
+ addParty(['Total','100.00%',result.rows.length,''])
  heading('states','Results by state and territory','h3')
  const addState=table(['State','ALP','L/NP','GRN','ON','Other'])
  for(const state of ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT']){
@@ -3808,7 +3827,7 @@ function renderElectionText(election,paragraphs,info,defeated){
   details.className='seatChanges'
   element(details,'summary','Changes by electoral division')
   const add=table(['Division','2025','2028','Margin'],details)
-  for(const row of changes)add([row.name,shortParty(row.previous),shortParty(row.winner),row.margin.toFixed(2)+'%'],GI(row.winner))
+  for(const row of changes)add([{text:row.name,link:'Division of '+row.name},party(row.previous,shortParty(row.previous)),party(row.winner,shortParty(row.winner)),row.margin.toFixed(2)+'%'])
  }
  paragraph(closest)
  heading('division','Division of '+result.local.name,'h3')
@@ -3816,8 +3835,7 @@ function renderElectionText(election,paragraphs,info,defeated){
  paragraph(candidate)
  const seat=result.local,addVote=resultsTable(['Party','First preferences','Final two'],story,' plain')
  for(const [code,share] of Object.entries(seat.primary).sort((a,b)=>b[1]-a[1])){
-  const g=GI(code)
-  addVote([g>=0?(g===4?'Independent':P[g].n):result.names[code]??code,share.toFixed(2)+'%',code===seat.winner?(50+seat.margin).toFixed(2)+'%':code===seat.runner?(50-seat.margin).toFixed(2)+'%':'–'],g>=0?g:undefined)
+  addVote([party(code,GI(code)>=0?undefined:result.names[code]??code),share.toFixed(2)+'%',code===seat.winner?{text:(50+seat.margin).toFixed(2)+'%',bold:true}:code===seat.runner?(50-seat.margin).toFixed(2)+'%':'–'])
  }
  heading('senate','Senate','h3')
  const total=R.senCentral.tot
@@ -3836,8 +3854,8 @@ function renderElectionText(election,paragraphs,info,defeated){
   const details=element(story,'details')
   details.className='seatChanges'
   element(details,'summary','Members by electoral division')
-  const add=table(['Member','Division','Won by'],details)
-  for(const x of beaten)add([x.name,x.seat,shortParty(x.winner)],x.from)
+  const add=table(['Member','Division','Held by','Won by'],details)
+  for(const x of beaten)add([x.name,{text:x.seat,link:'Division of '+x.seat},party(x.from,shortParty(P[x.from].ab)),party(x.winner,shortParty(x.winner))])
  }
 }
 
@@ -3882,7 +3900,7 @@ function comparePast(panel,past){
  const add=resultsTable(['','This election',playedOn(past.at)],panel)
  const both=f=>[f(now),f(then)]
  add(['Government',...both(governed)])
- for(const [name,code] of [['Labor seats','ALP'],['Coalition seats','COA'],['Greens seats','GRN'],['One Nation seats','ON']])add([name,...both(e=>e.result.tally[code]||0)])
+ for(const [name,code] of [['Labor seats','ALP'],['Coalition seats','COA'],['Greens seats','GRN'],['One Nation seats','ON']])add([{text:name,g:GI(code)},...both(e=>e.result.tally[code]||0)])
  add(['Other seats',...both(e=>150-['ALP','COA','GRN','ON'].reduce((n,c)=>n+(e.result.tally[c]||0),0))])
  add(['Labor first preferences',...both(e=>(e.result.votes.ALP||0).toFixed(2)+'%')])
  add(['Coalition first preferences',...both(e=>(e.result.votes.COA||0).toFixed(2)+'%')])
@@ -3894,7 +3912,7 @@ function comparePast(panel,past){
   details.className='seatChanges'
   element(details,'summary','Differences by electoral division')
   const line=resultsTable(['Division','This election',playedOn(past.at)],details)
-  for(const row of changed)line([row.name,shortParty(row.a),shortParty(row.b)],GI(row.a))
+  for(const row of changed)line([{text:row.name,link:'Division of '+row.name},party(row.a,shortParty(row.a)),party(row.b,shortParty(row.b))])
  }
 }
 // One page that opens anywhere: styles and pictures go inside it, and it says what it is.
@@ -4193,7 +4211,7 @@ window.readElection=(election,version,archive)=>{
 }
 
 #reader .resultsTable td{font-variant-numeric:tabular-nums}
-#reader .seatChanges td{text-align:center}
+#reader .seatChanges :is(td,th){text-align:left}
 #reader .seatChanges thead th{position:sticky;top:0}
 #reader .resultsTable tbody tr:hover>*{background-color:#eaf3ff}
 #reader .readerMenu button{font-size:14px;line-height:1.4;letter-spacing:normal;text-transform:none}
@@ -4220,6 +4238,15 @@ window.readElection=(election,version,archive)=>{
 #reader .wikiHeader nav button{white-space:nowrap}
 @media(max-width:400px){#reader .wikiHeader nav{gap:9px;font-size:12.5px}#reader .wikiHeader nav>span.current{display:none}#reader .wikiHeader nav>.toolsMenu{margin-left:auto}}
 @media(max-width:345px){#reader .wikiHeader nav button{white-space:normal}}
+/* One typeface throughout, as on Wikipedia: sans-serif for text and tables, the serif only for headings. */
+#reader :is(.qf,.pmlist),#reader :is(.qf,.pmlist) :not(svg,svg *){font-family:sans-serif!important}
+#reader .qf>button,#reader [data-ibdl]{min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:2px;background:#f8f9fa;color:var(--link);font:600 14px/1.2 sans-serif;letter-spacing:0;text-transform:none}
+#reader .resultsTable td.key.key{width:4px;min-width:4px;padding:0}
+#reader .resultsTable :is(td,th).party,#reader .resultsTable thead th:first-child{text-align:left}
+#reader .resultsTable a{color:var(--link);text-decoration:none}#reader .resultsTable a:hover{text-decoration:underline}
+#reader .resultsTable .wtri{width:11px;height:11px;vertical-align:middle;display:inline-block}
+/* The sandbox draws a second line for its sticky header. The article scrolls as one page, so one line is enough. */
+#reader .pmlist table.pmt tbody tr th{position:static!important;box-shadow:none!important}
 `;function l(e,t){return`<header class="wikiHeader">
  <div class="titleBar"><details class="contentsMenu"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3M3 12h3M3 19h3M9 5h12M9 12h12M9 19h12" stroke="currentColor" stroke-width="2"/></svg></summary><div class="readerMenu"><strong>Contents</strong></div></details>
  <h1 id="${e}">${t}</h1></div>

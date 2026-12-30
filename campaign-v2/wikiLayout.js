@@ -7,22 +7,41 @@ function element(parent,tag,text){
  return node
 }
 
+// Every table is built like the infobox's Senate table: a strip of the party's colour beside its linked name.
 function resultsTable(labels,parent,kind=''){
  const wrap=element(parent,'div')
  wrap.className='resultsTable'+kind
  const t=element(wrap,'table')
  const h=element(element(t,'thead'),'tr')
- for(const label of labels)element(h,'th',label).scope='col'
+ const lines=[labels.map(label=>{const th=element(h,'th',label);th.scope='col';return th})],keyed=new Set()
  const body=element(t,'tbody')
- return (values,group)=>{
-  const tr=element(body,'tr')
-  const label=element(tr,'th',values[0])
-  label.scope='row'
-  if(group!==undefined)label.style.borderLeft='6px solid '+col(group)
-  for(const v of values.slice(1))element(tr,'td',v)
+ return values=>{
+  const tr=element(body,'tr'),line=[]
+  values.forEach((v,i)=>{
+   const {text=v,g,link,bold,delta}=v&&typeof v==='object'?v:{text:v}
+   if(g>=0){
+    // A colour takes a narrow column of its own. Cells without one span both.
+    if(!keyed.has(i)){keyed.add(i);for(const l of lines){l[i].colSpan=2;l[i].classList.add('party')}}
+    const key=element(tr,'td')
+    key.className='key';key.style.background=col(g)
+   }
+   const cell=element(tr,i?'td':'th')
+   if(!i)cell.scope='row'
+   if(keyed.has(i)){cell.classList.add('party');if(!(g>=0))cell.colSpan=2}
+   if(delta!==undefined)cell.innerHTML=trend(delta)
+   else if(link)cell.innerHTML=wl(text,link)
+   else if(bold)element(cell,'b',text)
+   else cell.textContent=text
+   line.push(cell)
+  })
+  lines.push(line)
   return tr
  }
 }
+const mark=(label,shape)=>'<svg class="wtri" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="'+label+'">'+shape+'</svg>'
+const trend=v=>v>0?mark('Increase','<path d="M5.5 1 10.6 10H.4z" fill="#58c848"/>')+' '+v:v<0?mark('Decrease','<path d="M5.5 10 10.6 1H.4z" fill="#e8301f"/>')+' '+-v:mark('Steady','<rect x="1" y="3.5" width="9" height="4" fill="#4a7fd4"/>')
+/** A party in a table: its colour, then its name as a link. */
+const party=(code,text)=>{const g=typeof code==='number'?code:GI(code),name=g===4?'Independent':g>=0?P[g].n:text;return {text:text??name,g:g>=0?g:undefined,link:g>=0?name:text??name}}
 const shortParty=code=>({ALP:'Labor',COA:'Coalition',ON:'One Nation',GRN:'Greens',IND:'Ind.',XEN:'CA'}[code]||code)
 
 function renderElectionText(election,paragraphs,info,defeated){
@@ -111,10 +130,10 @@ function renderElectionText(election,paragraphs,info,defeated){
  for(const g of groups){
   const seats=R.likeCount[g],delta=seats-(DATA.last[g]||0)
   rest+=R.primary[g]
-  addParty([g===4?'Independents':P[g].n,(R.primary[g]*100).toFixed(2)+'%',seats,delta===0?'–':(delta>0?'+':'−')+Math.abs(delta)],g)
+  addParty([party(g,g===4?'Independents':undefined),(R.primary[g]*100).toFixed(2)+'%',{text:seats,bold:true},{delta}])
  }
- if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',0,'–'])
- addParty(['Total','100.00%',result.rows.length,'–'])
+ if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',{text:0,bold:true},{delta:0}])
+ addParty(['Total','100.00%',result.rows.length,''])
  heading('states','Results by state and territory','h3')
  const addState=table(['State','ALP','L/NP','GRN','ON','Other'])
  for(const state of ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT']){
@@ -137,7 +156,7 @@ function renderElectionText(election,paragraphs,info,defeated){
   details.className='seatChanges'
   element(details,'summary','Changes by electoral division')
   const add=table(['Division','2025','2028','Margin'],details)
-  for(const row of changes)add([row.name,shortParty(row.previous),shortParty(row.winner),row.margin.toFixed(2)+'%'],GI(row.winner))
+  for(const row of changes)add([{text:row.name,link:'Division of '+row.name},party(row.previous,shortParty(row.previous)),party(row.winner,shortParty(row.winner)),row.margin.toFixed(2)+'%'])
  }
  paragraph(closest)
  heading('division','Division of '+result.local.name,'h3')
@@ -145,8 +164,7 @@ function renderElectionText(election,paragraphs,info,defeated){
  paragraph(candidate)
  const seat=result.local,addVote=resultsTable(['Party','First preferences','Final two'],story,' plain')
  for(const [code,share] of Object.entries(seat.primary).sort((a,b)=>b[1]-a[1])){
-  const g=GI(code)
-  addVote([g>=0?(g===4?'Independent':P[g].n):result.names[code]??code,share.toFixed(2)+'%',code===seat.winner?(50+seat.margin).toFixed(2)+'%':code===seat.runner?(50-seat.margin).toFixed(2)+'%':'–'],g>=0?g:undefined)
+  addVote([party(code,GI(code)>=0?undefined:result.names[code]??code),share.toFixed(2)+'%',code===seat.winner?{text:(50+seat.margin).toFixed(2)+'%',bold:true}:code===seat.runner?(50-seat.margin).toFixed(2)+'%':'–'])
  }
  heading('senate','Senate','h3')
  const total=R.senCentral.tot
@@ -165,8 +183,8 @@ function renderElectionText(election,paragraphs,info,defeated){
   const details=element(story,'details')
   details.className='seatChanges'
   element(details,'summary','Members by electoral division')
-  const add=table(['Member','Division','Won by'],details)
-  for(const x of beaten)add([x.name,x.seat,shortParty(x.winner)],x.from)
+  const add=table(['Member','Division','Held by','Won by'],details)
+  for(const x of beaten)add([x.name,{text:x.seat,link:'Division of '+x.seat},party(x.from,shortParty(P[x.from].ab)),party(x.winner,shortParty(x.winner))])
  }
 }
 
@@ -211,7 +229,7 @@ function comparePast(panel,past){
  const add=resultsTable(['','This election',playedOn(past.at)],panel)
  const both=f=>[f(now),f(then)]
  add(['Government',...both(governed)])
- for(const [name,code] of [['Labor seats','ALP'],['Coalition seats','COA'],['Greens seats','GRN'],['One Nation seats','ON']])add([name,...both(e=>e.result.tally[code]||0)])
+ for(const [name,code] of [['Labor seats','ALP'],['Coalition seats','COA'],['Greens seats','GRN'],['One Nation seats','ON']])add([{text:name,g:GI(code)},...both(e=>e.result.tally[code]||0)])
  add(['Other seats',...both(e=>150-['ALP','COA','GRN','ON'].reduce((n,c)=>n+(e.result.tally[c]||0),0))])
  add(['Labor first preferences',...both(e=>(e.result.votes.ALP||0).toFixed(2)+'%')])
  add(['Coalition first preferences',...both(e=>(e.result.votes.COA||0).toFixed(2)+'%')])
@@ -223,7 +241,7 @@ function comparePast(panel,past){
   details.className='seatChanges'
   element(details,'summary','Differences by electoral division')
   const line=resultsTable(['Division','This election',playedOn(past.at)],details)
-  for(const row of changed)line([row.name,shortParty(row.a),shortParty(row.b)],GI(row.a))
+  for(const row of changed)line([{text:row.name,link:'Division of '+row.name},party(row.a,shortParty(row.a)),party(row.b,shortParty(row.b))])
  }
 }
 // One page that opens anywhere: styles and pictures go inside it, and it says what it is.

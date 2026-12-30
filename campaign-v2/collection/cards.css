@@ -23,7 +23,7 @@
 .inspectCard[open]{display:flex}
 .cdesk dialog.inspectCard::backdrop{background:radial-gradient(ellipse at center,#3d301ff5,#0e0c0aff 80%)}
 .inspectInner{--cs:1;width:calc(var(--card-w) * var(--cs));height:calc(var(--card-h) * var(--cs));margin:auto;padding:0;text-align:left;overflow:visible}
-.cdesk dialog.inspectCard .tcard{cursor:zoom-in;touch-action:none;perspective:2200px}
+.cdesk dialog.inspectCard .tcard{touch-action:none;perspective:2200px}
 :is(.bd-stage,.inspectCard,.packDialog,.betaAbilityStage) .tc-flip{position:relative}
 .inspectCard .tc-flip .tc-back{position:absolute;inset:0;display:flex;text-align:left}
 .inspectCard .tcard .tc-face{box-shadow:0 1px 0 #ffffff66 inset,0 0 32px #f3d28436,0 28px 44px -10px #000e,0 10px 18px -4px #000a}
@@ -117,3 +117,5 @@
 :root[data-pace="0"] .inspectCard .tcard :is(.tc-3d,.tc-flip){transition:none!important}
 /* Service stars sit on the card and never take a row of their own. Binder pages are too small for them. */
 .tcard .tc-flip>.tc-stars{position:absolute}.mini .tcard .tc-stars{display:none}
+/* A card in hand is held, not zoomed. This outranks the cursor its page gives it. */
+.cdesk dialog.inspectCard .tcard.tcard.interactiveCard{cursor:grab}.cdesk dialog.inspectCard .tcard.tcard.interactiveCard:active{cursor:grabbing}
