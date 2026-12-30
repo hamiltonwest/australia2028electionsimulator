@@ -21,56 +21,67 @@ function sweepShine(root:ParentNode|null|undefined){
  })
 }
 
-/** The card leans toward the pointer and settles like something with weight. Every frame moves part of the way to where it should be, so it never restarts. */
-function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
- const raf=useRef(0),drag=useRef<{x:number,y:number}|null>(null),moved=useRef(false)
- const rest=inspecting?{rx:5,ry:-14,mx:50,my:50}:{rx:0,ry:0,mx:50,my:50},at=useRef({...rest}),to=useRef({...rest}),last=useRef(0)
+/** The card leans toward the pointer and settles like something with weight. In hand it can also be grabbed and spun, and a tap flips it.
+ *  Every frame moves part of the way to where it should be, so nothing ever restarts. */
+function useCardMotion(inspecting:boolean,next?:(step:number)=>void,face?:(back:boolean)=>void){
+ const raf=useRef(0),last=useRef(0),moved=useRef(false),flips=useRef(0),drag=useRef<{x:number,y:number,ry:number,at:number}|null>(null)
+ const at=useRef({rx:0,ry:0,mx:50,my:50}),to=useRef({rx:0,ry:0,mx:50,my:50})
+ const rest=()=>({rx:0,ry:flips.current*180,mx:50,my:50})
  useEffect(()=>()=>cancelAnimationFrame(raf.current),[])
  function run(card:HTMLElement){
-  if(raf.current)return
   const tilt=card.querySelector<HTMLElement>('.tc-3d'),art=card.querySelector<HTMLElement>('.tc-front .tc-art');if(!tilt)return
-  last.current=performance.now();card.classList.add('tilting')
+  const paint=()=>{const a=at.current;tilt.style.setProperty('--rx',a.rx.toFixed(2)+'deg');tilt.style.setProperty('--ry',a.ry.toFixed(2)+'deg');art?.style.setProperty('--mx',a.mx.toFixed(1)+'%');art?.style.setProperty('--my',a.my.toFixed(1)+'%')}
+  if(!animationPace()){at.current={...to.current};paint();return}
+  if(raf.current)return
+  last.current=performance.now()
   const step=(now:number)=>{
-   const part=1-Math.exp(-Math.min(.05,(now-last.current)/1000)*11),a=at.current,t=to.current;last.current=now;let left=0
+   const part=1-Math.exp(-Math.min(.05,(now-last.current)/1000)*(drag.current?22:9.5)),a=at.current,t=to.current;last.current=now;let left=0
+   // A flip redraws the button, which drops this.
+   if(!card.classList.contains('tilting'))card.classList.add('tilting')
    for(const k of ['rx','ry','mx','my'] as const){a[k]+=(t[k]-a[k])*part;left=Math.max(left,Math.abs(t[k]-a[k]))}
-   tilt.style.setProperty('--rx',a.rx.toFixed(2)+'deg');tilt.style.setProperty('--ry',a.ry.toFixed(2)+'deg')
-   art?.style.setProperty('--mx',a.mx.toFixed(1)+'%');art?.style.setProperty('--my',a.my.toFixed(1)+'%')
-   if(left>.03){raf.current=requestAnimationFrame(step);return}
-   raf.current=0
-   if(t.rx===rest.rx&&t.ry===rest.ry&&t.mx===50){card.classList.remove('tilting');for(const k of ['--rx','--ry'])tilt.style.removeProperty(k);for(const k of ['--mx','--my'])art?.style.removeProperty(k)}
+   if(left>.03){paint();raf.current=requestAnimationFrame(step);return}
+   raf.current=0;at.current={...t};paint()
+   const r=rest();if(t.rx===r.rx&&t.ry===r.ry&&t.mx===50)card.classList.remove('tilting')
   }
   raf.current=requestAnimationFrame(step)
  }
- function reset(card:HTMLElement){if(!card.classList.contains('tilting'))return;to.current={...rest};run(card)}
+ const aim=(card:HTMLElement,t:Partial<typeof at.current>)=>{to.current={...rest(),...t};run(card)}
+ const turn=(card:HTMLElement,n:number)=>{const was=flips.current;flips.current=n;aim(card,{});if((was^n)&1){face?.(!!(n&1));window.setTimeout(()=>sweepShine(card),200*animationPace())}}
+ const flip=(card:HTMLElement)=>turn(card,flips.current+1)
+ function drop(e:React.PointerEvent<HTMLButtonElement>){
+  const d=drag.current;drag.current=null
+  if(!d||!moved.current){if(e.pointerType!=='mouse')aim(e.currentTarget,{});return}
+  const x=e.clientX-d.x,y=e.clientY-d.y
+  // A quick flick goes to the next card. Anything slower is a spin, and it settles on whichever side is nearer.
+  if(next&&e.type==='pointerup'&&e.pointerType==='touch'&&e.timeStamp-d.at<300&&Math.abs(x)>65&&Math.abs(y)<45)return next(x<0?1:-1)
+  turn(e.currentTarget,Math.round(to.current.ry/180))
+ }
  const events:HTMLAttributes<HTMLButtonElement>={
   onDragStart:e=>e.preventDefault(),
   onPointerDown:e=>{
    moved.current=false
-   if(!inspecting)return
-   drag.current={x:e.clientX,y:e.clientY}
+   if(!inspecting||e.button)return
+   drag.current={x:e.clientX,y:e.clientY,ry:flips.current*180,at:e.timeStamp}
    e.currentTarget.setPointerCapture(e.pointerId)
   },
   onPointerMove:e=>{
-   if(drag.current&&Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)>10)moved.current=true
-   if((e.pointerType!=='mouse'&&!drag.current)||document.documentElement.dataset.pace==='0')return
-   const o=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-o.left)/o.width)),y=Math.max(0,Math.min(1,(e.clientY-o.top)/o.height))
-   to.current={rx:(.5-y)*(inspecting?20:8),ry:(x-.5)*(inspecting?28:10),mx:x*100,my:y*100}
-   run(e.currentTarget)
-  },
-  onPointerUp:e=>{
-   const start=drag.current
-   drag.current=null
-   if(e.pointerType!=='mouse')reset(e.currentTarget)
-   if(start&&e.pointerType==='touch'&&Math.abs(e.clientX-start.x)>65&&Math.abs(e.clientY-start.y)<45){
-    moved.current=true
-    next?.(e.clientX<start.x?1:-1)
+   const d=drag.current
+   if(d){
+    const x=e.clientX-d.x,y=e.clientY-d.y
+    if(Math.hypot(x,y)>8)moved.current=true
+    if(moved.current)aim(e.currentTarget,{rx:Math.max(-28,Math.min(28,-y*.16)),ry:d.ry+x*.6})
+    return
    }
+   if(e.pointerType!=='mouse'||!animationPace())return
+   const o=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-o.left)/o.width)),y=Math.max(0,Math.min(1,(e.clientY-o.top)/o.height))
+   aim(e.currentTarget,{rx:(.5-y)*(inspecting?20:8),ry:flips.current*180+(x-.5)*(inspecting?28:10),mx:x*100,my:y*100})
   },
-  onPointerCancel:e=>{drag.current=null;reset(e.currentTarget)},
-  onPointerLeave:e=>reset(e.currentTarget),
+  onPointerUp:drop,
+  onPointerCancel:drop,
+  onPointerLeave:e=>{if(!drag.current)aim(e.currentTarget,{})},
   onClickCapture:e=>{if(e.detail&&moved.current){e.stopPropagation();moved.current=false}}
  }
- return events
+ return {events,flip}
 }
 function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,reverse:boolean,owned:boolean,finish:string}){
  const c=byId.get(card.id),stars=progress(career).stars
@@ -91,24 +102,11 @@ function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,rever
 /** The side of the card, seen when it leans or turns: thin layers of board between the two faces. */
 const Edge=()=><>{[-4,-3,-2,-1,0,1,2,3,4].map(z=><i key={z} className="tc-edge" style={{transform:`translateZ(${z}px)`}} aria-hidden="true"/>)}</>
 export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null,open?:()=>void,next?:(step:number)=>void}){
- const [reverse,turn]=useState(false)
- const [flipping,setFlipping]=useState(false)
- const timer=useRef(0)
- useEffect(()=>()=>clearTimeout(timer.current),[])
- const events=useCardMotion(!open,next)
+ const [reverse,turn]=useState(false),{events,flip}=useCardMotion(!open,next,turn)
  const finish=album?.finishes.get(card.id)??'std',colour=setOf(finish)?.colour
- const classes=' interactiveCard'+(finish==='f2'?' foil-2':finish==='f1'?' foil-1':colour?' set-done':'')+(reverse?' flipped':'')+(flipping?' flipping':'')
- function flip(e?:React.MouseEvent<HTMLButtonElement>){
-  const btn=e?.currentTarget
-  turn(v=>!v)
-  setFlipping(true)
-  clearTimeout(timer.current)
-  const pace=animationPace()
-  if(pace&&btn)window.setTimeout(()=>sweepShine(btn),230*pace)
-  timer.current=window.setTimeout(()=>setFlipping(false),480)
- }
+ const classes=' interactiveCard'+(finish==='f2'?' foil-2':finish==='f1'?' foil-1':colour?' set-done':'')+(reverse?' flipped':'')
  const label=(open?'Inspect ':reverse?'Show front of ':'Show back of ')+card.person.name+' · '+card.badge
- return <Portrait {...card} label="" choose={open?()=>open():flip} interaction={{events,label,classes,reverse,style:{'--setc-f':colour} as CSSProperties,
+ return <Portrait {...card} label="" choose={open?()=>open():e=>{if(e)flip(e.currentTarget)}} interaction={{events,label,classes,reverse,style:{'--setc-f':colour} as CSSProperties,
    back:!open&&<><Edge/><Back career={album?.mastery[card.id]} card={card} reverse={reverse} finish={finish} owned={!!album?.owned.has(card.id)}/></>}}/>
 }
 
