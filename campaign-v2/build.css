@@ -142,14 +142,13 @@
 .bd-card{position:absolute;width:calc(340px * var(--cs));height:calc(475px * var(--cs))}
 .bd-card>.cardSlot{transform:scale(var(--cs));transform-origin:top left}
 .bd-card .cmp-ltile.tcard{cursor:default}
-.bd-card.c1:not(.solo){left:calc(50% - 270px * var(--cs));top:calc(50% - 252px * var(--cs));z-index:2;rotate:-4deg;filter:drop-shadow(0 26px 30px #000a)}
-.bd-card.c2{left:calc(50% - 70px * var(--cs));top:calc(50% - 230px * var(--cs));z-index:1;rotate:5deg;filter:drop-shadow(0 20px 24px #0009) brightness(.94)}
-.bd-card.solo{left:50%;top:50%;translate:-50% -50%;rotate:-2deg;filter:drop-shadow(0 26px 30px #000a)}
-.bd-card.c1,.bd-card.c2{transition:rotate .4s var(--settle),translate .4s var(--settle),filter .3s}
+.bd-card.c1:not(.solo){left:calc(50% - 270px * var(--cs));top:calc(50% - 252px * var(--cs));z-index:2;rotate:-4deg}
+.bd-card.c2{left:calc(50% - 70px * var(--cs));top:calc(50% - 230px * var(--cs));z-index:1;rotate:5deg}
+.bd-card.solo{left:50%;top:50%;translate:-50% -50%;rotate:-2deg}
+.bd-card>.cardSlot{transition:rotate .5s var(--settle),translate .5s var(--settle)}.bd-card .tcard .tc-face{box-shadow:0 24px 34px -6px #000b,0 6px 12px #0006}
 @media (hover:hover){
- .bd-card.c1:not(.solo):hover{rotate:-2deg;translate:0 -6px}
- .bd-card.solo:hover{rotate:-1deg;translate:-50% calc(-50% - 6px)}
- .bd-card.c2:hover{rotate:3deg;translate:6px -6px;filter:drop-shadow(0 24px 28px #000a) brightness(1)}
+ /* The card moves inside its place, so the place itself never slides away from the pointer. */
+ .bd-card:hover>.cardSlot{translate:0 -6px}.bd-card.c1:not(.solo):hover>.cardSlot{rotate:1.5deg}.bd-card.c2:hover>.cardSlot{rotate:-1.5deg;translate:6px -6px}
 }
 :root[data-pace]:not([data-pace="0"]) .bd-card.c1{animation:bdDeal .75s cubic-bezier(.2,1.25,.4,1) both}
 :root[data-pace]:not([data-pace="0"]) .bd-card.c2{animation:bdDeal2 .8s cubic-bezier(.2,1.2,.4,1) .1s both}
@@ -313,13 +312,10 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 :root[data-pace]:not([data-pace="0"]) .bd-card .ck-card{animation:ckSlide .5s cubic-bezier(.2,1.2,.4,1) .7s both}
 :root[data-pace]:not([data-pace="0"]) .bd-card .ck-pin{animation:ckPin .3s cubic-bezier(.3,1.6,.5,1) .85s both}
 
-/* Beta rarity by years in Parliament: Common is plain card stock, Prism a rainbow foil with a gold edge and glow */
+/* Beta rarity by years in Parliament: Common is plain card stock, Prism a rainbow foil */
 :is(.bd-stage,.packDialog,.betaAbilityStage) .tcard.r-E{--foil:linear-gradient(150deg,#ece6d9,#c4bcab 55%,#e2dccd);--rk:#8a8170}
 :is(.bd-stage,.packDialog,.betaAbilityStage) .tcard.r-P{--foil:conic-gradient(from 210deg,#ff8fb4,#ffd77a,#8ff0c4,#7ccfff,#c49bff,#ff8fb4);--rk:#7a3fb0}
-:is(.bd-stage,.packDialog,.betaAbilityStage) .tcard.r-P .tc-face{box-shadow:0 0 0 2px #1a1814,0 0 0 4px #e9c262,0 0 28px -4px #f3d58aaa}
-:root[data-pace]:not([data-pace="0"]) :is(.bd-stage,.packDialog) .tcard.r-P .tc-face{animation:prismGlow 3.2s ease-in-out infinite}
-@keyframes prismGlow{50%{box-shadow:0 0 0 2px #1a1814,0 0 0 4px #f7df9b,0 0 38px 0 #f3d58acc}}
-:is(.bd-stage,.packDialog,.betaAbilityStage) .tc-stars{position:absolute;left:50%;bottom:-13px;translate:-50% 0;z-index:5;display:flex;gap:3px;padding:3px 9px;border-radius:99px;background:linear-gradient(#4b3718,#20170e);border:1.5px solid #f6cf74;box-shadow:0 2px 5px #000b,inset 0 1px #fff2;pointer-events:none}
+:is(.bd-stage,.packDialog,.betaAbilityStage) .tc-stars{position:absolute;left:50%;bottom:-11px;translate:-50% 0;z-index:5;display:flex;gap:3px;padding:3px 9px;border-radius:99px;background:linear-gradient(#4b3718,#20170e);border:1.5px solid #f6cf74;box-shadow:0 2px 5px #000b,inset 0 1px #fff2;pointer-events:none}
 :is(.bd-stage,.packDialog,.betaAbilityStage) .tc-stars i{width:17px;height:17px;background:linear-gradient(#fffbd6 5%,#ffdf74 46%,#f6ae21 92%);clip-path:polygon(50% 0,64% 33%,100% 37%,73% 61%,81% 98%,50% 78%,19% 98%,27% 61%,0 37%,36% 33%)}
 :is(.bd-stage,.packDialog,.betaAbilityStage) .tc-moves .mod{font-weight:700}
 :is(.bd-stage,.packDialog,.betaAbilityStage) .tc-moves .mi{margin-right:.17em}
@@ -337,8 +333,6 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 
 /* Card pair: same canonical size, tap to bring a card forward */
 .bd-card.front{z-index:3}.bd-card.back{z-index:1}
-.bd-card.c2.front{filter:drop-shadow(0 26px 30px #000a)}
-.bd-card.c1.back{filter:drop-shadow(0 20px 24px #0009) brightness(.94)}
 .bd-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bd-stage .tc-art.cork .ck-note,.bd-stage .tc-art.cork .ck-photo{transition:translate .35s var(--settle),rotate .35s var(--settle),scale .35s var(--settle)}
 .bd-stage .lt-ph{transition:scale .45s var(--settle)}
@@ -367,7 +361,8 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 .bd-chip.d-Easy{background:#9fd08a;border-color:#bfe3a8}.bd-chip.d-Fair{background:#f3d58a}.bd-chip.d-Hard{background:#eda27a}.bd-chip.d-Longshot{background:#e57f7f}
 .bd-tags{position:absolute;left:0;right:0;top:calc(50% + 244px * var(--cs));height:20px;pointer-events:none}
 .bd-tags span{position:absolute;top:0;translate:-50% 0;font:700 12px var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--onDark2);white-space:nowrap}
-.bd-tags span:first-child{left:calc(50% - 100px * var(--cs))}.bd-tags span:last-child{left:calc(50% + 100px * var(--cs))}
+.bd-tags span:first-child{left:calc(50% - 100px * var(--cs))}.bd-tags span:last-child{left:calc(50% + 176px * var(--cs))}
+.bd-tags span:last-child{top:18px}
 .bd-faces{display:flex;align-items:center}
 .bd-faces img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid var(--gold);background:#2a241b;margin-right:-12px;box-shadow:0 2px 6px #0008}
 .bd-faces img:last-child{margin-right:0}

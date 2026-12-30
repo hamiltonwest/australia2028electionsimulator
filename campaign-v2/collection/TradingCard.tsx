@@ -21,16 +21,27 @@ function sweepShine(root:ParentNode|null|undefined){
  })
 }
 
+/** The card leans toward the pointer and settles like something with weight. Every frame moves part of the way to where it should be, so it never restarts. */
 function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
  const raf=useRef(0),drag=useRef<{x:number,y:number}|null>(null),moved=useRef(false)
+ const rest=inspecting?{rx:5,ry:-14,mx:50,my:50}:{rx:0,ry:0,mx:50,my:50},at=useRef({...rest}),to=useRef({...rest}),last=useRef(0)
  useEffect(()=>()=>cancelAnimationFrame(raf.current),[])
- function reset(card:HTMLElement){
-  cancelAnimationFrame(raf.current)
-  card.classList.remove('tilting')
-  const t=card.querySelector<HTMLElement>('.tc-3d')
-  for(const key of ['--rx','--ry','--mx','--my'])t?.style.removeProperty(key)
-  for(const key of ['--mx','--my'])card.style.removeProperty(key)
+ function run(card:HTMLElement){
+  if(raf.current)return
+  const tilt=card.querySelector<HTMLElement>('.tc-3d'),art=card.querySelector<HTMLElement>('.tc-front .tc-art');if(!tilt)return
+  last.current=performance.now();card.classList.add('tilting')
+  const step=(now:number)=>{
+   const part=1-Math.exp(-Math.min(.05,(now-last.current)/1000)*11),a=at.current,t=to.current;last.current=now;let left=0
+   for(const k of ['rx','ry','mx','my'] as const){a[k]+=(t[k]-a[k])*part;left=Math.max(left,Math.abs(t[k]-a[k]))}
+   tilt.style.setProperty('--rx',a.rx.toFixed(2)+'deg');tilt.style.setProperty('--ry',a.ry.toFixed(2)+'deg')
+   art?.style.setProperty('--mx',a.mx.toFixed(1)+'%');art?.style.setProperty('--my',a.my.toFixed(1)+'%')
+   if(left>.03){raf.current=requestAnimationFrame(step);return}
+   raf.current=0
+   if(t.rx===rest.rx&&t.ry===rest.ry&&t.mx===50){card.classList.remove('tilting');for(const k of ['--rx','--ry'])tilt.style.removeProperty(k);for(const k of ['--mx','--my'])art?.style.removeProperty(k)}
+  }
+  raf.current=requestAnimationFrame(step)
  }
+ function reset(card:HTMLElement){if(!card.classList.contains('tilting'))return;to.current={...rest};run(card)}
  const events:HTMLAttributes<HTMLButtonElement>={
   onDragStart:e=>e.preventDefault(),
   onPointerDown:e=>{
@@ -42,24 +53,9 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
   onPointerMove:e=>{
    if(drag.current&&Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)>10)moved.current=true
    if((e.pointerType!=='mouse'&&!drag.current)||document.documentElement.dataset.pace==='0')return
-   const card=e.currentTarget
-   cancelAnimationFrame(raf.current)
-   raf.current=requestAnimationFrame(()=>{
-    const t=card.querySelector<HTMLElement>('.tc-3d')
-    if(!t)return
-    const o=card.getBoundingClientRect()
-    const x=Math.max(0,Math.min(1,(e.clientX-o.left)/o.width))
-    const y=Math.max(0,Math.min(1,(e.clientY-o.top)/o.height))
-    const degX=inspecting?22:8,degY=inspecting?32:10
-    card.classList.add('tilting')
-    t.style.setProperty('--ry',((x-.5)*degY).toFixed(2)+'deg')
-    t.style.setProperty('--rx',((.5-y)*degX).toFixed(2)+'deg')
-    const mx=(x*100).toFixed(1)+'%',my=(y*100).toFixed(1)+'%'
-    t.style.setProperty('--mx',mx)
-    t.style.setProperty('--my',my)
-    card.style.setProperty('--mx',mx)
-    card.style.setProperty('--my',my)
-   })
+   const o=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-o.left)/o.width)),y=Math.max(0,Math.min(1,(e.clientY-o.top)/o.height))
+   to.current={rx:(.5-y)*(inspecting?20:8),ry:(x-.5)*(inspecting?28:10),mx:x*100,my:y*100}
+   run(e.currentTarget)
   },
   onPointerUp:e=>{
    const start=drag.current

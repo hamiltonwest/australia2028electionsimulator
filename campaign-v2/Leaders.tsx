@@ -70,8 +70,8 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  </span>
  <span className="tc-foot"><span>{service?'Elected '+service[0]:person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:caption==='National'?'National edition':'Local edition'}</span>
  <span className="tc-rar">{rarity(person.grade)}</span></span></>}
- </span>{interaction?.back}</span></span>
- {service&&service[1]>=10&&<span className="tc-stars" aria-label={Math.floor(service[1]/10)+(service[1]>=20?' service stars':' service star')}>{Array.from({length:Math.floor(service[1]/10)},(_,k)=><i key={k}/>)}</span>}
+ </span>{interaction?.back}
+ {service&&service[1]>=10&&<span className="tc-stars" aria-label={Math.floor(service[1]/10)+(service[1]>=20?' service stars':' service star')}>{Array.from({length:Math.floor(service[1]/10)},(_,k)=><i key={k}/>)}</span>}</span></span>
  <span className="selectRole">{label} →</span></button>
  {!trial&&<details><summary>Photo Credit</summary>{person.art.credit}</details>}
  </div>
