@@ -2,11 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-import {applyCheat,profileCode,loadProfile} from './collection/transfer.ts'
+import {applyCheat,cheats,profileCode,loadProfile} from './collection/transfer.ts'
 import {profile,keys,tear,credit,finishPack,economy} from './collection/profile.ts'
 import {cards,honours} from './collection/catalogue.ts'
-import {localLeaders,homeReady} from './collection/access.ts'
+import {localLeaders,homeReady,canUse} from './collection/access.ts'
 import {homes} from './progress.ts'
+import {legends} from './collection/legends.ts'
+import {seriesCards} from './collection/series.ts'
+import {challengers} from './nationalLeaders.ts'
 function memory(){
  const m=new Map()
  return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),key:i=>[...m.keys()][i],get length(){return m.size},m}
@@ -55,13 +58,13 @@ test('Transfer retains unfinished reveals and reward history, failed imports lea
  loadProfile(t,code)
  assert.equal(profile(t).opening,undefined)
 })
-test('All five Classic phrases cover beta packs, all tickets and a scoped reset',()=>{
+test('Beta cheats cover packs, all playable leaders and a scoped reset',()=>{
  const s=memory()
  applyCheat(s,'PackRippers');applyCheat(s,'PackRippers')
  assert.equal(profile(s).tokens,501)
  applyCheat(s,'DustVault')
  assert.equal(profile(s).dust,100000)
- applyCheat(s,'PackAddict')
+ assert.equal(Object.hasOwn(cheats,'PackAddict'),false)
  const first=tear(s,'NT',0,()=>.4)
  finishPack(s,1)
  applyCheat(s,'CheatMachine')
@@ -69,6 +72,14 @@ test('All five Classic phrases cover beta packs, all tickets and a scoped reset'
  assert.equal(full.dust,105000+first.total)
  assert.equal(full.legends.size,19)
  assert.equal(full.owned.size,cards.length)
+ for(const card of [...legends,...seriesCards]){
+  for(const id of card.who)assert.ok(canUse(full,'leader:'+id),id)
+ }
+ for(const card of seriesCards)assert.ok(full.series.has(card.code),card.code)
+ const restored=memory()
+ loadProfile(restored,profileCode(s))
+ const earned=JSON.parse(restored.getItem('campaign_v2_achievements'))
+ for(const id of Object.keys(challengers))assert.ok(earned['room:led:'+id],id)
  assert.equal(Object.keys(JSON.parse(s.getItem(keys.honours))).length,honours.length)
  assert.equal(Object.keys(JSON.parse(s.getItem('es2028_campaign_lo_v1'))).length,235)
  for(const seat of Object.keys(homes))assert.ok(homeReady(full,seat),seat)

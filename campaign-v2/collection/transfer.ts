@@ -3,6 +3,7 @@ import {economy,keys,read,renamed,validate,wallet,type Data,type Wallet} from '.
 import {cards,honours,classic} from './catalogue.ts'
 import manifest from './catalogue.json' with {type:'json'}
 import {achievements} from '../night.ts'
+import {challengers} from '../nationalLeaders.ts'
 import {legendId,legends} from './legends.ts'
 
 const prefix='ES28-PROFILE-1:'
@@ -124,9 +125,8 @@ export function loadProfile(s:Storage,text:string){
 
 export const cheats={
  PackRippers:'Add 250 Pack Tokens',
- PackAddict:'Open all pack groups in the old game. Every state pack is already open here.',
  DustVault:'Add 100,000 Dust',
- CheatMachine:'Unlock all editions, honours and Classic answers. Add 5,000 Dust.',
+ CheatMachine:'Unlock all editions, playable leaders, honours and Classic answers. Add 5,000 Dust.',
  ResetProfile:'Clear the collection, rewards, mastery, honours and saved campaigns. Keep the Hall of Fame and daily results.'
 }
 export type Cheat=keyof typeof cheats
@@ -144,14 +144,15 @@ export function applyCheat(s:Storage,code:Cheat){
  const {state,data}=wallet(s)
  const changes:Fields={[keys.cards]:state}
  if(code==='PackRippers')state.bonusPacks+=economy.CHEAT_PACK_TOKENS
- if(code==='PackAddict')state.allSeries=true
  if(code==='DustVault')state.dust+=economy.CHEAT_DUST_VAULT
  if(code==='CheatMachine'){
   const now=Date.now(),date=new Date(now).toISOString()
   const got=fields(data.honours),tried=get(s,lo),earned=get(s,awards)
   for(const h of honours)got[h.id]??={at:date,by:'cheat',w:'Unlocked with CheatMachine'}
   for(const id of manifest.answers)tried[id]??=now
-  for(const h of achievements)earned[h.id]??={when:date.slice(0,10),seat:'CheatMachine',seed:-1}
+  const cheatUnlock={when:date.slice(0,10),seat:'CheatMachine',seed:-1}
+  for(const h of achievements)earned[h.id]??=cheatUnlock
+  for(const id of Object.keys(challengers))earned['room:led:'+id]??=cheatUnlock
   for(const id of classic.keys())state.owned[id]??=now
   state.betaCards=[...cards.map(c=>c.id),...legends.map(legendId)]
   state.legendNo={...Object.fromEntries(legends.map(l=>[l.key,1+Math.floor(Math.random()*l.run)])),...state.legendNo}

@@ -20,7 +20,7 @@ Use the shared speed preference. Fast takes 40% of normal time. Instant and redu
 
 Open Options → Save / Load Profile on the beta main menu. Download a .txt file or copy the code. Load Profile accepts either Classic or beta codes and merges progress with this browser. For a complete beta transfer, use the beta on both devices. Classic reads its own fields. The Binder’s separate JSON restore still requires an empty profile. Active runs stay on the original device.
 
-Tap the gold Saved checkmark three times to reveal the five shortcuts, or type a code directly. Select Load Profile to apply it. PackRippers adds 250 Pack Tokens. DustVault adds 100,000 Dust. PackAddict opens all Vault groups at their usual prices. CheatMachine unlocks every edition, honours, achievements and Classic leader answers and adds 5,000 Dust. ResetProfile asks before clearing shared Classic and beta progress and saved campaigns. It preserves the Hall of Fame and daily scores.
+Tap the gold Saved checkmark three times to reveal the four shortcuts, or type a code directly. Select Load Profile to apply it. PackRippers adds 250 Pack Tokens. DustVault adds 100,000 Dust. CheatMachine unlocks every edition, playable leaders, honours, achievements and Classic leader answers and adds 5,000 Dust. ResetProfile asks before clearing shared Classic and beta progress and saved campaigns. It preserves the Hall of Fame and daily scores.
 
 Run `node --experimental-strip-types --test transfer.test.mjs` for Classic compatibility and merge checks, then `python3 profile-browser.py 4917` for the menu, cheats, reset confirmation and file round trip.
 
