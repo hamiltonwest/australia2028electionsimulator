@@ -1,3 +1,4 @@
+import {coverageOf} from './wikiCoverage'
 import {seatVerdict} from './seatVerdict'
 import type {Wall} from './OfficeWall'
 import {NationalNight} from './NationalNight'
@@ -270,7 +271,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
-     <NationalNight party={party} leader={r.name} home={r.home} seed={save.seed} scenario={scenario} result={result} start={polls[0]} goal={goal} deal={save.ticket&&strategyName(save.ticket.deal)} verdict={save.review?'':seatVerdict(polls[0].tally[party],seats)} onCount={setCounting} talks={talks} offer={t=>{if(talks&&!talks.plan)record({...save,talks:[...(save.talks??[]),t]})}}
+     <NationalNight campaign={coverageOf({reports,polls,nights,seed:save.seed})} party={party} leader={r.name} home={r.home} seed={save.seed} scenario={scenario} result={result} start={polls[0]} goal={goal} deal={save.ticket&&strategyName(save.ticket.deal)} verdict={save.review?'':seatVerdict(polls[0].tally[party],seats)} onCount={setCounting} talks={talks} offer={t=>{if(talks&&!talks.plan)record({...save,talks:[...(save.talks??[]),t]})}}
       rewards={!save.review&&orders.length===DAYS&&<Rewards leaderId={save.leader?'leader:'+save.leader:nationalId(party)} id={['national',party,scenario,save.seed,...(save.leader?[save.leader]:[])].join('/')} won={result.government===party} goal={hit} label="Seat target"/>} actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base,save.leader?{leader:save.leader}:{}))}}>New Campaign</button>}/>}
    </main>
    <Gallery national dialog={gallery}/>

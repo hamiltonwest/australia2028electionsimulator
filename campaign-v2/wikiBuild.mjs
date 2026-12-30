@@ -17,6 +17,8 @@ function adapt(source,from,to){
 function timeline(){
  let pm=read('../assets/js/pm-list.js')
  pm=adapt(pm,'const PMSALT=Math.random().toString(36).slice(2,8);',"const PMSALT='campaign-v1';")
+ // One future per election. The article keeps it for good.
+ pm=adapt(pm,"${!hy?'<button type=\"button\" class=\"pmdl\" data-pmreroll>Re-roll timeline</button>':''}",'')
  pm=adapt(pm,'aus28_pm_records_v1','campaign_pm_records_v1')
  pm=adapt(pm,'if(recKey!==lastRecSig){','if(recKey!==lastRecSig && !window.revisiting){')
  pm=adapt(pm,'wrap.append(h,clone);',"h.append(' · Simulated history');wrap.append(h,clone);")

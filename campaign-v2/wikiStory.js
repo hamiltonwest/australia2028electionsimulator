@@ -95,11 +95,51 @@ export function report(election,record){
  const vote='On first preferences, Labor received '+pct(votes.ALP||0)+' of the national vote and the Coalition received '+pct(votes.COA||0)+'. After the distribution of preferences, Labor recorded '+pct(tpp)+' of the national two-party-preferred vote'+(Math.abs(swing)<.005?', unchanged from 2025.':', a swing of '+Math.abs(swing).toFixed(2)+' percentage points towards '+(swing>0?'Labor':'the Coalition')+' since 2025.')+((a>=76&&tpp<50)||(c>=76&&tpp>50)?' The party grouping with a majority of seats received less than half of the two-party-preferred vote.':'')
  const closest=rows.reduce((x,y)=>x.margin<y.margin?x:y)
  const close='The closest contest was in '+closest.name+' ('+closest.state+'), where '+party(closest.winner)+' defeated '+party(closest.runner)+' by a margin of '+closest.margin.toFixed(2)+' percentage points.'
- const candidate=member||'The local candidate'
+ const candidate=member||(election.campaign?.polls&&election.leader)||'The local candidate'
  const comparison=previous?.find(x=>x.code===l.winner)
  const delta=comparison&&previous.some(x=>x.code===l.runner)?50+l.margin-comparison.pct:0
  const local='In '+l.name+' ('+l.state+'), '+party(l.winner)+' defeated '+party(l.runner)+' with '+pct(50+l.margin)+' of the two-candidate-preferred vote, a margin of '+l.margin.toFixed(2)+' percentage points.'+(Math.abs(delta)>=.005?' The swing towards '+party(delta>0?l.winner:l.runner)+' was '+Math.abs(delta).toFixed(2)+' percentage points.':'')
  const action={open:'issued an open how-to-vote card',greens:'reached a preference agreement with the Greens',independent:'reached a preference agreement with an independent',onenation:'reached a preference agreement with One Nation',labor:'reached a preference agreement with Labor',coalition:'reached a preference agreement with the Coalition'}[deal]
  const personal=candidate+(l.winner===side?' won the seat':l.runner===side?' was defeated in the final count':' was eliminated before the final two')+' after receiving '+pct(l.primary[side]||0)+' of first preferences.'+(action?' During the campaign, '+candidate+' '+action+'.':'')+(booth?' The strongest polling booth for '+candidate+' after preferences was '+booth.replace(' · ',' at ')+'.':'')
  return [lead+' '+outcomeText,house,vote,...(plan.minority?[(support+speaker+succession).trim()]:[]),close,local,personal]
+}
+
+const stateWords={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'the Australian Capital Territory',NT:'the Northern Territory'}
+const count=n=>['no','one','two','three','four','five','six','seven','eight','nine','ten'][n]??String(n)
+/** The campaign, from its own record. Each paragraph names its section; a section with nothing recorded is left out. */
+export function campaignStory(campaign,{labor,coalition,side}){
+ const {days,debate,answers}=campaign,and=new Intl.ListFormat('en-AU')
+ if(!days?.length)return []
+ const led=days.filter(d=>d.won==='ALP').length,rest=days.length-led
+ const tour=(name,key)=>{
+  const stops=days.map(d=>d[key]),by=new Map()
+  for(const s of stops)by.set(s.state,(by.get(s.state)??0)+1)
+  const [top,n]=[...by].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]
+  return name+' campaigned in '+new Set(stops.map(s=>s.seat)).size+' divisions across '+count(by.size)+' states and territories, most often in '+(stateWords[top]??top)+' ('+n+' of '+days.length+' days).'
+ }
+ const seats=new Map()
+ for(const d of days)for(const s of [d.labor,d.coalition])seats.set(s.seat,(seats.get(s.seat)??0)+1)
+ const [most,visits]=[...seats].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]
+ const met=days.filter(d=>d.labor.seat===d.coalition.seat)
+ const out=[['campaign','The final '+count(Math.round(days.length/7))+' weeks of the campaign ran from '+days[0].date+' to '+days.at(-1).date+'. '+(led===rest?'The two sides led the national news on the same number of days.':(led>rest?'Labor':'The Coalition')+' led the national news on '+Math.max(led,rest)+' of the '+days.length+' days.')],['campaign',tour(labor,'labor')+' '+tour(coalition,'coalition')+(visits>2?' '+most+' received the most visits, with '+visits+'.':'')+(met.length?' The leaders were in the same division on '+(met.length===1?met[0].date+', in '+met[0].labor.seat:count(met.length)+' days')+'.':'')]]
+ const mine=side==='COA'?coalition:labor,theirs=side==='COA'?labor:coalition
+ const second=days.find(d=>d.title==='Leaders’ debate')
+ if(debate){
+  const {won,lost}=debate
+  out.push(['debate','The leaders debated on '+debate.date+', on '+and.format(debate.topics)+'. '+(won===lost?'The debate was judged a draw.':(won>lost?mine:theirs)+' was judged the winner, taking '+count(Math.max(won,lost))+' of the four topics to '+count(Math.min(won,lost))+'.')])
+ }
+ if(second)out.push(['debate',(debate?'They met again on ':'The leaders debated on ')+second.date+', when '+(second.won==='ALP'?'Labor':'the Coalition')+' led the national coverage.'])
+ for(const a of answers??[])out.push(['policy',a.date,a.title,a.answer])
+ return out
+}
+/** What each partner asked for in the talks. */
+export function terms(asks){
+ if(!asks?.length)return ''
+ const own=a=>a.code==='IND'?'the member for '+a.seats[0]:({GRN:'the Greens',ON:'One Nation',KAP:'Katter’s Australian Party',CSA:'Community Strong',XEN:'Centre Alliance'}[a.code]??a.code)
+ return ' During the talks, '+new Intl.ListFormat('en-AU').format(asks.map(a=>own(a)+' sought '+a.ask))+'.'
+}
+/** Two elections side by side. */
+export function compare(a,b){
+ const other=new Map(b.rows.map(r=>[r.name,r.winner]))
+ return a.rows.filter(r=>other.has(r.name)&&other.get(r.name)!==r.winner).map(r=>({name:r.name,state:r.state,a:r.winner,b:other.get(r.name)})).sort((x,y)=>x.name.localeCompare(y.name))
 }

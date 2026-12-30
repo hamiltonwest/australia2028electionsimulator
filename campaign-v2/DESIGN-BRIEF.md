@@ -789,7 +789,7 @@ Begin a distinct second article below the first with its own full-width title, r
 
 Adapt the sandbox’s `window.__pmInfo` inputs to `pmListHTML(info)` using the same election record. Include outgoing and incoming PMs, party IDs, seat and chamber, coalition partners, confidence and supply, opposition, minor parties and the lists of retained and defeated members. A defeated MP must regain parliamentary eligibility before taking office.
 
-Persist the original generated future, article version, selected variation and generator inputs against the completed run. The sandbox uses a session salt, so the campaign seed alone cannot guarantee the same timeline. Switching tabs or reopening must never reroll. Explicit rerolls change only subsequent events. Offer **Restore Original Timeline**. Load this work after the count, outside the live turn loop.
+Persist the original generated future, article version, selected variation and generator inputs against the completed run. The sandbox uses a session salt, so the campaign seed alone cannot guarantee the same timeline. Switching tabs or reopening must never reroll. There is no reroll in the beta (removed 30 December 2026). Load this work after the count, outside the live turn loop.
 
 ### Release checks and follow-ups
 

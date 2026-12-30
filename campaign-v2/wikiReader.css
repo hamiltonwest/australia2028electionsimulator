@@ -15,7 +15,6 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
  #story{display:contents}
  #story p:first-child{order:-2}
 }
-#restore{min-height:44px;padding:6px 14px;background:#f8f9fa;border:1px solid #a2a9b1;font:600 14px sans-serif;color:#36c;cursor:pointer}
 #future .pmscroll{max-height:none;overscroll-behavior:auto}
 #future .pmhead{padding-right:0}
 #future .pmh{display:none}
@@ -32,8 +31,7 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader .pmlist .pmhead{border:0;margin:0;padding:0 0 6px}
 #reader .pmacts{max-width:100%}
 #reader .pmacts button{font-weight:600;min-height:34px}
-#reader .pmacts #restore{font-size:13px}
-#reader .pmacts #restore[hidden]{display:none}
+#reader .pmacts #reader .pmacts #restore[hidden]{display:none}
 @media(max-width:480px){
  #reader #story p,#reader>p{font-size:15px;line-height:1.5}
 }
@@ -71,7 +69,7 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader .resultsTable :is(th,td){border:1px solid var(--rule);padding:.3em .5em;text-align:right;font:inherit;color:inherit;letter-spacing:normal;text-transform:none;white-space:normal;cursor:default}
 #reader .resultsTable th{background:#eaecf0;text-align:center;font-weight:bold}
 #reader .resultsTable tbody th{text-align:left;background:transparent;font-weight:normal}
-#reader #story>.resultsTable tr:last-child>*{font-weight:bold;background:#eaecf0}
+#reader #story>.resultsTable:not(.plain) tr:last-child>*{font-weight:bold;background:#eaecf0}
 #reader .seatChanges{overflow:hidden;border:1px solid var(--rule);background:#f8f9fa;margin:.7em 0;font:14px/1.5 sans-serif}
 #reader .seatChanges summary{cursor:pointer;color:var(--link);padding:.55em .75em}
 #reader .seatChanges .resultsTable{max-height:45vh;margin:0}
@@ -101,3 +99,17 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #story h2 button[aria-expanded=false]:before{transform:rotate(-45deg);margin-top:0}
 #story [hidden]{display:none!important}
 @media(max-width:360px){#reader .attribution:after{content:' · Simulation'}}
+
+#reader .resultsTable.words td{text-align:left}
+#reader .resultsTable.words tbody th{white-space:nowrap}
+#pastNote{margin:0 0 10px;padding:8px 12px;background:#f8f9fa;border:1px solid var(--rule);font-size:14px}
+#pastNote[hidden]{display:none}
+#reader :is(.pastList,#pastNote) button{font:600 14px/1.2 sans-serif;color:var(--link);background:#fff;border:1px solid var(--rule);border-radius:2px;padding:0 12px;min-height:36px;cursor:pointer}
+#reader .pastList button:hover,#reader .pastList button[aria-pressed=true]{background:#eaf3ff;border-color:var(--link)}
+#reader .pastList>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #c8ccd1}
+#reader .pastList b{display:block;font-size:15px;line-height:1.4}
+#reader .pastList span{font-size:14px;color:#54595d}
+#reader .pastList>div>div:last-child{display:flex;gap:8px;flex:none}
+#reader #comparison h3{font:bold 19px/1.4 sans-serif;margin:1.2em 0 .2em;color:#202122;text-transform:none;letter-spacing:normal}
+#reader .exportNote{padding:8px 12px;background:#fef6e7;border:1px solid #a66200;font-size:14px;margin:0 0 12px}
+@media(max-width:600px){#reader .pastList>div{flex-direction:column;align-items:stretch;gap:8px}#reader .pastList button{flex:1;min-height:44px}}

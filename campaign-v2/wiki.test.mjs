@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {formation,report,successor,agreement} from './wikiStory.js'
+import {formation,report,successor,agreement,campaignStory,terms,compare} from './wikiStory.js'
+import {coverageOf} from './wikiCoverage.ts'
+import {keep,pastElections} from './wikiArchive.ts'
 
 const seats=(counts,lean=0)=>counts.flatMap((n,i)=>Array.from({length:n},(_,k)=>({
  winner:['ALP','COA','GRN','ON','IND','KAP','CSA'][i],name:i+'-'+k,primary:{ALP:30+lean,COA:30-lean}
@@ -51,4 +53,34 @@ test('A dead heat is resolved by the speakership without inventing a seat',()=>{
  assert.equal(plan.speaker,true)
  assert.equal(plan.total,75)
  assert.equal(plan.partners.length,0)
+})
+
+test('The campaign section says only what was recorded, for either side',()=>{
+ const reports=Array.from({length:21},(_,i)=>({date:9+i+' Apr',title:i===14?'Leaders’ debate':'Topic '+i,focus:'',points:i%3?5:-5,labor:{seat:'A'+i%4,state:'NSW'},coalition:{seat:'A'+i%5,state:i%2?'VIC':'QLD'}}))
+ const polls=Array.from({length:22},(_,i)=>({tpp:50+i/10,tally:{ALP:70+i,COA:60-i}}))
+ const nights=[null,{turn:2,kind:'question',title:'Rents',answer:'Cap them.',rival:'No.'},null,{turn:4,kind:'debate',rounds:[['plan','attack',1],['plan','attack',1],['plan','line',-1],['plan','plan',0]]}]
+ const full=coverageOf({reports,polls,nights,seed:4})
+ assert.deepEqual(full.polls.map(p=>p.date),['9 April','16 April','23 April','29 April'])
+ for(const side of ['ALP','COA']){
+  const text=campaignStory(full,{labor:'Lee',coalition:'Kim',side}).flat().join(' ')
+  assert.match(text,new RegExp((side==='ALP'?'Lee':'Kim')+' was judged the winner, taking two of the four topics to one'))
+  assert.match(text,/three weeks.*9 April to 29 April/);assert.match(text,/Labor led the national news on 14/)
+  assert.doesNotMatch(text,/undefined|NaN/)
+ }
+ const local=coverageOf({reports,seed:4});assert.ok(!local.polls&&!local.debate&&!local.answers)
+ assert.match(campaignStory(local,{labor:'Lee',coalition:'Kim',side:'ALP'}).flat().join(' '),/The leaders debated on 23 April/)
+ assert.deepEqual(campaignStory({},{}),[])
+ assert.equal(terms(undefined),'')
+})
+test('Finished campaigns are kept once, newest first, and survive a full store',()=>{
+ const make=seed=>({seed,scenario:'blues',side:'ALP',result:{rows:seats([60,60,2,20,8]).map(r=>({...r,state:'NSW',region:'x',runner:'COA',margin:1.23456789,trace:[1]})),local:{name:'x',state:'NSW',winner:'ALP',runner:'COA',margin:1,primary:{ALP:40},trace:[1]},tally:{ALP:60},names:{},votes:{ALP:30},tpp:49}})
+ let data='',room=Infinity
+ const store={getItem:()=>data||null,setItem:(_,v)=>{if(v.length>room)throw Error('full');data=v}}
+ const first=keep(store,make(1));assert.deepEqual(keep(store,make(1)),JSON.parse(JSON.stringify(first)))
+ for(let i=2;i<30;i++)keep(store,make(i))
+ const list=pastElections(store);assert.equal(list.length,20);assert.equal(list[0].election.seed,29)
+ assert.ok(list[0].election.plan&&!data.includes('trace'))
+ room=data.length/3;keep(store,make(99));assert.equal(pastElections(store)[0].election.seed,99)
+ data='{broken';assert.deepEqual(pastElections(store),[])
+ assert.equal(compare(make(1).result,{rows:make(1).result.rows.map((r,i)=>i?r:{...r,winner:'ON'})}).length,1)
 })

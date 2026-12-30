@@ -11,6 +11,7 @@ import {Mark} from './Mark'
 import {official,partyNames,seatParty} from './partyColours'
 import {loadSeat,seatFile} from './seatFiles'
 import {WikiStage} from './WikiStage'
+import type {Coverage} from './wikiCoverage'
 import {roles} from './nationalLeaders'
 import {moved,nightStory,talkStory,type Change} from './nationalNight'
 import {Talks} from './Talks'
@@ -18,7 +19,7 @@ import type {Talk,Talks as TalkState} from './negotiation'
 import {formation} from './wikiStory.js'
 import './night.css'
 
-type Props={party:'ALP'|'COA',leader:string,home:string,seed:number,scenario:string,result:Result,/** The forecast on day one. */start:Result,goal?:{seats:number,aim:string},deal?:string,verdict:string,onCount:(h:House|null)=>void,/** Set when a hung House leaves you a chance. */talks?:TalkState,offer:(t:Talk)=>void,rewards:ReactNode,actions:ReactNode}
+type Props={campaign:Coverage,party:'ALP'|'COA',leader:string,home:string,seed:number,scenario:string,result:Result,/** The forecast on day one. */start:Result,goal?:{seats:number,aim:string},deal?:string,verdict:string,onCount:(h:House|null)=>void,/** Set when a hung House leaves you a chance. */talks?:TalkState,offer:(t:Talk)=>void,rewards:ReactNode,actions:ReactNode}
 const seen=(seed:number,party:string)=>'campaign_v2_national_night_'+party+'_'+seed
 const colour=(code:string)=>official[code]??official.OTH
 /** The map needs the leader’s own seat before it can start. If that file never comes, the count goes on from the seat’s total. */
@@ -27,7 +28,7 @@ export function NationalNight(props:Props){
  useEffect(()=>{if(!ready)loadSeat(props.home).catch(()=>{}).finally(()=>go(true))},[])
  return ready?<Night {...props}/>:<section className="deskOutcome night" aria-busy="true"/>
 }
-function Night({party,leader,home,seed,scenario,result,start,goal,deal,verdict,onCount,talks,offer,rewards,actions}:Props){
+function Night({campaign,party,leader,home,seed,scenario,result,start,goal,deal,verdict,onCount,talks,offer,rewards,actions}:Props){
  const nation=useMemo(()=>result.rows.map(r=>({name:r.name,state:r.state,winner:r.winner==='COA'?seatParty('COA',{name:r.name,state:r.state},roll):r.winner})),[result])
  const names:Record<string,string>=useMemo(()=>({...result.names,LIB:partyNames.LIB,NAT:partyNames.NAT,LNP:partyNames.LNP,CLP:partyNames.CLP??'CLP',KAP:partyNames.KAP,IND:partyNames.IND}),[result])
  const own=result.local,share=own.winner===party?50+own.margin:own.runner===party?50-own.margin:shareOf(own,party as Side)
@@ -51,7 +52,7 @@ function Night({party,leader,home,seed,scenario,result,start,goal,deal,verdict,o
    <div className="aScore">{([[party,party==='ALP'?shown.a:shown.c,leader],[party==='ALP'?'COA':'ALP',party==='ALP'?shown.c:shown.a,'']] as const).map(([code,v,who])=><div key={code} className={'aRow'+(v===Math.max(shown.a,shown.c)&&shown.a!==shown.c?' lead':'')} style={{'--p':colour(code)} as CSSProperties}><i/><b>{names[code]??code}<small>{who||'Your rival'}</small></b><span/><span className="aPct">{v}</span></div>)}
     <div className="natBars" aria-hidden="true">{(['ALP','COA'] as const).map(c=><i key={c} style={{width:100*(c==='ALP'?shown.a:shown.c)/top+'%',background:colour(c)}}/>)}<u style={{left:100*76/top+'%'}}/></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}<button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setSettled(true)}}>Skip ›</button></div>}</div>
-  <WikiStage settled={settled} ready={!hung||!!plan} election={{plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}>
+  <WikiStage settled={settled} ready={!hung||!!plan} election={{campaign,asks:talks&&plan?talks.groups.filter(g=>plan.partners.some(p=>p.seats[0]===g.seats[0])).map(({code,seats,ask})=>({code,seats,ask})):undefined,plan,result,seed,scenario,side:party,leader,deal,...(leader===roles[party].name?{}:{took:roles[party].name})}}>
    <NightMap country me={party} seat={home} booths={booths} k={booths.length} rival={party==='ALP'?'COA':'ALP'} names={names} won={own.winner===party} nation={nation} pace={pace/speed} phase={settled?'settled':ready?'nation':'wait'} onReady={()=>setReady(true)} onHouse={setHouse} onNation={()=>setSettled(true)}/>
    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called</small><b>{(shown.a>=76?'Labor':'The Coalition')+' forms government'}</b></div>
   </WikiStage>

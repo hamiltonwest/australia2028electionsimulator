@@ -33,9 +33,9 @@ with sync_playwright() as playwright:
     assert tabs.nth(1).is_disabled()
     page.locator('.nSkipBtn').first.click()
     frame = article()
-    assert frame.locator('#story h2').all_text_contents()[:3] == ['Background', 'Electoral system', 'Results']
+    assert frame.locator('#story h2').all_text_contents()[:4] == ['Background', 'Electoral system', 'Campaign', 'Results']
     assert frame.locator('#results + h3').inner_text() == 'House of Representatives'
-    assert frame.locator('#story > .resultsTable tbody').evaluate(
+    assert frame.locator('#house ~ .resultsTable tbody').first.evaluate(
         'body => Array.from(body.rows).slice(0,-1).reduce((sum,row)=>sum+Number(row.cells[2].textContent),0)') == 150
     frame.locator('.contentsMenu summary').first.click()
     frame.locator('.contentsMenu [data-jump="senate"]').first.click()
@@ -47,9 +47,13 @@ with sync_playwright() as playwright:
     pending = 'Pending' in box
     if not pending:
         original = frame.locator('.pmscroll').inner_text()
-        frame.locator('[data-pmreroll]').click()
-        variation = frame.locator('.pmscroll').inner_text()
-        assert variation != original
+        assert not frame.locator('[data-pmreroll],#restore').count()
+    assert frame.locator('.pastList').count() == 0
+    with page.expect_download() as download:
+        frame.locator('.toolsMenu summary').first.click()
+        frame.locator('[data-article]').first.click()
+    saved = download.value.path().read_text()
+    assert 'Simulated history' in saved and '<script' not in saved and 'data:image' in saved
     tabs.first.click()
     article()
     enter()
@@ -58,8 +62,6 @@ with sync_playwright() as playwright:
     if pending:
         assert not frame.locator('#pmlist').count()
     else:
-        assert frame.locator('.pmscroll').inner_text() == variation
-        frame.locator('#restore').click()
         assert frame.locator('.pmscroll').inner_text() == original
         for button in ['[data-ibdl]', '[data-pmdl]']:
             with page.expect_download() as download:
@@ -74,7 +76,7 @@ with sync_playwright() as playwright:
         frame.locator('.contentsMenu [data-jump="house"]').first.click()
         assert frame.locator('#house').is_visible()
         if frame.locator('.seatChanges summary').count():
-            frame.locator('.seatChanges summary').click()
+            frame.locator('.seatChanges summary').first.click()
         assert frame.locator('.resultsTable').evaluate_all(
             'tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1)')
         assert frame.locator('html').evaluate('el => el.scrollWidth <= innerWidth')

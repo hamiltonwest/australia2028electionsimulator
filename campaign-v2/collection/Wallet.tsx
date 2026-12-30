@@ -2,7 +2,7 @@ import {leaders,type Leader} from '../calendar'
 import {candidatePair,leaderPair} from '../cardRun'
 import type {Ticket} from './store'
 import {Packs} from './Packs'
-import {useRef,useState} from 'react'
+import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {backup,restore,type Profile} from './profile'
 import {known,type Edition} from './catalogue'
 import {Inspector,type Face} from './TradingCard'
@@ -11,7 +11,10 @@ import {PACK,income} from './rewards'
 import {Binder} from './Binder'
 import type {Nominee} from '../nominees'
 import {leaderDossiers} from './leaderDossiers'
+import {pastElections} from '../wikiArchive'
 import './wallet.css'
+
+const Reader=lazy(()=>import('../WikiReader'))
 
 function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
  const local=c.kind==='candidate'
@@ -29,7 +32,16 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
  const [selection,select]=useState('')
  const cards=known(value?.owned??new Set()),owned=cards.filter(c=>value?.owned.has(c.id))
 
- const dialog=useRef<HTMLDialogElement>(null)
+ const dialog=useRef<HTMLDialogElement>(null),papers=useRef<HTMLDialogElement>(null)
+ const [reading,read]=useState(false),[finished,recount]=useState(0)
+ // Escape pressed inside the article reaches the window, not the dialog around it.
+ useEffect(()=>{
+  if(!reading)return
+  papers.current?.showModal()
+  const leave=(e:KeyboardEvent)=>{if(e.key==='Escape')papers.current?.close()}
+  window.addEventListener('keydown',leave)
+  return ()=>window.removeEventListener('keydown',leave)
+ },[reading])
  const [message,report]=useState('')
  function download(){
   try{
@@ -51,10 +63,11 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
    location.reload()
   }catch(e){report(e instanceof Error?e.message:'Could not restore this collection.')}
  }
+ const open=()=>{try{recount(pastElections(localStorage).length)}catch{}dialog.current?.showModal()}
  // The binder has the desk to itself. Anything just pulled from a pack slides into its sleeve.
- const openBinder=(fresh:string[]=[])=>value?setBinder(fresh):dialog.current?.showModal()
+ const openBinder=(fresh:string[]=[])=>value?setBinder(fresh):open()
  const contents=(shop?:()=>void)=><>
-  {launcher?launcher(()=>openBinder(),shop??(()=>openBinder())):<button className="albumBalance" aria-label="My collection and balances" onClick={()=>{report('');dialog.current?.showModal()}}>
+  {launcher?launcher(()=>openBinder(),shop??(()=>openBinder())):<button className="albumBalance" aria-label="My collection and balances" onClick={()=>{report('');open()}}>
    <b>Campaign ’28</b><span>{value?<>{value.owned.size} cards <i/> {value.tokens} {value.tokens===1?'token':'tokens'} <i/> {value.dust.toLocaleString()} Dust</>:'My Collection'} <strong>›</strong></span>
   </button>}
   <dialog className="albumWallet" ref={dialog} aria-labelledby="albumTitle">
@@ -80,6 +93,7 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
      </select>
      <button onClick={()=>show({items:owned,index:Math.max(0,owned.findIndex(c=>c.id===selection))})}>Inspect</button>
     </div>}
+    {finished>0&&<button className="albumPast" onClick={()=>read(true)}>Past Elections<span>{finished} ›</span></button>}
     <details className="payGuide">
      <summary>Earn Tokens and Dust</summary>
      <div><span>Finish a campaign</span><b>{income.tokens} tokens · {income.finish} Dust</b></div>
@@ -99,6 +113,9 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
    <a className="albumOld" href="../index.html">Classic Collection and Simulator ↗</a>
    </div>
   </dialog>
+  {reading&&<dialog className="pastDialog" ref={papers} aria-label="Past Elections" onClose={()=>read(false)}>
+   <nav><b>Past Elections</b><button onClick={()=>papers.current?.close()}>Close</button></nav>
+   <Suspense fallback={<p>Opening the article…</p>}><Reader/></Suspense></dialog>}
   {value&&binder&&<Binder album={value} face={c=>archiveFace(c,render)} refresh={refresh} focus={binder} close={()=>setBinder(false)} shop={shop}/>}
   {inspect&&<Inspector origin={()=>dialog.current?.querySelector('.albumBrowse button')} cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}
  </>

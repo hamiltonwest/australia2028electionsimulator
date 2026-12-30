@@ -1,4 +1,4 @@
-import{j as s,t as o}from"./index-B9SDHq_4.js";const i=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
+import{r as i,k as u,p,j as c,t as h}from"./index-C1d401cy.js";const f=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
    Rows 29-31 are copied from Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Australia). */
 const PML={"head": "<tr><th rowspan=\\"2\\" scope=\\"col\\"><abbr title=\\"Number\\">No.</abbr></th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Name<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"3\\" scope=\\"col\\">Term of office</th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Election<br><span style=\\"font-size: 85%;\\">(Parliament)</span></th><th rowspan=\\"2\\" scope=\\"col\\">Seats</th><th rowspan=\\"2\\" scope=\\"col\\">Ministry</th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Deputy Prime Minister<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Monarch(s)</th></tr>", "t1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">29</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Malcolm_Turnbull_PEO_(cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"146\\" src=\\"assets/img/members/malcolm-turnbull-commons.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Malcolm_Turnbull\\" title=\\"Malcolm Turnbull\\">Malcolm Turnbull</a><br><span style=\\"font-size: 85%;\\">(b. 1954)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Wentworth\\" title=\\"Division of Wentworth\\">Wentworth, NSW</a></span></td><td rowspan=\\"2\\">15 September 2015</td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/2018_Liberal_Party_of_Australia_leadership_spills\\" title=\\"2018 Liberal Party of Australia leadership spills\\">24 August 2018</a></td><td rowspan=\\"2\\"><span>2</span><span> </span><span>years, 343</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/44th_Parliament_of_Australia\\" title=\\"44th Parliament of Australia\\">44th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Turnbull_Ministry\\" title=\\"First Turnbull Ministry\\">Turnbull I</a></td></tr>", "t2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2016_Australian_federal_election\\" title=\\"2016 Australian federal election\\">2016</a> (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Turnbull_Ministry\\" title=\\"Second Turnbull Ministry\\">Turnbull II</a></td></tr>", "m1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">30</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Scott_Morrison_portrait_(3x4_cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"133\\" src=\\"assets/img/members/scott-morrison.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Scott_Morrison\\" title=\\"Scott Morrison\\">Scott Morrison</a><br><span style=\\"font-size: 85%;\\">(b. 1968)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Cook\\" title=\\"Division of Cook\\">Cook, NSW</a></span></td><td rowspan=\\"2\\">24 August 2018</td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\"><span>3</span><span> </span><span>years, 272</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Morrison_Ministry\\" title=\\"First Morrison Ministry\\">Morrison I</a></td></tr>", "m2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2019_Australian_federal_election\\" title=\\"2019 Australian federal election\\">2019</a> (<a href=\\"https://en.wikipedia.org/wiki/46th_Parliament_of_Australia\\" title=\\"46th Parliament of Australia\\">46th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Morrison_Ministry\\" title=\\"Second Morrison Ministry\\">Morrison II</a></td></tr>", "a1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">31</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Anthony_Albanese_2026_Portrait.webp\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"125\\" src=\\"assets/img/members/anthony-albanese.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Anthony_Albanese\\" title=\\"Anthony Albanese\\">Anthony Albanese</a><br><span style=\\"font-size: 85%;\\">(b. 1963)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Grayndler\\" title=\\"Division of Grayndler\\">Grayndler, NSW</a></span></td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\">Incumbent</td><td rowspan=\\"2\\"><span>4</span><span> </span><span>years, 199</span><span> </span><span>days</span><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-as_of-52\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>i<span class=\\"cite-bracket\\">]</span></span></a></sup></td><th rowspan=\\"2\\" style=\\"background:#E03A40;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Australian_Labor_Party\\" title=\\"Australian Labor Party\\">Labor</a> <img class=\\"pmico\\" src=\\"assets/img/party-icons/alp.png\\" alt=\\"\\"></td><td><a href=\\"https://en.wikipedia.org/wiki/2022_Australian_federal_election\\" title=\\"2022 Australian federal election\\">2022</a> (<a href=\\"https://en.wikipedia.org/wiki/47th_Parliament_of_Australia\\" title=\\"47th Parliament of Australia\\">47th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/First_Albanese_ministry\\" title=\\"First Albanese ministry\\">Albanese I</a></td></tr>", "a2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2025_Australian_federal_election\\" title=\\"2025 Australian federal election\\">2025</a> (<a href=\\"https://en.wikipedia.org/wiki/48th_Parliament_of_Australia\\" title=\\"48th Parliament of Australia\\">48th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/Second_Albanese_ministry\\" title=\\"Second Albanese ministry\\">Albanese II</a></td><td><a href=\\"https://en.wikipedia.org/wiki/Charles_III\\" title=\\"Charles III\\">Charles III</a><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-54\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>j<span class=\\"cite-bracket\\">]</span></span></a></sup><br><span style=\\"font-size: 85%;\\">r. 2022–present</span></td></tr>", "head2": "<tr><th>Took office</th><th>Left office</th><th>Time in office</th></tr>"};
 (function(){
@@ -2660,7 +2660,7 @@ window.pmListHTML=function(info){
     }
   }catch(e){}
   const tblHead=repInfo?PML.head.replace('Monarch(s)','Monarch'):PML.head;
-  return \`<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmacts">\${!hy?'<button type="button" class="pmdl" data-pmreroll>Re-roll timeline</button>':''}<button type="button" class="pmdl" data-pmdl>Download list</button></div></div>\${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>\${tblHead}\${PML.head2}\${body}</tbody></table></div>\${sumHtml}\${notesHtml}\${recHtml}</section>\`;};
+  return \`<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmacts"><button type="button" class="pmdl" data-pmdl>Download list</button></div></div>\${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>\${tblHead}\${PML.head2}\${body}</tbody></table></div>\${sumHtml}\${notesHtml}\${recHtml}</section>\`;};
 
 // "Download list": the whole table (+ summary & footnotes) as one PNG, like "Download infobox"
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pmdl]');if(!b)return;
@@ -3620,13 +3620,53 @@ function report(election,record){
  const vote='On first preferences, Labor received '+pct(votes.ALP||0)+' of the national vote and the Coalition received '+pct(votes.COA||0)+'. After the distribution of preferences, Labor recorded '+pct(tpp)+' of the national two-party-preferred vote'+(Math.abs(swing)<.005?', unchanged from 2025.':', a swing of '+Math.abs(swing).toFixed(2)+' percentage points towards '+(swing>0?'Labor':'the Coalition')+' since 2025.')+((a>=76&&tpp<50)||(c>=76&&tpp>50)?' The party grouping with a majority of seats received less than half of the two-party-preferred vote.':'')
  const closest=rows.reduce((x,y)=>x.margin<y.margin?x:y)
  const close='The closest contest was in '+closest.name+' ('+closest.state+'), where '+party(closest.winner)+' defeated '+party(closest.runner)+' by a margin of '+closest.margin.toFixed(2)+' percentage points.'
- const candidate=member||'The local candidate'
+ const candidate=member||(election.campaign?.polls&&election.leader)||'The local candidate'
  const comparison=previous?.find(x=>x.code===l.winner)
  const delta=comparison&&previous.some(x=>x.code===l.runner)?50+l.margin-comparison.pct:0
  const local='In '+l.name+' ('+l.state+'), '+party(l.winner)+' defeated '+party(l.runner)+' with '+pct(50+l.margin)+' of the two-candidate-preferred vote, a margin of '+l.margin.toFixed(2)+' percentage points.'+(Math.abs(delta)>=.005?' The swing towards '+party(delta>0?l.winner:l.runner)+' was '+Math.abs(delta).toFixed(2)+' percentage points.':'')
  const action={open:'issued an open how-to-vote card',greens:'reached a preference agreement with the Greens',independent:'reached a preference agreement with an independent',onenation:'reached a preference agreement with One Nation',labor:'reached a preference agreement with Labor',coalition:'reached a preference agreement with the Coalition'}[deal]
  const personal=candidate+(l.winner===side?' won the seat':l.runner===side?' was defeated in the final count':' was eliminated before the final two')+' after receiving '+pct(l.primary[side]||0)+' of first preferences.'+(action?' During the campaign, '+candidate+' '+action+'.':'')+(booth?' The strongest polling booth for '+candidate+' after preferences was '+booth.replace(' · ',' at ')+'.':'')
  return [lead+' '+outcomeText,house,vote,...(plan.minority?[(support+speaker+succession).trim()]:[]),close,local,personal]
+}
+
+const stateWords={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'the Australian Capital Territory',NT:'the Northern Territory'}
+const count=n=>['no','one','two','three','four','five','six','seven','eight','nine','ten'][n]??String(n)
+/** The campaign, from its own record. Each paragraph names its section; a section with nothing recorded is left out. */
+function campaignStory(campaign,{labor,coalition,side}){
+ const {days,debate,answers}=campaign,and=new Intl.ListFormat('en-AU')
+ if(!days?.length)return []
+ const led=days.filter(d=>d.won==='ALP').length,rest=days.length-led
+ const tour=(name,key)=>{
+  const stops=days.map(d=>d[key]),by=new Map()
+  for(const s of stops)by.set(s.state,(by.get(s.state)??0)+1)
+  const [top,n]=[...by].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]
+  return name+' campaigned in '+new Set(stops.map(s=>s.seat)).size+' divisions across '+count(by.size)+' states and territories, most often in '+(stateWords[top]??top)+' ('+n+' of '+days.length+' days).'
+ }
+ const seats=new Map()
+ for(const d of days)for(const s of [d.labor,d.coalition])seats.set(s.seat,(seats.get(s.seat)??0)+1)
+ const [most,visits]=[...seats].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]
+ const met=days.filter(d=>d.labor.seat===d.coalition.seat)
+ const out=[['campaign','The final '+count(Math.round(days.length/7))+' weeks of the campaign ran from '+days[0].date+' to '+days.at(-1).date+'. '+(led===rest?'The two sides led the national news on the same number of days.':(led>rest?'Labor':'The Coalition')+' led the national news on '+Math.max(led,rest)+' of the '+days.length+' days.')],['campaign',tour(labor,'labor')+' '+tour(coalition,'coalition')+(visits>2?' '+most+' received the most visits, with '+visits+'.':'')+(met.length?' The leaders were in the same division on '+(met.length===1?met[0].date+', in '+met[0].labor.seat:count(met.length)+' days')+'.':'')]]
+ const mine=side==='COA'?coalition:labor,theirs=side==='COA'?labor:coalition
+ const second=days.find(d=>d.title==='Leaders’ debate')
+ if(debate){
+  const {won,lost}=debate
+  out.push(['debate','The leaders debated on '+debate.date+', on '+and.format(debate.topics)+'. '+(won===lost?'The debate was judged a draw.':(won>lost?mine:theirs)+' was judged the winner, taking '+count(Math.max(won,lost))+' of the four topics to '+count(Math.min(won,lost))+'.')])
+ }
+ if(second)out.push(['debate',(debate?'They met again on ':'The leaders debated on ')+second.date+', when '+(second.won==='ALP'?'Labor':'the Coalition')+' led the national coverage.'])
+ for(const a of answers??[])out.push(['policy',a.date,a.title,a.answer])
+ return out
+}
+/** What each partner asked for in the talks. */
+function terms(asks){
+ if(!asks?.length)return ''
+ const own=a=>a.code==='IND'?'the member for '+a.seats[0]:({GRN:'the Greens',ON:'One Nation',KAP:'Katter’s Australian Party',CSA:'Community Strong',XEN:'Centre Alliance'}[a.code]??a.code)
+ return ' During the talks, '+new Intl.ListFormat('en-AU').format(asks.map(a=>own(a)+' sought '+a.ask))+'.'
+}
+/** Two elections side by side. */
+function compare(a,b){
+ const other=new Map(b.rows.map(r=>[r.name,r.winner]))
+ return a.rows.filter(r=>other.has(r.name)&&other.get(r.name)!==r.winner).map(r=>({name:r.name,state:r.state,a:r.winner,b:other.get(r.name)})).sort((x,y)=>x.name.localeCompare(y.name))
 }
 
 // Same isolated document as the sandbox tables. Insert run-specific text as
@@ -3638,7 +3678,26 @@ function element(parent,tag,text){
  return node
 }
 
-function renderElectionText({result},paragraphs,info){
+function resultsTable(labels,parent,kind=''){
+ const wrap=element(parent,'div')
+ wrap.className='resultsTable'+kind
+ const t=element(wrap,'table')
+ const h=element(element(t,'thead'),'tr')
+ for(const label of labels)element(h,'th',label).scope='col'
+ const body=element(t,'tbody')
+ return (values,group)=>{
+  const tr=element(body,'tr')
+  const label=element(tr,'th',values[0])
+  label.scope='row'
+  if(group!==undefined)label.style.borderLeft='6px solid '+col(group)
+  for(const v of values.slice(1))element(tr,'td',v)
+  return tr
+ }
+}
+const shortParty=code=>({ALP:'Labor',COA:'Coalition',ON:'One Nation',GRN:'Greens',IND:'Ind.',XEN:'CA'}[code]||code)
+
+function renderElectionText(election,paragraphs,info,defeated){
+ const {result}=election
  const story=document.getElementById('story')
  const references=new Map([
   ['Parliament of Australia','Parliament of Australia'],
@@ -3678,21 +3737,7 @@ function renderElectionText({result},paragraphs,info){
   }
  }
  function heading(id,text,level='h2'){element(story,level,text).id=id}
- function table(labels,parent=story){
-  const wrap=element(parent,'div')
-  wrap.className='resultsTable'
-  const t=element(wrap,'table')
-  const h=element(element(t,'thead'),'tr')
-  for(const label of labels)element(h,'th',label).scope='col'
-  const body=element(t,'tbody')
-  return (values,group)=>{
-   const tr=element(body,'tr')
-   const label=element(tr,'th',values[0])
-   label.scope='row'
-   if(group!==undefined)label.style.borderLeft='6px solid '+col(group)
-   for(const v of values.slice(1))element(tr,'td',v)
-  }
- }
+ const table=(labels,parent=story)=>resultsTable(labels,parent)
  const [lead,house,vote]=paragraphs
  const [closest,local,candidate]=paragraphs.slice(-3)
  paragraph(lead)
@@ -3703,6 +3748,31 @@ function renderElectionText({result},paragraphs,info){
  heading('system','Electoral system')
  paragraph('Members of the House of Representatives were elected from single-member divisions by preferential voting. A party or coalition required 76 seats for an absolute majority.')
  paragraph('Senators were elected by proportional representation using the single transferable vote. Six seats in each state and both seats in each of the two mainland territories were contested.')
+ const story28=campaignStory(election.campaign??{},{labor:S.ldr.Labor,coalition:S.ldr.Coalition,side:election.side})
+ if(story28.length){
+  const part=id=>story28.filter(x=>x[0]===id)
+  heading('campaign','Campaign')
+  for(const [,text] of part('campaign'))paragraph(text)
+  if(part('debate').length){
+   heading('debate','Leaders’ debates','h3')
+   for(const [,text] of part('debate'))paragraph(text)
+  }
+  if(part('policy').length){
+   heading('policy','Issues','h3')
+   const leader=election.side==='COA'?S.ldr.Coalition:S.ldr.Labor
+   paragraph(leader+' was pressed on '+count(part('policy').length)+' national questions during the campaign.')
+   const add=resultsTable(['Date','Question',leader.split(' ').at(-1)+'’s answer'],story,' words plain')
+   for(const [,date,title,answer] of part('policy'))add([date.replace(' April',' Apr'),title,answer])
+  }
+  if(election.campaign.polls){
+   heading('polling','Opinion polling','h3')
+   paragraph('Forecasts of the two-party-preferred vote and seats in the House of Representatives, with the election result.')
+   const add=table(['Date','Labor','Coalition','Seats (L–C)'])
+   const line=(date,tpp,l,c)=>add([date.replace(' April',' Apr'),tpp.toFixed(1)+'%',(100-tpp).toFixed(1)+'%',l+'–'+c])
+   for(const p of election.campaign.polls)line(p.date,p.tpp,p.labor,p.coalition)
+   line('Result',result.tpp,R.likeCount[0],R.likeCount[1])
+  }
+ }
  heading('results','Results')
  heading('house','House of Representatives','h3')
  paragraph(vote)
@@ -3716,6 +3786,14 @@ function renderElectionText({result},paragraphs,info){
  }
  if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',0,'–'])
  addParty(['Total','100.00%',result.rows.length,'–'])
+ heading('states','Results by state and territory','h3')
+ const addState=table(['State','ALP','L/NP','GRN','ON','Other'])
+ for(const state of ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT']){
+  const rows=result.rows.filter(row=>row.state===state),n=code=>rows.filter(row=>row.winner===code).length
+  const main=['ALP','COA','GRN','ON'].map(n)
+  addState([state,...[...main,rows.length-main.reduce((a,b)=>a+b,0)].map(v=>v||'–')])
+ }
+ addState(['Total',...[0,1,2,3].map((_,i)=>result.rows.filter(row=>row.winner===['ALP','COA','GRN','ON'][i]).length),result.rows.filter(row=>!['ALP','COA','GRN','ON'].includes(row.winner)).length])
  heading('notable','Seats changing hands','h3')
  const changes=result.rows.flatMap(row=>{
   const count=prevTcp({n:row.name})
@@ -3730,21 +3808,141 @@ function renderElectionText({result},paragraphs,info){
   details.className='seatChanges'
   element(details,'summary','Changes by electoral division')
   const add=table(['Division','2025','2028','Margin'],details)
-  const short=code=>({ALP:'Labor',COA:'Coalition',ON:'One Nation',GRN:'Greens',IND:'Ind.',XEN:'CA'}[code]||code)
-  for(const row of changes)add([row.name,short(row.previous),short(row.winner),row.margin.toFixed(2)+'%'],GI(row.winner))
+  for(const row of changes)add([row.name,shortParty(row.previous),shortParty(row.winner),row.margin.toFixed(2)+'%'],GI(row.winner))
  }
  paragraph(closest)
+ heading('division','Division of '+result.local.name,'h3')
  paragraph(local)
  paragraph(candidate)
+ const seat=result.local,addVote=resultsTable(['Party','First preferences','Final two'],story,' plain')
+ for(const [code,share] of Object.entries(seat.primary).sort((a,b)=>b[1]-a[1])){
+  const g=GI(code)
+  addVote([g>=0?(g===4?'Independent':P[g].n):result.names[code]??code,share.toFixed(2)+'%',code===seat.winner?(50+seat.margin).toFixed(2)+'%':code===seat.runner?(50-seat.margin).toFixed(2)+'%':'–'],g>=0?g:undefined)
+ }
  heading('senate','Senate','h3')
  const total=R.senCentral.tot
  const largest=Math.max(...total)
  const parties=S2.groups.map((p,i)=>({name:p.n,n:total[i]})).filter(p=>p.n===largest)
  paragraph('Following the half-Senate election, '+new Intl.ListFormat('en-AU').format(parties.map(p=>p.name))+' held '+largest+' of the 76 seats'+(parties.length>1?' each':'')+'. '+(largest<39?'No party or coalition held the 39 seats required for a majority.':''))
+ const beaten=defeated.filter(x=>x.name&&x.name!=='—')
+ if(R.plan.minority||beaten.length)heading('aftermath','Aftermath')
  if(R.plan.minority){
-  heading('aftermath','Aftermath')
   heading('formation','Formation of government','h3')
-  paragraph(paragraphs[3])
+  paragraph(paragraphs[3]+terms(election.asks))
+ }
+ if(beaten.length){
+  heading('defeated','Defeated members','h3')
+  paragraph('The divisions of '+beaten.length+' sitting member'+(beaten.length===1?'':'s')+' were won by another party or grouping.')
+  const details=element(story,'details')
+  details.className='seatChanges'
+  element(details,'summary','Members by electoral division')
+  const add=table(['Member','Division','Won by'],details)
+  for(const x of beaten)add([x.name,x.seat,shortParty(x.winner)],x.from)
+ }
+}
+
+const playedOn=at=>new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(at))
+const governed=e=>(e.plan?.g?'Coalition':'Labor')+(e.plan?.minority?' minority':' majority')
+// Every campaign finished in this browser, and how it differs from the one on the page.
+function renderPast({id,past,open,back}){
+ const root=document.getElementById('past'),others=past.filter(p=>p.id!==id),here=past.find(p=>p.id===id)
+ if(back){
+  const note=document.getElementById('pastNote')
+  note.hidden=false
+  note.append('You are reading an election played on '+playedOn(here.at)+'. ')
+  const button=element(note,'button',back.label)
+  button.onclick=back.go
+ }
+ if(!others.length){
+  element(root,'p','Finish another campaign and it will be listed here, ready to read again or compare with this one.')
+  return
+ }
+ const list=element(root,'div'),panel=element(root,'div')
+ list.className='pastList'
+ panel.id='comparison'
+ for(const p of others){
+  const e=p.election,row=element(list,'div'),text=element(row,'div')
+  element(text,'b',playedOn(p.at)+' · '+(e.member?e.result.local.name:{ALP:'Labor',COA:'Coalition'}[e.side]+' national campaign'))
+  element(text,'span',governed(e)+' · Labor '+(e.result.tally.ALP||0)+', Coalition '+(e.result.tally.COA||0))
+  const buttons=element(row,'div')
+  const compare=element(buttons,'button','Compare'),read=element(buttons,'button','Read')
+  compare.setAttribute('aria-pressed','false')
+  compare.onclick=()=>{
+   for(const b of list.querySelectorAll('[aria-pressed]'))b.setAttribute('aria-pressed',String(b===compare))
+   comparePast(panel,p)
+   panel.scrollIntoView({block:'nearest'})
+  }
+  read.onclick=()=>open(p.id)
+ }
+}
+function comparePast(panel,past){
+ const now=window.shownElection,then=past.election
+ panel.textContent=''
+ element(panel,'h3','This election and '+playedOn(past.at))
+ const add=resultsTable(['','This election',playedOn(past.at)],panel)
+ const both=f=>[f(now),f(then)]
+ add(['Government',...both(governed)])
+ for(const [name,code] of [['Labor seats','ALP'],['Coalition seats','COA'],['Greens seats','GRN'],['One Nation seats','ON']])add([name,...both(e=>e.result.tally[code]||0)])
+ add(['Other seats',...both(e=>150-['ALP','COA','GRN','ON'].reduce((n,c)=>n+(e.result.tally[c]||0),0))])
+ add(['Labor first preferences',...both(e=>(e.result.votes.ALP||0).toFixed(2)+'%')])
+ add(['Coalition first preferences',...both(e=>(e.result.votes.COA||0).toFixed(2)+'%')])
+ add(['Labor two-party-preferred',...both(e=>e.result.tpp.toFixed(2)+'%')])
+ const changed=compare(now.result,then.result)
+ element(panel,'p',changed.length?changed.length+' of the 150 divisions had a different winner.':'Every division had the same winner.')
+ if(changed.length){
+  const details=element(panel,'details')
+  details.className='seatChanges'
+  element(details,'summary','Differences by electoral division')
+  const line=resultsTable(['Division','This election',playedOn(past.at)],details)
+  for(const row of changed)line([row.name,shortParty(row.a),shortParty(row.b)],GI(row.a))
+ }
+}
+// One page that opens anywhere: styles and pictures go inside it, and it says what it is.
+async function articleFile(){
+ const page=document.documentElement.cloneNode(true)
+ page.querySelectorAll('script,base,.wikiHeader nav,.contentsMenu,#pastArticle,#pastNote,#warning,.pmacts,.pmflt,[data-ibdl]').forEach(n=>n.remove())
+ page.querySelectorAll('#story h2 button').forEach(b=>b.replaceWith(b.textContent))
+ page.querySelectorAll('#story [hidden]').forEach(n=>{n.hidden=false})
+ const styles=await Promise.all([...document.querySelectorAll('link[rel=stylesheet]')].map(l=>fetch(l.href).then(r=>r.text())))
+ page.querySelectorAll('link').forEach(n=>n.remove())
+ const own=[...page.querySelectorAll('style')].map(n=>{const text=n.textContent;n.remove();return text})
+ const style=document.createElement('style')
+ style.textContent=[...styles,...own].join('\\n').replace(/@font-face\\s*\\{[^}]*\\}/g,'')
+ page.querySelector('head').append(style)
+ const seen=new Map(),inline=src=>{
+  if(!seen.has(src))seen.set(src,fetch(new URL(src,document.baseURI)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((done,fail)=>{const f=new FileReader();f.onload=()=>done(f.result);f.onerror=fail;f.readAsDataURL(b)})).catch(()=>''))
+  return seen.get(src)
+ }
+ await Promise.all([...page.querySelectorAll('img')].map(async img=>{
+  const src=img.getAttribute('src')
+  if(!src||src.startsWith('data:'))return
+  img.removeAttribute('srcset');img.removeAttribute('loading')
+  const data=await inline(src)
+  if(data)img.src=data;else img.remove()
+ }))
+ const title=document.createElement('title')
+ title.textContent='2028 Australian federal election (simulated)'
+ page.querySelector('head').append(title)
+ const note=document.createElement('p')
+ note.className='exportNote'
+ note.textContent='Simulated history from electionsimulator2028.au. This is a game’s result, not a Wikipedia article or a prediction.'
+ page.querySelector('#reader').prepend(note)
+ page.querySelectorAll('.attribution').forEach(n=>{n.textContent='Simulated history'})
+ return new Blob(['<!doctype html>\\n'+page.outerHTML],{type:'text/html'})
+}
+function setupExport(){
+ for(const button of document.querySelectorAll('[data-article]'))button.onclick=async()=>{
+  const text=button.textContent
+  button.disabled=true;button.textContent='Preparing…'
+  try{
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(await articleFile())
+   link.download='2028-australian-federal-election.html'
+   link.click()
+   setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+  }catch{document.getElementById('warning').textContent='The article could not be downloaded.'}
+  button.disabled=false;button.textContent=text
+  document.querySelectorAll('.wikiHeader details').forEach(d=>{d.open=false})
  }
 }
 
@@ -3774,7 +3972,7 @@ function setupContents(){
  const menus=document.querySelectorAll('.wikiHeader details')
  const close=()=>menus.forEach(m=>m.open=false)
  for(const menu of document.querySelectorAll('.contentsMenu .readerMenu')){
-  for(const h of document.querySelectorAll('.wikiHeader h1,#story h2,#story h3,#list')){
+  for(const h of document.querySelectorAll('.wikiHeader h1,#story h2,#story h3')){
    const link=element(menu,'button',h.textContent)
    link.dataset.jump=h.id
    link.className=h.localName
@@ -3785,6 +3983,7 @@ function setupContents(){
  })
  document.addEventListener('click',e=>{
   const link=e.target.closest('[data-jump],[data-export]')
+  if(e.target.closest('[data-article]'))return
   if(!e.target.closest('.wikiHeader details')||link)close()
   if(!link)return
   if(link.dataset.export){document.querySelector('[data-ibdl]')?.click();return}
@@ -3839,9 +4038,9 @@ function finalRecord({seed,result,side,leader,member,plan:agreed}){
  const dist=likeCount.map(med=>({med,p95:med}))
  R={likely,likeCount,dist,primary,tpp,senState:[],senCentral:{tot,st},gov,plan}
 }
-// A replay of the same seed may produce a different House. Identify the count
-// as well as the campaign, and never inject stored markup into the document.
-function historyFor(election,version){
+// One election has one future. The archive fixes its starting point; an article first read
+// before there was an archive keeps the one it was given then.
+function historyFor(election,version,salt){
  const {scenario,seed,member,leader,result}=election
  const signature=JSON.stringify([scenario,seed,member,leader,result.local.name,R.likely,R.primary,R.tpp,...(election.plan?[election.plan]:[])])
  let hash=2166136261
@@ -3850,50 +4049,19 @@ function historyFor(election,version){
  let saved
  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
  window.revisiting=!!saved
- RUNNO=saved?.salt??crypto.getRandomValues(new Uint32Array(1))[0]
+ RUNNO=saved?.salt??salt
  if(saved?.enrol)EL_ENROL.set(R,saved.enrol)
- const state={version:1,salt:RUNNO,enrol:elEnrol(R),selected:saved?.selected||0,latest:saved?.latest||0}
- return {state,save(){
-  try{localStorage.setItem(key,JSON.stringify(state))}
-  catch{document.getElementById('warning').textContent='Timeline changes will last only until this page closes.'}
- }}
+ try{localStorage.setItem(key,JSON.stringify({version:1,salt:RUNNO,enrol:elEnrol(R)}))}catch{}
 }
-function futureArticle(info,history,pending){
- const future=document.getElementById('future'),restore=document.getElementById('restore')
- const {state,save}=history
- state.inputs=info
- if(pending){
-  future.textContent='The incoming prime minister had yet to be confirmed.'
-  save()
-  return
- }
- function show(){
-  future.innerHTML=window.pmListHTML({...info,_reroll:state.selected})
-  future.querySelector('.pmacts')?.append(restore)
-  restore.hidden=!state.selected
-  save()
- }
- // Keep the sandbox filters, notes and download handlers. Control the variation
- // here so restoring the original never overwrites or repeats the latest roll.
- document.addEventListener('click',e=>{
-  const reroll=e.target.closest('[data-pmreroll]')
-  if(!reroll&&e.target!==restore)return
-  e.stopImmediatePropagation()
-  window.revisiting=!reroll
-  state.selected=reroll?++state.latest:0
-  show()
-  future.querySelector('[data-pmreroll]')?.focus({preventScroll:true})
- },true)
- show()
-}
-window.readElection=(election,version)=>{
+window.readElection=(election,version,archive)=>{
  finalRecord(election)
- const history=historyFor(election,version)
+ historyFor(election,version,archive.salt)
  document.getElementById('box').innerHTML=renderArticle()
  const info=window.__pmInfo
  const retained=new Set(info.keep.map(row=>row[0]))
- const defeated=D.seats.filter((s,i)=>R.likely[i]!==gOf(s)).map(s=>HELDBY[s.n]||s.mem)
- info.lost=[...new Set([...info.lost,...defeated])].filter(n=>n&&n!=='—'&&!retained.has(n))
+ window.shownElection={...election,plan:R.plan}
+ const defeated=D.seats.flatMap((s,i)=>R.likely[i]!==gOf(s)?[{name:HELDBY[s.n]||s.mem,seat:s.n,winner:election.result.rows.find(row=>row.name===s.n).winner,from:gOf(s)}]:[])
+ info.lost=[...new Set([...info.lost,...defeated.map(x=>x.name)])].filter(n=>n&&n!=='—'&&!retained.has(n))
  const senator=info.chamber==='sen'&&SENBY[info.name]
  const lostSenate=senator&&!senFate(senator).cont&&!senFate(senator).hold
  const plan=R.plan
@@ -3927,11 +4095,13 @@ window.readElection=(election,version)=>{
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
  const paragraphs=report(election,{plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
- renderElectionText(election,paragraphs,info)
- futureArticle(info,history,pending)
+ renderElectionText(election,paragraphs,info,defeated)
+ document.getElementById('future').innerHTML=pending?'The incoming prime minister had yet to be confirmed.':window.pmListHTML(info)
+ renderPast(archive)
  setupContents()
+ setupExport()
 }
-`,l=`html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
+`,b=`html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader{padding:14px clamp(14px,2vw,28px) 32px;max-width:1360px;margin:auto;font:16px/1.6 sans-serif}
 #reader .qf,#reader .pmlist{position:static!important;transform:none;visibility:visible;transition:none;box-shadow:none;padding:0;max-width:100%!important;overflow:visible;background:white}
 #reader .pmlist{width:100%;margin-top:10px!important}
@@ -3948,7 +4118,6 @@ window.readElection=(election,version)=>{
  #story{display:contents}
  #story p:first-child{order:-2}
 }
-#restore{min-height:44px;padding:6px 14px;background:#f8f9fa;border:1px solid #a2a9b1;font:600 14px sans-serif;color:#36c;cursor:pointer}
 #future .pmscroll{max-height:none;overscroll-behavior:auto}
 #future .pmhead{padding-right:0}
 #future .pmh{display:none}
@@ -3965,8 +4134,7 @@ window.readElection=(election,version)=>{
 #reader .pmlist .pmhead{border:0;margin:0;padding:0 0 6px}
 #reader .pmacts{max-width:100%}
 #reader .pmacts button{font-weight:600;min-height:34px}
-#reader .pmacts #restore{font-size:13px}
-#reader .pmacts #restore[hidden]{display:none}
+#reader .pmacts #reader .pmacts #restore[hidden]{display:none}
 @media(max-width:480px){
  #reader #story p,#reader>p{font-size:15px;line-height:1.5}
 }
@@ -4004,7 +4172,7 @@ window.readElection=(election,version)=>{
 #reader .resultsTable :is(th,td){border:1px solid var(--rule);padding:.3em .5em;text-align:right;font:inherit;color:inherit;letter-spacing:normal;text-transform:none;white-space:normal;cursor:default}
 #reader .resultsTable th{background:#eaecf0;text-align:center;font-weight:bold}
 #reader .resultsTable tbody th{text-align:left;background:transparent;font-weight:normal}
-#reader #story>.resultsTable tr:last-child>*{font-weight:bold;background:#eaecf0}
+#reader #story>.resultsTable:not(.plain) tr:last-child>*{font-weight:bold;background:#eaecf0}
 #reader .seatChanges{overflow:hidden;border:1px solid var(--rule);background:#f8f9fa;margin:.7em 0;font:14px/1.5 sans-serif}
 #reader .seatChanges summary{cursor:pointer;color:var(--link);padding:.55em .75em}
 #reader .seatChanges .resultsTable{max-height:45vh;margin:0}
@@ -4034,27 +4202,40 @@ window.readElection=(election,version)=>{
 #story h2 button[aria-expanded=false]:before{transform:rotate(-45deg);margin-top:0}
 #story [hidden]{display:none!important}
 @media(max-width:360px){#reader .attribution:after{content:' · Simulation'}}
-`;function r(e,t){const n=e==="ministers";return`<header class="wikiHeader">
+
+#reader .resultsTable.words td{text-align:left}
+#reader .resultsTable.words tbody th{white-space:nowrap}
+#pastNote{margin:0 0 10px;padding:8px 12px;background:#f8f9fa;border:1px solid var(--rule);font-size:14px}
+#pastNote[hidden]{display:none}
+#reader :is(.pastList,#pastNote) button{font:600 14px/1.2 sans-serif;color:var(--link);background:#fff;border:1px solid var(--rule);border-radius:2px;padding:0 12px;min-height:36px;cursor:pointer}
+#reader .pastList button:hover,#reader .pastList button[aria-pressed=true]{background:#eaf3ff;border-color:var(--link)}
+#reader .pastList>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #c8ccd1}
+#reader .pastList b{display:block;font-size:15px;line-height:1.4}
+#reader .pastList span{font-size:14px;color:#54595d}
+#reader .pastList>div>div:last-child{display:flex;gap:8px;flex:none}
+#reader #comparison h3{font:bold 19px/1.4 sans-serif;margin:1.2em 0 .2em;color:#202122;text-transform:none;letter-spacing:normal}
+#reader .exportNote{padding:8px 12px;background:#fef6e7;border:1px solid #a66200;font-size:14px;margin:0 0 12px}
+@media(max-width:600px){#reader .pastList>div{flex-direction:column;align-items:stretch;gap:8px}#reader .pastList button{flex:1;min-height:44px}}
+`;function l(e,t){return`<header class="wikiHeader">
  <div class="titleBar"><details class="contentsMenu"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3M3 12h3M3 19h3M9 5h12M9 12h12M9 19h12" stroke="currentColor" stroke-width="2"/></svg></summary><div class="readerMenu"><strong>Contents</strong></div></details>
  <h1 id="${e}">${t}</h1></div>
  <nav aria-label="${t}">
- <button data-jump="${e}" class="current">Article</button>
- <button data-jump="${n?"article":"ministers"}">${n?"Election":"Prime ministers"}</button>
+ ${[["article","Article"],["ministers","Prime ministers"],["pastTitle","Past elections"]].map(([a,s])=>`<button data-jump="${a}"${a===e?' class="current"':""}>${s}</button>`).join("")}
  <span class="current">Read</span>
- <details class="toolsMenu"><summary>Tools</summary><div class="readerMenu"><button data-jump="results">Election results</button><button data-jump="box">Election infobox</button><button data-jump="ministers">Prime ministers</button><button data-export="ibdl">Download infobox</button></div></details>
+ <details class="toolsMenu"><summary>Tools</summary><div class="readerMenu"><button data-jump="results">Election results</button><button data-jump="box">Election infobox</button><button data-article>Download article</button><button data-export="ibdl">Download infobox</button></div></details>
  </nav>
  <div class="attribution">From Wikipedia, the free encyclopedia</div>
- </header>`}const p=`<!doctype html><html lang="en-AU" data-theme="light"><head><meta charset="utf-8">
+ </header>`}const y=`<!doctype html><html lang="en-AU" data-theme="light"><head><meta charset="utf-8">
 <base href="${new URL("../",location.href).href}">
 <link rel="stylesheet" href="assets/css/site.css">
-<style>${l}</style></head><body>
+<style>${b}</style></head><body>
 <main id="reader">
-${r("article","2028 Australian federal election")}
+<p id="pastNote" hidden></p><span id="warning" role="status"></span>
+${l("article","2028 Australian federal election")}
 <div class="electionColumns"><div id="box"></div><div id="story"></div></div>
-${r("ministers","List of prime ministers of Australia")}
+${l("ministers","List of prime ministers of Australia")}
 <p>The <a href="https://en.wikipedia.org/wiki/Prime_Minister_of_Australia" target="_blank" rel="noopener">prime minister of Australia</a> is the head of the Australian Government. This <b>list of prime ministers of Australia</b> covers the period from the appointment of Malcolm Turnbull in 2015 to 29 April 2038, ten years after the simulated election.</p>
-<h2 id="list">List of prime ministers</h2>
-<button id="restore" hidden>Restore Original Timeline</button>
-<span id="warning" role="status"></span><div id="future"></div></main>
+<div id="future"></div>
+<section id="pastArticle">${l("pastTitle","Past elections")}<div id="past"></div></section></main>
 ${["sim-data","engine","labor-split","facts-2025"].map(e=>'<script src="assets/js/'+e+'.js"><\/script>').join("")}
-<script>${i.replace(/<\/script/gi,"<\\/script")}<\/script></body></html>`;function d({election:e}){return s.jsx("iframe",{className:"wikiPage",title:"Simulated election history",srcDoc:p,onLoad:t=>{const n=t.currentTarget.contentWindow;n.addEventListener("keydown",a=>{a.key==="Escape"&&window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))});try{n.readElection(e,o)}catch(a){console.error(a),n.document.getElementById("reader")?.prepend("The article could not load. Reopen the campaign to retry.")}}})}export{d as default};
+<script>${f.replace(/<\/script/gi,"<\\/script")}<\/script></body></html>`;function L({election:e}){const[t]=i.useState(()=>e?u(localStorage,e):p(localStorage)[0]),[n,a]=i.useState(t),s=i.useMemo(()=>p(localStorage),[n]);if(!n||!t)return c.jsx("p",{children:"No finished campaigns yet."});const d=e&&n.id===t.id?e:n.election;return c.jsx("iframe",{className:"wikiPage",title:"Simulated election history",srcDoc:y,onLoad:m=>{const o=m.currentTarget.contentWindow;o.addEventListener("keydown",r=>{r.key==="Escape"&&window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))});try{o.readElection(d,h,{id:n.id,salt:n.salt,past:s,open:r=>a(s.find(g=>g.id===r)),...n.id===t.id?{}:{back:{label:e?"Back to your election":"Back to the latest",go:()=>a(t)}}})}catch(r){console.error(r),o.document.getElementById("reader")?.prepend("The article could not load. Reopen the campaign to retry.")}}},n.id)}export{L as default};

@@ -33,9 +33,9 @@ function finalRecord({seed,result,side,leader,member,plan:agreed}){
  const dist=likeCount.map(med=>({med,p95:med}))
  R={likely,likeCount,dist,primary,tpp,senState:[],senCentral:{tot,st},gov,plan}
 }
-// A replay of the same seed may produce a different House. Identify the count
-// as well as the campaign, and never inject stored markup into the document.
-function historyFor(election,version){
+// One election has one future. The archive fixes its starting point; an article first read
+// before there was an archive keeps the one it was given then.
+function historyFor(election,version,salt){
  const {scenario,seed,member,leader,result}=election
  const signature=JSON.stringify([scenario,seed,member,leader,result.local.name,R.likely,R.primary,R.tpp,...(election.plan?[election.plan]:[])])
  let hash=2166136261
@@ -44,50 +44,19 @@ function historyFor(election,version){
  let saved
  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
  window.revisiting=!!saved
- RUNNO=saved?.salt??crypto.getRandomValues(new Uint32Array(1))[0]
+ RUNNO=saved?.salt??salt
  if(saved?.enrol)EL_ENROL.set(R,saved.enrol)
- const state={version:1,salt:RUNNO,enrol:elEnrol(R),selected:saved?.selected||0,latest:saved?.latest||0}
- return {state,save(){
-  try{localStorage.setItem(key,JSON.stringify(state))}
-  catch{document.getElementById('warning').textContent='Timeline changes will last only until this page closes.'}
- }}
+ try{localStorage.setItem(key,JSON.stringify({version:1,salt:RUNNO,enrol:elEnrol(R)}))}catch{}
 }
-function futureArticle(info,history,pending){
- const future=document.getElementById('future'),restore=document.getElementById('restore')
- const {state,save}=history
- state.inputs=info
- if(pending){
-  future.textContent='The incoming prime minister had yet to be confirmed.'
-  save()
-  return
- }
- function show(){
-  future.innerHTML=window.pmListHTML({...info,_reroll:state.selected})
-  future.querySelector('.pmacts')?.append(restore)
-  restore.hidden=!state.selected
-  save()
- }
- // Keep the sandbox filters, notes and download handlers. Control the variation
- // here so restoring the original never overwrites or repeats the latest roll.
- document.addEventListener('click',e=>{
-  const reroll=e.target.closest('[data-pmreroll]')
-  if(!reroll&&e.target!==restore)return
-  e.stopImmediatePropagation()
-  window.revisiting=!reroll
-  state.selected=reroll?++state.latest:0
-  show()
-  future.querySelector('[data-pmreroll]')?.focus({preventScroll:true})
- },true)
- show()
-}
-window.readElection=(election,version)=>{
+window.readElection=(election,version,archive)=>{
  finalRecord(election)
- const history=historyFor(election,version)
+ historyFor(election,version,archive.salt)
  document.getElementById('box').innerHTML=renderArticle()
  const info=window.__pmInfo
  const retained=new Set(info.keep.map(row=>row[0]))
- const defeated=D.seats.filter((s,i)=>R.likely[i]!==gOf(s)).map(s=>HELDBY[s.n]||s.mem)
- info.lost=[...new Set([...info.lost,...defeated])].filter(n=>n&&n!=='—'&&!retained.has(n))
+ window.shownElection={...election,plan:R.plan}
+ const defeated=D.seats.flatMap((s,i)=>R.likely[i]!==gOf(s)?[{name:HELDBY[s.n]||s.mem,seat:s.n,winner:election.result.rows.find(row=>row.name===s.n).winner,from:gOf(s)}]:[])
+ info.lost=[...new Set([...info.lost,...defeated.map(x=>x.name)])].filter(n=>n&&n!=='—'&&!retained.has(n))
  const senator=info.chamber==='sen'&&SENBY[info.name]
  const lostSenate=senator&&!senFate(senator).cont&&!senFate(senator).hold
  const plan=R.plan
@@ -121,7 +90,9 @@ window.readElection=(election,version)=>{
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
  const paragraphs=report(election,{plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
- renderElectionText(election,paragraphs,info)
- futureArticle(info,history,pending)
+ renderElectionText(election,paragraphs,info,defeated)
+ document.getElementById('future').innerHTML=pending?'The incoming prime minister had yet to be confirmed.':window.pmListHTML(info)
+ renderPast(archive)
  setupContents()
+ setupExport()
 }

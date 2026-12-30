@@ -41,12 +41,11 @@ One list of everything open, in the order to do it. Take a line out when it's do
 3. **Cabinet promises** in talks after a hung result, and what breaking them costs. Rest of [Phase F](#phase-f--forming-a-government).
 4. **Real party branches** by electorate, checked against a source.
 5. **Party Room, third candidates** as a full contest.
-6. **Wikipedia.** More in the article (WIKI-5), then an archive of past campaigns to export and compare (WIKI-6). [Plan](#wikipedia-delivery-plan).
-7. **Party Room, the bigger pieces.** A Nationals room and Coalition bargaining, governing between elections, and historical challenges.
-8. **Phase G.** More leaders, parties, electorates, start dates and polling baselines.
-9. **[Zero to 76](#zero-to-76--minor-party-revival)**, the minor-party Easter egg. Optional, and it needs a third party in national campaigns, so it follows Phase G.
-10. **Release checks (7.0).** Final audio and balance, and remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
-11. **Last step, before the beta replaces the standard game.**
+6. **Party Room, the bigger pieces.** A Nationals room and Coalition bargaining, governing between elections, and historical challenges.
+7. **Phase G.** More leaders, parties, electorates, start dates and polling baselines.
+8. **[Zero to 76](#zero-to-76--minor-party-revival)**, the minor-party Easter egg. Optional, and it needs a third party in national campaigns, so it follows Phase G.
+9. **Release checks (7.0).** Final audio and balance, and remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
+10. **Last step, before the beta replaces the standard game.**
     - Photo credits for the 19 Vault Legends, in the binder's Photo Credits. For now they are only in `assets/legends/CREDITS.md`.
     - A real iPhone check of the menu zooms (smooth, and text stays sharp), pack opening, the Vault Legend reveal, the border drawer, and grabbing, spinning and flicking cards in hand.
     - Testing with real players on real phones and PCs. Everything marked "waiting for players" below has only been checked by script and simulated players.
@@ -174,17 +173,17 @@ Not done: the margin target on the top bar. The house rules say to leave that sc
 
 ## Wikipedia delivery plan
 
-**First release · local beta.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. The reader now follows the 2025 article hierarchy with navigable headings, phone section toggles, a House table and division changes since 2025. WIKI-5–6 are follow-ups and do not delay M5.
-Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served on port 4917. It uses Dev Skip to check the lock, full count, reload, phone widths and, when government is settled, both downloads and timeline restoration.
+**First release · local beta.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. The reader now follows the 2025 article hierarchy with navigable headings, phone section toggles, a House table and division changes since 2025. WIKI-5 and WIKI-6 were added on 30 December 2026.
+Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served on port 4917. It uses Dev Skip to check the lock, full count, reload, phone widths and, when government is settled, both downloads. `past-browser.py` covers the archive.
 
 | Stage | Deliverable | Regression checks |
 | --- | --- | --- |
 | WIKI-1 · Page switch | Add Election Night and Wikipedia tabs to the left window. Keep the broadcast first, with the existing results rail on desktop. | Unlock only after both counts settle. Test Skip, returning to a finished run, map position, independent scrolling and phone navigation. |
 | WIKI-2 · Election record and infobox | Capture the completed 150-seat result and government formation. Feed the sandbox election infobox its campaign inputs. | Match sandbox output 1:1 at equal widths. Reconcile votes, leaders, seats, date and confidence agreements. Test independent support, a tied House and a defeated leader. |
 | WIKI-3 · Election article | Write the opening paragraphs from the result, with notable contests, the player’s electorate and relevant campaign events. | Check majority, hung, upset and split local/national outcomes against the same record. |
-| WIKI-4 · Prime ministers | Start a new full-width article below the first. Reuse the sandbox list, controls and ten-year generator 1:1. | Reopening preserves the timeline. A deliberate reroll changes only the future. Verify the original can be restored. |
-| WIKI-5 · Later | Expand campaign coverage, debates, state results, electorate infobox and aftermath. | Include only developments backed by recorded data. |
-| WIKI-6 · Later | Archive completed campaigns, export the article and support comparisons. | Preserve the original election and mark shared histories as simulated. |
+| WIKI-4 · Prime ministers | Start a new full-width article below the first. Reuse the sandbox list, controls and ten-year generator 1:1. | Reopening preserves the timeline. The reroll was removed on 30 December 2026: one election has one future. |
+| WIKI-5 · Done | Campaign section with leaders’ travel, debates, national questions and weekly forecasts (`wikiCoverage.ts`), results by state, a full table for the player’s division, what partners asked for, and defeated members. Local campaigns leave out questions and forecasts, which they don’t record. | Only what the campaign recorded. A section with nothing behind it is left out. |
+| WIKI-6 · Done | The last 20 finished campaigns are kept in this browser (`wikiArchive.ts`). Read or compare them from Past Elections, in the article or in My Collection. Tools › Download Article saves one page that opens anywhere. | An election is kept once and always tells the same future. Downloads say they are simulated and not from Wikipedia. |
 
 ## Progress notes, by feature
 
@@ -255,7 +254,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
 | Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B2 local stakes in beta. National and Corio next |
-| Wikipedia | WIKI-1–4 | Read the election result and the following decade as two articles | **Local beta** · WIKI-5–6 later |
+| Wikipedia | WIKI-1–6 | Read the election result and the following decade as two articles | **Live in the beta** |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question and a leaders’ debate | In beta |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Mostly in beta. [What's left](#still-to-go--30-december-2026) |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
