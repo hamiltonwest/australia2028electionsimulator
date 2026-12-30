@@ -34,45 +34,29 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 ## Still To Go · 30 December 2026
 
-One list of everything open. Take a line out when it's done.
+One list of everything open, in the order to do it. Take a line out when it's done.
 
-**1. Next up**
+1. **Small fixes.** Area names overlap in Lingiari's far north when zoomed right out. The Greens Leaders border set (`collection/borders.ts`) leaves out Shoebridge.
+2. **Campaign card pictures.** 19 that don't show the card and 10 that fit loosely, plus the borrowed ones, listed in [CARD-PICTURES](CARD-PICTURES.md).
+3. **Very safe seats.** They are still won nearly every time, and the Margin Goal is the only challenge there. Run the [Party Room](PARTY-ROOM.md#still-open)'s 1,000-seed study at the same time.
+4. **Cabinet promises** in talks after a hung result, and what breaking them costs. Rest of [Phase F](#phase-f--forming-a-government).
+5. **Real party branches** by electorate, checked against a source.
+6. **Party Room, third candidates** as a full contest.
+7. **Wikipedia.** More in the article (WIKI-5), then an archive of past campaigns to export and compare (WIKI-6). [Plan](#wikipedia-delivery-plan).
+8. **Party Room, the bigger pieces.** A Nationals room and Coalition bargaining, governing between elections, and historical challenges.
+9. **Phase G.** More leaders, parties, electorates, start dates and polling baselines.
+10. **[Zero to 76](#zero-to-76--minor-party-revival)**, the minor-party Easter egg. Optional, and it needs a third party in national campaigns, so it follows Phase G.
+11. **Release checks (7.0).** Final audio and balance, and remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
+12. **Last step, before the beta replaces the standard game.**
+    - Photo credits for the 19 Vault Legends, in the binder's Photo Credits. For now they are only in `assets/legends/CREDITS.md`.
+    - A real iPhone check of the menu zooms (smooth, and text stays sharp), pack opening, the Vault Legend reveal, the border drawer, and grabbing, spinning and flicking cards in hand.
+    - Testing with real players on real phones and PCs. Everything marked "waiting for players" below has only been checked by script and simulated players.
+    - Permission for the press photos and signatures, or replacements. That covers the Vault Legends, Taylor's photo and signature on The Dispatch Box, and Julie Collins on the Tasmania pack.
+    - Authors and licences confirmed for 21 older portraits: the 18 from Wikimedia, and Chipp's, Stott Despoja's and Brown's.
 
-1. **Photo credits for the 19 Vault Legends**, in the binder's Photo Credits. For now they are only in `assets/legends/CREDITS.md`.
-2. **A real iPhone check** of the menu zooms (smooth, and text stays sharp), pack opening, the Vault Legend reveal, the border drawer, and grabbing, spinning and flicking cards in hand.
+**Whenever the owner has them:** sharper photos for the leader series (23 to replace first and 28 that are soft up close, in [LOW-RES](../art-source/LOW-RES.md); all 26 True Believers and Broad Church photos also stop at the collar), and larger portraits of Stott Despoja and Brown from their own time.
 
-**2. Before the beta replaces the standard game**
-
-- Test on real phones and PCs with new players. Everything marked "waiting for players" below has only been checked by script and simulated players.
-- Permission for the press photos and signatures, or replacements. That covers the Vault Legends, Taylor's photo and signature on The Dispatch Box, and Julie Collins on the Tasmania pack.
-- Confirm authors and licences for the 18 Wikimedia portraits, and for Chipp's, Stott Despoja's and Brown's.
-- Remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
-- Final audio, balance and release checks (7.0).
-
-**3. Pictures**
-
-- Sharper photos for the leader series: 23 to replace first and 28 that are soft up close, listed in [LOW-RES](../art-source/LOW-RES.md). All 26 True Believers and Broad Church photos also stop at the collar.
-- Campaign cards: 19 pictures that don't show the card and 10 that fit loosely, plus the borrowed ones, listed in [CARD-PICTURES](CARD-PICTURES.md).
-- Larger portraits of Stott Despoja and Brown from their own time.
-
-**4. Still to build**
-
-- Rest of [Phase F](#phase-f--forming-a-government): cabinet promises in talks, and what breaking them costs. Real party branches by electorate.
-- [Party Room](PARTY-ROOM.md#still-open): third candidates as a full contest, a Nationals room and Coalition bargaining, governing between elections, historical challenges, and the 1,000-seed study.
-- Balance: B5 on real play, and very safe local seats, which still win nearly every time. The Margin Goal is the challenge there.
-- [Wikipedia](#wikipedia-delivery-plan): more in the article (WIKI-5), then an archive of past campaigns to export and compare (WIKI-6).
-- Phase G: more leaders, parties, electorates, start dates and polling baselines.
-- [Zero to 76](#zero-to-76--minor-party-revival), the minor-party Easter egg. Wanted eventually, not scheduled.
-
-**5. Small fixes**
-
-- Area names overlap in Lingiari's far north when zoomed right out.
-- The Greens Leaders border set (`collection/borders.ts`) leaves out Shoebridge.
-
-**6. Keep up to date**
-
-- Roles on cards after any reshuffle. They were last checked on 30 December 2026.
-- The Chalmers surplus line after each budget, and the O'Neil housing line.
+**Keep up to date:** roles on cards after any reshuffle (last checked 30 December 2026), the Chalmers surplus line after each budget, and the O'Neil housing line.
 
 ## How it works now
 
