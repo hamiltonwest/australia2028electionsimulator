@@ -38,7 +38,7 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
     let o=s.officeDue;visits++;assert.equal(s.current,null);assert.ok(officeOpen(o.day))
     const go=m=>{save=send(save,o,m);o=look().officeDue}
     for(let k=0;k<3;k++){
-     const can=o.stock.flatMap((x,j)=>buyBlock(o,x)||seed%4===3&&!o.perks.length&&x.price<50?[]:[j]);if(!can.length||r('buy')<.2)break
+     const can=o.stock.flatMap((x,j)=>buyBlock(o,x)||seed%4===3&&!o.perks.length&&x.price<25?[]:[j]);if(!can.length||r('buy')<.2)break
      const j=can[Math.floor(r('pick')*can.length)],id=o.stock[j].id,pp=o.pp;go({type:'buy',slot:j});owned[id]=(owned[id]??0)+1
      if(r('undo')<.1){go({type:'undo'});assert.equal(o.pp,pp);undone++;owned[id]--}
     }
@@ -99,8 +99,8 @@ test('each perk does what its card says',()=>{
  assert.equal(E.loanLimit(holding(['whateverItTakes']),attributes('local',50,50),5),3);assert.equal(E.loanLimit(holding(['whateverItTakes']),attributes('local',11,50),5),2);assert.equal(E.loanLimit(holding(['whateverItTakes']),attributes('local',50,50),DAYS),0)
 })
 test('Campaign Manager cuts the first refresh from the next visit, and only in a campaign',()=>{
- let o=enter({...campaignOffice(1,'candidate'),perks:[{uid:1,id:'campaignManager',paid:60,day:3}]},3,100,plainDay);assert.equal(refreshPrice(o),10)
- o=enter(o,5,100,plainDay);assert.equal(refreshPrice(o),5);o=step(o,act(o,{type:'refresh'}));assert.deepEqual([o.pp,refreshPrice(o)],[95,15])
+ let o=enter({...campaignOffice(1,'candidate'),perks:[{uid:1,id:'campaignManager',paid:60,day:3}]},3,100,plainDay);assert.equal(refreshPrice(o),5)
+ o=enter(o,5,100,plainDay);assert.equal(refreshPrice(o),0);o=step(o,act(o,{type:'refresh'}));assert.deepEqual([o.pp,refreshPrice(o)],[100,5])
 })
 test('H06: a loan is still repaid after its perk is sold, and only once',()=>{
  const sites=localSites('Corio');let found=0

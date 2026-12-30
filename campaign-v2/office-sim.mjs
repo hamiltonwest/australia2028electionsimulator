@@ -8,7 +8,7 @@ const shoppers={
  'Buys all it can':s=>can(s).sort((a,b)=>b.o.price-a.o.price)[0],
  'Perks first':s=>can(s).sort((a,b)=>Number(b.o.kind==='perk')-Number(a.o.kind==='perk')||a.o.price-b.o.price)[0],
  'Cheapest one a visit':s=>s.visitBuys.length?undefined:can(s).sort((a,b)=>a.o.price-b.o.price)[0],
- 'Saves for rare perks':s=>can(s).filter(x=>x.o.kind==='perk'&&x.o.price>=50||x.o.kind!=='perk'&&s.pp>=80).sort((a,b)=>b.o.price-a.o.price)[0]
+ 'Saves for rare perks':s=>can(s).filter(x=>x.o.kind==='perk'&&x.o.price>=25||x.o.kind!=='perk'&&s.pp>=80).sort((a,b)=>b.o.price-a.o.price)[0]
 }
 const variant='lifetime' // These shoppers never sell, so both versions of the limit play the same.
 for(const [name,want] of Object.entries(shoppers)){

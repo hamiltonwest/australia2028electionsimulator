@@ -2,9 +2,9 @@
 // A run is a setup and a list of actions. Replaying them gives the same office, so a reload can never charge or pay twice.
 import {roll} from './trail.ts'
 import type {Swap} from './deck.ts'
-import {advantages,bookings,catalogue,perks,type Item,type Kind,type Tier} from './officeStock.ts'
+import {advantages,bookings,catalogue,perks,shopPrice,type Item,type Kind,type Tier} from './officeStock.ts'
 
-export const LAST=21,CAP=100,OPENING=40,INCOME=10,PERK_LIMIT=5,RESERVES=2,refreshPrices=[10,15] as const
+export const LAST=21,CAP=100,OPENING=40,INCOME=10,PERK_LIMIT=5,RESERVES=2,refreshPrices=[shopPrice(10),shopPrice(15)] as const
 export const officeOpen=(day:number)=>day%2===1&&day<LAST
 export const visitOf=(day:number)=>(day+1)/2
 const tiers:Record<Tier,number>={common:55,uncommon:28,rare:13,legendary:4},lower:Record<Kind,number>={booking:40,advantage:40,perk:20}
@@ -198,5 +198,5 @@ export const samples:{id:string,name:string,about:string,setup:Omit<Setup,'seed'
  {id:'fifth',name:'The Fifth Perk',about:'Four perks bought and 80 PP to spend (H04).',setup:{day:13,pp:80,owned:[{id:'localHero',paid:30},{id:'friendlyPress',paid:30},{id:'volunteerNetwork',paid:35},{id:'underdog',paid:40}],stock:offers('personalBrand','grassroots','bus','listen')}},
  {id:'cap',name:'Near the Cap',about:'99 PP with a perk and an Advantage to sell (H08).',setup:{day:11,pp:99,owned:[{id:'friendlyPress',paid:30},{id:'emergencyTeam',paid:15}],stock:offers('personalBrand','masterDebater','crisis','photo')}},
  {id:'protected',name:'A Protected Diary',about:'Both Diary places are promised, so a Diary booking must be refused (H05).',setup:{day:9,pp:50,stock:offers('localHero','underdog','forum','phones'),tomorrow:{rows:[3,2,2],held:[held(1,'listen','Listening Session',2,'Hearing due'),held(1,'policy','Policy Launch',5,'Pinned')],stamina:10}}},
- {id:'discount',name:'A Discount and a Gift',about:'An Advantage at 15 instead of 25, and a free one that sells for nothing (H10).',setup:{day:15,pp:30,owned:[{id:'emergencyTeam',paid:0}],stock:[...offers('localHero','earlyRiser'),{id:'intervention',kind:'advantage',price:15},...offers('volunteers')]}}
+ {id:'discount',name:'A Discount and a Gift',about:'An Advantage at 5 instead of 10, and a free one that sells for nothing (H10).',setup:{day:15,pp:30,owned:[{id:'emergencyTeam',paid:0}],stock:[...offers('localHero','earlyRiser'),{id:'intervention',kind:'advantage',price:shopPrice(15)},...offers('volunteers')]}}
 ]

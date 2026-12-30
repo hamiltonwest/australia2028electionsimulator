@@ -1,10 +1,11 @@
-// What the campaign office can offer. Copy and prices are the brief's first trial set (§19). HQ1 only trades these. HQ2 makes them work.
+// Keep original PP amounts as inputs so the same reduction applies to every offer.
+export const shopPrice=(original:number)=>5*Math.floor(original/10)
 import type {Modifier} from './Mod.tsx'
 export type Kind='perk'|'booking'|'advantage'
 export type Tier='common'|'uncommon'|'rare'|'legendary'
 export type Item={id:string,kind:Kind,name:string,price:number,rule:string,pass:string,icon:Modifier,tier?:Tier,/** Row of the daily card a Booking delivers. */row?:number,/** Last evening it is worth offering. */until?:number,/** The words a national leader sees, where the job differs. */national?:string}
-const perk=(id:string,name:string,tier:Tier,price:number,icon:Modifier,rule:string,pass:string,until?:number):Item=>({id,kind:'perk',name,tier,price,icon,rule,pass,...(until?{until}:{})})
-const one=(id:string,name:string,price:number,icon:Modifier,rule:string,pass:string):Item=>({id,kind:'advantage',name,price,icon,rule,pass})
+const perk=(id:string,name:string,tier:Tier,price:number,icon:Modifier,rule:string,pass:string,until?:number):Item=>({id,kind:'perk',name,tier,price:shopPrice(price),icon,rule,pass,...(until?{until}:{})})
+const one=(id:string,name:string,price:number,icon:Modifier,rule:string,pass:string):Item=>({id,kind:'advantage',name,price:shopPrice(price),icon,rule,pass})
 export const perks:Item[]=[
  perk('localHero','Local Hero','common',30,'support','Your first new area each day gives 5 Support if the visit works.','You keep going back to areas you already hold.'),
  perk('friendlyPress','Friendly Press','common',30,'risk','Your first Media Diary each day is 5 points less likely to backfire.','You are already safe on air.'),
@@ -84,7 +85,7 @@ export const advantages:Item[]=[
  one('spoiler','Spoiler Campaign',25,'pressure','Your rival’s announced move does nothing today.','You can meet the rival yourself.'),
  one('extraShift','Extra Shift',35,'unity','Add one more Crew option today. You still play one.','Your Crew row is already full.')
 ]
-const book=(id:string,name:string,price:number,row:number):Item=>({id,kind:'booking',name,price,row,icon:'reach',rule:'Guaranteed in tomorrow’s '+['Venue','Diary','Crew'][row]+' row. You still pay stamina to play it.',pass:'Tomorrow’s plan works without it.'})
+const book=(id:string,name:string,price:number,row:number):Item=>({id,kind:'booking',name,price:shopPrice(price),row,icon:'reach',rule:'Guaranteed in tomorrow’s '+['Venue','Diary','Crew'][row]+' row. You still pay stamina to play it.',pass:'Tomorrow’s plan works without it.'})
 export const bookings:Item[]=[
  book('forum','Community Forum',10,1),book('listen','Listening Session',10,1),book('photo','Photo Opportunity',10,1),book('radio','Morning Radio',10,1),book('policy','Policy Launch',15,1),book('rally','Marathon Rally',20,1),book('night','TV Debate',20,1),
  book('volunteers','Volunteers',10,2),book('media','Media Advisers',10,2),book('phones','Phone Bank',15,2),book('press','Press Delegation',15,2),book('union','Union Organisers',15,2),book('blitz','Full Mobilisation',20,2)

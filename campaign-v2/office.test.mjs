@@ -3,7 +3,7 @@ import './beta-env.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {CAP,act,begin,buyBlock,officeOpen,refreshBlock,run,samples,sellBlock,step,visitOf,evening} from './office.ts'
-import {catalogue,perks,advantages} from './officeStock.ts'
+import {catalogue,perks,advantages,shopPrice} from './officeStock.ts'
 const base={seed:7,role:'candidate',variant:'lifetime'},start=(id,more={})=>begin({...base,...samples.find(s=>s.id===id).setup,...more})
 const go=(s,m)=>step(s,act(s,m)),slotOf=(s,id)=>s.stock.findIndex(o=>o.id===id)
 test('H01: ten visits on odd days, one income a morning, and nothing on polling day',()=>{
@@ -41,13 +41,13 @@ test('H03: sell for half, then undo exactly, with one purchase used throughout',
  assert.deepEqual([s.pp,sold.pp,back.pp],[15,30,15]);assert.deepEqual([s.bought,sold.bought,back.bought],[['friendlyPress'],['friendlyPress'],['friendlyPress']])
  for(const k of ['stock','perks','reserves','posts','booking','visitBuys'])assert.deepEqual(back[k],s[k])
  assert.throws(()=>go(back,{type:'undo'}))
- const forum=go(s,{type:'buy',slot:2});assert.equal(forum.pp,5);assert.equal(go(forum,{type:'undo'}).booking,undefined)
+ const forum=go(s,{type:'buy',slot:2});assert.equal(forum.pp,10);assert.equal(go(forum,{type:'undo'}).booking,undefined)
 })
-test('H04: a fifth perk at 35 returns 17, and only the active variant takes a sixth',()=>{
+test('H04: a fifth perk at 15 returns 7, and only the active variant takes a sixth',()=>{
  for(const variant of ['lifetime','active']){
-  let s=start('fifth',{variant});s=go(s,{type:'buy',slot:slotOf(s,'personalBrand')});assert.equal(s.pp,45)
+  let s=start('fifth',{variant});s=go(s,{type:'buy',slot:slotOf(s,'personalBrand')});assert.equal(s.pp,65)
   assert.match(buyBlock(s,s.stock[1]),/^5 perks/)
-  s=go(s,{type:'sell',uid:s.perks.at(-1).uid});assert.equal(s.pp,62)
+  s=go(s,{type:'sell',uid:s.perks.at(-1).uid});assert.equal(s.pp,72)
   assert.equal(buyBlock(s,s.stock[1]),variant==='active'?'':'5 perks purchased. That is the limit for a campaign')
   // A sold perk never comes back, in either version.
   for(let n=0;n<2;n++){s=go(s,{type:'refresh'});assert.ok(!s.stock.some(o=>o.id==='personalBrand'))}
@@ -59,10 +59,10 @@ test('H05: a booking arrives once and never pushes out a protected card',()=>{
  s=go(s,{type:'next'});assert.equal(s.delivered,undefined)
  const full=start('protected');assert.equal(buyBlock(full,full.stock[2]),'Every Diary place tomorrow is taken');assert.throws(()=>go(full,{type:'buy',slot:2}));assert.equal(full.pp,50)
 })
-test('H07: refresh costs 10 then 15, twice at most, and closes the undo',()=>{
+test('H07: refresh costs 5 each time, twice at most, and closes the undo',()=>{
  let s=begin({...base,pp:100});s=go(s,{type:'buy',slot:2});const pp=s.pp
- s=go(s,{type:'refresh'});assert.equal(s.pp,pp-10);assert.throws(()=>go(s,{type:'undo'}))
- s=go(s,{type:'refresh'});assert.equal(s.pp,pp-25);assert.equal(refreshBlock(s),'No refreshes left tonight');assert.throws(()=>go(s,{type:'refresh'}))
+ s=go(s,{type:'refresh'});assert.equal(s.pp,pp-5);assert.throws(()=>go(s,{type:'undo'}))
+ s=go(s,{type:'refresh'});assert.equal(s.pp,pp-10);assert.equal(refreshBlock(s),'No refreshes left tonight');assert.throws(()=>go(s,{type:'refresh'}))
  s=go(go(s,{type:'next'}),{type:'next'});assert.equal(refreshBlock(s),'')
 })
 test('H08: no sale may waste power at the cap, and a spent Advantage is gone',()=>{
@@ -71,9 +71,9 @@ test('H08: no sale may waste power at the cap, and a spent Advantage is gone',()
  s=go(s,{type:'next'});s=go(s,{type:'use',uid});assert.equal(s.reserves.length,0);s=go(s,{type:'next'});assert.equal(sellBlock(s,uid),'Not yours to sell')
 })
 test('H10: the refund is half the price paid, free items need a confirmation, and repeated taps do nothing',()=>{
- let s=start('discount');s=go(s,{type:'buy',slot:2});assert.equal(s.pp,15)
- s=go(s,{type:'sell',uid:s.reserves.at(-1).uid});assert.equal(s.pp,22)
- const gift=s.reserves[0].uid;assert.throws(()=>go(s,{type:'sell',uid:gift}));assert.equal(go(s,{type:'sell',uid:gift,discard:true}).pp,22)
+ let s=start('discount');s=go(s,{type:'buy',slot:2});assert.equal(s.pp,25)
+ s=go(s,{type:'sell',uid:s.reserves.at(-1).uid});assert.equal(s.pp,27)
+ const gift=s.reserves[0].uid;assert.throws(()=>go(s,{type:'sell',uid:gift}));assert.equal(go(s,{type:'sell',uid:gift,discard:true}).pp,27)
  const next=act(s,{type:'next'}),once=step(s,next);assert.strictEqual(step(once,next),once);assert.equal(once.day,16)
 })
 test('a preference deal on day 8 is charged once, on day 9, and the ledger always adds up',()=>{
@@ -91,7 +91,11 @@ test('a preference deal on day 8 is charged once, on day 9, and the ledger alway
  assert.deepEqual(run(base,JSON.parse(JSON.stringify(log))),s)
 })
 test('the office holds 50 perks and 25 Advantages, each priced in its band with a reason to pass',()=>{
- assert.equal(perks.length,50);assert.equal(advantages.length,25);for(const a of advantages)assert.ok(a.price>=15&&a.price<=35&&a.pass);assert.equal(visitOf(19),10)
- const band={common:[25,35],uncommon:[35,45],rare:[50,65],legendary:[75,90]}
+ assert.equal(perks.length,50);assert.equal(advantages.length,25);for(const a of advantages)assert.ok(a.price>=5&&a.price<=15&&a.pass);assert.equal(visitOf(19),10)
+ const band={common:[10,15],uncommon:[15,20],rare:[25,30],legendary:[35,45]}
  for(const p of perks)assert.ok(p.price>=band[p.tier][0]&&p.price<=band[p.tier][1]&&p.pass)
+})
+test('shop prices halve and round down to five PP',()=>{
+ assert.deepEqual([10,15,25,35,40,55,75,90].map(shopPrice),[5,5,10,15,20,25,35,45])
+ for(const item of catalogue.values())assert.ok(item.price>=5&&item.price%5===0,item.id)
 })

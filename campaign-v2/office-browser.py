@@ -59,17 +59,17 @@ with sync_playwright() as w:
   drag(mine('Friendly Press'),'bar',cancel=True);assert pp()==15
   lit,on=drag(mine('Friendly Press'),'bar');assert on and 'Sell Friendly Press' in lit and '15 → 30' in lit,lit;assert pp()==30
   p.get_by_role('button',name='Undo').click()
-  lit,on=drag(card('Community Forum'),'bar');assert 'Buy Community Forum' in lit and '15 → 5' in lit,lit;assert pp()==5 and 'Booked' in p.locator('.ofNext').inner_text()
-  drag(card('Local Hero'),'bar');assert pp()==5;check('booked');shot('booked')
-  p.reload();p.locator('.office').wait_for();assert pp()==5 and 'Community Forum bought' in p.locator('.ofGrid').inner_text()
+  lit,on=drag(card('Community Forum'),'bar');assert 'Buy Community Forum' in lit and '15 → 10' in lit,lit;assert pp()==10 and 'Booked' in p.locator('.ofNext').inner_text()
+  drag(card('Local Hero'),'bar');assert pp()==10;check('booked');shot('booked')
+  p.reload();p.locator('.office').wait_for();assert pp()==10 and 'Community Forum bought' in p.locator('.ofGrid').inner_text()
   # H10: two fast taps on Continue make one move.
   p.evaluate("()=>{const b=document.querySelector('.ofOn');b.click();b.click()}");p.locator('.ofDay').wait_for();assert 'Day 10' in p.locator('.ofDay').inner_text() and 'as booked' in p.locator('.ofDay').inner_text();shot('morning')
   # H05: a refused booking says why and charges nothing.
   start('protected');assert 'Every Diary place tomorrow is taken' in card('Community Forum').inner_text();lit,on=drag(card('Community Forum'),'bar');assert pp()==50;check('protected')
   # H04: the fifth perk, both versions of the limit.
   for limit in ('lifetime','active'):
-   start('fifth',limit=limit);card('Personal Brand').click();p.locator('.ofGo').click();assert pp()==45
-   mine('Personal Brand').click();text=p.locator('.ofBar').inner_text();assert '+17 PP' in text,text;shot('fifth_'+limit);p.locator('.ofGo').click();assert pp()==62
+   start('fifth',limit=limit);card('Personal Brand').click();p.locator('.ofGo').click();assert pp()==65
+   mine('Personal Brand').click();text=p.locator('.ofBar').inner_text();assert '+7 PP' in text,text;shot('fifth_'+limit);p.locator('.ofGo').click();assert pp()==72
    assert ('That is the limit' in card('Grassroots').inner_text())==(limit=='lifetime');check('fifth')
   # H08: no wasteful sale at the cap.
   start('cap');mine('Friendly Press').click();assert p.locator('.ofGo').is_disabled() and 'Spend 14 PP first' in p.locator('.ofGo').inner_text();check('cap');shot('cap')
@@ -77,7 +77,7 @@ with sync_playwright() as w:
   start('discount');mine('Emergency Team').click();p.locator('.ofGo').click();assert mine('Emergency Team').count()==1 and 'Tap Again' in p.locator('.ofGo').inner_text();p.locator('.ofGo').click();assert not mine('Emergency Team').count() and pp()==30
   # Keyboard alone: choose, move to the bar, buy. Escape lets go.
   start('evening9');card('Emergency Team').focus();p.keyboard.press('Enter');p.keyboard.press('Escape');assert not p.locator('.ofGo').count()
-  p.keyboard.press('Enter');p.keyboard.press('Enter');assert p.evaluate("()=>document.activeElement.className")=='ofGo';p.keyboard.press('Enter');assert pp()==0 and mine('Emergency Team').count()==1
+  p.keyboard.press('Enter');p.keyboard.press('Enter');assert p.evaluate("()=>document.activeElement.className")=='ofGo';p.keyboard.press('Enter');assert pp()==10 and mine('Emergency Team').count()==1
   # H01, H02 and H07: a full campaign, with a reload on every office evening.
   start('full',role='leader',offers='3');visits=0
   for day in range(1,22):
@@ -85,7 +85,7 @@ with sync_playwright() as w:
     visits+=1;assert f'Evening {day} of 21' in p.locator('.ofTop').inner_text();check(day)
     grid=p.locator('.ofGrid').inner_text();p.reload();p.locator('.office').wait_for();assert p.locator('.ofGrid').inner_text()==grid
     if day==5:
-     for cost in (10,15):was=pp();p.get_by_role('button',name='Refresh').click();assert pp()==was-cost;p.reload();p.locator('.office').wait_for();assert pp()==was-cost
+     for cost in (5,5):was=pp();p.get_by_role('button',name='Refresh').click();assert pp()==was-cost;p.reload();p.locator('.office').wait_for();assert pp()==was-cost
      assert p.get_by_role('button',name='Refresh').is_disabled() and p.get_by_role('button',name='Undo').is_disabled()
     p.locator('.ofOn').click()
    else:
