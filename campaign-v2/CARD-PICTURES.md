@@ -1,5 +1,7 @@
 # Card pictures · sweep and shopping list
 
+**Beta update.** See `betaPhotos.ts` for sourced replacements, including editorial images. About lists links and rights status. The following audit and selection rules describe the original set.
+
 [Card catalogue](CARD-CATALOGUE.md) · [Design brief](DESIGN-BRIEF.md) · Pictures: `assets/img/campaign-cards/{id}.webp`, crop and credit in `cardArt.ts`
 
 Swept 22 Dec 2026 against all 47 card pictures. Each picture was checked against its card's title and what the card does.
