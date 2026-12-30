@@ -2,14 +2,14 @@
 
 New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
-## Where things stand · 26 December 2026
+## Where things stand · 30 December 2026
 
 **In the beta now**
 
 - **Main menu** opens the beta with Play, Shop, Binder, Options and Quit Game. Use [direct setup](https://electionsimulator2028.au/campaign-build/?effects=1#play) to skip it. The menu shares the setup screen’s typography and rounded controls. The map respects reduced motion. [Menu brief](BUILD-BRIEF.md#main-menu).
 
 - **Menus and card inspection** share responsive controls and panel transitions. Politician cards keep Classic’s canonical 340 × 475 px frame everywhere (setup, pack reveals, inspector and turn dispatches), scaling uniformly via `--cs` when space is tight on phones or multi-card fans. Cards lift in a 3D spring arc with a diagonal foil sheen while hiding the resting card underneath so it never doubles up, and backs show real Electorate Profile or Political Profile dossiers instead of Classic rules. [Interaction brief](BUILD-BRIEF.md#card-pickup). A card leans on a spring worked out frame by frame (`useCardMotion` in `TradingCard.tsx`), only its flat outline listens for the pointer, and its stars sit inside `.tc-flip` so they lean and turn with it. In hand it rests front-on and can be grabbed and spun like the series cards in the binder: a drag turns it and it settles on the nearer side, a tap flips it, and a quick flick with a finger goes to the next card.
-- **Options → Save / Load Profile** transfers Classic and beta progress by text file or code. All five Classic cheats work in the beta. Setup portraits use greyscale for both Ready and Locked entries. [Profile controls](BUILD-BRIEF.md#profile-controls)
+- **Options → Save / Load Profile** transfers Classic and beta progress by text file or code. All five Classic cheats work in the beta. Setup portraits are in colour once you own them. [Profile controls](BUILD-BRIEF.md#profile-controls)
 - All 150 seats, each played for its sitting member's party, with its own map, areas, stops, par and how-to-vote card.
 - **H5 · National preference deals** give both leaders an editable party ticket on day 8. Preview House changes, then see the rival response on day 9. [Rules](PREFERENCES-BRIEF.md) and [first measurements](BALANCE-B2.md).
 - **M5 · National map** includes six base cities, weekly travel relief, state standing, both planes, three recent legs and competitive seats in the forecast and city insets.
@@ -32,13 +32,49 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 - Daintree is the pack shop, on the desk laptop or full screen on a phone. Search, item pages, a cart and checkout. Tokens are still spent only when a pack is torn. A parody with its own name and logo: no Amazon name, logo or smile, and no made-up reviews.
 - Candidate cards always use the corkboard (`Cork.tsx`), including in the nightly results. Only leaders carry a full photo.
 
-**Next, in order**
+## Still To Go · 30 December 2026
 
-**Vault Legends, what's left**
+One list of everything open. Take a line out when it's done.
 
-1. A real iPhone check of the pack opening, the Vault Legend reveal and the border drawer.
-2. Photo credits for the 19 cards in the binder. For now they are in `assets/legends/CREDITS.md`, and several press photos and signatures still need permission.
-3. An iPhone check of the new main menu: how smooth the camera is, and whether text stays sharp as it zooms.
+**1. Next up**
+
+1. **Photo credits for the 19 Vault Legends**, in the binder's Photo Credits. For now they are only in `assets/legends/CREDITS.md`.
+2. **A real iPhone check** of the menu zooms (smooth, and text stays sharp), pack opening, the Vault Legend reveal, the border drawer, and grabbing, spinning and flicking cards in hand.
+
+**2. Before the beta replaces the standard game**
+
+- Test on real phones and PCs with new players. Everything marked "waiting for players" below has only been checked by script and simulated players.
+- Permission for the press photos and signatures, or replacements. That covers the Vault Legends, Taylor's photo and signature on The Dispatch Box, and Julie Collins on the Tasmania pack.
+- Confirm authors and licences for the 18 Wikimedia portraits, and for Chipp's, Stott Despoja's and Brown's.
+- Remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
+- Final audio, balance and release checks (7.0).
+
+**3. Pictures**
+
+- Sharper photos for the leader series: 23 to replace first and 28 that are soft up close, listed in [LOW-RES](../art-source/LOW-RES.md). All 26 True Believers and Broad Church photos also stop at the collar.
+- Campaign cards: 19 pictures that don't show the card and 10 that fit loosely, plus the borrowed ones, listed in [CARD-PICTURES](CARD-PICTURES.md).
+- Larger portraits of Stott Despoja and Brown from their own time.
+
+**4. Still to build**
+
+- Rest of [Phase F](#phase-f--forming-a-government): cabinet promises in talks, and what breaking them costs. Real party branches by electorate.
+- [Party Room](PARTY-ROOM.md#still-open): third candidates as a full contest, a Nationals room and Coalition bargaining, governing between elections, historical challenges, and the 1,000-seed study.
+- Balance: B5 on real play, and very safe local seats, which still win nearly every time. The Margin Goal is the challenge there.
+- [Wikipedia](#wikipedia-delivery-plan): more in the article (WIKI-5), then an archive of past campaigns to export and compare (WIKI-6).
+- Phase G: more leaders, parties, electorates, start dates and polling baselines.
+- [Zero to 76](#zero-to-76--minor-party-revival), the minor-party Easter egg. Wanted eventually, not scheduled.
+
+**5. Small fixes**
+
+- Area names overlap in Lingiari's far north when zoomed right out.
+- The Greens Leaders border set (`collection/borders.ts`) leaves out Shoebridge.
+
+**6. Keep up to date**
+
+- Roles on cards after any reshuffle. They were last checked on 30 December 2026.
+- The Chalmers surplus line after each budget, and the O'Neil housing line.
+
+## How it works now
 
 **The main menu is a desk seen from above** (`DeskMenu.tsx`). The newspaper turns to page 3 and becomes the build screen. The phone, or a laptop on a computer, becomes the shop. The binder comes up to the camera and opens. `collection/seam.ts` joins them: what opens waits, unseen, until the camera has brought its object to the same place. If the build screen or shop front changes a lot, retake the pictures with `menu-pictures.py`. The camera's trips are worked out up front and played by the browser, so they stay smooth while a screen is being built. Don't move the camera frame by frame during a trip. The newspaper's words and layout are in `DeskPaper.tsx` and `deskPaper.css`: black and white, one gap size, a whole broadsheet on a computer and folded in half on a phone. What to press is part of each object (`.dkGo`, `.dkFoil`, `.dkBuy`) and must stay inside its edges, because Safari slices anything that hangs over the side of a 3D object. Everything on the desk is sized from real millimetres (`MM`) against the newspaper. `edges.css` colours the strips above and below the page on iPhones, one colour per screen, so give any new full-screen thing a line there. The desk lamp is the only light, and `cast()` works out every shadow from it. The binder is one shape on every screen (`SHAPE` in `collection/Binder.tsx`). The build screen is mounted and drawn behind the menu while it sits idle (`warm` in `MainMenu.tsx`), so opening the newspaper only moves things that already exist: the page turns and the camera travels as one 1.3-second move. Page 3 carries a live copy of that same screen in its own shadow root (`print` in `DeskMenu.tsx`), so nothing changes when the real one takes over, and it lands on its own layer (`bdLanded`) so its words aren't redrawn. `between` allows for the turn that straightens the paper; without it the camera aims beside the target and snaps across at the end.
 
@@ -50,22 +86,9 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in New Rules. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in New Rules too. National election night and talks after a hung result are in the beta. New Rules became the beta’s only rules on 28 December 2026. Next is the rest of Phase F, then the jobs below that need a decision or real players.
+**N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in New Rules, along with the B3 and B4 reviews by script, C5, and Phase E's national questions and debate. National election night and talks after a hung result are in the beta. New Rules became the beta's only rules on 28 December 2026.
 
-**Must do before the beta replaces the standard game**
-
-- Remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
-- Test on real phones and PCs with new players.
-
-**Smaller open items**
-
-- `local-leaders-browser.py` expects the words “Already Counted” in Canning, which the game no longer shows. Update or drop that line.
-- **Era portraits.** All 22 former members use a portrait from their own time: 18 from the sandbox’s Wikipedia pages (`commons` in `guests.ts`, with a stored photo when offline) and four supplied by the owner (`supplied` in `collection/generate.mjs`). Katter has his current one, as he is still the member. Stott Despoja’s and Brown’s are small, so larger copies would be sharper.
-- The 18 Wikimedia portraits, and Chipp’s, Stott Despoja’s and Brown’s, need their authors and licences confirmed in the photo credits.
-- Replace the 19 card pictures listed in [CARD-PICTURES](CARD-PICTURES.md).
-- Area names overlap in Lingiari's far north when zoomed right out.
-- Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.
-- Very safe local seats still win nearly every time. The Margin Goal is the challenge there. Watch whether players find it enough.
+**Era portraits.** All 22 former members use a portrait from their own time: 18 from the sandbox's Wikipedia pages (`commons` in `guests.ts`, with a stored photo when offline) and four supplied by the owner (`supplied` in `collection/generate.mjs`). Katter has his current one, as he is still the member.
 
 ## N1 · Prove the core game
 
@@ -248,8 +271,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
 | Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B2 local stakes in beta. National and Corio next |
 | Wikipedia | WIKI-1–4 | Read the election result and the following decade as two articles | **Local beta** · WIKI-5–6 later |
-| E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned after national election night |
-| F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
+| E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question and a leaders’ debate | In beta |
+| F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Mostly in beta. [What's left](#still-to-go--30-december-2026) |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
 
 Keep each checkpoint small enough to test, commit and push independently. Update progress here as each lands. Balance figures below are playtest targets.
@@ -1019,5 +1042,3 @@ The last two draws never repeat a card while one is missing. Vault Legend odds a
 
 - The [fact check](CARD-FACT-CHECK.md): done. All 137 lines have a source. Correct a card by exporting its picture again to `assets/series/`.
 - Roles on every playing card were brought up to date on 30 December 2026, including the new Greens leadership. Check them again after any reshuffle.
-- Tasmania's pack shows Julie Collins. The photo came from The West Australian and needs permission.
-- Still needed: permission for Taylor's signature and his press photo (Lukas Coch, AAP).
