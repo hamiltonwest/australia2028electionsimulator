@@ -1,5 +1,7 @@
 # Campaign V2 roadmap
 
+**Standard game cards.** The cost and tag row uses `cardCostRow` so the collection binder’s absolute positioning cannot move it over card text or beyond the viewport.
+
 **Mobile office.** Offers use a two-column icon and description layout beside Buy. The tab supplies the heading when Campaign Wall is available.
 
 **Beta photos.** The 142 cards in the workbook each use their own photo in `assets/img/campaign-cards/beta/`. See `betaPhotos.ts` and the About page for credits. The standard game retains its original artwork. Treasurer uses the parliamentary photograph by Hilary Wardhaugh (Getty Images). Viral Stunt is now a local photo. On 30 December 2026 the owner supplied replacements for 19 unsuitable photos, including all the old shared deck photos; several are editorial or stock with rights unverified (see About).

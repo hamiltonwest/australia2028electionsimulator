@@ -35,7 +35,7 @@
 .tourHand .resolve{z-index:550}
 @media(min-width:900px){.commandGrid{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr)}}
 @media(max-width:1000px){.commandGrid{grid-template-columns:1fr}}
-@media(max-width:530px){.tourHand .suit [data-card]{font-size:12px;padding:5px}.tourHand .edge{letter-spacing:0;font-size:9px}.tourHand .hint{font-size:11px}.tourHand .resolve{font-size:11px;gap:5px}.tourHand .resolve button{padding:9px 6px}}
+@media(max-width:530px){.tourHand .suit [data-card]{font-size:12px;padding:5px}.tourHand .cardCostRow{letter-spacing:0;font-size:9px}.tourHand .hint{font-size:11px}.tourHand .resolve{font-size:11px;gap:5px}.tourHand .resolve button{padding:9px 6px}}
 .tourRecap{border-left:3px solid #af803a;padding:7px 10px;margin-top:10px;background:#f2ecdf;font-size:13px}
 .bulletin footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap;background:#f3efe6;border-top:1px solid #d5cfbf}
 .bulletin footer .commit{width:auto;margin:0}

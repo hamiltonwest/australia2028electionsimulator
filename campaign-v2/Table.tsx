@@ -598,7 +598,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  return <div key={c.id} data-fresh={!c.carried&&(!save.redraw||replaceable(c))?true:undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')+(pair?' linked':'')}>
  <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
  
- <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
+ <span className="cardCostRow"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
  <span>{atRival(c)?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
  <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{c.text}</span>

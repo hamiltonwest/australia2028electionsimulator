@@ -36,7 +36,7 @@
 .liveBoard .suit button.holdButton{flex-direction:row}
 .liveBoard .suitname svg{display:none}
 .liveBoard .suit [data-card]{font-size:14px;line-height:1.16;padding:7px 9px;gap:3px;overflow-wrap:anywhere}
-.liveBoard .suit .edge{font-size:10px;gap:4px}
+.liveBoard .suit .cardCostRow{font-size:10px;gap:4px}
 .liveBoard .coin{width:20px;height:20px;font-size:13px}
 .liveBoard .suit .reach{font-size:11px}
 .liveBoard .suit :is(.hint,.positive,.negative){font-size:11px}
