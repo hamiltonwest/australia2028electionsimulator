@@ -765,7 +765,9 @@ For leaders, Local Hero now pays once a state, not once a seat.
 
 `reachPerks` in `officeEffects.ts` lists every perk that adds reach, so a new one is a line.
 
-**Desk scene (live in New Rules).** The owner chose “late night war room” on 27 December from the drafts. The office is now an early 2000s auction site, Backbench Bargains, on a monitor for PC or a phone lying on the desk.
+**Desk scene (live in New Rules).** The owner chose “late night war room” on 27 December from the drafts. The office is Backbench Bargains, a marketplace for campaign favours, on a monitor for PC or a phone lying on the desk.
+
+**Built to the leadership desk's standard (30 December).** The window is the same browser as the laptop in the leadership room: a tab with the site's own icon, back and forward, a padlock and address that follows the page, and a taskbar with the evening's clock. The site is a modern marketplace: masthead with the wordmark, the evening and your PP, a search line with the page tabs, then listings with a picture, title, what it does, its type and price, and one Buy button each. Tonight's offers, the weekly card swap, what you own and tomorrow's hand all share the one list style. Phones get the same site with a slim address bar and no taskbar.
 
 - `OfficeRoom.tsx` lays out the room. `layoutFor` keeps the words at a readable size and crops the edges of the room first. Under 960 px wide it’s a phone, and under 560 px tall there’s no room at all.
 - `tools/office-scene.py` draws the fixed parts to one scale and writes `officeScene.ts`. Change the drawing there. Every cord ends somewhere: the mouse and keyboard behind the monitor, and the lamp and monitor at the power point.

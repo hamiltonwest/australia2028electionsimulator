@@ -17,6 +17,7 @@ type Pick={from:'offer',slot:number}|{from:'owned',uid:number}
 const same=(a:Pick|undefined,b:Pick)=>!!a&&a.from===b.from&&(a.from==='offer'?a.slot===(b as {slot:number}).slot:a.uid===(b as {uid:number}).uid)
 const rows=['Venue','Diary','Crew']
 const label=(x:Item)=>x.kind==='perk'?'Perk · '+x.tier![0].toUpperCase()+x.tier!.slice(1):x.kind==='booking'?'Booking · '+rows[x.row!]:'Advantage · Once'
+const Arrow=({d}:{d:string})=><svg viewBox="0 0 24 24"><path d={d}/></svg>
 const Picture=({x}:{x:Item})=>x.kind==='booking'?<img src={artSrc(x.id)} alt="" draggable={false}/>:<span className="ofMark"><ModIcon of={x.icon}/></span>
 
 export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight's graph and map. */wall?:Wall,office:Office,place:'Electorate Office'|'Campaign HQ',dispatch:(d:Doing)=>void,side?:ReactNode,/** Step out to the map and come back to the same desk. */peek?:()=>void}){
@@ -81,15 +82,21 @@ export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight
  const mini=(o:Owned)=>{const x=item(o.id);return <span className="ofPlace" key={o.uid}><button type="button" className="ofMini" data-kind={x.kind} data-tier={x.tier} aria-label={x.name+'. Sells for '+refund(o)+' PP'} {...tap({from:'owned',uid:o.uid})}><span data-grip><Picture x={x}/></span><b>{x.name}</b></button></span>}
  const next=ahead(s.day,s.setup.role,s.live)
  return <OfficeRoom wall={wall} open={()=>turn('wall')}><div className="cdesk office" data-pace={animationPace()||undefined}>
-  <div className="ofWindow" aria-hidden="true"><b>Backbench Bargains - {place}</b><span><i>Address</i><em>www.backbenchbargains.example/{lead?'hq':'office'}/evening-{s.day}</em></span></div>
-  <header className="ofTop"><h1 aria-label="Backbench Bargains">backbench<span>bargains</span></h1><p>{place} · Evening {s.day} of {LAST} · {dayName(s.day)} <span>{next}</span></p>
+  <div className="ofChrome" aria-hidden="true">
+   <div className="ofTabs_"><span className="ofTab"><span className="ofFav">b</span>Backbench Bargains<u>&nbsp;– {place}</u></span><span className="ofCtl"><i/><i/><i className="ofX"/></span></div>
+   <div className="ofUrl"><span className="ofNv"><i><Arrow d="M14 5l-7 7 7 7M7.500 12H20"/></i><i><Arrow d="M10 5l7 7-7 7M16.500 12H4"/></i></span>
+    <p><svg viewBox="0 0 16 16"><path d="M4 7.500h8v5.500H4zM5.500 7.500v-2a2.500 2.500 0 0 1 5 0v2"/></svg><span>backbenchbargains.au/{lead?'hq':'office'}/evening-{s.day}{tab==='wall'?'/wall':''}</span></p>
+    <i key={tab+s.day+s.refreshes} className="ofLd"/></div></div>
+  <header className="ofTop"><h1 aria-label="Backbench Bargains">backbench<span>bargains</span></h1>
+   <p className="ofWhen">{place} · Evening {s.day} of {LAST} · {dayName(s.day)} <span>{next}</span></p>
    <div className="ofTopRight">{peek&&<button type="button" className="ofPeek" onClick={peek} aria-label="See the Map"><span className="wide">See the Map</span><span className="slim">Map</span></button>}<div className="ofPower" key={s.pp}><ModIcon of="power"/><b>{s.pp}</b><small>PP</small></div></div></header>
-  {wall&&<nav className="ofTabs" aria-label="Pages"><button type="button" aria-pressed={tab==='offers'} onClick={()=>turn('offers')}>Tonight’s Offers</button><button type="button" aria-pressed={tab==='wall'} onClick={()=>turn('wall')}>Campaign Wall</button></nav>}
+  <div className="ofMeta">{wall&&<nav className="ofTabs" aria-label="Pages"><button type="button" aria-pressed={tab==='offers'} onClick={()=>turn('offers')}>Tonight’s Offers</button><button type="button" aria-pressed={tab==='wall'} onClick={()=>turn('wall')}>Campaign Wall</button></nav>}
+   <span className="ofFind" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>{tab==='wall'?'Search the campaign wall':'Search tonight’s offers'}</span></div>
   <div className="ofBody">{tab==='wall'&&wall?<WallTab wall={wall}/>:<div className="ofMain" role="main"><div className="ofShop">
    {s.exchange?<div className="ofSwaps"><h2>Change One Card</h2><p>Swap a card for one you left out, or a second copy of one you have. It’s free, and you can do it twice a campaign. Or keep your deck as it is. Tonight’s offers come next.</p>
     {s.exchange.map((x,k)=>{const card=types[x.row].find(c=>c.id===x.into)!,out=cardOf(x.row,x.out),call=(c:typeof card)=>x.row===0?c.text.split(' · ')[0]:c.name
      return <button type="button" key={k} onClick={()=>dispatch({type:'exchange',pick:k})}><img src={artSrc(x.into)} alt=""/><b>Add {call(card)}</b><span>{rowNames[x.row]} · {card.cost} stamina, +{card.reach} reach · {x.fresh?'New to your deck, good':'Second copy, good'} for {x.why}. Your {x.only?'only':'spare'} {call(out)} leaves</span></button>})}
-    <button type="button" className="keep" onClick={()=>dispatch({type:'exchange',pick:-1})}>Keep My Deck</button></div>:<><div className="ofHeads" aria-hidden="true"><span>Picture</span><span>Item</span><span>Type</span><span>Price</span></div><div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
+    <button type="button" className="keep" onClick={()=>dispatch({type:'exchange',pick:-1})}>Keep My Deck</button></div>:<><div className="ofHeads"><b>Tonight’s Offers</b><small>{s.stock.filter(o=>'id' in o).length} of {s.stock.length} still listed · {s.pp} PP to spend</small></div><div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
     if(!('id' in o))return <div className="ofPlace ofEmpty" key={k}><p>{'sold' in o?item(o.sold).name+' bought':o.none}</p></div>
     const x=item(o.id),why=buyBlock(s,o),cut=o.price<x.price
     return <div className="ofPlace" key={s.day+'-'+s.refreshes+'-'+k} style={{'--n':k} as CSSProperties}><button type="button" className="ofCard" data-kind={x.kind} data-tier={x.tier} data-no={!!why||undefined} {...tap({from:'offer',slot:k})}>
@@ -117,6 +124,7 @@ export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight
    <button type="button" disabled={!!refreshWhy||!!s.exchange} onClick={()=>dispatch({type:'refresh'})}><span>Refresh</span><small>{refreshWhy||refreshPrice(s)+' PP for four new offers'}</small></button>
    <button type="button" disabled={!s.before} onClick={()=>{say('Undone. '+s.before!.pp+' PP.');dispatch({type:'undo'})}}><span>Undo</span><small>{s.before?s.before.label:'Nothing to undo'}</small></button>
    <button type="button" className="ofOn" onClick={()=>dispatch({type:'next'})}><span>Continue →</span></button></footer>
+  <div className="ofTask" aria-hidden="true"><span className="ofSt"/><time>{8+Math.floor(s.day/9)}:{String(4+s.day*7%50).padStart(2,'0')} pm<br/>{dayName(s.day).split(' ')[0]}</time></div>
   <p className="srOnly" role="status">{said}</p>
  </div></OfficeRoom>
 }

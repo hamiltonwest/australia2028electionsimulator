@@ -987,6 +987,7 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Preferences and how-to-vote cards | `preferences.ts`, `groups.ts`, `HtvEvent.tsx`, `htvCards.ts`, `htv.css` |
 | Local stakes and national stakes | `stakes.ts`, and `national` in `voting.ts`. National goals are `seatTargets` in `house.ts` |
 | Election night, rating, Margin Goal | `night.ts`, `Night.tsx`, `NightMap.tsx`, `night.css` |
+| The campaign office (Backbench Bargains) | `OfficeDesk.tsx`, `office.css`, `OfficeRoom.tsx`, `OfficeWall.tsx`, `officeScene.ts`, `office.ts`, `officeStock.ts`, `officeEffects.ts` |
 | The live stream, its figures and its chat | `LiveStream.tsx`, `liveStream.css`, `LiveScreens.tsx`, `broadcast.ts`, `liveRows.ts`, `chatter.ts`, `nationalNight.ts`, `NationalNight.tsx` |
 | Your Results and New Campaign | `liveResults.css`, `talks.css`, `collection/Rewards.tsx`, `playAgain.ts` |
 | Wikipedia after the count | `WikiStage.tsx`, `WikiReader.tsx`, `wikiViews.ts`, `wikiBuild.mjs`, `wikiBridge.js`, `wikiLayout.js`, `wikiStory.js`, `wikiCoverage.ts`, `wikiArchive.ts`, `wikiReader.css`, `wikiStage.css` |
