@@ -488,6 +488,14 @@ const calm=<T extends {kind:'canvass'|'attack',target:string,area:number}>(g:{hq
 export function leaves(g:Playing,cards:Pick3,a:ReturnType<typeof assess>,success:boolean,convert=false,office?:{due:number,stamina:number}){
  if(!g.fresh||!a.now||!a.intent)return
  const map=settle({...g,...g.fresh},cards,{covered:a.covered,turn:g.orders.length+1,intent:calm(g,a.intent),...a.now},success,{convert,deep:deepens(g.hq)})
+ const dStand=(a.trait.stand&&(success||a.trait.stand<0)?a.trait.stand:0)+(a.local.stand&&(success||a.local.stand<0)?a.local.stand:0)
+ if(dStand&&g.sites?.seat&&a.area&&map.standing){
+  const was=map.standing[a.area.index]??0,nowStand=Math.max(-3,Math.min(3,was+dStand))
+  if(nowStand!==was){
+   map.standing[a.area.index]=nowStand
+   map.receipts.push({mark:nowStand>was?'gain':'loss',source:leaders[g.leader!].name,text:(nowStand>was?'+':'')+(nowStand-was)+' Standing in '+a.area.name})
+  }
+ }
  if(g.hq&&a.hq&&office)map.receipts.push(...officeReceipts(g.hq,cards,officeCtx(g,a,hearingKept(office.due,cards[1],g.orders.length+1)),a.hq,success,office.stamina-a.cost,a.swing(false)>lossOf(a)))
  return map
 }

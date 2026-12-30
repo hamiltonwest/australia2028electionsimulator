@@ -2,6 +2,7 @@
 // one strength and one weakness from the shared list every candidate uses, and nothing repeated from their leader card.
 // Members who are not here already have a pair of their own in members.ts or nominees.ts.
 import {effectWords,good as goodEffects,memberExtra,type Bad,type Good,type Play} from './memberEffects.ts'
+import {members} from './members.ts'
 
 export const candidateTraits:Record<string,[string,Good,string,Bad]>={
  // Sitting members whose old pair was generic, or too close to their leader card
@@ -64,66 +65,80 @@ export const candidateTraits:Record<string,[string,Good,string,Bad]>={
  don_chipp:['Hotham Maverick','freshPP','Small-Party Budget','large'],
  natasha_stott_despoja:['Campus Organiser','forumSupport','Upper-House Habits','large'],
  // Party leaders who are not running for a House seat
- pauline_hanson:['Fish and Chip Shop','venueLocal','Big-City Protests','large'],
- matt_canavan:['Rockhampton Office','near','City Backlash','mediaOdds'],
- david_shoebridge:['Former State MP','forum','Budget Estimates Manner','mediaDiary'],
+ pauline_hanson:['Fish and Chip Shop','venueLocal','Big-City Protests','supportLoss'],
+ matt_canavan:['Rockhampton Office','farTravel','City Backlash','mediaOdds'],
+ david_shoebridge:['Former State MP','forumSupport','Budget Estimates Manner','mediaDiary'],
  // Series leaders without a House seat. Each name is a job they held, a place they come from or a well-known moment.
- christine_milne:['High School Teacher','forum','Fine-Print Answers','mediaOdds'],
- richard_di_natale:['Coburg Footballer','localCrew','Doctor’s Roster','mediaDiary'],
- adam_bandt:['Workplace Lawyer','rivalForum','Inner-City Label','far'],
+ christine_milne:['High School Teacher','forumSupport','Fine-Print Answers','mediaOdds'],
+ richard_di_natale:['Coburg Footballer','localUnity','Doctor’s Roster','mediaCost'],
+ adam_bandt:['Workplace Lawyer','rivalForum','Inner-City Label','heavyTravel'],
  larissa_waters:['Baby in the Chamber','localMedia','Canadian Paperwork','rivalOdds'],
- sarah_hanson_young:['Student Union President','fresh','Big-City Green','far'],
- nick_mckim:['Wilderness Guide','small','Blunt Questions','mediaOdds'],
- mehreen_faruqi:['Lahore to Sydney','mixed','Protest Backlash','large'],
- penny_allman_payne:['Lawyer Turned Teacher','forumLocal','Little Known South','large'],
- steph_hodgins_may:['Potato Farm Kid','farLocal','New Name','mediaDiary'],
- max_chandler_mather:['Renters’ Doorknocker','localDiary','CFMEU Rally Speech','mediaOdds'],
- malcolm_roberts:['Mining Engineer','farLocal','Seventy-Seven First Votes','localCrew'],
- cory_bernardi:['National Rower','rival','Walked from the Liberals','near'],
- mark_latham:['Liverpool Mayor','near','Party Switcher','repeat'],
- cathy_mcgowan:['Orange T-Shirts','localCrew','Shoestring Campaign','mediaCrew'],
- kerryn_phelps:['AMA President','mediaDiary','Wafer-Thin Win','rivalOdds'],
- simon_holmes_a_court:['Community Wind Farm','localLocal','Famous Surname','forum'],
- michaelia_cash:['Perth Workplace Lawyer','rivalMedia','High Volume','mediaCrew'],
- bridget_mckenzie:['Maths and PE Teacher','forum','Flight Upgrade Row','far'],
- jane_hume:['Superannuation Insider','mediaLocal','Booth Spies Remark','rivalOdds'],
- james_paterson:['Senator at Twenty-Eight','venueMedia','Policy-Heavy Pitch','localDiary'],
- perin_davey:['Murray Irrigation Years','venueLocal','Low City Profile','large'],
- jacinta_nampijinpa_price:['Alice Springs Councillor','localDiary','Front Bench Fallout','mediaDiary'],
- peter_costello:['Dollar Sweets Barrister','rivalLocal','The Smirk','localCrew'],
- julie_bishop:['Cherry Orchard Childhood','localLocal','Emoji Diplomacy','mediaOdds'],
- josh_frydenberg:['Tennis Circuit','near','Lost to a Teal','rivalOdds'],
- christopher_pyne:['Sturt at Twenty-Five','fresh','Moderate Faction Label','far'],
- keith_pitt:['Cane Farmer','venueLocal','Vatican Posting','localCrew'],
- mike_baird:['Investment Banker','mediaCrew','Council Mergers','localDiary'],
- gladys_berejiklian:['Metro Builder','mediaLocal','Integrity Inquiry','forum'],
- dominic_perrottet:['Toll Relief','far','icare Questions','mediaDiary'],
- john_barilaro:['Family Windows Business','localCrew','Koala Standoff','rivalOdds'],
- matt_kean:['Hornsby Local','localDiary','Talkback Target','mediaDiary'],
- dugald_saunders:['Dubbo Regular','localLocal','New to Canberra','mediaCrew'],
- jeff_kennett:['Beyond Blue Founder','forumLocal','School Closures','small'],
- campbell_newman:['Clem7 Tunnel Mayor','large','VLAD Laws','forum'],
- david_crisafulli:['Townsville TV Reporter','mediaMedia','Moved Seats South','near'],
- steven_marshall:['Space City Adelaide','venueMedia','Ramping Queues','forum'],
- peter_dutton:['Queensland Detective','rivalLocal','Another Servo Visit','repeat'],
- sussan_ley:['Shearers’ Cook','farLocal','Gold Coast Apartment','mediaOdds'],
- john_anderson:['Long-Form Interviewer','forumMedia','Soft Spoken','rival'],
- mark_vaile:['Taree Auctioneer','rival','Coal Company Chair','forum'],
- warren_truss:['Kingaroy Shire Chair','small','Few Soundbites','mediaDiary'],
- jenny_mcallister:['Labor Environment Network','forumLocal','Estimates Regular','mediaCrew'],
- anne_ruston:['Renmark Regular','farLocal','Home in the Riverland','near'],
- claire_chandler:['Huon Valley Raised','small','Blunt Interviews','localCrew'],
- sarah_henderson:['Law and Television','mediaMedia','Changed Chambers','localDiary'],
- andrew_bragg:['Geelong Cats Loyalist','localDiary','Committee Reports','forum'],
- james_mcgrath:['Booth Worker’s Friend','venueLocal','Party Machine','mediaDiary'],
- dave_sharma:['Foreign Affairs Desk','mediaDiary','Wentworth Defeats','rivalOdds'],
- campaign_manager:['Behind the Scenes','localCrew','Camera Shy','mediaDiary']
+ sarah_hanson_young:['Student Union President','freshPP','Big-City Green','far'],
+ nick_mckim:['Wilderness Guide','farTravel','Blunt Questions','mediaOdds'],
+ mehreen_faruqi:['Lahore to Sydney','mixed','Protest Backlash','supportLoss'],
+ penny_allman_payne:['Lawyer Turned Teacher','forumSupport','Little Known South','large'],
+ steph_hodgins_may:['Potato Farm Kid','farLocal','New Name','mediaCost'],
+ max_chandler_mather:['Renters’ Doorknocker','grassroots','CFMEU Rally Speech','mediaOdds'],
+ malcolm_roberts:['Mining Engineer','farLocal','Seventy-Seven First Votes','supportLoss'],
+ cory_bernardi:['National Rower','rivalShield','Walked from the Liberals','near'],
+ mark_latham:['Liverpool Mayor','nearStamina','Party Switcher','repeat'],
+ cathy_mcgowan:['Orange T-Shirts','localUnity','Shoestring Campaign','mediaCrew'],
+ kerryn_phelps:['AMA President','freshPP','Wafer-Thin Win','rivalOdds'],
+ simon_holmes_a_court:['Community Wind Farm','grassroots','Famous Surname','supportLoss'],
+ michaelia_cash:['Perth Workplace Lawyer','rivalCalm','High Volume','unityLoss'],
+ bridget_mckenzie:['Maths and PE Teacher','forumSupport','Flight Upgrade Row','heavyTravel'],
+ jane_hume:['Superannuation Insider','mediaSafe','Booth Spies Remark','rivalOdds'],
+ james_paterson:['Senator at Twenty-Eight','rivalCalm','Policy-Heavy Pitch','localDrain'],
+ perin_davey:['Murray Irrigation Years','farTravel','Low City Profile','large'],
+ jacinta_nampijinpa_price:['Alice Springs Councillor','farTravel','Front Bench Fallout','mediaCost'],
+ peter_costello:['Dollar Sweets Barrister','rivalShield','The Smirk','localCrew'],
+ julie_bishop:['Cherry Orchard Childhood','localUnity','Emoji Diplomacy','mediaOdds'],
+ josh_frydenberg:['Tennis Circuit','nearStamina','Lost to a Teal','rivalOdds'],
+ christopher_pyne:['Sturt at Twenty-Five','freshPP','Moderate Faction Label','heavyTravel'],
+ keith_pitt:['Cane Farmer','grassroots','Vatican Posting','unityLoss'],
+ mike_baird:['Investment Banker','mediaSafe','Council Mergers','localDrain'],
+ gladys_berejiklian:['Metro Builder','pollStanding','Integrity Inquiry','supportLoss'],
+ dominic_perrottet:['Toll Relief','farTravel','icare Questions','mediaCost'],
+ john_barilaro:['Family Windows Business','localUnity','Koala Standoff','rivalOdds'],
+ matt_kean:['Hornsby Local','nearStamina','Talkback Target','mediaCost'],
+ dugald_saunders:['Dubbo Regular','farTravel','New to Canberra','unityLoss'],
+ jeff_kennett:['Beyond Blue Founder','forumSupport','School Closures','small'],
+ campbell_newman:['Clem7 Tunnel Mayor','pollStanding','VLAD Laws','supportLoss'],
+ david_crisafulli:['Townsville TV Reporter','mediaSafe','Moved Seats South','near'],
+ steven_marshall:['Space City Adelaide','rivalCalm','Ramping Queues','supportLoss'],
+ peter_dutton:['Queensland Detective','rivalShield','Another Servo Visit','repeat'],
+ sussan_ley:['Shearers’ Cook','farTravel','Gold Coast Apartment','mediaOdds'],
+ john_anderson:['Long-Form Interviewer','forumSupport','Soft Spoken','rivalHeat'],
+ mark_vaile:['Taree Auctioneer','rivalShield','Coal Company Chair','supportLoss'],
+ warren_truss:['Kingaroy Shire Chair','grassroots','Few Soundbites','mediaCost'],
+ jenny_mcallister:['Labor Environment Network','forumSupport','Estimates Regular','unityLoss'],
+ anne_ruston:['Renmark Regular','farTravel','Home in the Riverland','near'],
+ claire_chandler:['Huon Valley Raised','small','Blunt Interviews','localDrain'],
+ sarah_henderson:['Law and Television','mediaSafe','Changed Chambers','localDrain'],
+ andrew_bragg:['Geelong Cats Loyalist','nearStamina','Committee Reports','supportLoss'],
+ james_mcgrath:['Booth Worker’s Friend','pollStanding','Party Machine','mediaCost'],
+ dave_sharma:['Foreign Affairs Desk','freshPP','Wentworth Defeats','rivalOdds'],
+ campaign_manager:['Behind the Scenes','localUnity','Camera Shy','mediaCost']
 }
-const has=(id?:string)=>!!id&&Object.hasOwn(candidateTraits,id)
+const betaGood:Partial<Record<Good,Good>>={
+ localLocal:'localUnity',allLocal:'grassroots',forum:'forumSupport',far:'farTravel',
+ near:'nearStamina',poll:'pollStanding',rival:'rivalShield',fresh:'freshPP',
+ mediaMedia:'mediaSafe',venueMedia:'rivalCalm'
+}
+const betaBad:Partial<Record<Bad,Bad>>={
+ mediaCrew:'unityLoss',forum:'supportLoss',far:'heavyTravel',
+ mediaDiary:'mediaCost',localDiary:'localDrain',rival:'rivalHeat'
+}
+function pairFor(id:string):[string,Good,string,Bad]{
+ if(Object.hasOwn(candidateTraits,id))return candidateTraits[id]
+ const [,,g,up,b,down]=members[id as keyof typeof members]
+ return [g,betaGood[up as Good]??(up as Good),b,betaBad[down as Bad]??(down as Bad)]
+}
+const has=(id?:string)=>!!id&&(Object.hasOwn(candidateTraits,id)||Object.hasOwn(members,id))
 export {has as ownCandidate}
-export const candidateWords=(id:string):[string,string,string,string]=>{const [g,good,b,bad]=candidateTraits[id];return [g,effectWords(good,false),b,effectWords(bad,true)]}
+export const candidateWords=(id:string):[string,string,string,string]=>{const [g,good,b,bad]=pairFor(id);return [g,effectWords(good,false),b,effectWords(bad,true)]}
 export function candidateEffect(id:string,p:Play){
- const [g,good,b,bad]=candidateTraits[id],x=memberExtra(good,bad,p)
+ const [g,good,b,bad]=pairFor(id),x=memberExtra(good,bad,p)
  return {...x,on:[...(x.firedG?[g]:[]),...(x.firedB?[b]:[])]}
 }
-export const candidateNamed=(id?:string):readonly string[]=>id&&has(id)?(goodEffects[candidateTraits[id][1]][3] as {cards?:readonly string[]}|undefined)?.cards??[]:[]
+export const candidateNamed=(id?:string):readonly string[]=>id&&has(id)?(goodEffects[pairFor(id)[1]][3] as {cards?:readonly string[]}|undefined)?.cards??[]:[]

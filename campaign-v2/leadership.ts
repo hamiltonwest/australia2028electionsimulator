@@ -27,6 +27,7 @@ import {talks as hold,type Talk} from './negotiation.ts'
 import {dailyPower,mods,progress,taskPay,withMods,type Held,type Task} from './partyRoomMods.ts'
 
 import {roles,challengers,isChallenger,profileOf,type Challenger,type Profile} from './nationalLeaders.ts'
+import {nationalTraitsFx} from './nationalTraits.ts'
 export {roles,challengers,isChallenger,profileOf,type Challenger,type Profile}
 export const actions=[
  {mode:'Volunteer Drive',cost:1,risk:5,gain:14,loss:10},
@@ -60,12 +61,16 @@ export function terms(who:Party|Profile,desk:Desk,turn:number,order:Order,trip?:
  const now=trip?.now,bonus=standing*(now?fresher.step:2)
  const rush=trip?.office?.viral?1.5:1
  const gain=Math.round(rush*((trip?Math.max(2,option.gain+(.55*(trip.reach+(trip.office?.wins??0)-39+(now?.ease??0)))):option.gain)*scale*(fx.gain??1)*(fx.gainAt?.[option.cost]??1)+bonus))
- const loss=trip?.office?.shield?0:Math.round(option.loss*late*(fx.loss??1)*(now?.lossScale??1))
+ const shield=fx.shield?Math.max(0,1-fx.shield):1
+ const loss=trip?.office?.shield?0:Math.round(option.loss*late*(fx.loss??1)*shield*(now?.lossScale??1))
  return {...option,repeat,gain,loss,standing,bonus,risk:Math.max(0,Math.max(3,option.risk+Number(repeat)*(fx.repeat??0)+(fx.riskAt?.[option.cost]??0)+(fx.risk??0)+(trip?.risk??0))-(trip?.office?.odds??0))}
 }
 
 /** The leader on a given day in a given seat, with whatever the party room left behind. */
-export const leaderAt=(save:Pick<Leadership,'party'|'leader'|'opening'>,turn:number,row?:{state:string,margin:number})=>withMods(profileOf(save),save.opening?.mods,turn,row)
+export const leaderAt=(save:Pick<Leadership,'party'|'leader'|'opening'>,turn:number,row?:{state:string,margin:number})=>{
+ const base=profileOf(save),fx=save.leader?{...nationalTraitsFx(save.leader),...base.fx}:base.fx
+ return withMods({...base,fx},save.opening?.mods,turn,row)
+}
 export const HONEYMOON=7
 function validOpening({opening:o,leader}:Leadership){
  return o===undefined||!!leader&&!!o&&[o.unity,o.support,o.power].every(n=>Number.isInteger(n)&&n>=1&&n<=100)&&Number.isFinite(o.swing)&&Math.abs(o.swing)<=3&&
@@ -80,8 +85,13 @@ function notes({fx,strength,liability}:Profile,cost:number,repeat:boolean,backfi
  if(risk>0)out.push(liability+' · +'+risk+' risk points')
  if(risk<0)out.push(strength+' · −'+-risk+' risk points')
  if(backfire&&fx.loss)out.push(liability+' · +'+pct(fx.loss)+' visit loss')
+ if(backfire&&fx.shield)out.push(strength+' · −'+Math.round(fx.shield*100)+'% visit loss')
  if(!backfire&&gain>1)out.push(strength+' · +'+pct(gain)+' visit gain')
  if(!backfire&&pitch>0)out.push(strength+' · +'+pitch+' pitch')
+ if(!backfire&&fx.pp)out.push(strength+' · +'+fx.pp+' PP')
+ if(!backfire&&fx.sup)out.push(strength+' · +'+fx.sup+' Confidence')
+ if(!backfire&&fx.uni)out.push(strength+' · +'+fx.uni+' Unity')
+ if(!backfire&&fx.stand)out.push(strength+' · +'+fx.stand+' Standing')
  return out
 }
 
@@ -272,6 +282,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
   const targetState=poll.rows.find(r=>r.name===order.seat)?.state??''
   const beforeStand=standing[targetState]??0
   const player=visit(save,turn,desk,poll,order,trip,pp,tracks,beforeStand,fresh)
+  const who=leaderAt(save,turn,poll.rows.find(r=>r.name===order.seat))
   if(pp){
    if(stateOf(poll,originSeat)!==baseState&&player.state===baseState)baseWeek=weekOf(turn)
    let afterStand=player.backfire?beforeStand:Math.min(3,beforeStand+1)
@@ -281,6 +292,10 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     Object.assign(standing,left.standing);afterStand=standing[player.state]??0
     ground={...left.ground,intents:[...left.ground.intents,fresh.intent!.kind]};unity=left.unity;receipts[i]=left.receipts
    }else if(afterStand)standing[player.state]=afterStand
+   if(!player.backfire&&who.fx.stand){
+    afterStand=Math.min(3,(standing[player.state]??0)+who.fx.stand)
+    if(afterStand!==standing[player.state]){standing[player.state]=afterStand;if(receipts[i])receipts[i]!.push({mark:'gain',source:who.name,text:'+'+who.fx.stand+' Standing in '+player.state})}
+   }
    standingHistory.push({state:player.state,before:beforeStand,after:afterStand})
   }
   if(trip){
@@ -294,11 +309,13 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
      receipts[i]!.push(...officeReceipts(hq,trip.cards,ctx,trip.office,!player.backfire,stamina-trip.spent,true))
      if(ground&&banksStory(hq,trip.cards[1],!player.backfire,turn))ground={...ground,story:turn+1}
     }
-    const report=previewEffects(tracks,trip.cards,previous,followup,order.play?.decision,desk.recent.includes(player.seat),false,unity,hq&&officeChanges(hq,trip.cards,ctx))[player.backfire?'backfire':'success']
+    const traitFx=!player.backfire&&(who.fx.sup||who.fx.uni)?{source:'leader-trait',name:who.name,unity:who.fx.uni??0,support:who.fx.sup??0}:undefined
+    const report=previewEffects(tracks,trip.cards,previous,followup,order.play?.decision,desk.recent.includes(player.seat),false,unity,hq&&officeChanges(hq,trip.cards,ctx),traitFx)[player.backfire?'backfire':'success']
     effects[i]=report
     tracks=report.after
     if(order.play?.flip&&!(hq?.deck&&trip.pair.name==='Morning Rush'&&turn<DAYS))throw Error('No Diary to bring forward')
     if(hq)closeDeck(hq,carry,turn,order.play?.flip,trip.cards)
+    if(pp&&!player.backfire&&who.fx.pp)officePost(pp,turn,who.name,who.fx.pp)
     if(hq&&pp&&trip.office&&turn<DAYS){
      const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,spent:trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,kept:ctx.kept,met:ctx.met,struck:receipts[i]?.some(r=>/^Rival unanswered/.test(r.text)),survived:report.changes.some(c=>c.source==='survivor')})
      tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',Math.max(-pp.balance,end.chest))

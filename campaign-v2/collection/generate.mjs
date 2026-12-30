@@ -10,7 +10,7 @@ import {imageOf} from '../data.ts'
 import {commons,guests,others} from '../guests.ts'
 import {newLeaders} from '../newLeaders.ts'
 import {leaderTraits,words} from '../leaderTraits.ts'
-import {candidateWords} from '../candidateTraits.ts'
+import {candidateWords,ownCandidate} from '../candidateTraits.ts'
 import {partyOf,memberService,tierOf} from '../service.ts'
 const require=createRequire(import.meta.url)
 require('../../assets/js/campaign-achievements.js')
@@ -42,7 +42,7 @@ const candidates=Object.entries(homes).sort(([a],[b])=>a.localeCompare(b,'en-AU'
  const n=nominees[id],pool=window.SIM.DATA.seats.find(s=>s.n===seat).st
  return {id:'candidate:'+id,person:id==='katter_kennedy'?'bob_katter':id,kind:'candidate',pool,seat,
   number:'',name:n.name,party:partyOf(seat),grade:tierOf(memberService[seat][1]),
-  art:{src:imageOf(n.name).slice(3),pos:'50% 15%',credit:directory},traits:localTraits[id],ticket:[],adapted:true}
+  art:{src:imageOf(n.name).slice(3),pos:'50% 15%',credit:directory},traits:ownCandidate(id)?candidateWords(id):localTraits[id],ticket:[],adapted:true}
 })
 // The board photo is a close crop of the leader card's own picture, or the portrait from the member directory.
 const cropped=new Set('john_mcewen john_gorton malcolm_fraser doug_anthony tim_fischer'.split(' '))

@@ -175,8 +175,7 @@ Currently `leadership.ts` only checks `fx` from `nationalLeaders.ts` (Albanese a
 3. **Phase 3 · Tier B–E Leaders & Candidate Sweep — DONE (30 Dec 2026):**
    - Reworked all remaining Tier B–E leaders in `leaderTraits.ts` (all 143 entries now use varied non-reach levers appropriate to their tier) and regenerated `LEADER-TRAITS.md`.
    - Expanded `memberEffects.ts` with 10 new non-reach `good` keys (`localUnity`, `forumSupport`, `farTravel`, `nearStamina`, `pollStanding`, `rivalShield`, `freshPP`, `mediaSafe`, `grassroots`, `rivalCalm`) and 6 new non-reach `bad` keys (`unityLoss`, `supportLoss`, `heavyTravel`, `mediaCost`, `localDrain`, `rivalHeat`), all gated behind `ownCandidate()` / `experiment` so the standard game is untouched.
-   - Wired `memberExtra()` and `candidateNamed()` into `candidateTraits.ts`, `cardRun.ts` (including `newDeck()`), `Table.tsx`, and `verdict.ts`, and upgraded sitting members and Vault Legend candidates in `candidateTraits.ts`.
-   - *Optional follow-up:* `members.ts` (regular sitting MPs without an override in `candidateTraits.ts`) still uses the original reach/odds list unless overridden in `candidateTraits.ts`.
-4. **Phase 4 · National `fx` Hook & Docs — NEXT:**
-   - Wire `nationalTraits` into `leadership.ts` (`fx`) for national campaigns.
-   - Update `ROADMAP.md` and `BALANCE-B2.md`.
+   - Wired `memberExtra()` and `candidateNamed()` into `candidateTraits.ts`, `cardRun.ts` (including `newDeck()`), `Table.tsx`, and `verdict.ts`, upgraded all 109 `candidateTraits.ts` entries, and upgraded all 135 sitting MPs in `members.ts` for beta play via `betaGood`/`betaBad` without altering the standard game.
+4. **Phase 4 · National `fx` Hook & Docs — DONE (30 Dec 2026):**
+   - Extended `Effects` in `nationalLeaders.ts` with `pp`, `sup`, `uni`, `stand`, and `shield`, enriched all 14 `challengers`, created `nationalTraits.ts` (`nationalTraitsFx()`), and wired all new national levers into `leadership.ts` (`terms()`, `leaderAt()`, `notes()`, and `leadership()`).
+   - Regenerated `LEADER-TRAITS.md`, `catalogue.json`, `made.json`, and updated `ROADMAP.md`.
