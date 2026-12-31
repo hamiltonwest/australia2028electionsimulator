@@ -222,9 +222,14 @@
 @keyframes signDown{from{transform:none;opacity:1}to{transform:rotate(80deg) translateY(2px);opacity:0}}
 
 /* N1.1: pairs on the hand. The place name keeps its own line, a partner card lifts its edge, and the pairs list says what is missing. */
-.cdesk .handSlot[data-partner]>.frame{outline:3px solid var(--gold);outline-offset:1px}.cdesk .handSlot[data-partner]:after{content:"★";position:absolute;z-index:6;left:50%;top:-14px;translate:-50% 0;width:26px;height:26px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--ink);color:var(--ink);font-size:15px;line-height:26px;text-align:center;pointer-events:none}
+.cdesk .handSlot[data-partner]>.frame{box-shadow:0 0 0 2px var(--gold),0 0 16px 3px #f3d58a99}
+:root[data-pace]:not([data-pace="0"]) .cdesk .handSlot[data-partner]>.frame{animation:partnerGlow 1.8s ease-in-out infinite}
+@keyframes partnerGlow{0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 12px 2px #f3d58a77}50%{box-shadow:0 0 0 2.5px var(--gold),0 0 22px 6px #f3d58acc}}
+.cdesk .handSlot[data-partner]:after{content:"★";position:absolute;z-index:6;left:50%;top:-14px;translate:-50% 0;width:26px;height:26px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--ink);color:var(--ink);font-size:15px;line-height:26px;text-align:center;pointer-events:none}
 :root[data-pace]:not([data-pace="0"]) .cdesk .handSlot[data-partner]:after{animation:partnerStar 1.8s ease-in-out infinite}
 @keyframes partnerStar{0%,100%{transform:scale(1)}50%{transform:scale(1.12);box-shadow:0 0 0 2px var(--ink),0 0 10px 2px var(--gold)}}
+.cdesk .handArea[data-combo-tier="3"] .tray button[data-pair]{box-shadow:0 0 14px 4px #f3d58acc}
+.cdesk .handArea[data-combo-tier="3"] .thread[data-on]{box-shadow:0 0 12px 3px var(--gold)}
 .cdesk .hintNote .slim{display:none}.cdesk .cardTab .swapNote small{display:flex;max-width:100%;white-space:nowrap}.cdesk .swapNote small>span:last-child{display:flex;gap:3px;min-width:0}.cdesk .swapNote i{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;text-decoration:line-through}
 .cdesk .planDetails>div{max-height:min(62vh,560px);overflow-y:auto}.cdesk .planDetails .pairWhy{padding:8px 11px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:600}
 .cdesk .pairSheet h3{margin:16px 0 6px;font:700 17px/1.1 var(--display)}.cdesk .pairGaps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;margin:0;font-size:14px;line-height:1.25}.cdesk .pairGaps dt{font-weight:700}.cdesk .pairGaps small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}.cdesk .pairGaps dd{margin:0;font-weight:600;color:#7a3410}

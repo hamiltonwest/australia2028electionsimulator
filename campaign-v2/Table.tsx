@@ -515,7 +515,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     <div className="mapColumn">
      <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas.map((a,k)=>({...a,name:a.name+(g.fresh?.teams[k]?' · Team':'')+(intent?.kind==='canvass'&&intent.area===k?' · −1 tonight':''),standing:g.standing[k]??0})):undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
     </div>
-    {current?<DeskHand ahead={deckView} key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
+    {current?<DeskHand ahead={deckView} key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} comboTier={a?.now?.paid.tier??partialPaid?.tier??(a?.pair.name?2:0)} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
      stamina={{total:stamina+Number(save.queued==='extra'),spent:spent+Number(save.queued==='extra'&&!!a),next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} gaps={gaps} pin={(k,j)=>{
       snapshot()
       playCue(pins[k]===j?'release':'pin',soundPref())

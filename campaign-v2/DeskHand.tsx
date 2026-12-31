@@ -56,11 +56,11 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,next,partners,play,
   {limit}</div></section>
 }
 
-type Hand={/** C3: tomorrow's draw for each row. */ahead?:RowAhead[],hand:Spot[][],selected:number[],pins:number[],combo:boolean[],last:boolean,dealKey:number,
+type Hand={/** C3: tomorrow's draw for each row. */ahead?:RowAhead[],hand:Spot[][],selected:number[],pins:number[],combo:boolean[],comboTier?:0|2|3,last:boolean,dealKey:number,
  stamina:{total:number,spent:number,next?:number,travel?:number},undo?:()=>void,tools?:ReactNode,
  limit:(k:number)=>ReactNode,play:(k:number,j:number)=>void,unplay:(k:number)=>void,pairs:PairPlan[],gaps:PairGap[],pin:(k:number,j:number)=>void,
  view:number,setView:(n:number)=>void,act:RefObject<((j:number)=>void)|undefined>,plan:Omit<PlanProps,'root'|'peek'>}
-export function DeskHand({ahead,hand,selected,pins,combo,last,dealKey,stamina,undo,tools,limit,play:commitPlay,unplay,pairs,gaps,pin,view,setView,act,plan}:Hand){
+export function DeskHand({ahead,hand,selected,pins,combo,comboTier,last,dealKey,stamina,undo,tools,limit,play:commitPlay,unplay,pairs,gaps,pin,view,setView,act,plan}:Hand){
  const root=useRef<HTMLDivElement>(null)
  const [peek,setPeek]=useState<string>(),[at,look]=useState<readonly [number,number]>()
  // The cards that would make a pair with the one under the pointer. Signature pairs come first.
@@ -106,7 +106,7 @@ export function DeskHand({ahead,hand,selected,pins,combo,last,dealKey,stamina,un
  act.current=j=>{if(selected[0]===j)go(0);else if(phone)play(0,j);else{go(0);commitPlay(0,j)}}
  const swipe=useSwipe(step=>{const k=view+step;if(view>=0&&k>=0&&k<3)go(k)})
  return <>
- <div className="handArea" ref={root} data-row={view} data-full={full||undefined}>
+ <div className="handArea" ref={root} data-row={view} data-full={full||undefined} data-combo-tier={comboTier||undefined}>
   <div className={'staminaBar'+(left<0?' short':'')}>
    <span className="meter"><span className="segments" aria-hidden="true">{Array.from({length:stamina.total},(_,n)=><i key={n} data-lit={n<left} style={{'--n':n} as CSSProperties}><Cell/></i>)}</span>
    <span className="staminaText" aria-live="polite"><span className="srOnly">Stamina </span>{phone&&stamina.spent>0&&<>{stamina.spent} used · </>}<strong>{left<0?-left:<Ticker value={left}/>}</strong>{left<0?' short':' left'}<span className="srOnly"> of {stamina.total}</span></span>

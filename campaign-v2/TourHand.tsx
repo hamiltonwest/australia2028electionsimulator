@@ -160,7 +160,7 @@ export function TourHand({lead,choice={},choose:decide=()=>{},seed=0,link,restor
   return <>
    {link.slot&&hq&&createPortal(<OfficeTray h={hq} turn={turn} used={choice.use} choices={choices} queued={decision} queue={x=>queue(x as Strategy|undefined)} loan={loanLimit(hq,tracks,turn)} lend={n=>decide({...choice,borrow:n||undefined})} peek={()=>decide({...choice,peek:true})}
      block={(x,row)=>useBlock(hq,x,{turn,hand,tracks,card:row?hand[row][picks[row]]:undefined,due:!!tour.due,low:depleted(tracks.support)})} play={u=>decide({...choice,use:u?.row?{...u,card:dealtId(hand[u.row][picks[u.row]])}:u})}/>,link.slot)}
-   <DeskHand ahead={deckView} act={link.act} hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.now?[...trip.now.paid.slots]:partialPaid?.tier?[...partialPaid.slots]:trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
+   <DeskHand ahead={deckView} act={link.act} hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.now?[...trip.now.paid.slots]:partialPaid?.tier?[...partialPaid.slots]:trip?.pair.name?comboSlots(trip.cards):[false,false,false]} comboTier={trip?.now?.paid.tier??partialPaid?.tier??(trip?.pair.name?2:0)} last={last} dealKey={Number(deal)}
     view={link.view} setView={link.setView} stamina={{total:tour.stamina,spent,next:trip?.next,travel}} undo={undo} play={play} unplay={unplay} pairs={pairs} gaps={gaps} pin={(k,j)=>{
      const held=keep[k]?.slot===j
      snapshot()

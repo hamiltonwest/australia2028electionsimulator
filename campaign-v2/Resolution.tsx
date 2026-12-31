@@ -288,7 +288,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    <p className="subhead">{story.subhead}</p>
    {verdict.tier==='darkred'&&<div className="disasterAlert" role="note">Special bulletin · Heavy losses across the electorate after a costly misstep.</div>}
 
-   <div key={run} className={'reportCards fan'+(a.pair.name?' hasCombo':'')}>
+   <div key={run} className={'reportCards fan'+(a.pair.name?' hasCombo':'')} data-tier={a.now?.paid.tier||(a.pair.name?2:undefined)}>
     {a.pair.name&&comboState!=='pending'&&<svg className="comboArc" viewBox="0 0 360 46" aria-hidden="true">
      {slots[0]&&slots[1]&&<path d="M 54 34 Q 117 6 180 28"/>}
      {slots[1]&&slots[2]&&<path d="M 180 28 Q 243 6 306 34"/>}
