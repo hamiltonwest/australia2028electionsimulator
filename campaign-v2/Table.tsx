@@ -449,7 +449,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
-  const mask=a?.now?[...a.now.paid.slots]:all&&a?.pair.name?comboSlots(all):[false,false,false]
+  const blankCard={id:'',name:'',cost:0,next:0,text:'',tag:'rest',reach:0} as Card
+  const p0=current?.[0][selection[0]],p1=current?.[1][selection[1]],p2=current?.[2][selection[2]]
+  const partialTrio:Pick3|undefined=!all&&g.fresh&&picked.length===2?(p0&&p1?[p0,p1,blankCard]:p1&&p2?[blankCard,p1,p2]:p0&&p2?[p0,blankCard,p2]:undefined):undefined
+  const partialPaid=partialTrio?payNew(partialTrio):undefined
+  const mask=a?.now?[...a.now.paid.slots]:partialPaid?.tier?[...partialPaid.slots]:all&&a?.pair.name?comboSlots(all):[false,false,false]
   const party=leader==='campaign_manager'?'':side==='IND'?', campaign adviser':', party leader',extra=Number(save.queued==='extra')
   const lines:[string,string][]|undefined=a&&all?[...reachNotes(a,all,{candidate:person.name,leader:leaderCard.name+party}).map(signedNote),
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
@@ -520,9 +524,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards for '+redrawCost+' Power'+(held?' and clear pins':'')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 6.500A7 7 0 1 0 17 11M16.500 2.500v4.500H12"/></svg>{save.redraw?<span>Redrawn</span>:<>Redraw<small> · {redrawCost} Power{current.flat().some(c=>c.booked)?', lose booking':''}</small></>}</button>}
      limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
-     plan={{lead:!all?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:!over&&a?.now&&all?comboLine(all,a.now.paid)||undefined:a?.pair.discount&&!over?'−1 stamina':undefined,
-      combo:!over&&a?.now&&all&&a.now.paid.tier?{tier:a.now.paid.tier,badges:comboBadges(all,a.now.paid)}:undefined,
-      star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,cost:a?{spent:spent+extra,of:stamina+extra,
+     plan={{lead:!all?(partialPaid?.name?partialPaid.name:n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:!over&&a?.now&&all?comboLine(all,a.now.paid)||undefined:a?.pair.discount&&!over?'−1 stamina':undefined,
+      combo:!over&&a?.now&&all&&a.now.paid.tier?{tier:a.now.paid.tier,badges:comboBadges(all,a.now.paid)}:partialTrio&&partialPaid?.tier?{tier:partialPaid.tier,badges:comboBadges(partialTrio,partialPaid)}:undefined,
+      star:!!(a?.pair.name||partialPaid?.tier)&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,cost:a?{spent:spent+extra,of:stamina+extra,
        lines:[...costNotes(a,all!,leaderCard.name).map(signedNote),['Total cost',(spent+extra)+' of '+(stamina+extra)+' stamina']]}:undefined,why:all&&!g.fresh?overlap(all):'',ready:[...new Set(pairs.filter(p=>p.named).map(p=>p.name))],
       short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+brief(a.swing(true),true)+', else '+brief(a.swing(false),false):brief(a.swing(true),true)+(stake?'':' pts'),
       outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':(a.odds<100?a.odds+'% chance of '+full(a.swing(true),true)+', otherwise '+full(a.swing(false),false):full(a.swing(true),true)+' before events')+(mapOk?inBrief(mapOk.receipts).map(x=>' · '+x).join(''):'')+(courts(picked).length?' · '+courts(picked).join(' · ')+' if it goes well':''),

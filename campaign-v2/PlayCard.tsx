@@ -36,8 +36,10 @@ const Swap=({delta:{stamina,reach,short,pair,lost}}:{delta:Delta})=><span classN
 
 /** Phones use the pair's short name, so the photo and the place still show. */
 const Hint=({text}:{text:string})=>{
+ const tier=text.match(/^x([23]) \+(\d+)$/)
+ if(tier)return <span className="ribbon hintNote" data-tier={tier[1]}><b>x{tier[1]}</b><ModIcon of="reach"/>+{tier[2]}{tier[1]==='3'&&<><ModIcon of="stamina"/>−1</>}</span>
  const [,name,plus]=text.match(/^(.*?)( \+\d+)?$/)!
- return <span className="ribbon hintNote"><span className="wide">★ {text}</span><span className="slim">★ {shortPair(name)}{plus}</span></span>
+ return <span className="ribbon hintNote"><span className="wide">★ {name}</span><span className="slim">★ {shortPair(name)}</span>{plus&&<><ModIcon of="reach"/>{plus.trim()}</>}</span>
 }
 
 // Colour the number as well as signing it.

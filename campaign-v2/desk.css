@@ -166,6 +166,9 @@ body:has(.cdesk){background:#e9e1cd}
 :where(.cdesk) [data-tier=rare] .tierTag{background:#7a5410}:where(.cdesk) [data-tier=uncommon] .tierTag{background:#4b5157}:where(.cdesk) [data-tier=legendary] .tierTag{background:#6a3599}:where(.cdesk) .tierMark{width:11px;height:11px;fill:currentColor}
 :where(.cdesk) .rivalTag{position:absolute;right:0;top:4px;display:flex;align-items:center;gap:4px;padding:1px 7px 1px 8px;border-radius:4px 0 0 4px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;line-height:1.5}:where(.cdesk) .rivalTag .mi{color:#f3b27a}:where(.cdesk) .rivalTag svg:not(.mi){width:10px;height:12px;fill:var(--gold)}
 :where(.cdesk) .ribbon{bottom:2px;line-height:1.35;background:var(--gold);color:var(--ink);animation:unroll .34s var(--settle)}:where(.cdesk) .tierTag+.ribbon{bottom:26px}
+:where(.cdesk) .cardTab .hintNote{gap:4px;box-shadow:0 -2px 10px #f3d58a77}
+:where(.cdesk) .cardTab .hintNote b{padding:0 5px;border-radius:4px;background:var(--ink);color:var(--gold);font:800 12px/1.3 var(--text)}
+:where(.cdesk) .cardTab .hintNote .mi{width:12px;height:12px;fill:currentColor;--under:transparent}
 /* Card types. Sage, apricot and lavender stay clear of party red and blue. */
 :where(.cdesk) .frame[data-row="0"]{--tint:#e3ebd3;--tintDeep:#d5dfc1}:where(.cdesk) .frame[data-row="1"]{--tint:#fae5c9;--tintDeep:#f1d6b1}:where(.cdesk) .frame[data-row="2"]{--tint:#e7dff0;--tintDeep:#d8cde5}
 :where(.cdesk) .pcText{flex:none;display:flex;flex-direction:column;gap:2px;padding:4px 8px 5px;background:var(--tint,var(--stock));transition:background-color .18s,color .18s}

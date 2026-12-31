@@ -153,10 +153,14 @@ export function TourHand({lead,choice={},choose:decide=()=>{},seed=0,link,restor
     blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
   const n=cards.length,base=cards.reduce((sum,c)=>sum+c.reach,0)
+  const blankCard={id:'',name:'',cost:0,next:0,text:'',tag:'rest',reach:0} as Card
+  const p0=hand[0][selected[0]],p1=hand[1][selected[1]],p2=hand[2][selected[2]]
+  const partialTrio:Pick3|undefined=!trip&&now&&n===2?(p0&&p1?[p0,p1,blankCard]:p1&&p2?[blankCard,p1,p2]:p0&&p2?[p0,blankCard,p2]:undefined):undefined
+  const partialPaid=partialTrio?payNew(partialTrio):undefined
   return <>
    {link.slot&&hq&&createPortal(<OfficeTray h={hq} turn={turn} used={choice.use} choices={choices} queued={decision} queue={x=>queue(x as Strategy|undefined)} loan={loanLimit(hq,tracks,turn)} lend={n=>decide({...choice,borrow:n||undefined})} peek={()=>decide({...choice,peek:true})}
      block={(x,row)=>useBlock(hq,x,{turn,hand,tracks,card:row?hand[row][picks[row]]:undefined,due:!!tour.due,low:depleted(tracks.support)})} play={u=>decide({...choice,use:u?.row?{...u,card:dealtId(hand[u.row][picks[u.row]])}:u})}/>,link.slot)}
-   <DeskHand ahead={deckView} act={link.act} hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.now?[...trip.now.paid.slots]:trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
+   <DeskHand ahead={deckView} act={link.act} hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.now?[...trip.now.paid.slots]:partialPaid?.tier?[...partialPaid.slots]:trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
     view={link.view} setView={link.setView} stamina={{total:tour.stamina,spent,next:trip?.next,travel}} undo={undo} play={play} unplay={unplay} pairs={pairs} gaps={gaps} pin={(k,j)=>{
      const held=keep[k]?.slot===j
      snapshot()
@@ -166,9 +170,9 @@ export function TourHand({lead,choice={},choose:decide=()=>{},seed=0,link,restor
     }}
     limit={k=>k>0&&hand[k].length<3?<RowLimit tracks={tracks} row={k} count={hand[k].length} last={last} swapped={swap}
      swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,m)=>m===1?0:x))}:undefined}/>:null}
-    plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-tour.stamina)+' Stamina Short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:!over&&trip?.now?comboLine(trip.cards,trip.now.paid,true)||undefined:trip?.pair.discount&&!over?'−1 stamina':undefined,
-     combo:!over&&trip?.now&&trip.now.paid.tier?{tier:trip.now.paid.tier,badges:comboBadges(trip.cards,trip.now.paid,true)}:undefined,
-     star:!!trip?.pair.name&&!over,tone:over?'over':trip?'ready':undefined,reach:trip&&!over?trip.reach:undefined,cost:trip?{spent,of:tour.stamina,
+    plan={{lead:!trip||!chosen?(partialPaid?.name?partialPaid.name:n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-tour.stamina)+' Stamina Short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:!over&&trip?.now?comboLine(trip.cards,trip.now.paid,true)||undefined:trip?.pair.discount&&!over?'−1 stamina':undefined,
+     combo:!over&&trip?.now&&trip.now.paid.tier?{tier:trip.now.paid.tier,badges:comboBadges(trip.cards,trip.now.paid,true)}:partialTrio&&partialPaid?.tier?{tier:partialPaid.tier,badges:comboBadges(partialTrio,partialPaid,true)}:undefined,
+     star:!!(trip?.pair.name||partialPaid?.tier)&&!over,tone:over?'over':trip?'ready':undefined,reach:trip&&!over?trip.reach:undefined,cost:trip?{spent,of:tour.stamina,
       lines:[...tripCostNotes(trip).map(signedNote),['Total cost',spent+' of '+tour.stamina+' stamina']]}:undefined,why:trip&&!now?overlap(trip.cards):'',ready:[...new Set(pairs.filter(p=>p.named).map(p=>p.name))],
      short:!trip||!chosen?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:(100-chosen.risk)+'% for '+points(chosen.gain)+', else '+points(-chosen.loss),
      outcome:!trip||!chosen?'One card from each group':over?'Swap a card to fit your stamina':(100-chosen.risk)+'% chance of '+points(chosen.gain)+' pts, otherwise '+points(-chosen.loss)+extra.map(x=>' · '+x.seat+' '+points(x.effect)).join('')+(mapOk?inBrief(mapOk.receipts).map(x=>' · '+x).join(''):''),

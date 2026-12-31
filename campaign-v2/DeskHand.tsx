@@ -40,7 +40,7 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,next,partners,play,
   {cards.map((c,j)=>{
    const on=selected===j,held=pinned===j,canPin=!on&&!last&&!c.carried&&!c.blocked
    return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties}
-    className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')} data-partner={!on&&partners.has(j)||undefined}>
+    className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')} data-partner={!on&&(partners.has(j)||!!c.hint)||undefined}>
     <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.rival||c.tag==='Rival'||undefined}>
      <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)} {...hold(j)}
       onPointerEnter={e=>{if(e.pointerType!=='touch')peek(j,on?undefined:c.swap)}} onPointerLeave={()=>peek(-1)}
