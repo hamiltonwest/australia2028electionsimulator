@@ -46,6 +46,15 @@
 .tripCards>div{display:grid;align-content:space-between;padding:7px;background:white;border:1px solid #d3ccbb;border-radius:5px;overflow-wrap:anywhere}
 .tripCards .paired,.comboLine{background:#ffebba;color:#633d06}
 .comboLine,.riskLine,.traitLine{font-size:13px;padding:5px 8px;font-weight:600;border-radius:4px}
+.comboPops{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.comboPop{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:#2b2419;border:1px solid #6e5a38;color:#fbf3dc;font:700 12px/1.15 var(--text);white-space:nowrap}
+.comboPop .mi{width:13px;height:13px;fill:currentColor;--under:transparent}
+.comboPop[data-kind=reach]{background:#4a3d1c;border-color:#d4ab4e;color:#f3d58a}
+.comboPop[data-kind=unity]{background:#223a28;border-color:#88c494;color:#d6f2db}
+.comboPop[data-kind=support]{background:#3a3122;border-color:#e4c98a;color:#fbf3dc}
+.comboPop[data-kind=pp]{background:#3b2c44;border-color:#c9a6e8;color:#f0e3fb}
+.comboPop[data-kind=calm]{background:#2c363e;border-color:#9dc4de;color:#e3f1fa}
+.comboPop[data-kind=stamina],.comboPop[data-kind=shield]{background:#383226;border-color:#d5dfc1;color:#e6efd4}
 .traitLine{display:flex;gap:10px;align-items:center;background:#e2edf3;margin-top:8px;font-weight:400}
 .traitLine img{width:38px;height:46px}
 .riskLine{margin-top:6px}
@@ -55,6 +64,7 @@
 @keyframes scoreIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
  .revealing :is(.landed,.comboLine,.passed,.failed,.settled,.crossed){animation:scoreIn calc(.23s * var(--pace)) ease-out}
+ .revealing .comboPop{animation:scoreIn calc(.28s * var(--pace)) ease-out calc(var(--k,0) * 60ms) both}
  .revealing .paired{transition:background-color calc(.18s * var(--pace))}
 }
 @media(max-width:520px){

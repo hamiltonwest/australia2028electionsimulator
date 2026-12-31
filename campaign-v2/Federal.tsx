@@ -54,7 +54,7 @@ import {tagName} from './cardRules'
 import {Outcome,Shares} from './Outcome'
 import {Receipts} from './Receipts'
 import {stateIntentWords} from './newRulesNational'
-import {comboLine} from './newRules'
+import {comboBadges,comboLine} from './newRules'
 
 const defaults=trial?window.ENGINE.htvDefault(d):undefined
 const portraits={
@@ -401,6 +401,12 @@ function Bulletin({who,next,receipts,morning,standingStep,effects,resumed,party,
    <small>{['Venue','Diary','Crew'][i]}</small><b>{c.name}</b><span>+{c.reach} reach</span>
   </div>)}</div>}
  {combo&&<div className={step>=4?'comboLine':'waiting'}>★ {combo} · {trip.now?comboLine(trip.cards,trip.now.paid,true):(trip.pair.boost?'+'+trip.pair.boost+' reach':'')+(trip.pair.discount?' · −1 stamina':'')}</div>}
+ {combo&&trip.now&&step>=4&&<div className="comboPops">{comboBadges(trip.cards,trip.now.paid,true,!player.backfire).map((b,k)=>(
+  <span key={b.key} className="comboPop" data-kind={b.kind} style={{'--k':k} as React.CSSProperties}>
+   <ModIcon of={b.kind==='calm'?'pressure':b.kind==='pp'?'power':b.kind==='stamina'?'stamina':b.kind==='unity'?'unity':b.kind==='support'?'confidence':b.kind==='shield'?'risk':'reach'}/>
+   {b.label}
+  </span>
+ ))}</div>}
  <div>{mods(trip.reach+' reach'+(trip.pair.name?' including '+trip.pair.name+' +'+trip.pair.boost:'')+' · '+trip.spent+' stamina'+(trip.travel?' including 1 for travel':trip.baseTrip?' · free base trip':''))}</div>
  <div>{trial&&<ModIcon of="pitch"/>}Pitch modifier {trip.pitch>=0?'+':''}{minus(trip.pitch.toFixed(2))} {player.backfire?'(lost to backfire)':''}{turn<DAYS?' · Next turn '+trip.next+' stamina':''}</div>
  </div>}

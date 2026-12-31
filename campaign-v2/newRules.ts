@@ -106,6 +106,22 @@ export function comboLine(p:Pick3,paid:ReturnType<typeof pay>,national=false){
  if(fx.calm)bits.push('−'+fx.calm+' rival pressure')
  return bits.join(' · ')
 }
+export type ComboBadge={key:string,kind:'reach'|'stamina'|'unity'|'support'|'pp'|'calm'|'shield',label:string}
+export function comboBadges(p:Pick3,paid:ReturnType<typeof pay>,national=false,success=true):ComboBadge[]{
+ if(!paid.tier)return []
+ const fx=comboEffects(p,paid),out:ComboBadge[]=[]
+ if(paid.boost)out.push({key:'reach',kind:'reach',label:'+'+paid.boost+' Reach'})
+ if(paid.discount)out.push({key:'stamina',kind:'stamina',label:'−1 Stamina'})
+ if(success){
+  if(fx.unity)out.push({key:'unity',kind:'unity',label:'+'+fx.unity+' Unity'})
+  if(fx.support)out.push({key:'support',kind:'support',label:'+'+fx.support+' '+(national?'Confidence':'Support')})
+  if(fx.pp)out.push({key:'pp',kind:'pp',label:'+'+fx.pp+' PP'})
+  if(fx.calm)out.push({key:'calm',kind:'calm',label:'−'+fx.calm+' Rival'})
+ }else if(fx.cushion){
+  out.push({key:'cushion',kind:'shield',label:'Unity Loss Halved'})
+ }
+ return out
+}
 
 /** The reach, risk, price and energy the new rules add to a plan. */
 export function terms(g:Game,p:Pick3,ctx:{covered:boolean,issue:'local'|'media',turn:number,area?:Area,intent:Intent},o:Options={}){

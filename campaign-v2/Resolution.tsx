@@ -24,7 +24,7 @@ import {
  fullDate,netReach,seatStatus,turnTotal,type AbilityShowcase
 } from './verdict'
 import {pressConsequence,turnStory,type DispatchScene} from './headlines'
-import {comboLine} from './newRules'
+import {comboBadges} from './newRules'
 import {detectMilestones,nationalReport,type SeatFlip} from './milestones'
 import {playCue,saveSoundPref,soundPref} from './sound'
 import '../assets/css/campaign.css?card-front'
@@ -288,17 +288,31 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    <p className="subhead">{story.subhead}</p>
    {verdict.tier==='darkred'&&<div className="disasterAlert" role="note">Special bulletin · Heavy losses across the electorate after a costly misstep.</div>}
 
-   <div key={run} className={'reportCards fan'+(a.pair.name?' hasCombo':'')}>{cards.map((c,k)=>{
-    const cardState=stateOf('card-'+k)
-    const inCombo=slots[k]&&comboState!=='pending'
-    return <div key={c.id} className={`reportCard cardStep state-${cardState}`+(inCombo?' in-combo':'')+(slots[k]&&comboState==='firing'?' combo-firing':'')}>
-     <span className="reachChip" data-tone={'card'+k}>{signed(c.reach)}</span>
-     <div className="frame" data-row={k} data-tier="common" data-tilt={[-3,0,3][k]}>
-      <PlayCard row={k} id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={[]} site=" "/><span className="sheen"/><span className="glare"/>
+   <div key={run} className={'reportCards fan'+(a.pair.name?' hasCombo':'')}>
+    {a.pair.name&&comboState!=='pending'&&<svg className="comboArc" viewBox="0 0 360 46" aria-hidden="true">
+     {slots[0]&&slots[1]&&<path d="M 54 34 Q 117 6 180 28"/>}
+     {slots[1]&&slots[2]&&<path d="M 180 28 Q 243 6 306 34"/>}
+     {slots[0]&&!slots[1]&&slots[2]&&<path d="M 54 34 Q 180 2 306 34"/>}
+    </svg>}
+    {cards.map((c,k)=>{
+     const cardState=stateOf('card-'+k)
+     const inCombo=slots[k]&&comboState!=='pending'
+     return <div key={c.id} className={`reportCard cardStep state-${cardState}`+(inCombo?' in-combo':'')+(slots[k]&&comboState==='firing'?' combo-firing':'')}>
+      <span className="reachChip" data-tone={'card'+k}>{signed(c.reach)}</span>
+      <div className="frame" data-row={k} data-tier="common" data-tilt={[-3,0,3][k]}>
+       <PlayCard row={k} id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={[]} site=" "/><span className="sheen"/><span className="glare"/>
+      </div>
      </div>
-    </div>
-   })}
-    {a.pair.name&&<span className="comboTag" data-state={comboState}>★ {a.pair.name}{a.now?' · '+comboLine(cards,a.now.paid):' combo '+(a.convert?'· +10 Support':a.pair.boost?'+'+a.pair.boost:'')}</span>}
+    })}
+    {a.pair.name&&<div className="comboShelf" data-state={comboState}>
+     <span className="comboTag" data-state={comboState}>★ {a.pair.name}{a.now?' · x'+a.now.paid.tier:' combo '+(a.convert?'· +10 Support':a.pair.boost?'+'+a.pair.boost:'')}</span>
+     {a.now&&<div className="comboPops">{comboBadges(cards,a.now.paid,false,entry.success).map((b,k)=>(
+      <span key={b.key} className="comboPop" data-kind={b.kind} style={{'--k':k} as CSSProperties}>
+       <ModIcon of={b.kind==='calm'?'pressure':b.kind==='pp'?'power':b.kind==='stamina'?'stamina':b.kind==='unity'?'unity':b.kind==='support'?'support':b.kind==='shield'?'risk':'reach'}/>
+       {b.label}
+      </span>
+     ))}</div>}
+    </div>}
    </div>
 
    <section className="tally" aria-labelledby="tallyTitle">
