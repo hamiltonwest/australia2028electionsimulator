@@ -24,6 +24,8 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **In the beta now**
 
+- **Campaign Office perk & advantage rework (Phases A–D, 31 December).** Rebuilt the 40 perks (2C/2U/2R/2L per category) with 1-per-category builds, Lv 1→2→3 upgrades (with Undo), week-scaled Legendary weights, rule-breaking Legendaries (*Blank Cheque*, *Kingmaker*, *Double-Booked*, *Teflon Don*, *Factional Pact*, *Shadow Cabinet*, *24-Hour News Cycle*, *Grassroots Wildfire*), upgraded tactical Advantages, rarity borders/tier colours, and venue stopNo / Rival card badges. See [Office rework](OFFICE-REWORK.md).
+
 - **Leader & candidate trait rework (Phases 1–4, 30 December).** Extended `Pays` in `leaderTraits.ts` beyond reach, raised signature deck weighting to 3 copies in `deck.ts`, reworked all 143 leaders, upgraded all 240 beta candidate cards via `memberEffects.ts` and `candidateTraits.ts` (keeping the standard game untouched), and wired national trait levers (`pp`, `sup`, `uni`, `stand`, `shield`) into `nationalLeaders.ts`, `nationalTraits.ts` and `leadership.ts`. See [Trait rework](TRAIT-REWORK.md) and [Leader traits](LEADER-TRAITS.md).
 
 - **Main menu** opens the beta with Play, Shop, Binder, Options and Quit Game. Use [direct setup](https://electionsimulator2028.au/campaign-build/?effects=1#play) to skip it. The menu shares the setup screen’s typography and rounded controls. The map respects reduced motion. [Menu brief](BUILD-BRIEF.md#main-menu).

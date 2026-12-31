@@ -12,7 +12,7 @@ import {bookings} from './officeStock.ts'
 import {officePost,type Treasury} from './politicalPower.ts'
 import {shuffled} from './trail.ts'
 
-export const office={riser:2,loan:3,interest:5,team:2,trade:[20,-10],legs:3,barbecue:10,cry:8,open:10,rehearsal:15,match:3,dinner:30,over:3,owed:2,apology:10} as const
+export const office={riser:2,loan:3,interest:5,team:2,trade:[20,-10],legs:3,barbecue:10,cry:8,open:10,rehearsal:15,match:4,dinner:35,over:4,owed:2,apology:10} as const
 /** An Advantage played today. Some act on one card. */
 export type Use={id:string,uid:number,row?:1|2,card?:string}
 export type HQ={/** N3: every finished day. */log:Past[],/** Today's issue, for a candidate. */issue?:'local'|'media',/** Everyday cards' gifts to today: a cheaper stop or Crew, and a safer broadcast. */coupon?:0|2,prep?:boolean,/** Airport, yesterday: travel is free today. */fly?:boolean,/** Unity and Support as the day began. */unity:number,support:number,office:Office,/** C3: the campaign's deck as today began, and as it stands with today's hand out. */deck?:Deck,today?:Deck,/** Good Local Diaries since the last reserved Volunteers. */grass:number,/** Last campaign week with a free Crew, and with a look ahead. */crewWeek:number,peekWeek:number,
@@ -78,8 +78,8 @@ export function officeHand(drawn:Hand,h:HQ,d:Day):Hand{
   if(j<0||keepsItsPlace(hand[u.row!][j],d))throw Error('That card is protected')
   hand[u.row!][j]={...nextCard(u.row!,hand[u.row!],d.previous,d.seed,d.turn)}
  }
- if(u?.id==='extraShift'){
-  if(hand[2].length>=3)throw Error('Your Crew row is full')
+ if((u?.id==='extraShift'||u?.id==='internalPolling')&&hand[2].length<3){
+  if(u.id==='extraShift'&&hand[2].length>=3)throw Error('Your Crew row is full')
   hand[2].push({...nextCard(2,hand[2],d.previous,d.seed,d.turn),temp:true})
  }
  return withFlags(hand,h)
@@ -100,7 +100,7 @@ export function deckHand(h:HQ,x:Omit<DeckDay,'booked'|'reserve'|'change'|'extra'
   Math.min(3,x.slots[0]+(lv(h,'deepBench')>=2?1:0)+(h.extraDiary?1:0)),
   Math.min(3,x.slots[1]+(lv(h,'deepBench')>=1?1:0)+(lv(h,'shadowCabinet')>=3?1:0))
  ]
- const {hand,deck}=dealDay(h.deck!,{...x,slots,booked:h.booked,reserve:h.reserve,...(u?.id==='lateChange'?{change:{row:u.row!,card:u.card!}}:{}),...(u?.id==='extraShift'?{extra:true}:{})})
+ const {hand,deck}=dealDay(h.deck!,{...x,slots,booked:h.booked,reserve:h.reserve,...(u?.id==='lateChange'?{change:{row:u.row!,card:u.card!}}:{}),...(u?.id==='extraShift'||u?.id==='internalPolling'&&slots[1]<3?{extra:true}:{})})
  if(h.booked2){
   const k=printed[1].some(c=>c.id===h.booked2)?1:2
   if(!hand[k].some(c=>c.id===h.booked2)){
@@ -344,7 +344,10 @@ export function officeTerms(h:HQ,[v,d,c]:Pick3,turn:number,x:{/** What a leader 
  const own=termsOf([v,d,c],stateOf(h,{turn,place:x.place,far:x.far}))
  reachNotes.push(...own.reach);notes.push(...own.cost)
  if(h.coupon!==undefined&&(h.coupon===0?v.cost>0:active&&left(c)-bookedOff>0&&!own.cost.length))notes.push(['Yesterday’s head start',-1])
+ if(usedList.some(u=>u.id==='extraShift')&&active&&left(c)-bookedOff>0)notes.push(['Double Shift',-1])
  if(usedList.some(u=>u.id==='perfectMatch')&&links)reachNotes.push(['Perfect Match',office.match*links])
+ if(usedList.some(u=>u.id==='endorsement')&&links)reachNotes.push(['Last-Minute Endorsement',4*links])
+ if(usedList.some(u=>u.id==='postalPush'))reachNotes.push(['Postal Push',4])
  if(usedList.some(u=>u.id==='rallyCry'))reachNotes.push(['Rally Cry',office.cry])
  if(lv(h,'newsCycle')>=3&&d.tag==='media'&&c.tag==='media'&&links>0)reachNotes.push(['24-Hour News Cycle',d.reach+c.reach])
 
@@ -367,6 +370,9 @@ export function officeTerms(h:HQ,[v,d,c]:Pick3,turn:number,x:{/** What a leader 
  if(has(h,'editorialBoard')&&isPress)calm+=lv(h,'editorialBoard')>=2?4:3
  if(lv(h,'broadChurch')>=3&&mixed)calm+=3
  if(lv(h,'storyFactory')>=3&&d.tag==='media')calm+=4
+ if(usedList.some(u=>u.id==='holdTheLine'))calm+=1
+ if(usedList.some(u=>u.id==='spoiler'))calm+=1
+ if(usedList.some(u=>u.id==='crisis'))calm+=2
 
  // Travel waiver
  const longRoadFree=lv(h,'longRoad')>=2&&d.tag==='local'||lv(h,'longRoad')===1&&turn%2===1
@@ -457,9 +463,10 @@ export function officeChanges(h:HQ,cards:Pick3,x:Ctx){
 
  for(const u of usedList){
   if(u.id==='apology')add(bad,'apology',0,office.apology)
-  if(u.id==='donorDinner')add(both,'donorDinner',0,-office.apology)
+  if(u.id==='donorDinner')add(both,'donorDinner',0,-8)
   if(u.id==='openHouse')add(both,'openHouse',0,office.open)
   if(u.id==='barbecue')add(both,'barbecue',office.barbecue,0)
+  if(u.id==='viral')add(good,'viral',0,5)
   if(u.id==='intervention')add(both,'intervention',...office.trade)
  }
  if(crisis&&x.national&&d.tag==='media')add(bad,'crisis',0,10)

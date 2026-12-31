@@ -49,7 +49,7 @@ test('full national campaigns: the forecast is the result, trades settle once, a
    if(E.loanLimit(h,s.tracks,turn)){extra.borrow=1;loans++}
    if(E.canPeek(h,turn))extra.peek=true
    const was=s;save={...save,...extra};s=run(save)
-   if(!['lateChange','extraShift'].includes(extra.use?.id))assert.deepEqual(s.tour.hand.map(x=>x.map(c=>c.id)),was.tour.hand.map(x=>x.map(c=>c.id)))
+   if(!['lateChange','extraShift','internalPolling'].includes(extra.use?.id))assert.deepEqual(s.tour.hand.map(x=>x.map(c=>c.id)),was.tour.hand.map(x=>x.map(c=>c.id)))
    const plans=legal(s);assert.ok(plans.length,party+seed+' '+turn)
    const t=plans[Math.floor(r('plan')*plans.length)],seat=t.cards[0].name,state=s.result.rows.find(x=>x.name===seat).state,pledge=t.cards[1].id==='forum'&&!s.tour.hearing&&turn<=DAYS-2
    assert.equal(tripCostNotes(t).reduce((n,x)=>n+x[1],0),t.spent)

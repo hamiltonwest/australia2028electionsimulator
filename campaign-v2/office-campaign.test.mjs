@@ -60,7 +60,7 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
    if(E.loanLimit(h,g.tracks,turn)&&r('loan')<.6){extra.borrow=E.loanLimit(h,g.tracks,turn);loans++}
    if(E.canPeek(h,turn))extra.peek=true
    const before=s;save={...save,...extra};s=look()
-   if(extra.use?.id!=='lateChange'&&extra.use?.id!=='extraShift')assert.deepEqual(s.current.map(x=>x.map(c=>c.id)),before.current.map(x=>x.map(c=>c.id)),'the hand changed')
+   if(extra.use?.id!=='lateChange'&&extra.use?.id!=='extraShift'&&extra.use?.id!=='internalPolling')assert.deepEqual(s.current.map(x=>x.map(c=>c.id)),before.current.map(x=>x.map(c=>c.id)),'the hand changed')
    const legal=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina);assert.ok(legal.length)
    const p=legal[Math.floor(r('plan')*legal.length)],a=assess(s.g,p,s.previous)
    assert.equal(reachNotes(a,p,{candidate:'c',leader:'l'}).reduce((t,x)=>t+x[1],0),a.power);assert.equal(costNotes(a,p,'l').reduce((t,x)=>t+x[1],0),a.cost)
@@ -210,13 +210,13 @@ test('HQ3, last batch: every perk and Advantage follows the words on its card',(
  for(const extra of [[],['walkingShoes'],['partyMachine'],['walkingShoes','partyMachine']]){const t=E.officeTerms(holding(['advanceTeam',...extra]),p,4,X);assert.ok(t.discount<=p[1].cost+p[2].cost,extra.join());assert.ok(t.discount>=Math.min(1,p[1].cost)+Math.min(1,p[2].cost))}
  assert.equal(T('advanceTeam').discount,0)
  const ch=(h,k)=>E.officeChanges(h,day,C)[k].map(c=>[c.unity,c.support])
- assert.deepEqual(ch(use('apology'),'backfire'),[[0,10]]);assert.deepEqual(ch(use('apology'),'success'),[]);assert.deepEqual(ch(use('donorDinner'),'success'),[[0,-10]])
+ assert.deepEqual(ch(use('apology'),'backfire'),[[0,10]]);assert.deepEqual(ch(use('apology'),'success'),[]);assert.deepEqual(ch(use('donorDinner'),'success'),[[0,-8]])
  const night=(h,x={},q=day)=>E.dusk(h,{cards:q,terms:E.officeTerms(h,q,x.turn??4,X),success:true,spare:0,spent:9,turn:4,tracks:attributes('local'),...x})
- assert.equal(night(use('donorDinner')).chest,30)
+ assert.equal(night(use('donorDinner')).chest,35)
  const media=trio('hall','radio','phones'),story=holding(['storyFactory']),bank=[];for(const ok of [true,false,true,true]){bank.push(E.banksStory(story,media[1],ok,4));night(story,{success:ok},media)}assert.deepEqual(bank,[false,false,true,false])
  const line=use('holdTheLine');assert.ok(E.guarded(line,4));night(line);assert.deepEqual([5,6,7].map(t=>E.guarded(line,t)),[true,true,false])
  const over=use('overtime');assert.equal(E.officeTerms(over,day,4,X).next,-2)
- const linked=pay(day).links.filter(Boolean).length;assert.equal(E.officeTerms(use('perfectMatch'),day,4,X).reach,3*linked);assert.ok(E.officeTerms(use('postalPush'),day,16,X).full)
+ const linked=pay(day).links.filter(Boolean).length;assert.equal(E.officeTerms(use('perfectMatch'),day,4,X).reach,4*linked);assert.ok(E.officeTerms(use('postalPush'),day,16,X).full)
  const block=(id,x={})=>E.useBlock({...use(id),use:undefined,deck:{}},id,{turn:4,hand:[[],[],[]],tracks:attributes('local'),due:false,low:false,...x})
  assert.ok(block('postalPush')&&!block('postalPush',{turn:16}));assert.ok(block('freshPack',{turn:21})&&!block('freshPack'));assert.ok(block('donorDinner',{turn:21})&&!block('donorDinner'))
 })
@@ -242,7 +242,7 @@ test('Fresh Pack returns every discard, and Hold the Line and Postal Push work i
    const with_={...save,use:{id:have.id,uid:have.uid}},a=play(with_,sites),q=combinations(a.current).find(q=>q.every((c,k)=>c.id===p[k].id&&c.name===p[k].name)),A=assess(a.g,q,a.previous),B=assess(s.g,p,s.previous),done=play(commit(with_,q),sites)
    if(done.pending)break
    if(have.id==='freshPack')assert.deepEqual(done.g.hq.deck.piles.map(x=>x.discard.length),[0,0,0])
-   else if(have.id==='overtime')assert.equal(a.stamina,s.stamina+3)
+   else if(have.id==='overtime')assert.equal(a.stamina,s.stamina+4)
    else if(have.id==='postalPush'){assert.equal(A.scale,1);if(!p[0].poll)assert.ok(B.scale<1)}
    else assert.ok(!done.g.history?.at?.(-1)?.receipts?.some(r=>/^Rival unanswered/.test(r.text)))
    seen[have.id]++;save=commit(with_,q)
