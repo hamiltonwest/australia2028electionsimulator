@@ -57,7 +57,7 @@ export const eventEffects=({odds,reward,fx}:Pick<Event,'odds'|'reward'|'fx'>):Ef
    [{when:'If you keep it',amount:points(f0.kept)+(f0.standing?' · +1 Standing':''),good:true,of:'votes'},{when:'If you break it',amount:points(f0.broken),good:false,of:'votes'}],
    [{when:odds+'% goes well',amount:points(f1.win)+(f1.supportWin?' · +'+f1.supportWin+' Sup':f1.calmWin?' · −'+f1.calmWin+' Rival':''),good:true,of:'votes'},
     {when:(100-odds)+'% goes badly',amount:points(f1.lose)+(f1.unityLose?' · −'+f1.unityLose+' Uni':''),good:false,of:'votes'}],
-   r2.slice(0,2)
+   r2
   ]
  }
  return [
@@ -67,11 +67,12 @@ export const eventEffects=({odds,reward,fx}:Pick<Event,'odds'|'reward'|'fx'>):Ef
  ]
 }
 // H2: who each answer pleases or annoys. A gamble's groups depend on how it goes.
-const groupLine=(shift:Shift)=>Object.entries(shift).filter(([,v])=>v).map(([id,v])=>groups[groupIndex[id as GroupId]].name+' '+(v!>0?'▲':'▼')+Math.abs(v!)).join(' · ')
-export function answerGroups(id:string,k:number){
- const e=eventGroupShift(id)??eventGroups[id];if(!e)return ''
- if(k===1){const w=groupLine(e[1]),l=groupLine(e[2]);return [w&&'If it goes well: '+w,l&&'If not: '+l].filter(Boolean).join('. ')}
- return groupLine(e[k===0?0:3])
+type GroupPill={id:string,name:string,delta:number}
+const toPills=(shift:Shift):GroupPill[]=>Object.entries(shift).filter(([,v])=>v).map(([id,v])=>({id,name:groups[groupIndex[id as GroupId]].name,delta:v!}))
+export function answerGroupPills(id:string,k:number):{win:GroupPill[],lose:GroupPill[]}|undefined{
+ const e=eventGroupShift(id)??eventGroups[id];if(!e)return undefined
+ if(k===1){const win=toPills(e[1]),lose=toPills(e[2]);return win.length||lose.length?{win,lose}:undefined}
+ const win=toPills(e[k===0?0:3]);return win.length?{win,lose:[]}:undefined
 }
 const terms=['Hold a Community Forum or Listening Session next turn.','Settled tonight.','No risk.']
 
@@ -127,9 +128,14 @@ export function EventQuestion({seat='Dickson',card,date,respond,groupsOn=false,p
    <div className="paperStories">{card.options.map((o,k)=>{
     const f2=k===2&&card.fx?card.fx[2] as Extract<BetaNewsFx,{pts:number}>:undefined
     const needPP=f2?.ppCost&&ppBalance<f2.ppCost?f2.ppCost:0
+    const gp=groupsOn?answerGroupPills(card.id,k):undefined
     return <article className="paperStory" key={o.label} data-kind={k} aria-labelledby={'answer-'+k}>
      <Kind k={k}/><h3 id={'answer-'+k}>{o.label}</h3><p className="paperCopy">{optCopy[k]} <b>{terms[k]}</b></p>
-     <Box effects={effects[k]}/>{groupsOn&&answerGroups(card.id,k)&&<p className="paperGroups"><b>Voters</b> {answerGroups(card.id,k)}</p>}
+     <Box effects={effects[k]}/>
+     {gp&&<div className="paperGroups"><b>Voters</b>
+      {gp.win.length>0&&<span className="voterRow">{k===1&&<small>Win:</small>}{gp.win.map(p=><span key={p.id} className="voterPill" data-dir={p.delta>0?'up':'down'}>{p.name} {p.delta>0?'▲':'▼'}{Math.abs(p.delta)}</span>)}</span>}
+      {gp.lose.length>0&&<span className="voterRow"><small>Loss:</small>{gp.lose.map(p=><span key={p.id} className="voterPill" data-dir={p.delta>0?'up':'down'}>{p.name} {p.delta>0?'▲':'▼'}{Math.abs(p.delta)}</span>)}</span>}
+     </div>}
      <button type="button" className="paperChoose" disabled={!!needPP} onClick={()=>answer(k)}><Line d={kinds[k].icon}/>{needPP?`Needs ${needPP} Power`:kinds[k].verb}</button>
     </article>
    })}</div></div>
