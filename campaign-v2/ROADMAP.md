@@ -1,5 +1,7 @@
 # Campaign V2 roadmap
 
+**Campaign setup.** Unlocked identifies seats and leaders available to play. New local setups start with a random unlocked ticket. Random Seat draws another unlocked ticket from the seat list.
+
 **Wikipedia election history.** Seat change arrows use each party’s previous election result. Confidence-and-supply seats stay visible in the government bar and are excluded from party changes.
 
 **Mobile Election Night.** Live Count has its own browser tab between the video and Wikipedia. Desktop retains the two-screen broadcast. Tapping a tab keeps its selected fill continuous with the address bar.

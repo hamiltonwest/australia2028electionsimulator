@@ -7,7 +7,7 @@ import {profile} from './collection/profile'
 import {Wallet} from './collection/Wallet'
 import {ExploreSeat} from './Boundaries'
 // Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
-import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
+import {Fragment,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {seats,results,historical,imageOf,portraitOf} from './data'
 import {seatTargets,betaScenarios,house,houseLine,moods,scenarios,type Scenario} from './house'
 import {Emblem} from './Emblem'
@@ -60,7 +60,7 @@ function margin2025(seat:string){
 }
 export const rows:Row[]=seats.filter(s=>results(s.n)).map(s=>({name:s.n,state:s.st,party:partyOf(s.n),member:s.mem,margin:byElections[s.n]?byElections[s.n].share-50:margin2025(s.n),ready:(seatNames as string[]).includes(s.n)}))
  .sort((a,b)=>Number(b.ready)-Number(a.ready)||a.margin-b.margin)
-const filters={All:()=>true,Ready:(r:Row)=>r.ready,Close:(r:Row)=>r.margin<3,Labor:(r:Row)=>r.party==='ALP',Coalition:(r:Row)=>coalitionCodes.has(r.party),Crossbench:(r:Row)=>r.party!=='ALP'&&!coalitionCodes.has(r.party)}
+const filters={All:()=>true,Unlocked:(r:Row)=>r.ready,Labor:(r:Row)=>r.party==='ALP',Coalition:(r:Row)=>coalitionCodes.has(r.party),Crossbench:(r:Row)=>r.party!=='ALP'&&!coalitionCodes.has(r.party)}
 type Filter=keyof typeof filters
 const difficulty=(m:number,ahead:boolean)=>!ahead?(m>4?'Long shot':'Hard'):m<1.5?'Hard':m<5?'Fair':'Easy'
 
@@ -260,8 +260,24 @@ export function useAlbum(){
  return {album,refresh}
 }
 
+function randomTicket(album:ReturnType<typeof useAlbum>['album'], seats:ReadonlySet<string>, except?:string){
+ const choices=[...seats].filter(seat=>seats.size===1||seat!==except)
+ if(!choices.length)return undefined
+ const seat=choices[Math.floor(Math.random()*choices.length)] as SeatName
+ const members=(Object.keys(nominees) as Nominee[]).filter(id=>
+  (id===homes[seat]||stands(seat,id))&&canUse(album,'candidate:'+id))
+ const availableLeaders=localLeaders(seat).filter(id=>canUse(album,leaderId(id)))
+ return {
+  seat,
+  nominee:members[Math.floor(Math.random()*members.length)],
+  leader:availableLeaders[Math.floor(Math.random()*availableLeaders.length)]
+ }
+}
+
 export function Build({local,national,challenge,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity,leader?:Challenger)=>void,/** Phase F: open the party room. */challenge:(who:Challenger,scenario:Scenario)=>void}){
- const selected=initial&&'seat' in initial?initial:undefined
+ const {album,refresh}=useAlbum()
+ const playable=useMemo(()=>new Set(rows.filter(r=>r.ready&&homeReady(album,r.name as SeatName)).map(r=>r.name)),[album])
+ const [selected]=useState(()=>initial?'seat' in initial?initial:undefined:randomTicket(album,playable))
  const [mode,setMode]=useState<'local'|'national'>(initial&&!selected?'national':'local')
  const [seat,setSeat]=useState<string>(selected?.seat??'Corio')
  const [party,setParty]=useState<Party>(initial&&'party' in initial?initial.party:'ALP')
@@ -282,8 +298,6 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
   animationPace()
   if(initial&&cols.current&&innerWidth<=980)cols.current.scrollLeft=cols.current.clientWidth
  },[initial])
- const {album,refresh}=useAlbum()
- const playable=useMemo(()=>new Set(rows.filter(r=>r.ready&&homeReady(album,r.name as SeatName)).map(r=>r.name)),[album])
  const row=rows.find(r=>r.name===seat)!
  const ready=row.ready
  const forecast=useMemo(()=>house(d,window.ENGINE.count,seat,0,undefined,scenario),[seat,scenario]),side=sideOf(seat),mineWords=wordsOf(seat)
@@ -313,8 +327,17 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
  const natGoal=seatTargets[scenario]?.[party==='ALP'?'ALP':'COA']
  const goal=area?marginGoal(seat,scenario):undefined
  const o=office(seat)
- const shown=rows.filter(r=>(filter==='Ready'?playable.has(r.name):filters[filter](r))&&(!query||(r.name+' '+r.member+' '+r.state+' '+partyName[r.party]).toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>Number(playable.has(b.name))-Number(playable.has(a.name)))
- const choose=(s:string)=>{setSeat(s);setNominee(undefined);if(innerWidth<=980)go(1)}
+ const shown=rows.filter(r=>(filter==='Unlocked'?playable.has(r.name):filters[filter](r))&&(!query||(r.name+' '+r.member+' '+r.state+' '+partyName[r.party]).toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>Number(playable.has(b.name))-Number(playable.has(a.name)))
+ const choose=(s:string)=>{setSeat(s);setNominee(undefined);setLeader(incumbent);if(innerWidth<=980)go(1)}
+ function pickRandom(){
+  const ticket=randomTicket(album,playable,seat)
+  if(!ticket)return
+  setQuery('')
+  setFilter('Unlocked')
+  choose(ticket.seat)
+  setNominee(ticket.nominee)
+  if(ticket.leader)setLeader(ticket.leader)
+ }
  function go(n:number){
   window.clearTimeout(settleStep.current)
   setStep(n)
@@ -435,7 +458,12 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
     {mode==='local'?<>
      <label className="bd-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.600"/><path d="M10.400 10.400 14 14"/></svg>
       <input type="search" placeholder="MP, seat, party or state" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Find an MP or Seat"/></label>
-     <div className="bd-filters">{(Object.keys(filters) as Filter[]).map(f=><button key={f} data-filter={f} title={f==='Close'?'Seats with a margin under 3 points':undefined} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}{f==='Ready'?<small>{playable.size}</small>:null}</button>)}</div>
+     <div className="bd-filters">
+      {(Object.keys(filters) as Filter[]).map(f=><Fragment key={f}>
+       <button data-filter={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}{f==='Unlocked'?<small>{playable.size}</small>:null}</button>
+       {f==='Unlocked'&&<button type="button" disabled={!playable.size} onClick={pickRandom}>Random Seat</button>}
+      </Fragment>)}
+     </div>
      <NationMap seat={seat} national={false} pick={choose}/>
      <div className="bd-results"><span aria-live="polite">{shown.length} {shown.length===1?'seat':'seats'}</span><i/>Margin</div>
      <div className="bd-list" role="listbox" aria-label="Seats">
@@ -444,7 +472,7 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
        <span><b>{r.member}</b><small>{r.name}</small></span>
        <Logo party={r.party}/>
        <span className="bd-standing">
-        <span className={playable.has(r.name)?'bd-ready':'bd-soon'}>{playable.has(r.name)?'Ready':'Locked'}</span>
+        <span className={playable.has(r.name)?'bd-ready':'bd-soon'}>{playable.has(r.name)?'Unlocked':'Locked'}</span>
         <em title="Margin after preferences">{r.margin.toFixed(1)}</em>
        </span>
       </button>)}
@@ -455,8 +483,8 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
      <NationMap national pick={()=>{}}/>
      <div className="bd-list">{(['ALP','COA'] as Party[]).map(id=><button key={id} className={canUse(album,nationalId(id))?"bd-ticket ready":"bd-ticket"} data-party={id} aria-selected={party===id&&!boss} onClick={()=>{setParty(id);setBoss(undefined);if(innerWidth<=980)go(1)}}>
       <img src={imageOf(roles[id].name)} alt=""/><span><b>{roles[id].name}</b><small>{id==='ALP'?'Labor':'Coalition'} · {tally[id]??0} seats now</small></span>
-      <Logo party={id==='ALP'?'ALP':'LIB'}/><em/><span className={canUse(album,nationalId(id))?'bd-ready':'bd-soon'}>{canUse(album,nationalId(id))?'Ready':'Locked'}</span></button>)}
-      {(Object.keys(challengers) as Challenger[]).filter(canLead).map(id=>{const c=challengers[id];return <button key={id} className="bd-ticket ready" data-party={c.side} aria-selected={boss===id} onClick={()=>{setParty(c.side);setBoss(id);if(innerWidth<=980)go(1)}}><img src={imageOf(c.name)} alt=""/><span><b>{c.name}</b><small>{c.party} · won an election for you</small></span><Logo party={c.side==='ALP'?'ALP':'LIB'}/><em/><span className="bd-ready">Ready</span></button>})}</div>
+      <Logo party={id==='ALP'?'ALP':'LIB'}/><em/><span className={canUse(album,nationalId(id))?'bd-ready':'bd-soon'}>{canUse(album,nationalId(id))?'Unlocked':'Locked'}</span></button>)}
+      {(Object.keys(challengers) as Challenger[]).filter(canLead).map(id=>{const c=challengers[id];return <button key={id} className="bd-ticket ready" data-party={c.side} aria-selected={boss===id} onClick={()=>{setParty(c.side);setBoss(id);if(innerWidth<=980)go(1)}}><img src={imageOf(c.name)} alt=""/><span><b>{c.name}</b><small>{c.party} · won an election for you</small></span><Logo party={c.side==='ALP'?'ALP':'LIB'}/><em/><span className="bd-ready">Unlocked</span></button>})}</div>
      <button className="bd-challenge" onClick={()=>{const mine=(Object.keys(challengers) as Challenger[]).filter(id=>challengers[id].side===party),can=mine.filter(id=>canUse(album,'leader:'+id)||canUse(album,'candidate:'+id));challenge(mine.find(id=>roomSave(id))??can[0]??mine[0],scenario)}}><b>{(Object.keys(challengers) as Challenger[]).some(id=>challengers[id].side===party&&roomSave(id))?'Return to the Party Room':'Challenge for the Leadership'}</b><small>Someone else can lead {party==='ALP'?'Labor':'the Liberals'}, if they can win the party room first.</small></button>
     </>}
   </section>
