@@ -109,7 +109,7 @@ export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,r
  const title=polling?stops[named]??named:named
  const lines=effectLines(rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'&&!r.quiet))
  return <span className="pcard">
-  <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined}><span className="srOnly">Stop </span>{no}{rival&&<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span className="srOnly">, rival here</span></>}</span>}
+  <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined} title={rival?'Map stop '+no+' · Rival campaigning here':'Map stop '+no}><span className="srOnly">Stop </span>{rival?<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg>{no} · Rival<span className="srOnly">, rival here</span></>:<><svg className="pinMark" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9.5 5 9.5s5-5.8 5-9.5a5 5 0 0 0-5-5zm0 7.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/></svg>{no}</>}</span>}
   </span>
   <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('Pre-Poll','Pre\u2011Poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
   {site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<Where site={site} place={title} poll={polling}/></span>}
