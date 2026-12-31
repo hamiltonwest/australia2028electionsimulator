@@ -260,6 +260,17 @@ export function useAlbum(){
  return {album,refresh}
 }
 
+function randomSittingTicket(album:ReturnType<typeof useAlbum>['album'], seats:ReadonlySet<string>){
+ const choices=[...seats].flatMap(name=>{
+  const seat=name as SeatName
+  const nominee=homes[seat]
+  const leader=leadersOf(seat).find(id=>canUse(album,leaderId(id)))
+  if(!leader||byId.get('candidate:'+nominee)?.seat!==seat)return []
+  return [{seat,nominee,leader}]
+ })
+ return choices[Math.floor(Math.random()*choices.length)]
+}
+
 function randomTicket(album:ReturnType<typeof useAlbum>['album'], seats:ReadonlySet<string>, except?:string){
  const choices=[...seats].filter(seat=>seats.size===1||seat!==except)
  if(!choices.length)return undefined
@@ -277,7 +288,7 @@ function randomTicket(album:ReturnType<typeof useAlbum>['album'], seats:Readonly
 export function Build({local,national,challenge,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity,leader?:Challenger)=>void,/** Phase F: open the party room. */challenge:(who:Challenger,scenario:Scenario)=>void}){
  const {album,refresh}=useAlbum()
  const playable=useMemo(()=>new Set(rows.filter(r=>r.ready&&homeReady(album,r.name as SeatName)).map(r=>r.name)),[album])
- const [selected]=useState(()=>initial?'seat' in initial?initial:undefined:randomTicket(album,playable))
+ const [selected]=useState(()=>initial?'seat' in initial?initial:undefined:randomSittingTicket(album,playable))
  const [mode,setMode]=useState<'local'|'national'>(initial&&!selected?'national':'local')
  const [seat,setSeat]=useState<string>(selected?.seat??'Corio')
  const [party,setParty]=useState<Party>(initial&&'party' in initial?initial.party:'ALP')
@@ -461,7 +472,7 @@ export function Build({local,national,challenge,ticket:initial,home:menuHome}:{h
      <div className="bd-filters">
       {(Object.keys(filters) as Filter[]).map(f=><Fragment key={f}>
        <button data-filter={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}{f==='Unlocked'?<small>{playable.size}</small>:null}</button>
-       {f==='Unlocked'&&<button type="button" disabled={!playable.size} onClick={pickRandom}>Random Seat</button>}
+       {f==='Unlocked'&&<button type="button" disabled={!playable.size} onClick={pickRandom}>Random Ticket</button>}
       </Fragment>)}
      </div>
      <NationMap seat={seat} national={false} pick={choose}/>

@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Campaign setup.** Unlocked identifies seats and leaders available to play. New local setups start with a random unlocked ticket. Random Seat draws another unlocked ticket from the seat list.
+**Campaign setup.** Unlocked identifies seats and leaders available to play. New local setups pick an unlocked seat with its sitting MP and an available default leader. Random Ticket also randomises the candidate and leader.
 
 **Wikipedia election history.** Seat change arrows use each party’s previous election result. Confidence-and-supply seats stay visible in the government bar and are excluded from party changes.
 
