@@ -24,7 +24,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **In the beta now**
 
-- **Evening news rework (31 December).** Expanded local beta dispatches from 6 to **36 stories** (`betaNews.ts` drawn from `campaign-data.js` / `campaign-data2.js` and `campaign-photos.js`) with tailored option stakes (Unity, Support, Standing, Rival Pressure, variable odds, and PP-spend blitzes), **Rival Watch** cues, **Stop Press** follow-ups, and blank photo fallbacks. See [News rework](NEWS-REWORK.md).
+- **Evening news rework (31 December).** Expanded local beta dispatches from 6 to **36 stories** (`betaNews.ts` drawn from `campaign-data.js` / `campaign-data2.js` and `campaign-photos.js`), with each of the 30 beta stories carrying **6 rotating options** (2 Promises, 2 Gambles, 2 Sure Things — 8 combinations per story), tailored option stakes (Unity, Support, Standing, Rival Pressure, variable odds, and PP-spend blitzes), **Rival Watch** cues, **Stop Press** follow-ups, and blank photo fallbacks. See [News rework](NEWS-REWORK.md).
 
 - **Card combo rework (Phases 1–3, 31 December).** Upgraded **x2** (`+3 reach`, `+2 Unity` or `+1 Support/Confidence`) and **x3** (`+6 reach`, `−1 stamina`, `+4 Unity / +2 Support / −4 rival pressure` for Local, `+3 Support / +2 Unity / +5 PP` for Media, plus halved Unity loss on backfire) link bonuses, added 4 new signature combos (*Highway Blitz*, *Briefing Room*, *Airwaves Blitz*, *Booth Captain*) for 12 total combo types, retagged `prepollshop` to `local`, let *Photo Opportunity* link with any non-rest Venue, and enforced strict Venue↔Diary realism exclusions. See [Combo rework](COMBO-REWORK.md).
 

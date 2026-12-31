@@ -282,7 +282,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   }
   if(st&&g.shift!==beforeEvent)shiftTo(st,st.p+(g.shift-beforeEvent)/100)
   // The press answer's groups land with the answer, after the day's own result.
-  const r=outcome.response,gs=r?eventGroupShift(r.card.id):undefined,answerGroups=r&&gs?shiftGroups(gs[r.option===0?0:r.option===1?(r.success?1:2):3],'answer',i+1):0
+  const r=outcome.response,gs=r?(r.card.groups??eventGroupShift(r.card.id)):undefined,answerGroups=r&&gs?shiftGroups(gs[r.option===0?0:r.option===1?(r.success?1:2):3],'answer',i+1):0
   if(r?.extra?.calm)g.rivalPressure=Math.max(0,(g.rivalPressure??0)-r.extra.calm)
   if(pp&&r?.extra?.ppCost)g.power=pp.balance
   promise=outcome.promise

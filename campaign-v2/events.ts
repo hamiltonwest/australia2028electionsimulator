@@ -35,23 +35,31 @@ export type BetaExtra={unity:number,support:number,calm:number,ppCost:number,sta
 function offer(id:Id,seed:number,turn:number,reward=2,beta=false){
  const story=beta?betaStoryById[id]:undefined
  if(story){
-  const f0=story.fx[0] as Extract<BetaNewsFx,{kept:number}>
-  const f1=story.fx[1] as Extract<BetaNewsFx,{win:number}>
-  const f2=story.fx[2] as Extract<BetaNewsFx,{pts:number}>
+  const p0=roll(seed,'news-opt-'+id+'-0',turn)<.5?0:1
+  const p1=roll(seed,'news-opt-'+id+'-1',turn)<.5?0:1
+  const p2=roll(seed,'news-opt-'+id+'-2',turn)<.5?0:1
+  const opts=[p0?story.alt.opts[0]:story.opts[0],p1?story.alt.opts[1]:story.opts[1],p2?story.alt.opts[2]:story.opts[2]] as const
+  const stories=[p0?story.alt.stories[0]:story.stories[0],p1?story.alt.stories[1]:story.stories[1],p2?story.alt.stories[2]:story.stories[2]] as [string,string,string]
+  const fx=[p0?story.alt.fx[0]:story.fx[0],p1?story.alt.fx[1]:story.fx[1],p2?story.alt.fx[2]:story.fx[2]] as const
+  const odds=p1?story.alt.odds:story.odds
+  const groups=[p0?story.alt.groups[0]:story.groups[0],p1?story.alt.groups[1]:story.groups[1],p1?story.alt.groups[2]:story.groups[2],p2?story.alt.groups[3]:story.groups[3]] as NonNullable<typeof story>['groups']
+  const f0=fx[0] as Extract<BetaNewsFx,{kept:number}>
+  const f1=fx[1] as Extract<BetaNewsFx,{win:number}>
+  const f2=fx[2] as Extract<BetaNewsFx,{pts:number}>
   return {
-   id,title:story.title,question:story.question,photo:story.photo,intro:story.intro,rival:story.rival,stories:story.stories,
-   odds:story.odds,reward:f2.pp??0,fx:story.fx,
+   id,title:story.title,question:story.question,photo:story.photo,intro:story.intro,rival:story.rival,stories,
+   odds,reward:f2.pp??0,fx,groups,
    options:[
-    {label:story.opts[0],benefit:`Gain ${pts(f0.kept).replace('+','')} pts${f0.standing?' & +1 Standing':''} if you deliver`,cost:`Hold a forum next turn. Breaking your word costs ${pts(f0.broken).replace('−','')} pts.`},
-    {label:story.opts[1],benefit:`${story.odds}% for +${pts(f1.win).replace('+','')} pts${f1.supportWin?' & +'+f1.supportWin+' Support':f1.calmWin?' & −'+f1.calmWin+' Rival':''}`,cost:`${100-story.odds}% chance of ${pts(f1.lose)} pts${f1.unityLose?' & −'+f1.unityLose+' Unity':''}.`},
-    {label:story.opts[2],benefit:[f2.pts>0?pts(f2.pts)+' pts':'',f2.pp?'+'+f2.pp+' Power':'',f2.unity?'+'+f2.unity+' Unity':'',f2.support?'+'+f2.support+' Support':'',f2.calm?'−'+f2.calm+' Rival':''].filter(Boolean).join(' · ')||'Stay steady',
+    {label:opts[0],benefit:`Gain ${pts(f0.kept).replace('+','')} pts${f0.standing?' & +1 Standing':''} if you deliver`,cost:`Hold a forum next turn. Breaking your word costs ${pts(f0.broken).replace('−','')} pts.`},
+    {label:opts[1],benefit:`${odds}% for +${pts(f1.win).replace('+','')} pts${f1.supportWin?' & +'+f1.supportWin+' Support':f1.calmWin?' & −'+f1.calmWin+' Rival':''}`,cost:`${100-odds}% chance of ${pts(f1.lose)} pts${f1.unityLose?' & −'+f1.unityLose+' Unity':''}.`},
+    {label:opts[2],benefit:[f2.pts>0?pts(f2.pts)+' pts':'',f2.pp?'+'+f2.pp+' Power':'',f2.unity?'+'+f2.unity+' Unity':'',f2.support?'+'+f2.support+' Support':'',f2.calm?'−'+f2.calm+' Rival':''].filter(Boolean).join(' · ')||'Stay steady',
      cost:f2.ppCost?`Costs ${f2.ppCost} Power.`:f2.pts<0?`${pts(f2.pts)} pts. Rival takes tonight’s headline.`:'Give the rival tonight’s headline.'}
    ]
   }
  }
  const q=questions[id as keyof typeof questions]
  const odds=60+Math.floor(roll(seed,'press-odds',turn)*11)-5
- return {id,...q,odds,reward,intro:undefined as string|undefined,rival:undefined as string|undefined,stories:undefined as [string,string,string]|undefined,fx:undefined as readonly [BetaNewsFx,BetaNewsFx,BetaNewsFx]|undefined,
+ return {id,...q,odds,reward,intro:undefined as string|undefined,rival:undefined as string|undefined,stories:undefined as [string,string,string]|undefined,fx:undefined as readonly [BetaNewsFx,BetaNewsFx,BetaNewsFx]|undefined,groups:undefined as NonNullable<typeof story>['groups']|undefined,
   options:replies[id as keyof typeof questions].map((label,i)=>({label,
    benefit:['Gain 0.09 points if you deliver','Reach the whole electorate','Gain '+reward+' political power'][i],
    cost:['Hold a forum next turn. Breaking your word costs 0.28 points.',odds+'% chance of success. A poor answer loses support.','Give the rival tonight’s headline.'][i]}))}
@@ -87,7 +95,9 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
   if(promise){
    const kept=p.action===0
    const bs=beta?betaStories.find(s=>s.title===promise):undefined
-   const f0=bs?.fx[0] as Extract<BetaNewsFx,{kept:number}>|undefined
+   const prevId=bs?schedule(g.seed,timeline.length>=20,office,beta).get(turn-1):undefined
+   const p0=bs&&prevId===bs.id?(roll(g.seed,'news-opt-'+bs.id+'-0',turn-1)<.5?0:1):0
+   const f0=(bs?(p0?bs.alt.fx[0]:bs.fx[0]):undefined) as Extract<BetaNewsFx,{kept:number}>|undefined
    const effect=kept?(f0?.kept??stakes.kept):(f0?.broken??stakes.broken)
    if(kept&&f0?.standing)promiseStanding=f0.standing
    g.shift+=effect

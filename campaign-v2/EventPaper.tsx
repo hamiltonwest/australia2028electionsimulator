@@ -13,7 +13,7 @@ import {eventGroups,eventGroupShift,groups,groupIndex,type GroupId,type Shift} f
 import type {BetaNewsFx} from './betaNews'
 
 type Event=Pick<ComponentProps<typeof Dispatch>['card'],'id'|'title'|'question'|'photo'|'odds'|'reward'|'options'> & {
- intro?:string,rival?:string,stories?:[string,string,string],fx?:readonly [BetaNewsFx,BetaNewsFx,BetaNewsFx]
+ intro?:string,rival?:string,stories?:[string,string,string],fx?:readonly [BetaNewsFx,BetaNewsFx,BetaNewsFx],groups?:readonly [Shift,Shift,Shift,Shift]
 }
 type Effect={when:string,amount:string,good:boolean,of:Modifier}
 // Every event offers the same three kinds of answer, in this order.
@@ -69,8 +69,8 @@ export const eventEffects=({odds,reward,fx}:Pick<Event,'odds'|'reward'|'fx'>):Ef
 // H2: who each answer pleases or annoys. A gamble's groups depend on how it goes.
 type GroupPill={id:string,name:string,delta:number}
 const toPills=(shift:Shift):GroupPill[]=>Object.entries(shift).filter(([,v])=>v).map(([id,v])=>({id,name:groups[groupIndex[id as GroupId]].name,delta:v!}))
-export function answerGroupPills(id:string,k:number):{win:GroupPill[],lose:GroupPill[]}|undefined{
- const e=eventGroupShift(id)??eventGroups[id];if(!e)return undefined
+export function answerGroupPills(id:string,k:number,cardGroups?:readonly [Shift,Shift,Shift,Shift]):{win:GroupPill[],lose:GroupPill[]}|undefined{
+ const e=cardGroups??eventGroupShift(id)??eventGroups[id];if(!e)return undefined
  if(k===1){const win=toPills(e[1]),lose=toPills(e[2]);return win.length||lose.length?{win,lose}:undefined}
  const win=toPills(e[k===0?0:3]);return win.length?{win,lose:[]}:undefined
 }
@@ -128,7 +128,7 @@ export function EventQuestion({seat='Dickson',card,date,respond,groupsOn=false,p
    <div className="paperStories">{card.options.map((o,k)=>{
     const f2=k===2&&card.fx?card.fx[2] as Extract<BetaNewsFx,{pts:number}>:undefined
     const needPP=f2?.ppCost&&ppBalance<f2.ppCost?f2.ppCost:0
-    const gp=groupsOn?answerGroupPills(card.id,k):undefined
+    const gp=groupsOn?answerGroupPills(card.id,k,card.groups):undefined
     return <article className="paperStory" key={o.label} data-kind={k} aria-labelledby={'answer-'+k}>
      <Kind k={k}/><h3 id={'answer-'+k}>{o.label}</h3><p className="paperCopy">{optCopy[k]} <b>{terms[k]}</b></p>
      <Box effects={effects[k]}/>

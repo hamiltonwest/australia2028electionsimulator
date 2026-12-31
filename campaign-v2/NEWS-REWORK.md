@@ -52,7 +52,8 @@ Instead of identical numbers on every card, each story gets **customised rewards
 - **Option 0 · Local Commitment / Action:** Promise a `Community Forum` or `Listening Session` next turn (`+0.10` to `+0.16 pts` + `+1 Standing` if kept; `−0.25 pts` if broken).
 - **Option 1 · Media Clash / Bold Gamble:** Variable odds (`45%`–`75%`), e.g. high-risk `50%` for `+0.30 pts` & `+6 Support`, or `70%` for `+0.20 pts` & `−4` rival pressure.
 - **Option 2 · Tactical / Organisational Play:** Varied by story — either gain `+4` to `+8 PP` / `+6` to `+10 Unity`, **spend `8–12 PP`** for a zero-risk `+0.18 pts` & `+5 Support` local blitz, or trade `−1` stamina tomorrow to calm rival pressure (`−4`).
-- **Voter Groups:** Each story shifts 1–2 relevant voter groups in `groups.ts` (`eventGroups`).
+- **Rotating 6-Option Suite:** Each of the 30 beta stories carries 6 total options (2 Promises, 2 Gambles, 2 Sure Things) — each slot independently rotates between its primary and `alt` variant per seed and turn (8 combinations per story) with matching stakes, odds, and voter group shifts.
+- **Voter Groups:** Each story shifts 1–2 relevant voter groups per option in `betaNews.ts` (`groups` / `alt.groups`) and `groups.ts` (`eventGroups`).
 
 ---
 

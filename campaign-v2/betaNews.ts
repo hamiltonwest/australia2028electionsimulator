@@ -1,10 +1,18 @@
-// Beta-only 30-story local news bank drawn from the main non-beta campaign.
+// Beta-only 30-story local news bank drawn from the main non-beta campaign (6 rotating options per story).
 import type {Shift} from './groups.ts'
 
 export type BetaNewsFx =
  | {kept:number,broken:number,standing?:number}
  | {win:number,lose:number,supportWin?:number,calmWin?:number,unityLose?:number}
  | {pts:number,pp?:number,unity?:number,support?:number,calm?:number,ppCost?:number}
+
+export type BetaStoryAlt = {
+ odds:number,
+ opts:[string,string,string],
+ stories:[string,string,string],
+ fx:[BetaNewsFx,BetaNewsFx,BetaNewsFx],
+ groups:[Shift,Shift,Shift,Shift]
+}
 
 export type BetaStory = {
  id:string,title:string,question:string,
@@ -13,7 +21,8 @@ export type BetaStory = {
  opts:[string,string,string],
  stories:[string,string,string],
  fx:[BetaNewsFx,BetaNewsFx,BetaNewsFx],
- groups:[Shift,Shift,Shift,Shift]
+ groups:[Shift,Shift,Shift,Shift],
+ alt:BetaStoryAlt
 }
 
 export const betaStories:readonly BetaStory[] = [
@@ -71,7 +80,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Hold a small-business costings forum",
+    "Back targeted mortgage relief on TV",
+    "Quietly brief local bank & broker reps"
+   ],
+   "stories": [
+    "Shopkeepers and tradies will bring their overdraft statements.",
+    "Pitching targeted relief on TV is bold, though economists will grill you.",
+    "A quiet briefing with local brokers avoids a rate-policy stoush."
+   ],
+   "fx": [
+    {
+     "kept": 14,
+     "broken": -28
+    },
+    {
+     "win": 30,
+     "lose": -22,
+     "calmWin": 4
+    },
+    {
+     "pts": 2,
+     "unity": 7,
+     "pp": 5
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1
+    },
+    {
+     "families": 1
+    },
+    {
+     "families": -1,
+     "retirees": -1
+    },
+    {
+     "tradies": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_ECON_03",
@@ -125,7 +178,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "retirees": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 65,
+   "opts": [
+    "Host a renters & first-home buyers forum",
+    "Defend super & housing fairness on TV",
+    "Spend 8 PP on a retirees fact-sheet drop"
+   ],
+   "stories": [
+    "Younger voters want to see you stand up to property lobbies.",
+    "High-stakes TV clash: win renters if you keep the numbers crisp.",
+    "A targeted letterbox drop reassures retirees their super is safe."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -26,
+     "standing": 1
+    },
+    {
+     "win": 24,
+     "lose": -18,
+     "supportWin": 5
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "renters": 1
+    },
+    {
+     "renters": 1,
+     "families": 1
+    },
+    {
+     "retirees": -1
+    },
+    {
+     "retirees": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_ENER_01",
@@ -181,7 +279,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 50,
+   "opts": [
+    "Convene a summer reliability listening session",
+    "Attack power-company profits on drive radio",
+    "Spend 8 PP on a home-battery rebate flyer"
+   ],
+   "stories": [
+    "Locals want a clear plan before the next heatwave hits.",
+    "Going after power retailers on drive radio plays big or backfires.",
+    "Putting funds behind a battery-rebate flyer lands well in the suburbs."
+   ],
+   "fx": [
+    {
+     "kept": 11,
+     "broken": -24
+    },
+    {
+     "win": 28,
+     "lose": -22,
+     "calmWin": 4
+    },
+    {
+     "pts": 16,
+     "ppCost": 8,
+     "support": 5
+    }
+   ],
+   "groups": [
+    {
+     "families": 1,
+     "retirees": 1
+    },
+    {
+     "families": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_CRIS_02",
@@ -237,7 +379,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "multicultural": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Host an open branch & community Q&A",
+    "Issue a brisk apology & pivot on morning TV",
+    "Rally local volunteers for a clean-slate walk"
+   ],
+   "stories": [
+    "Facing branch members and locals together shows accountability.",
+    "Morning TV gives better odds if you pivot straight back to local jobs.",
+    "Getting volunteers back on the streets shifts the focus overnight."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -28,
+     "standing": 1
+    },
+    {
+     "win": 22,
+     "lose": -18,
+     "supportWin": 4
+    },
+    {
+     "pts": 0,
+     "unity": 9,
+     "pp": 4
+    }
+   ],
+   "groups": [
+    {
+     "multicultural": 1
+    },
+    {
+     "families": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "tradies": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B2_05",
@@ -293,7 +479,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "families": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Hold a freight & tradie toll listening session",
+    "Promise a toll-cap review on evening TV",
+    "Spend 10 PP on a commuter toll-relief blitz"
+   ],
+   "stories": [
+    "Truckies and tradies will turn up if you listen on their terms.",
+    "Evening TV amplifies a toll-cap pledge, but costings will be tested.",
+    "Funding an immediate commuter blitz locks in mortgage-belt goodwill."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25
+    },
+    {
+     "win": 27,
+     "lose": -20,
+     "calmWin": 4
+    },
+    {
+     "pts": 18,
+     "ppCost": 10,
+     "support": 5
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1
+    },
+    {
+     "families": 1,
+     "tradies": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B2_07",
@@ -349,7 +579,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 70,
+   "opts": [
+    "Promise a level-crossing & road safety forum",
+    "Champion faster outer-suburban buses on air",
+    "Organise a local commuters’ postcard campaign"
+   ],
+   "stories": [
+    "Locals know every bottleneck and want a clear delivery schedule.",
+    "Good odds on morning radio when you focus on practical bus links.",
+    "Postcards from commuters build your war chest and branch energy."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -24
+    },
+    {
+     "win": 20,
+     "lose": -15,
+     "supportWin": 4
+    },
+    {
+     "pts": 3,
+     "pp": 6,
+     "unity": 5
+    }
+   ],
+   "groups": [
+    {
+     "families": 1,
+     "rural": 1
+    },
+    {
+     "renters": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B2_20",
@@ -404,7 +678,52 @@ export const betaStories:readonly BetaStory[] = [
     "tradies": 1,
     "multicultural": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 50,
+   "opts": [
+    "Host a retail & hospitality listening session",
+    "Take on big landlords & banks on TV",
+    "Back a weekend street-market promotion"
+   ],
+   "stories": [
+    "Local café and shop owners want a fair go on commercial leases.",
+    "Going after commercial landlords on TV is bold and high-variance.",
+    "Showing up at weekend markets builds steady grassroots morale."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -24,
+     "standing": 1
+    },
+    {
+     "win": 28,
+     "lose": -22,
+     "calmWin": 4
+    },
+    {
+     "pts": 2,
+     "pp": 6,
+     "unity": 6
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1,
+     "multicultural": 1
+    },
+    {
+     "tradies": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "multicultural": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B2_22",
@@ -460,7 +779,50 @@ export const betaStories:readonly BetaStory[] = [
    {
     "families": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Hold an early-educators listening session",
+    "Challenge your rival’s tax-split plan on TV",
+    "Spend 8 PP on a family-budget leaflet run"
+   ],
+   "stories": [
+    "Educators and parents will pack the room if you back staff ratios.",
+    "Challenging the rival’s plan on TV wins families if your figures hold.",
+    "A targeted family-budget leaflet run lands cleanly on doorsteps."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25
+    },
+    {
+     "win": 24,
+     "lose": -19,
+     "calmWin": 3
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "families": 1
+    },
+    {
+     "families": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B2_24",
@@ -515,7 +877,53 @@ export const betaStories:readonly BetaStory[] = [
    {
     "retirees": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 65,
+   "opts": [
+    "Convene a heritage & green-space forum",
+    "Pitch gentle mid-rise infill on morning radio",
+    "Spend 8 PP on a local-infrastructure mailer"
+   ],
+   "stories": [
+    "Long-term residents want parks and street trees protected alongside growth.",
+    "Mid-rise infill near shops plays better on radio than high-rise towers.",
+    "Reassuring homeowners that pipes and schools come first calms backlash."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25,
+     "standing": 1
+    },
+    {
+     "win": 22,
+     "lose": -17,
+     "supportWin": 4
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "retirees": 1,
+     "families": 1
+    },
+    {
+     "renters": 1,
+     "families": 1
+    },
+    {
+     "retirees": -1
+    },
+    {
+     "retirees": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B2_26",
@@ -569,7 +977,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 65,
+   "opts": [
+    "Host a regional motorists & farmers forum",
+    "Promise EV & hybrid choice on local radio",
+    "Meet local car-yard owners privately"
+   ],
+   "stories": [
+    "Rural and outer-suburban drivers want straight answers on running costs.",
+    "Framing it around choice and fuel savings plays well on local radio.",
+    "Quietly checking in with local dealers keeps business groups calm."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25,
+     "standing": 1
+    },
+    {
+     "win": 22,
+     "lose": -17,
+     "supportWin": 4
+    },
+    {
+     "pts": 2,
+     "pp": 5,
+     "unity": 5
+    }
+   ],
+   "groups": [
+    {
+     "rural": 1,
+     "tradies": 1
+    },
+    {
+     "tradies": 1
+    },
+    {
+     "rural": -1
+    },
+    {
+     "tradies": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B2_28",
@@ -625,7 +1078,50 @@ export const betaStories:readonly BetaStory[] = [
    {
     "retirees": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Hold a home-care & nurses listening session",
+    "Challenge private operators on evening TV",
+    "Spend 8 PP on a seniors-care pledge card"
+   ],
+   "stories": [
+    "Nurses and families want staffing ratios enforced locally.",
+    "Challenging profit-driven operators on TV can rally seniors or misfire.",
+    "Putting funds behind a clear seniors-care pledge lands with retirees."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -25
+    },
+    {
+     "win": 26,
+     "lose": -21,
+     "calmWin": 4
+    },
+    {
+     "pts": 16,
+     "ppCost": 8,
+     "support": 5
+    }
+   ],
+   "groups": [
+    {
+     "retirees": 1
+    },
+    {
+     "retirees": 1
+    },
+    {
+     "retirees": -1
+    },
+    {
+     "retirees": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_03",
@@ -681,7 +1177,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "renters": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Convene a renters-to-owners listening session",
+    "Debate housing supply on evening TV",
+    "Spend 10 PP on a first-home buyers guide"
+   ],
+   "stories": [
+    "Young renters will turn out to hear how deposits can be bridged.",
+    "Going head-to-head on housing supply is a 55% gamble with high upside.",
+    "Sending a practical first-home guide across the seat lifts Support."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -26
+    },
+    {
+     "win": 27,
+     "lose": -21,
+     "supportWin": 6
+    },
+    {
+     "pts": 17,
+     "ppCost": 10,
+     "support": 5
+    }
+   ],
+   "groups": [
+    {
+     "renters": 1
+    },
+    {
+     "renters": 1
+    },
+    {
+     "retirees": -1
+    },
+    {
+     "renters": 1,
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_08",
@@ -736,7 +1276,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "renters": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Host an apprentices & tradies forum",
+    "Pitch tool-allowance boosts on talkback",
+    "Back a local skills-centre open day"
+   ],
+   "stories": [
+    "Apprentices want help with tool costs as much as tuition.",
+    "Talking practical apprentice support wins tradies on talkback.",
+    "Supporting a local skills open day builds Unity and PP."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25,
+     "standing": 1
+    },
+    {
+     "win": 23,
+     "lose": -18,
+     "calmWin": 3
+    },
+    {
+     "pts": 3,
+     "unity": 7,
+     "pp": 5
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1
+    },
+    {
+     "tradies": 1,
+     "renters": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "tradies": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_09",
@@ -792,7 +1377,50 @@ export const betaStories:readonly BetaStory[] = [
    {
     "families": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Hold a school-facilities listening session",
+    "Challenge your rival’s school cuts on radio",
+    "Rally P&C volunteers for a weekend stall"
+   ],
+   "stories": [
+    "Parents tired of demountables will show up in force.",
+    "Pressing your rival on school capital works can flip undecided parents.",
+    "Working alongside P&C volunteers boosts branch morale and PP."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -24
+    },
+    {
+     "win": 26,
+     "lose": -20,
+     "calmWin": 4
+    },
+    {
+     "pts": 2,
+     "pp": 6,
+     "unity": 6
+    }
+   ],
+   "groups": [
+    {
+     "families": 1
+    },
+    {
+     "families": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_11",
@@ -848,7 +1476,53 @@ export const betaStories:readonly BetaStory[] = [
    {
     "multicultural": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Convene a neighbourhood watch & youth forum",
+    "Pitch 24/7 police-station hours on radio",
+    "Spend 8 PP on a local street-lighting push"
+   ],
+   "stories": [
+    "Locals want practical street lighting and youth diversion, not slogans.",
+    "Pledging visible local policing hours plays well on morning radio.",
+    "Backing a concrete street-lighting pledge calms anxious streets."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25,
+     "standing": 1
+    },
+    {
+     "win": 23,
+     "lose": -18,
+     "supportWin": 4
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "retirees": 1,
+     "families": 1
+    },
+    {
+     "retirees": 1,
+     "families": 1
+    },
+    {
+     "renters": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_14",
@@ -903,7 +1577,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "rural": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Host a local-voices listening session",
+    "Call out city-centric media cuts on TV",
+    "Meet community-radio volunteers quietly"
+   ],
+   "stories": [
+    "Community radio and local reporters want secure regional funding.",
+    "Taking the fight to evening TV raises your profile across the district.",
+    "Backing community radio volunteers builds warm local goodwill."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -23,
+     "standing": 1
+    },
+    {
+     "win": 24,
+     "lose": -19,
+     "calmWin": 3
+    },
+    {
+     "pts": 3,
+     "unity": 7,
+     "pp": 4
+    }
+   ],
+   "groups": [
+    {
+     "rural": 1,
+     "multicultural": 1
+    },
+    {
+     "rural": 1
+    },
+    {
+     "rural": -1
+    },
+    {
+     "multicultural": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_24",
@@ -960,7 +1679,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "retirees": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Hold a small-business banking forum",
+    "Demand regional-branch guarantees on TV",
+    "Spend 8 PP on a Save Our Branch petition"
+   ],
+   "stories": [
+    "Local traders and seniors want cash and face-to-face service kept.",
+    "Demanding minimum branch-service laws on TV wins strong applause.",
+    "Funding a local petition drive rallies retirees and traders behind you."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25
+    },
+    {
+     "win": 24,
+     "lose": -18,
+     "calmWin": 4
+    },
+    {
+     "pts": 16,
+     "ppCost": 8,
+     "support": 5
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1,
+     "retirees": 1
+    },
+    {
+     "retirees": 1,
+     "rural": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "retirees": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_26",
@@ -1015,7 +1779,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "rural": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 65,
+   "opts": [
+    "Convene a rural-grids & droughts forum",
+    "Back rooftop solar over prime farmland on air",
+    "Spend 8 PP on a farm-transition fact sheet"
+   ],
+   "stories": [
+    "Landholders want clear compensation and fire-access rules.",
+    "Backing rooftop solar and brownfield sites plays cleanly on local radio.",
+    "Sending clear transition facts to rural letterboxes calms anxiety."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -24
+    },
+    {
+     "win": 21,
+     "lose": -16,
+     "supportWin": 4
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "rural": 1
+    },
+    {
+     "rural": 1,
+     "families": 1
+    },
+    {
+     "rural": -1
+    },
+    {
+     "rural": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_27",
@@ -1072,7 +1880,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "retirees": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Host an urgent-care clinic listening session",
+    "Challenge the health minister live on TV",
+    "Organise a local nurses & doctors roundtable"
+   ],
+   "stories": [
+    "Families want an after-hours clinic so they aren’t stuck in ED.",
+    "Going head-to-head on TV carries higher risk for a bigger local swing.",
+    "Listening to local GPs and nurses builds credibility and Unity."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25
+    },
+    {
+     "win": 27,
+     "lose": -21,
+     "calmWin": 4
+    },
+    {
+     "pts": 3,
+     "unity": 8,
+     "pp": 5
+    }
+   ],
+   "groups": [
+    {
+     "families": 1
+    },
+    {
+     "families": 1,
+     "retirees": 1
+    },
+    {
+     "retirees": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_40",
@@ -1127,7 +1979,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Host a coffee-and-chats morning at the bakery",
+    "Own the slip-up on morning talkback",
+    "Rally branch helpers for a positive door-knock"
+   ],
+   "stories": [
+    "Going back to the same bakery disarms the story face to face.",
+    "Morning talkback gives fairer odds if you’re self-deprecating.",
+    "Putting boots on the ground shifts the conversation back to costs."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -27,
+     "standing": 1
+    },
+    {
+     "win": 22,
+     "lose": -18,
+     "supportWin": 4
+    },
+    {
+     "pts": 0,
+     "unity": 8,
+     "pp": 5
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1,
+     "families": 1
+    },
+    {
+     "tradies": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B3_43",
@@ -1182,7 +2079,53 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 65,
+   "opts": [
+    "Convene a transparent-grants listening session",
+    "Back independent audit rules on morning radio",
+    "Spend 8 PP on a local-projects scorecard"
+   ],
+   "stories": [
+    "Volunteers and coaches want merit-based funding for every club.",
+    "Backing independent grant rules plays cleanly on morning radio.",
+    "Publishing a clear local-projects scorecard puts rivals on the back foot."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -24,
+     "standing": 1
+    },
+    {
+     "win": 21,
+     "lose": -16,
+     "calmWin": 3
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "families": 1,
+     "rural": 1
+    },
+    {
+     "families": 1,
+     "tradies": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_02",
@@ -1238,7 +2181,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "families": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Host a flood-mitigation listening session",
+    "Demand insurer price caps on talkback",
+    "Spend 10 PP on a flood-levy & insurance brief"
+   ],
+   "stories": [
+    "Streets near the creek want drainage upgrades alongside cheaper cover.",
+    "Taking on insurance giants on talkback can land a big suburban swing.",
+    "Funding a local mitigation brief shows you’ve done the homework."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25
+    },
+    {
+     "win": 26,
+     "lose": -20,
+     "calmWin": 4
+    },
+    {
+     "pts": 18,
+     "ppCost": 10,
+     "support": 5
+    }
+   ],
+   "groups": [
+    {
+     "families": 1
+    },
+    {
+     "families": 1,
+     "rural": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "rural": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_03",
@@ -1293,7 +2280,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "multicultural": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 50,
+   "opts": [
+    "Hold a casual-workers listening session",
+    "Debate penalty rates on evening TV",
+    "Spend 8 PP on a local-jobs & pay flyer"
+   ],
+   "stories": [
+    "Shift workers want secure hours as well as fair hourly rates.",
+    "Debating penalty rates on TV is polarising: big win or small-biz pushback.",
+    "A balanced flyer on local jobs and fair pay lands well in retail strips."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -25,
+     "standing": 1
+    },
+    {
+     "win": 27,
+     "lose": -22,
+     "calmWin": 4
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "renters": 1,
+     "multicultural": 1
+    },
+    {
+     "renters": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "renters": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_04",
@@ -1348,7 +2380,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 70,
+   "opts": [
+    "Convene a small-café & app-delivery forum",
+    "Back fair delivery fees on local radio",
+    "Meet multicultural rider groups quietly"
+   ],
+   "stories": [
+    "Bringing riders and local cafés together shows practical leadership.",
+    "Talking fair fees on local radio gets a warm, low-risk hearing.",
+    "Listening quietly to rider associations builds strong community trust."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -24,
+     "standing": 1
+    },
+    {
+     "win": 20,
+     "lose": -15,
+     "supportWin": 4
+    },
+    {
+     "pts": 3,
+     "unity": 7,
+     "pp": 5
+    }
+   ],
+   "groups": [
+    {
+     "multicultural": 1,
+     "tradies": 1
+    },
+    {
+     "multicultural": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "multicultural": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_08",
@@ -1404,7 +2481,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Hold a tradies & homebuyers listening session",
+    "Call for builder-insolvency protections on TV",
+    "Mobilise local tradie volunteers"
+   ],
+   "stories": [
+    "Families and subbies want deposits protected when builders fold.",
+    "Taking the fight to evening TV wins big if you name clear safeguards.",
+    "Checking in with local subbies keeps branch morale and PP ticking up."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -24
+    },
+    {
+     "win": 26,
+     "lose": -20,
+     "supportWin": 5
+    },
+    {
+     "pts": 2,
+     "unity": 7,
+     "pp": 5
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1
+    },
+    {
+     "families": 1,
+     "tradies": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_09",
@@ -1459,7 +2580,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "tradies": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Host a hospitality & clubs forum",
+    "Pitch craft-brewer excise relief on TV",
+    "Shout the branch volunteers a quiet debrief"
+   ],
+   "stories": [
+    "Local publicans and club managers will pack the room.",
+    "Backing local brewers on TV plays well across outer suburbs and regions.",
+    "Keeping branch volunteers energised adds Unity and war-chest PP."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -24,
+     "standing": 1
+    },
+    {
+     "win": 23,
+     "lose": -18,
+     "calmWin": 3
+    },
+    {
+     "pts": 0,
+     "unity": 8,
+     "pp": 5
+    }
+   ],
+   "groups": [
+    {
+     "tradies": 1,
+     "rural": 1
+    },
+    {
+     "tradies": 1
+    },
+    {
+     "retirees": -1
+    },
+    {
+     "tradies": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_11",
@@ -1515,7 +2681,50 @@ export const betaStories:readonly BetaStory[] = [
    {
     "families": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Hold a family-daycare listening session",
+    "Demand national childcare-safety audits on TV",
+    "Spend 8 PP on a local-centres safety brief"
+   ],
+   "stories": [
+    "Parents and home-based carers want practical, local oversight.",
+    "Demanding tougher national audits on TV raises the stakes.",
+    "Sending a clear safety & fee brief to local families builds trust."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -24
+    },
+    {
+     "win": 26,
+     "lose": -20,
+     "calmWin": 4
+    },
+    {
+     "pts": 15,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "families": 1
+    },
+    {
+     "families": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "multicultural": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_14",
@@ -1572,7 +2781,51 @@ export const betaStories:readonly BetaStory[] = [
    {
     "retirees": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 60,
+   "opts": [
+    "Convene a community-health & dental forum",
+    "Back kids & pensioners dental first on radio",
+    "Spend 10 PP on a Medicare-dental mailer"
+   ],
+   "stories": [
+    "Targeting kids and pensioners first makes the promise feel achievable.",
+    "Phasing dental in for seniors and kids plays cleanly on morning radio.",
+    "A crisp Medicare-dental mailer lands well with retirees and parents."
+   ],
+   "fx": [
+    {
+     "kept": 13,
+     "broken": -24
+    },
+    {
+     "win": 24,
+     "lose": -18,
+     "calmWin": 3
+    },
+    {
+     "pts": 17,
+     "ppCost": 10,
+     "support": 5
+    }
+   ],
+   "groups": [
+    {
+     "retirees": 1
+    },
+    {
+     "retirees": 1,
+     "families": 1
+    },
+    {
+     "families": -1
+    },
+    {
+     "retirees": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_15",
@@ -1627,7 +2880,53 @@ export const betaStories:readonly BetaStory[] = [
    {
     "families": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Hold a pensioners & renters energy forum",
+    "Challenge power-tariff hikes on evening TV",
+    "Distribute energy-rebate check-sheets"
+   ],
+   "stories": [
+    "Retirees and renters want help navigating confusing time-of-use tariffs.",
+    "Taking on tariff hikes on evening TV can win big or invite costings scrutiny.",
+    "Handing out rebate check-sheets builds goodwill and war-chest PP."
+   ],
+   "fx": [
+    {
+     "kept": 14,
+     "broken": -25,
+     "standing": 1
+    },
+    {
+     "win": 26,
+     "lose": -21,
+     "supportWin": 5
+    },
+    {
+     "pts": 3,
+     "pp": 6,
+     "unity": 4
+    }
+   ],
+   "groups": [
+    {
+     "retirees": 1,
+     "renters": 1
+    },
+    {
+     "families": 1,
+     "retirees": 1
+    },
+    {
+     "retirees": -1
+    },
+    {
+     "retirees": 1
+    }
+   ]
+  }
  },
  {
   "id": "CAMP_B4_21",
@@ -1684,7 +2983,52 @@ export const betaStories:readonly BetaStory[] = [
    {
     "renters": 1
    }
-  ]
+  ],
+  "alt": {
+   "odds": 55,
+   "opts": [
+    "Host a late-night commuters listening session",
+    "Back express-bus lanes on evening TV",
+    "Spend 8 PP on a local-transit petition"
+   ],
+   "stories": [
+    "Shift workers and students rely on safe, frequent late buses.",
+    "Making the case for express buses on TV wins renters and commuters.",
+    "Funding a local transit petition builds clear momentum in growth corridors."
+   ],
+   "fx": [
+    {
+     "kept": 12,
+     "broken": -24
+    },
+    {
+     "win": 25,
+     "lose": -19,
+     "supportWin": 5
+    },
+    {
+     "pts": 16,
+     "ppCost": 8,
+     "support": 4
+    }
+   ],
+   "groups": [
+    {
+     "renters": 1,
+     "multicultural": 1
+    },
+    {
+     "renters": 1,
+     "families": 1
+    },
+    {
+     "tradies": -1
+    },
+    {
+     "families": 1
+    }
+   ]
+  }
  }
 ];
 export const betaStoryById:Record<string,BetaStory> = Object.fromEntries(betaStories.map(s=>[s.id,s]));
