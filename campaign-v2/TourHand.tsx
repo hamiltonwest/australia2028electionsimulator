@@ -24,7 +24,7 @@ import {Compare} from './Compare'
 import {linkPlans,pairGaps,pairHints,pairPlans,compare,nextHand,outlook} from './compare'
 import {signedNote,tripCostNotes} from './planNotes'
 import {overlap} from './recipes'
-import {partsOf,pay as payNew} from './newRules'
+import {comboBadges,comboLine,partsOf,pay as payNew} from './newRules'
 import {echoSeats,reaches,secondSeat,settleStates} from './newRulesNational'
 import {inBrief,Receipts} from './Receipts'
 import {useEffect,useState,type RefObject} from 'react'
@@ -166,7 +166,8 @@ export function TourHand({lead,choice={},choose:decide=()=>{},seed=0,link,restor
     }}
     limit={k=>k>0&&hand[k].length<3?<RowLimit tracks={tracks} row={k} count={hand[k].length} last={last} swapped={swap}
      swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,m)=>m===1?0:x))}:undefined}/>:null}
-    plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-tour.stamina)+' Stamina Short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:trip?.pair.discount&&!over?'−1 stamina':undefined,
+    plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-tour.stamina)+' Stamina Short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:!over&&trip?.now?comboLine(trip.cards,trip.now.paid,true)||undefined:trip?.pair.discount&&!over?'−1 stamina':undefined,
+     combo:!over&&trip?.now&&trip.now.paid.tier?{tier:trip.now.paid.tier,badges:comboBadges(trip.cards,trip.now.paid,true)}:undefined,
      star:!!trip?.pair.name&&!over,tone:over?'over':trip?'ready':undefined,reach:trip&&!over?trip.reach:undefined,cost:trip?{spent,of:tour.stamina,
       lines:[...tripCostNotes(trip).map(signedNote),['Total cost',spent+' of '+tour.stamina+' stamina']]}:undefined,why:trip&&!now?overlap(trip.cards):'',ready:[...new Set(pairs.filter(p=>p.named).map(p=>p.name))],
      short:!trip||!chosen?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:(100-chosen.risk)+'% for '+points(chosen.gain)+', else '+points(-chosen.loss),

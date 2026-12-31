@@ -11,6 +11,7 @@ import {MapToggle,PairSheet,Tray,useHold,usePhone,useSwipe} from './PhoneHand'
 import {fromTray,toTray} from './deskMotion'
 import type {Delta,PairGap,PairPlan} from './compare'
 import type {Rule} from './cardRules'
+import type {ComboBadge} from './newRules'
 
 export type Spot={id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],rival?:boolean,site?:string,tier?:Tier,hint?:string,
  fresh:boolean,carried:boolean,blocked:string,swap?:string,delta?:Delta}
@@ -126,10 +127,10 @@ export function DeskHand({ahead,hand,selected,pins,combo,last,dealKey,stamina,un
   play={()=>play(...reading)} pin={()=>pin(...reading)} close={()=>read(undefined)}/>}</>
 }
 
-export type PlanProps={phone?:boolean,short?:string,tray?:ReactNode,root:React.RefObject<HTMLDivElement|null>,peek?:string,lead:string,leadNote?:string,star?:boolean,reach?:number,cost?:{spent:number,of:number,lines:[string,string][]},why?:string,ready?:string[],outcome:string,tone?:'over'|'ready',
+export type PlanProps={phone?:boolean,short?:string,tray?:ReactNode,root:React.RefObject<HTMLDivElement|null>,peek?:string,lead:string,leadNote?:string,combo?:{tier:0|2|3,badges:ComboBadge[]},star?:boolean,reach?:number,cost?:{spent:number,of:number,lines:[string,string][]},why?:string,ready?:string[],outcome:string,tone?:'over'|'ready',
  fix?:{label:string,act:()=>void},chips?:ReactNode,tomorrow:string,notes:string[],lines?:[string,string][],more?:ReactNode,compare?:ReactNode,
  end:{label:string,disabled:boolean,act:()=>void}}
-export function PlanBar({phone,short,tray,root,peek,lead,leadNote,star,reach,cost,why,ready=[],outcome,tone,fix,chips,tomorrow,notes,lines,more,compare,end}:PlanProps){
+export function PlanBar({phone,short,tray,root,peek,lead,leadNote,combo,star,reach,cost,why,ready=[],outcome,tone,fix,chips,tomorrow,notes,lines,more,compare,end}:PlanProps){
  const [open,toggle]=useState(false),busy=useRef(false)
  const bar=useRef<HTMLElement>(null)
  useEffect(()=>{
@@ -148,7 +149,13 @@ export function PlanBar({phone,short,tray,root,peek,lead,leadNote,star,reach,cos
   <div className="planMain">
    {tray}
    <button type="button" className="planLead" aria-expanded={open} disabled={!lines&&!more} onClick={()=>toggle(!open)}>
-    <b key={lead}>{star&&<span aria-hidden="true">★ </span>}{lead}{leadNote&&<span className="leadNote"> · {withIcons(leadNote)}</span>}</b>
+    <b key={lead}>{star&&<span aria-hidden="true">★ </span>}{lead}{combo&&combo.tier>0&&<span className="leadTier">x{combo.tier}</span>}{leadNote&&!combo?.tier&&<span className="leadNote"> · {withIcons(leadNote)}</span>}</b>
+    {combo&&combo.badges.length>0&&<span className="planPops" key={combo.tier+combo.badges.map(b=>b.key).join()}>{combo.badges.map((b,k)=>(
+     <span key={b.key} className="planPop" data-kind={b.kind} style={{'--k':k} as CSSProperties}>
+      <ModIcon of={b.kind==='calm'?'pressure':b.kind==='pp'?'power':b.kind==='stamina'?'stamina':b.kind==='unity'?'unity':b.kind==='support'?'support':b.kind==='shield'?'risk':'reach'}/>
+      {b.label}
+     </span>
+    ))}</span>}
     <span className="planOutcome">{peek?<span className="peek">If You Switch · {withIcons(peek.replace(/-(?=\d)/g,'−'))}</span>:<>{cost&&!phone&&<><ModIcon of="stamina"/>{cost.spent} stamina · </>}{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> {phone?'':'reach '}· </>}{!cost&&ready.length?'★ Ready · '+ready.join(', '):withIcons(phone&&short||outcome)}</>}</span></button>
    {fix&&<button type="button" className="fix" onClick={fix.act}>{fix.label}</button>}
    {chips&&<div className="chips">{chips}</div>}

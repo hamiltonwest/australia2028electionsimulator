@@ -23,7 +23,7 @@ import {Compare} from './Compare'
 import {linkPlans,pairGaps,pairHints,pairPlans,compare,comboHints,nextHand,outlook} from './compare'
 import {costNotes,reachNotes,signedNote} from './planNotes'
 import {overlap} from './recipes'
-import {canCash,comboLine,intentOf,intentWords,partsOf,pay as payNew} from './newRules'
+import {canCash,comboBadges,comboLine,intentOf,intentWords,partsOf,pay as payNew} from './newRules'
 import {inBrief,Receipts} from './Receipts'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
@@ -521,6 +521,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
      plan={{lead:!all?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:!over&&a?.now&&all?comboLine(all,a.now.paid)||undefined:a?.pair.discount&&!over?'−1 stamina':undefined,
+      combo:!over&&a?.now&&all&&a.now.paid.tier?{tier:a.now.paid.tier,badges:comboBadges(all,a.now.paid)}:undefined,
       star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,cost:a?{spent:spent+extra,of:stamina+extra,
        lines:[...costNotes(a,all!,leaderCard.name).map(signedNote),['Total cost',(spent+extra)+' of '+(stamina+extra)+' stamina']]}:undefined,why:all&&!g.fresh?overlap(all):'',ready:[...new Set(pairs.filter(p=>p.named).map(p=>p.name))],
       short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+brief(a.swing(true),true)+', else '+brief(a.swing(false),false):brief(a.swing(true),true)+(stake?'':' pts'),

@@ -147,7 +147,7 @@ export function pairGaps(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:n
  return [...short,...missing]
 }
 
-type Links={name:string,named:boolean,boost:number,discount:number,slots:readonly boolean[],links?:readonly boolean[],/** The rows a named play itself needs. */parts:readonly boolean[],label:string}
+type Links={name:string,named:boolean,tier?:number,boost:number,discount:number,slots:readonly boolean[],links?:readonly boolean[],/** The rows a named play itself needs. */parts:readonly boolean[],label:string}
 /** Pairs and card marks when matching neighbours pay. Named plays show before the first tap, links once a card is chosen. */
 export function linkPlans(hand:Hand,selection:readonly number[],pay:(plan:Pick3)=>Links,preview:(plan:Pick3)=>{spent:number,reach:number,block?:boolean}){
  const best=new Map<string,PairPlan>(),marks=new Map<Card,{label:string,worth:number}>(),picked=hand.map((row,k)=>row[selection[k]]),chosen=picked.filter(Boolean)
@@ -162,7 +162,7 @@ export function linkPlans(hand:Hand,selection:readonly number[],pay:(plan:Pick3)
    // A link counts only between neighbours that are both in the plan. Old pairs join every row they use.
    const linked=p.some((o,n)=>n!==k&&chosen.includes(o)&&(x.links?Math.abs(n-k)===1&&x.links[Math.min(n,k)]:x.slots[k]&&x.slots[n]))
    const own=x.named&&x.parts[k],worth=own?100+x.boost:x.links?2:x.boost
-   if((own||linked)&&worth>(marks.get(c)?.worth??0))marks.set(c,{label:own||!x.links?x.label:'Link +'+Math.min(3,x.boost||3),worth})
+   if((own||linked)&&worth>(marks.get(c)?.worth??0))marks.set(c,{label:own||!x.links?x.label:x.tier?'x'+x.tier+' +'+x.boost:'Link +'+Math.min(3,x.boost||3),worth})
   })
  }
  return {pairs:[...best.values()].sort((a,b)=>b.reach-a.reach),hints:new Map([...marks].map(([c,m])=>[c,m.label]))}
