@@ -45,3 +45,9 @@
 .npAds{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border:var(--line)}.cdesk .np .npAds p{padding:var(--s) calc(var(--s)*.9);text-align:left}.cdesk .np .npAds p+p{border-left:var(--hair)}.npAds b{display:block;margin-bottom:.4cqw;font:800 2.250cqw/1.15 var(--display);color:#161616}
 /* The letters are set larger, in two level columns, so page 2 is full */
 .wide .behind .np .npCols{--fine:3.080cqw}.wide .behind .np .npCols>div{columns:2!important;column-fill:balance}
+
+/* Leave room for different font metrics on the folded phone newspaper. */
+@media(max-width:980px){
+ .cdesk .tall .dkPage.front .np h1{font-size:11.2cqw;white-space:normal}
+ .cdesk .tall .dkPage.front .np h2.npBig{font-size:7.2cqw;white-space:normal}
+}

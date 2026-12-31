@@ -1,5 +1,7 @@
 # Campaign V2 roadmap
 
+**Phone main menu.** The folded newspaper uses smaller front-page display type so the masthead and headline fit.
+
 **Beta starters.** Blank collections get leader editions for Anthony Albanese and Angus Taylor, plus one random sitting Liberal candidate and one random sitting Labor candidate. The draw is saved with the profile.
 
 **Campaign setup.** Unlocked identifies seats and leaders available to play. New local setups pick an unlocked seat with its sitting MP and an available default leader. Random Ticket also randomises the candidate and leader.
