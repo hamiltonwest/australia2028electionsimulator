@@ -83,7 +83,7 @@ abstract class Picture extends L.Layer{
   // Repaint only when a pan approaches the edge of the picture.
   const map=this._map
   if(map.getZoom()===this.zoom&&!this.box?.contains(map.getBounds().pad(.08)))this.request()
- },moveend:()=>{this.show();this.request()},resize:()=>{this.asked=undefined;this.request()},zoom:(event:L.LeafletEvent)=>{
+ },moveend:()=>{this.show();this.request()},zoomend:()=>{this.show(true);this.request()},resize:()=>{this.asked=undefined;this.request()},zoom:(event:L.LeafletEvent)=>{
   const m=this._map,z=m.getZoom()
   // A pinch repaints as it goes, a little wider than needed when pulling out. A glide has already asked for the view it is heading to.
   if('pinch' in event&&(Math.abs(z-this.zoom)>.34||!this.box?.contains(m.getBounds().pad(.05))))this.request({zoom:z<this.last?z-.28:z,center:m.getCenter()})
@@ -106,7 +106,8 @@ abstract class Picture extends L.Layer{
  /** Swap in a finished picture once it covers the window. A closer picture waits until the map is close enough. */
  private show(settled=false){
   const next=this.ready,map=this._map as Inner
-  if(!next||!map||map._animatingZoom)return
+  if(!next||!map)return
+  if(map._animatingZoom){map.once('zoomend',()=>this.show(settled));return}
   if(!settled&&this.box&&this.zoom>=0&&!next.box.contains(map.getBounds()))return
   this.ready=undefined
   const c=this.canvas

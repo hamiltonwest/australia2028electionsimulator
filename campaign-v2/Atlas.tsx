@@ -200,14 +200,16 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    })
   }
   home()
-  let tall=el.current!.clientHeight
+  let tall=el.current!.clientHeight,handTall=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')?.offsetHeight??0
   const observer=new ResizeObserver(()=>{
    m.invalidateSize()
-   // A phone switches between a map strip and a full map. Frame the stops again for the new shape.
-   const now=el.current?.clientHeight??0
-   if(smooth&&Math.abs(now-tall)>30){tall=now;refit.current?.()}
+   // A phone switches between a map strip and a full map, or the card row settles on first load. Frame the stops again.
+   const now=el.current?.clientHeight??0,nowHand=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')?.offsetHeight??0
+   if(smooth&&(Math.abs(now-tall)>12||Math.abs(nowHand-handTall)>8)){tall=now;handTall=nowHand;refit.current?.()}
   })
   observer.observe(el.current!)
+  const rowsEl=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')
+  if(rowsEl)observer.observe(rowsEl)
   const controller=new AbortController()
   // In a local campaign the seat and its neighbours swap their light outlines for exact ones wherever there are streets.
   const near=smooth&&!targeting?loadEdges(seat).catch(()=>undefined):Promise.resolve(undefined)
