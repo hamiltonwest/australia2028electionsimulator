@@ -149,7 +149,7 @@ export function TourHand({lead,choice={},choose:decide=()=>{},seed=0,link,restor
    return {id:c.id,name:(k===0?(j+1)+' · '+(c.poll?pollPlace(c.name,turn,last):site(c.id)):c.name),cost:c.cost,reach:c.reach,tier:rarityOf(c.id),tag:tagName(c),rival:k===0&&atRival(c),site:k===0?c.name+', '+cardState:undefined,
     rules:[...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also&&!everyday.get(c.id)?.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({so:tour.hq&&stateOf(tour.hq,{turn,place:k===0?cardState:undefined}),fresh:!!now,card:c,row:k,national:true,last,previous,desk,turn,baseFree:cardBase,stateStanding:k===0?tour.standing?.[cardState]:undefined,
      travel:cardInter&&!cardBase&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}).filter(r=>r.when!=='Early votes'||hq?.use?.id!=='postalPush')],
-    hint:linked?active===!!trip?linked.hints.get(c):undefined:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,
+    hint:linked?active===!!trip?linked.hints.get(c):undefined:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,hintTier:linked&&active===!!trip?linked.tiers.get(c):undefined,fresh:!c.carried,carried:!!c.carried,
     blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
   const n=cards.length,base=cards.reduce((sum,c)=>sum+c.reach,0)

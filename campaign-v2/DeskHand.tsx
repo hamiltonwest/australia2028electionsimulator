@@ -13,7 +13,7 @@ import type {Delta,PairGap,PairPlan} from './compare'
 import type {Rule} from './cardRules'
 import type {ComboBadge} from './newRules'
 
-export type Spot={id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],rival?:boolean,site?:string,tier?:Tier,hint?:string,
+export type Spot={id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],rival?:boolean,site?:string,tier?:Tier,hint?:string,hintTier?:number,
  fresh:boolean,carried:boolean,blocked:string,swap?:string,delta?:Delta}
 const Pin=()=><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6l-1 6 3 4H5l3-4ZM10 12v6"/></svg>
 
@@ -40,7 +40,7 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,next,partners,play,
   {cards.map((c,j)=>{
    const on=selected===j,held=pinned===j,canPin=!on&&!last&&!c.carried&&!c.blocked
    return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties}
-    className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')} data-partner={!on&&(partners.has(j)||!!c.hint)||undefined}>
+    className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')} data-partner={!on&&(partners.has(j)||!!c.hint)?(c.hintTier===3?'3':'2'):undefined}>
     <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.rival||c.tag==='Rival'||undefined}>
      <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)} {...hold(j)}
       onPointerEnter={e=>{if(e.pointerType!=='touch')peek(j,on?undefined:c.swap)}} onPointerLeave={()=>peek(-1)}

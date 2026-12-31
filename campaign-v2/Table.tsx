@@ -446,6 +446,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    return {id:c.id,name:(k===0?(j+1)+' · '+site(c.id):c.name),cost:price(c),reach:c.reach,tier:rarityOf(c.id),tag:tagName(c),rival:k===0&&atRival(c),site:k===0?place+(shared(c.name)?' · '+shared(c.name):area&&area!==place?' · '+area:''):undefined,
     rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also&&!everyday.get(c.id)?.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({so:g.hq&&stateOf(g.hq,{turn:i+1,place:k===0?areaOf(seat,c.name)?.name:undefined}),fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})}).filter(r=>r.when!=='Early votes'||g.hq?.use?.id!=='postalPush')],
     hint:linked?on===!!all?linked.hints.get(c):undefined:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
+    hintTier:linked&&on===!!all?linked.tiers.get(c):undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))

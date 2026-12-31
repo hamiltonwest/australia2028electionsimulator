@@ -150,7 +150,7 @@ export function pairGaps(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:n
 type Links={name:string,named:boolean,tier?:number,boost:number,discount:number,slots:readonly boolean[],links?:readonly boolean[],/** The rows a named play itself needs. */parts:readonly boolean[],label:string}
 /** Pairs and card marks when matching neighbours pay. Named plays show before the first tap, links once a card is chosen. */
 export function linkPlans(hand:Hand,selection:readonly number[],pay:(plan:Pick3)=>Links,preview:(plan:Pick3)=>{spent:number,reach:number,block?:boolean}){
- const best=new Map<string,PairPlan>(),marks=new Map<Card,{label:string,worth:number}>(),picked=hand.map((row,k)=>row[selection[k]]),chosen=picked.filter(Boolean)
+ const best=new Map<string,PairPlan>(),marks=new Map<Card,{label:string,worth:number,tier:number}>(),picked=hand.map((row,k)=>row[selection[k]]),chosen=picked.filter(Boolean)
  for(const p of combinations(hand)){
   const x=pay(p),t=preview(p)
   if(!x.name||t.block)continue
@@ -161,9 +161,12 @@ export function linkPlans(hand:Hand,selection:readonly number[],pay:(plan:Pick3)
   p.forEach((c,k)=>{
    // A link counts only between neighbours that are both in the plan. Old pairs join every row they use.
    const linked=p.some((o,n)=>n!==k&&chosen.includes(o)&&(x.links?Math.abs(n-k)===1&&x.links[Math.min(n,k)]:x.slots[k]&&x.slots[n]))
-   const own=x.named&&x.parts[k],worth=own?100+x.boost:x.links?2:x.boost
-   if((own||linked)&&worth>(marks.get(c)?.worth??0))marks.set(c,{label:own||!x.links?x.label:x.tier?'x'+x.tier+' +'+x.boost:'Link +'+Math.min(3,x.boost||3),worth})
+   const own=x.named&&x.parts[k],worth=own?100+x.boost:x.links?(x.tier??2):x.boost
+   const showTier=chosen.length>=2?(x.tier||2):Math.min(2,x.tier||2),showBoost=showTier===3?x.boost:Math.min(3,x.boost||3)
+   const maxTier=Math.max(marks.get(c)?.tier??0,x.tier??2)
+   if((own||linked)&&worth>(marks.get(c)?.worth??0))marks.set(c,{label:own||!x.links?x.label:x.tier?'x'+showTier+' +'+showBoost:'Link +'+Math.min(3,x.boost||3),worth,tier:maxTier})
+   else if((own||linked)&&marks.has(c))marks.get(c)!.tier=maxTier
   })
  }
- return {pairs:[...best.values()].sort((a,b)=>b.reach-a.reach),hints:new Map([...marks].map(([c,m])=>[c,m.label]))}
+ return {pairs:[...best.values()].sort((a,b)=>b.reach-a.reach),hints:new Map([...marks].map(([c,m])=>[c,m.label])),tiers:new Map([...marks].map(([c,m])=>[c,m.tier]))}
 }
