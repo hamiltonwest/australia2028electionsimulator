@@ -27,7 +27,7 @@ export const economy=(globalThis as unknown as {CAMPAIGN_ECON?:Economy}).CAMPAIG
 const hidden=catalogue.filter(c=>c.kind==='leader'&&c.hidden)
 export const packsKey='campaign_v2_pack_editions_1'
 export const favouritesKey='campaign_v2_favourites_1'
-export const keys={packs:packsKey,favourites:favouritesKey,cards:'es2028_campaign_cards_v1',honours:'es2028_campaign_achievements_v1',history:'es2028_campaign_hof_v1',career:progressKey}
+export const keys={starter:'campaign_v2_starter_editions_1',packs:packsKey,favourites:favouritesKey,cards:'es2028_campaign_cards_v1',honours:'es2028_campaign_achievements_v1',history:'es2028_campaign_hof_v1',career:progressKey}
 type Source=keyof typeof keys
 const sources=Object.keys(keys) as Source[]
 export type Data=Partial<Record<Source,unknown>>
@@ -37,7 +37,7 @@ export function validate(data:Data){
  for(const key of sources){
   const v=data[key]
   if(v===undefined)continue
-  if(key==='packs'||key==='favourites'){
+  if(key==='packs'||key==='favourites'||key==='starter'){
    if(!Array.isArray(v)||!v.every(id=>typeof id==='string'&&byId.has(id)))throw Error('Invalid edition list.')
    continue
   }
@@ -79,6 +79,20 @@ export function read(store:Pick<Storage,'getItem'>){
  validate(data)
  return data
 }
+/** Deal the beta starters once, before a new collection is shown. */
+export function dealStarter(store:Store,random=Math.random){
+ const data=read(store)
+ if(data.starter||data.cards||(data.packs as string[]|undefined)?.length||
+    Object.keys(data.honours??{}).length||(data.history as Records[]|undefined)?.length||
+    Object.keys(data.career??{}).length)return
+ const fixed=['candidate:anthony_albanese','candidate:angus_taylor','leader:anthony_albanese','leader:angus_taylor']
+ const candidates=['LIB','ALP'].map(party=>{
+  const eligible=catalogue.filter(c=>c.kind==='candidate'&&c.party===party&&c.seat&&c.adapted&&!c.hidden&&
+   !fixed.includes(c.id)&&c.id!=='candidate:richard_marles')
+  return eligible[Math.floor(random()*eligible.length)].id
+ })
+ store.setItem(keys.starter,JSON.stringify([...fixed,...candidates]))
+}
 // The permanent classic records stay authoritative. Never mint a second balance or write on load.
 export function wallet(store:Pick<Storage,'getItem'>){
  const data=read(store),history=(data.history??[]) as Records[],ach=(data.honours??{}) as Records
@@ -98,7 +112,7 @@ export function profile(store:Pick<Storage,'getItem'>){
  return album(wallet(store))
 }
 function album({state,data,tokens}:ReturnType<typeof wallet>){
- const owned=new Set<string>(['candidate:richard_marles','leader:anthony_albanese','leader:angus_taylor',...(state.betaCards??[]),...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
+ const owned=new Set<string>([...((data.starter as string[]|undefined)??['candidate:richard_marles','leader:anthony_albanese','leader:angus_taylor']),...(state.betaCards??[]),...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
  for(const [person,c] of classic)if((data.cards as Wallet|undefined)?.owned?.[person]){
   // Classic seeds incumbents with 1. Pack pulls carry timestamps.
   if(!owned.has(c.id)&&((starters.includes(person)&&state.owned[person]===1)||state.betaLegacy?.[person]===state.owned[person]))continue
@@ -222,15 +236,18 @@ export function restore(store:Storage,text:string){
  if(parsed?.format!=='campaign-collection-1')throw Error('Choose a Campaign ’28 collection backup.')
  const data:Data=renamed(parsed.records)
  validate(data)
- if(sources.some(key=>store.getItem(keys[key])!==null))throw Error('This browser already has progress. Restore in an empty profile.')
+ if(sources.some(key=>key!=='starter'&&store.getItem(keys[key])!==null))throw Error('This browser already has progress. Restore in an empty profile.')
+ const starter=store.getItem(keys.starter)
  const added:string[]=[]
  try{
+  if(data.starter===undefined)store.removeItem(keys.starter)
   for(const key of sources)if(data[key]!==undefined){
    store.setItem(keys[key],JSON.stringify(data[key]))
    added.push(keys[key])
   }
  }catch(error){
   for(const key of added)store.removeItem(key)
+  if(starter!==null)store.setItem(keys.starter,starter)
   throw error
  }
 }

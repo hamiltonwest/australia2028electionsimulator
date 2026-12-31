@@ -8,6 +8,8 @@ with sync_playwright() as w:
   p.set_default_timeout(10000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
+  # This fixture checks the original Corio collection and its binder layout.
+  p.add_init_script("""if(!localStorage.getItem('campaign_v2_pack_editions_1'))localStorage.setItem('campaign_v2_pack_editions_1','["candidate:richard_marles"]')""")
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   start=p.locator('.bd-race .bd-start')
   assert p.locator('.bd-ticket.ready').wait_for(state='attached') is None

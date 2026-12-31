@@ -3,7 +3,7 @@ import {Ticket,useStageScale,type Face} from './collection/TradingCard'
 import {canUse,localLeaders,homeReady,nationalId,leaderId,packName} from './collection/access'
 import {byId,type Edition} from './collection/catalogue'
 import type {Ticket as PackTicket} from './collection/store'
-import {profile} from './collection/profile'
+import {dealStarter,profile} from './collection/profile'
 import {Wallet} from './collection/Wallet'
 import {ExploreSeat} from './Boundaries'
 // Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
@@ -256,7 +256,7 @@ export function useAlbum(){
   return ()=>window.removeEventListener('storage',update)
  },[])
 
- const album=useMemo(()=>{try{return profile(localStorage)}catch{return null}},[revision])
+ const album=useMemo(()=>{try{dealStarter(localStorage);return profile(localStorage)}catch{return null}},[revision])
  return {album,refresh}
 }
 

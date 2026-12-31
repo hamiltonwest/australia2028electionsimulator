@@ -50,7 +50,7 @@ function decode(input:string){
  })
  if(p?.v!==1||!Array.isArray(p.hof))throw Error('Unsupported profile version.')
  const beta=fields(p.beta)
- const data:Data={honours:fields(p.ach),history:p.hof,cards:renamed(p.cards??undefined),career:beta.career,packs:renamed(beta.packs),favourites:renamed(beta.favourites)}
+ const data:Data={honours:fields(p.ach),history:p.hof,cards:renamed(p.cards??undefined),career:beta.career,starter:beta.starter,packs:renamed(beta.packs),favourites:renamed(beta.favourites)}
  validate(data)
  return {data,daily:fields(p.daily),lo:fields(p.lo),awards:fields(beta.awards)}
 }
@@ -113,6 +113,10 @@ export function loadProfile(s:Storage,text:string){
   packs:union(local.packs,remote.packs),favourites:union(local.favourites,remote.favourites),
   career:{...other,...game,members:union(game.members,other.members),leaders:union(game.leaders,other.leaders)}
  }
+ if(local.starter||remote.starter){
+  next.starter=union(local.starter,remote.starter)
+  if(!local.starter&&local.cards)next.packs=union(next.packs,['candidate:richard_marles'])
+ }
  if(remote.cards){
   const c=remote.cards as Wallet
   next.cards=local.cards?mergedWallet(wallet(s).state,c):c
@@ -133,7 +137,7 @@ export type Cheat=keyof typeof cheats
 export function applyCheat(s:Storage,code:Cheat){
  if(!Object.hasOwn(cheats,code))throw Error('Unknown code.')
  if(code==='ResetProfile'){
-  const remove=[keys.cards,keys.honours,keys.career,keys.packs,keys.favourites,lo,awards,'es2028_campaign_run_v2']
+  const remove=[keys.starter,keys.cards,keys.honours,keys.career,keys.packs,keys.favourites,lo,awards,'es2028_campaign_run_v2']
   for(let i=0;i<s.length;i++){
    const k=s.key(i)
    if(k&&/^beta_(?:\d+|dev)_campaign_(national_1|v2_7)_/.test(k))remove.push(k)

@@ -11,6 +11,12 @@ with sync_playwright() as w:
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
   def click(name):p.get_by_role('button',name=name,exact=True).click()
+  p.get_by_role('button',name='Play',exact=True).wait_for()
+  starter=p.evaluate("JSON.parse(localStorage.campaign_v2_starter_editions_1)")
+  assert len(starter)==6 and 'candidate:richard_marles' not in starter
+  p.reload()
+  p.get_by_role('button',name='Play',exact=True).wait_for()
+  assert p.evaluate("JSON.parse(localStorage.campaign_v2_starter_editions_1)")==starter
   click('Options')
   click('Save / Load Profile')
   panel=p.locator('.profilePanel')
@@ -38,7 +44,7 @@ with sync_playwright() as w:
   assert '380 cards' in panel.inner_text()
   p.once('dialog',lambda d:d.accept())
   click('Load Profile')
-  panel.get_by_text('3 cards',exact=False).wait_for()
+  panel.get_by_text('6 cards',exact=False).wait_for()
   panel.locator('input').set_input_files(saved)
   panel.get_by_text('File ready.',exact=False).wait_for()
   click('Load Profile')

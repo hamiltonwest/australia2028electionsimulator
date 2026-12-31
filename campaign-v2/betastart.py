@@ -16,7 +16,7 @@ def _go(p):
  else:p.locator('.bd-race .bd-start').click()
  p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
 def start_local(p,seat='Dickson'):
- if seat!='Corio':seed_collection(p)
+ seed_collection(p)
  p.locator(f'.bd-ticket[data-seat="{seat}"]').click();p.wait_for_timeout(150);_go(p)
 def start_national(p,party='ALP'):
  if party!='ALP':seed_collection(p)

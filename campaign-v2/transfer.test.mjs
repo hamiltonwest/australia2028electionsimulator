@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {applyCheat,cheats,profileCode,loadProfile} from './collection/transfer.ts'
-import {profile,keys,tear,credit,finishPack,economy} from './collection/profile.ts'
-import {cards,honours} from './collection/catalogue.ts'
+import {profile,keys,tear,credit,finishPack,economy,dealStarter,backup,restore} from './collection/profile.ts'
+import {cards,honours,byId} from './collection/catalogue.ts'
 import {localLeaders,homeReady,canUse} from './collection/access.ts'
 import {homes} from './progress.ts'
 import {legends} from './collection/legends.ts'
@@ -92,4 +92,35 @@ test('Beta cheats cover packs, all playable leaders and a scoped reset',()=>{
  applyCheat(s,'ResetProfile')
  assert.deepEqual([...s.m.keys()].sort(),['es2028_campaign_daily_v1',keys.history,'unrelated'].sort())
  assert.equal(profile(s).owned.size,3)
+})
+
+test('a blank beta profile keeps its two leader pairs and two random candidate cards',()=>{
+ const s=memory()
+ dealStarter(s,()=>.25)
+ const fixed=['candidate:anthony_albanese','candidate:angus_taylor','leader:anthony_albanese','leader:angus_taylor']
+ const first=profile(s).owned
+ assert.equal(first.size,6)
+ for(const id of fixed)assert.ok(first.has(id),id)
+ assert.ok(!first.has('candidate:richard_marles'))
+ const random=[...first].filter(id=>!fixed.includes(id)).map(id=>byId.get(id))
+ assert.deepEqual(random.map(c=>c.party).sort(),['ALP','LIB'])
+ assert.ok(random.every(c=>c.kind==='candidate'&&c.seat&&c.adapted))
+ dealStarter(s,()=>{throw Error('Starter cards should already be saved')})
+ const copy=memory()
+ loadProfile(copy,profileCode(s))
+ assert.deepEqual(profile(copy).owned,first)
+ const other=memory()
+ dealStarter(other,()=>.9)
+ restore(other,backup(s))
+ assert.deepEqual(profile(other).owned,first)
+ applyCheat(s,'ResetProfile')
+ assert.equal(s.getItem(keys.starter),null)
+})
+
+test('existing collections keep their original starters and balances',()=>{
+ const old=memory()
+ applyCheat(old,'DustVault')
+ dealStarter(old,()=>{throw Error('An existing collection should not redraw')})
+ assert.ok(profile(old).owned.has('candidate:richard_marles'))
+ assert.equal(profile(old).dust,100000)
 })
