@@ -58,15 +58,17 @@
 .cdesk .tall .dkPage.front .dkGo{
  position:static;transform:none;flex:none;height:auto;min-height:36px;
  justify-content:space-between;gap:6px;padding:0 7px;border-radius:0;
- border-inline-start:var(--hair);background:none;box-shadow:none;
+ margin-top:auto;border-top:var(--hair);background:none;box-shadow:none;
  color:#211c16;font:850 5cqw/1 var(--display)
 }
 .cdesk .tall .dkPage.front .dkGo svg{width:3.6cqw;height:2.7cqw;flex:none}
 
-/* The map and column end above a full-width strip along the folded edge. */
+/* The story runs beneath the caption and down to the shadow at the fold. */
 .cdesk .npPhoneStory figure img{aspect-ratio:2.65}
+.cdesk .npPhoneStory figcaption{margin-top:.9cqw}
+.cdesk .npPhoneStory .npMain{gap:1.4cqw}
+.cdesk .npPhoneStory .npMain .npCols{--fine:2.1cqw;margin-bottom:-1.6cqw}
+.cdesk .npPhoneStory .npMain .npCols>div{column-gap:1.8cqw}
 .cdesk .npPhoneStory aside{gap:1.2cqw}
-.cdesk .npPhoneStory aside p{font-size:2.2cqw}
-.cdesk .npPhoneStory p,.cdesk .npPhoneFoot p{text-align:left}
-.npPhoneFoot{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);gap:calc(var(--s)*1.5);align-items:center;flex:none;border-top:var(--hair);padding-top:1.2cqw}
+.cdesk .npPhoneStory aside p{font-size:2.2cqw;text-align:left}
 .cdesk .tall .dkItem:focus-visible .dkGo{outline-color:#363129;outline-offset:1px}

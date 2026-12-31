@@ -87,15 +87,16 @@ export function FrontPage({whole,play,collection}:{/** Open full length, rather 
     {whole&&<div className="npIndex"><h4>Inside</h4><ul>{[['Letters',2],['Crossword',2],['Candidate Guide',3],['Closest Seats',3]].map(([t,n])=><li key={t}><span>{t}</span><b>{n}</b></li>)}</ul><i className="npBars"/></div>}</aside>
   </div>:<>
    <div className="npTier npPhoneStory">
-    <figure><img src="../assets/menu/front.webp" alt="" draggable={false}/><figcaption>Electorates in play as nominations open.</figcaption></figure>
+    <div className="npMain">
+     <figure><img src="../assets/menu/front.webp" alt="" draggable={false}/><figcaption>Electorates in play as nominations open.</figcaption></figure>
+     <Cols n={2} of={LEAD} drop/>
+    </div>
     <aside>
      <h3><span className="npFitText">The Shortlist</span></h3>
-     <p>Your binder holds <b>{collection.candidates}</b> {collection.candidates===1?'candidate':'candidates'} and <b>{collection.leaders}</b> {collection.leaders===1?'leader':'leaders'}. The field widens as more cards come out of the packs.</p>
+     <p>Your binder holds <b>{collection.candidates}</b> {collection.candidates===1?'candidate':'candidates'} and <b>{collection.leaders}</b> {collection.leaders===1?'leader':'leaders'}.</p>
+     <p><b>{collection.seats} {collection.seats===1?'seat':'seats'} unlocked.</b> The field widens as more cards come out of the packs.</p>
+     {play}
     </aside>
-   </div>
-   <div className="npPhoneFoot">
-    <p><b>{collection.seats} {collection.seats===1?'seat':'seats'} unlocked.</b> Nominate your candidate before the campaign gets under way.</p>
-    {play}
    </div>
   </>}
   {whole&&<div className="npFoot"><section><h3>Street Has More Corflutes Than Voters</h3><Cols n={2} of={CORFLUTES}/></section><div className="npAd"><Boot/><p>Every seat has a story. It’s in a pack.</p></div></div>}
