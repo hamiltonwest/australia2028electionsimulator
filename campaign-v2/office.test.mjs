@@ -99,3 +99,12 @@ test('shop prices halve and round down to five PP',()=>{
  assert.deepEqual([10,15,25,35,40,55,75,90].map(shopPrice),[5,5,10,15,20,25,35,45])
  for(const item of catalogue.values())assert.ok(item.price>=5&&item.price%5===0,item.id)
 })
+test('Phase A: 1 perk per category by default, and perks upgrade from Lv 1 to Lv 3 with undo',()=>{
+ let s=start('evening9')
+ assert.equal(s.perks[0].id,'friendlyPress')
+ assert.equal(buyBlock(s,{id:'localHero',kind:'perk',price:15}),'')
+ assert.equal(buyBlock(s,{id:'localPaper',kind:'perk',price:10}),'Already holding a Media perk')
+ const uid=s.perks[0].uid,pp0=s.pp
+ s=go(s,{type:'upgrade',uid});assert.equal(s.perks[0].level,2);assert.equal(s.pp,pp0-10)
+ s=go(s,{type:'undo'});assert.equal(s.perks[0].level??1,1);assert.equal(s.pp,pp0)
+})

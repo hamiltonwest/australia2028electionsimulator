@@ -6,17 +6,17 @@ import {ModIcon,withIcons} from './Mod'
 import {TierMark} from './PlayCard'
 import {animationPace} from './motion'
 import {dayName} from './days'
-import {LAST,PERK_LIMIT,RESERVES,ahead,bookingBlock,buyBlock,item,purchases,refreshBlock,refreshPrice,refund,sellBlock,tomorrowOf,type Office,type Owned} from './office'
-import {passOf,ruleOf,type Item} from './officeStock'
+import {LAST,RESERVES,ahead,bookingBlock,buyBlock,item,levelOf,perkCap,purchases,refreshBlock,refreshPrice,refund,sellBlock,tomorrowOf,upgradeBlock,type Office,type Owned} from './office'
+import {categoryName,passOf,ruleOf,upgradePrice,type Item} from './officeStock'
 import {OfficeRoom} from './OfficeRoom'
 import {WallTab,type Wall} from './OfficeWall'
 import './office.css'
 
-export type Doing={type:'exchange',pick:number}|{type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next'}
+export type Doing={type:'exchange',pick:number}|{type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'upgrade',uid:number}|{type:'undo'}|{type:'refresh'}|{type:'next'}
 type Pick={from:'offer',slot:number}|{from:'owned',uid:number}
 const same=(a:Pick|undefined,b:Pick)=>!!a&&a.from===b.from&&(a.from==='offer'?a.slot===(b as {slot:number}).slot:a.uid===(b as {uid:number}).uid)
 const rows=['Venue','Diary','Crew']
-const label=(x:Item)=>x.kind==='perk'?'Perk · '+x.tier![0].toUpperCase()+x.tier!.slice(1):x.kind==='booking'?'Booking · '+rows[x.row!]:'Advantage · Once'
+const label=(x:Item)=>x.kind==='perk'?(x.category?categoryName[x.category]+' · ':'')+x.tier![0].toUpperCase()+x.tier!.slice(1):x.kind==='booking'?'Booking · '+rows[x.row!]:'Advantage · Once'
 const Arrow=({d}:{d:string})=><svg viewBox="0 0 24 24"><path d={d}/></svg>
 const Picture=({x}:{x:Item})=>x.kind==='booking'?<img src={artSrc(x.id)} alt="" draggable={false}/>:<span className="ofMark"><ModIcon of={x.icon}/></span>
 
@@ -39,14 +39,14 @@ export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight
    const x=item(o.id);return {x,verb:'Buy',change:-o.price,why:buyBlock(s,o),act:{type:'buy',slot:p.slot} as Doing,free:false}
   }
   const o=[...s.perks,...s.reserves].find(q=>q.uid===p.uid);if(!o)return undefined
-  const x=item(o.id),back=refund(o);return {x,verb:back?'Sell':'Discard',change:back,why:sellBlock(s,o.uid),act:{type:'sell',uid:o.uid,...(back?{}:{discard:true as const})} as Doing,free:!back,paid:o.paid}
+  const x=item(o.id),back=refund(o);return {x,verb:back?'Sell':'Discard',change:back,why:sellBlock(s,o.uid),act:{type:'sell',uid:o.uid,...(back?{}:{discard:true as const})} as Doing,free:!back,paid:o.paid,owned:o}
  }
- const now=deal(held??picked)
+ const cap=perkCap(s),now=deal(held??picked)
  const settle=(p:Pick|undefined)=>{
   const t=deal(p);if(!t||t.why||s.exchange)return
   // Selling something for nothing takes a second, deliberate tap.
   if(t.free&&!sure){pick(p);confirm(true);return}
-  say((t.verb==='Buy'?'Bought ':t.verb==='Sell'?'Sold ':'Discarded ')+t.x.name+'. '+s.pp+' to '+(s.pp+t.change)+' PP.'+(t.x.kind==='perk'?' '+(purchases(s)+Number(t.verb==='Buy')-Number(t.verb!=='Buy'&&s.setup.variant==='active'))+' of '+PERK_LIMIT+' perks '+(s.setup.variant==='active'?'held.':'purchased.'):''))
+  say((t.verb==='Buy'?'Bought ':t.verb==='Sell'?'Sold ':'Discarded ')+t.x.name+'. '+s.pp+' to '+(s.pp+t.change)+' PP.'+(t.x.kind==='perk'?' '+(purchases(s)+Number(t.verb==='Buy')-Number(t.verb!=='Buy'&&s.setup.variant==='active'))+' of '+cap+' perks '+(s.setup.variant==='active'?'held.':'purchased.'):''))
   dispatch(t.act)
  }
  /** Mouse drags start anywhere on the card. Touch drags start on the picture, so the rest of the card still scrolls. */
@@ -79,7 +79,7 @@ export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight
  },'aria-pressed':same(picked,p),'data-held':same(held,p)||undefined})
 
  const lead=s.setup.role==='leader',t=tomorrowOf(s),count=purchases(s),refreshWhy=refreshBlock(s),chosen=now?.x,row=chosen?.kind==='booking'?chosen.row!:-1
- const mini=(o:Owned)=>{const x=item(o.id);return <span className="ofPlace" key={o.uid}><button type="button" className="ofMini" data-kind={x.kind} data-tier={x.tier} aria-label={x.name+'. Sells for '+refund(o)+' PP'} {...tap({from:'owned',uid:o.uid})}><span data-grip><Picture x={x}/></span><b>{x.name}</b></button></span>}
+ const mini=(o:Owned)=>{const x=item(o.id);return <span className="ofPlace" key={o.uid}><button type="button" className="ofMini" data-kind={x.kind} data-tier={x.tier} aria-label={x.name+(x.kind==='perk'?' Level '+levelOf(o):'')+'. Sells for '+refund(o)+' PP'} {...tap({from:'owned',uid:o.uid})}><span data-grip><Picture x={x}/></span><b>{x.name}{x.kind==='perk'&&<small> Lv {levelOf(o)}</small>}</b></button></span>}
  const next=ahead(s.day,s.setup.role,s.live)
  return <OfficeRoom wall={wall} open={()=>turn('wall')}><div className="cdesk office" data-pace={animationPace()||undefined}>
   <div className="ofChrome" aria-hidden="true">
@@ -105,13 +105,14 @@ export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight
      <span className="ofType">{x.tier&&<TierMark tier={x.tier}/>}{label(x)}</span><span className="ofPrice">{cut&&<s>{x.price}<span className="srOnly"> PP, now </span></s>}{o.price} PP</span>{why&&<span className="ofWhy">{why}</span>}</button><button type="button" className="ofBuy" disabled={!!why} aria-label={'Buy '+x.name+' for '+o.price+' PP'} onClick={()=>settle({from:'offer',slot:k})}>Buy</button></div>
    })}</div>
    <div className="ofBar" ref={bar} data-on={over&&!now?.why||undefined} data-lit={!!now||undefined} data-bad={!!now?.why||undefined}>
-    {held&&now?<p className="ofHint" data-drag><b>{now.why||now.verb+' '+now.x.name}</b>{!now.why&&<> · {now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</>}</p>:now?<><div className="ofInspect"><b>{now.x.name}</b><p>{withIcons(ruleOf(now.x,lead))}</p><p className="ofPass"><b>Pass if</b> {passOf(now.x,lead)[0].toLowerCase()+passOf(now.x,lead).slice(1)}</p>
-      {now.verb!=='Buy'&&<p>{now.free?'It was free, so it sells for nothing. ':`You paid ${now.paid} PP and get half back. `}{now.x.kind==='perk'&&s.setup.variant==='lifetime'?'The purchase still counts towards '+PERK_LIMIT+'.':now.x.kind==='perk'?'This frees a place, and you can’t buy it again.':''}</p>}</div>
+    {held&&now?<p className="ofHint" data-drag><b>{now.why||now.verb+' '+now.x.name}</b>{!now.why&&<> · {now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</>}</p>:now?<><div className="ofInspect"><b>{now.x.name}{now.owned&&now.x.kind==='perk'&&<small> · Lv {levelOf(now.owned)}</small>}</b><p>{withIcons(ruleOf(now.x,lead))}</p><p className="ofPass"><b>Pass if</b> {passOf(now.x,lead)[0].toLowerCase()+passOf(now.x,lead).slice(1)}</p>
+     {now.verb!=='Buy'&&<p>{now.free?'It was free, so it sells for nothing. ':`You paid ${now.paid} PP and get half back. `}{now.x.kind==='perk'&&s.setup.variant==='lifetime'?'The purchase still counts towards '+cap+'.':now.x.kind==='perk'?'This frees a place, and you can’t buy it again.':''}</p>}</div>
+     {now.owned&&now.x.kind==='perk'&&levelOf(now.owned)<3&&(()=>{const lv=levelOf(now.owned),upWhy=upgradeBlock(s,now.owned.uid),upCost=upgradePrice(now.x,lv);return <button type="button" className="ofUpgrade" disabled={!!upWhy} onClick={()=>{say('Upgraded '+now.x.name+' to Lv '+(lv+1)+'.');dispatch({type:'upgrade',uid:now.owned.uid})}}>{upWhy?<span>{upWhy}</span>:<><span>Upgrade to Lv {lv+1}</span><small>−{upCost} PP · {s.pp} → {s.pp-upCost}</small></>}</button>})()}
      <button type="button" ref={go} className="ofGo" disabled={!!now.why} onClick={()=>settle(picked)}>{now.why?<span>{now.why}</span>:sure?<span>Tap Again to Discard {now.x.name}</span>:<><span>{now.verb} {now.x.name}</span><small>{now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</small></>}</button></>:
      <p className="ofHint">Tap an item to read it, or drag it here to buy or sell</p>}
    </div></>}</div>
    <div className="ofOwned">
-    <section aria-label="Your perks"><h2>Perks <small>{s.setup.variant==='lifetime'?'Bought '+count+'/'+PERK_LIMIT+' · Holding '+s.perks.length:'Holding '+count+'/'+PERK_LIMIT}</small></h2>
+    <section aria-label="Your perks"><h2>Perks <small>{s.setup.variant==='lifetime'?'Bought '+count+'/'+cap+' · Holding '+s.perks.length:'Holding '+count+'/'+cap}</small></h2>
      <div>{s.perks.map(mini)}{!s.perks.length&&<p>None yet</p>}</div></section>
     <section aria-label="Your reserves"><h2>Reserves <small>{s.reserves.length}/{RESERVES}</small></h2><div>{s.reserves.map(mini)}{!s.reserves.length&&<p>None yet</p>}</div></section>
     <section aria-label="Tomorrow’s hand" className="ofNext"><h2>Tomorrow <small>{t.stamina} stamina</small></h2>

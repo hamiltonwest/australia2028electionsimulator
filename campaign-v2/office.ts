@@ -2,12 +2,13 @@
 // A run is a setup and a list of actions. Replaying them gives the same office, so a reload can never charge or pay twice.
 import {roll} from './trail.ts'
 import type {Swap} from './deck.ts'
-import {advantages,bookings,catalogue,perks,shopPrice,type Item,type Kind,type Tier} from './officeStock.ts'
+import {advantages,bookings,catalogue,categoryName,perks,shopPrice,upgradePrice,type Category,type Item,type Kind,type Tier} from './officeStock.ts'
 
 export const LAST=21,CAP=100,OPENING=40,INCOME=10,PERK_LIMIT=5,RESERVES=2,refreshPrices=[shopPrice(10),shopPrice(15)] as const
 export const officeOpen=(day:number)=>day%2===1&&day<LAST
 export const visitOf=(day:number)=>(day+1)/2
-const tiers:Record<Tier,number>={common:55,uncommon:28,rare:13,legendary:4},lower:Record<Kind,number>={booking:40,advantage:40,perk:20}
+const tierWeights=(day:number):Record<Tier,number>=>day<=7?{common:55,uncommon:28,rare:13,legendary:4}:day<=14?{common:42,uncommon:32,rare:18,legendary:8}:{common:30,uncommon:32,rare:24,legendary:14}
+const lower:Record<Kind,number>={booking:40,advantage:40,perk:20}
 
 /** `lifetime` counts every purchase towards five. `active` counts only perks you still hold. The brief tests both. */
 export type Variant='lifetime'|'active'
@@ -15,12 +16,13 @@ export type Role='candidate'|'leader'
 export type Tomorrow={/** Cards tomorrow's rows can hold. */rows:[number,number,number],/** Pinned or promised cards already taking a place. */held:{row:number,id:string,name:string,cost:number,why:string}[],stamina:number,/** Bookings that must rest tomorrow. */resting?:string[],/** Bookings with no copy left in the draw pile. */gone?:string[]}
 export type Offer={id:string,kind:Kind,price:number}
 export type Slot=Offer|{sold:string}|{none:string}
-export type Owned={uid:number,id:string,paid:number,day:number}
+export type Owned={uid:number,id:string,paid:number,day:number,level?:1|2|3}
+export const levelOf=(o:Owned):1|2|3=>o.level??1
 export type Post={id:string,day:number,source:string,change:number,balance:number,overflow:number}
-export type Setup={seed:number,role:Role,variant:Variant,day?:number,pp?:number,owned?:{id:string,paid:number}[],bought?:string[],stock?:Offer[],tomorrow?:Tomorrow}
+export type Setup={seed:number,role:Role,variant:Variant,day?:number,pp?:number,owned?:{id:string,paid:number,level?:1|2|3}[],bought?:string[],stock?:Offer[],tomorrow?:Tomorrow}
 type Core={pp:number,stock:Slot[],refreshes:number,bought:string[],perks:Owned[],reserves:Owned[],booking?:Owned,visitBuys:string[],posts:Post[],uid:number}
 export type Office=Core&{setup:Setup,/** Inside a campaign: perks work, and the campaign keeps the calendar and the power. */live?:true,closed?:boolean,tomorrow?:Tomorrow,/** C3: three swaps to choose from before tonight's offers are drawn. */exchange?:Swap[],/** The swap taken tonight. */swapped?:Swap,revision:number,day:number,seen:string[],usedDay:number,debt:number,/** The state before the latest trade. */before?:Core&{label:string},delivered?:{id:string,day:number},over:boolean}
-export type Action={at:number}&({type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'exchange',/** −1 keeps the deck. */pick:number}|{type:'next',deal?:number}|{type:'use',uid:number})
+export type Action={at:number}&({type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'upgrade',uid:number}|{type:'undo'}|{type:'refresh'}|{type:'exchange',/** −1 keeps the deck. */pick:number}|{type:'next',deal?:number}|{type:'use',uid:number})
 type Move=Action extends infer A?A extends Action?Omit<A,'at'>:never:never
 
 export const plainDay:Tomorrow={rows:[3,2,2],held:[],stamina:10}
@@ -39,13 +41,30 @@ export function bookingBlock(t:Tomorrow,id:string){
  if(held.length>=t.rows[row])return 'Every '+name+' place tomorrow is taken'
  return ''
 }
+export const perkCap=(s:Office)=>s.perks.some(p=>p.id==='factionalPact'&&levelOf(p)>=2)?PERK_LIMIT+1:PERK_LIMIT
+export const categoryFull=(s:Office,cat?:Category)=>{
+ if(!cat)return false
+ const cap=s.perks.some(p=>p.id==='factionalPact')?2:1
+ return s.perks.filter(p=>item(p.id).category===cat).length>=cap
+}
 /** Why this offer cannot be bought right now. Empty when it can. */
 export function buyBlock(s:Office,o:Slot|undefined){
  if(!o||!('id' in o))return 'Nothing here to buy'
- if(o.kind==='perk'&&purchases(s)>=PERK_LIMIT)return s.setup.variant==='lifetime'?'5 perks purchased. That is the limit for a campaign':'5 perks held. Sell one first'
+ const cap=perkCap(s)
+ if(o.kind==='perk'&&purchases(s)>=cap)return s.setup.variant==='lifetime'?cap+' perks purchased. That is the limit for a campaign':cap+' perks held. Sell one first'
+ if(o.kind==='perk'&&categoryFull(s,item(o.id).category))return 'Already holding a '+categoryName[item(o.id).category!]+' perk'
  if(o.kind==='advantage'&&s.reserves.length>=RESERVES)return 'Both reserve places are full'
  if(o.kind==='booking'){if(s.booking)return 'You already have a booking for tomorrow';const why=bookingBlock(tomorrowOf(s),o.id);if(why)return why}
  return s.pp<o.price?'Needs '+(o.price-s.pp)+' more PP':''
+}
+export function upgradeBlock(s:Office,uid:number){
+ if(!officeOpen(s.day)||s.over)return 'The office is closed'
+ const x=s.perks.find(p=>p.uid===uid)
+ if(!x)return 'Not yours to upgrade'
+ const lv=levelOf(x)
+ if(lv>=3)return 'Already at Level 3'
+ const cost=upgradePrice(item(x.id),lv)
+ return s.pp<cost?'Needs '+(cost-s.pp)+' more PP':''
 }
 export function sellBlock(s:Office,uid:number){
  const x=[...s.perks,...s.reserves].find(p=>p.uid===uid)
@@ -55,7 +74,7 @@ export function sellBlock(s:Office,uid:number){
 }
 /** Campaign Manager takes 5 off the first refresh, from the visit after you buy it. */
 export const refreshPrice=(s:Office)=>refreshPrices[s.refreshes]-(s.live&&!s.refreshes&&s.perks.some(p=>p.id==='campaignManager'&&p.day<s.day)?5:0)
-const kindsLeft=(s:Office):Kind[]=>[...(purchases(s)<PERK_LIMIT?['perk' as const]:[]),...(s.reserves.length<RESERVES?['advantage' as const]:[]),...(!s.booking&&bookings.some(b=>!bookingBlock(tomorrowOf(s),b.id))?['booking' as const]:[])]
+const kindsLeft=(s:Office):Kind[]=>[...(purchases(s)<perkCap(s)?['perk' as const]:[]),...(s.reserves.length<RESERVES?['advantage' as const]:[]),...(!s.booking&&bookings.some(b=>!bookingBlock(tomorrowOf(s),b.id))?['booking' as const]:[])]
 export function refreshBlock(s:Office){
  if(!officeOpen(s.day)||s.over)return 'The office is closed'
  if(s.refreshes>=refreshPrices.length)return 'No refreshes left tonight'
@@ -78,13 +97,14 @@ export function stockFor(s:Office):{stock:Slot[],seen:string[]}{
   return from[Math.floor(draw(k,'card')*from.length)]
  }
  // At the limit the upper places still show perks, so the limit is explained rather than hidden.
- const legal=(kind:Kind)=>(kind==='perk'?perks.filter(x=>!s.bought.includes(x.id)&&s.day<=(x.until??LAST)):
+ const legal=(kind:Kind)=>(kind==='perk'?perks.filter(x=>!s.bought.includes(x.id)&&s.day<=(x.until??LAST)&&!categoryFull(s,x.category)):
   kind==='advantage'?advantages.filter(x=>!s.reserves.some(r=>r.id===x.id)):bookings.filter(x=>!bookingBlock(tomorrowOf(s),x.id))).filter(x=>!here.has(x.id))
+ const weights=tierWeights(s.day)
  const place=(kind:Kind,k:number,most=Infinity)=>{
   let pool=legal(kind).filter(x=>x.price<=most)
   if(!pool.length)return false
   if(kind==='perk'){
-   const have=(Object.keys(tiers) as Tier[]).filter(t=>pool.some(x=>x.tier===t)),tier=weighted(have.map(t=>[t,tiers[t]]),draw(k,'tier'))
+   const have=(Object.keys(weights) as Tier[]).filter(t=>pool.some(x=>x.tier===t)),tier=weighted(have.map(t=>[t,weights[t]]),draw(k,'tier'))
    pool=pool.filter(x=>x.tier===tier)
   }
   const x=pickFrom(pool,k);out[k]=offer(x,kind==='booking'&&s.live&&s.perks.some(p=>p.id==='regularCustomer'&&p.day<s.day)?5:0);here.add(x.id);seen.push(x.id);return true
@@ -93,7 +113,7 @@ export function stockFor(s:Office):{stock:Slot[],seen:string[]}{
  for(const k of [0,1])if(!place('perk',k,k===0&&s.day===1&&!s.refreshes?s.pp:Infinity))out[k]={none:'No perks left to offer'}
  // Saves replay purchases by slot. Keep the original lower-slot mix after five purchases.
  // The two upper slots always offer replacement perks.
- const open=kindsLeft(s).filter(kind=>kind!=="perk"||!s.live||s.bought.length<PERK_LIMIT)
+ const open=kindsLeft(s).filter(kind=>kind!=="perk"||!s.live||s.bought.length<perkCap(s))
  for(const k of [2,3]){
   const can=(Object.keys(lower) as Kind[]).filter(kind=>open.includes(kind)&&legal(kind).length)
   if(!can.length||!place(weighted(can.map(c=>[c,lower[c]]),draw(k,'kind')),k))out[k]={none:'Nothing you could use tonight'}
@@ -125,7 +145,7 @@ export function begin(setup:Setup):Office{
  const s=blank(setup)
  post(s,'Opening balance',setup.pp??OPENING)
  for(const o of setup.owned??[]){
-  const x=item(o.id),mine={uid:++s.uid,id:o.id,paid:o.paid,day:0}
+  const x=item(o.id),mine={uid:++s.uid,id:o.id,paid:o.paid,day:0,...(o.level?{level:o.level}:{})}
   if(x.kind==='perk'){s.perks.push(mine);if(!s.bought.includes(o.id))s.bought.push(o.id)}else s.reserves.push(mine)
  }
  if(!officeOpen(s.day))throw Error('A test starts on an office evening')
@@ -148,9 +168,15 @@ export function step(old:Office,a:Action):Office{
   const o=s.stock[a.slot],why=!evening?'The office is closed':buyBlock(s,o)
   if(why||!o||!('id' in o))throw Error(why)
   s.before={...core(s),label:'Buy '+item(o.id).name}
-  const mine={uid:++s.uid,id:o.id,paid:o.price,day:s.day}
+  const mine={uid:++s.uid,id:o.id,paid:o.price,day:s.day,...(o.kind==='perk'?{level:1 as const}:{})}
   if(o.kind==='perk'){s.perks.push(mine);s.bought.push(o.id)}else if(o.kind==='advantage')s.reserves.push(mine);else s.booking=mine
   s.visitBuys.push(o.id);s.stock[a.slot]={sold:o.id};post(s,'Buy '+item(o.id).name,-o.price)
+ }else if(a.type==='upgrade'){
+  const why=upgradeBlock(s,a.uid),mine=s.perks.find(p=>p.uid===a.uid)
+  if(why||!mine)throw Error(why)
+  const x=item(mine.id),lv=levelOf(mine),cost=upgradePrice(x,lv)
+  s.before={...core(s),label:'Upgrade '+x.name}
+  mine.level=(lv+1) as 2|3;mine.paid+=cost;post(s,'Upgrade '+x.name+' to Lv '+mine.level,-cost)
  }else if(a.type==='sell'){
   const x=[...s.perks,...s.reserves].find(p=>p.uid===a.uid),why=!evening?'The office is closed':sellBlock(s,a.uid)
   if(why||!x)throw Error(why)
@@ -197,7 +223,7 @@ const offers=(...ids:string[])=>ids.map(id=>offer(item(id)))
 export const samples:{id:string,name:string,about:string,setup:Omit<Setup,'seed'|'role'|'variant'>}[]=[
  {id:'full',name:'Full Campaign',about:'Day 1 to the count with 40 PP. Ten office visits (H01, H02, H07).',setup:{}},
  {id:'evening9',name:'Evening of Day 9',about:'15 PP, Friendly Press in hand and Volunteers pinned (H03, H05).',setup:{day:9,pp:15,owned:[{id:'friendlyPress',paid:30}],stock:offers('localHero','warChest','forum','emergencyTeam'),tomorrow:{rows:[3,2,2],held:[held(2,'volunteers','Volunteers',2,'Pinned')],stamina:10}}},
- {id:'fifth',name:'The Fifth Perk',about:'Four perks bought and 80 PP to spend (H04).',setup:{day:13,pp:80,owned:[{id:'localHero',paid:30},{id:'friendlyPress',paid:30},{id:'volunteerNetwork',paid:35},{id:'underdog',paid:40}],stock:offers('personalBrand','grassroots','bus','listen')}},
+ {id:'fifth',name:'The Fifth Perk',about:'Four perks bought and 80 PP to spend (H04).',setup:{day:13,pp:80,owned:[{id:'localHero',paid:30},{id:'friendlyPress',paid:30},{id:'volunteerNetwork',paid:35},{id:'underdog',paid:40}],stock:offers('personalBrand','deepPockets','bus','listen')}},
  {id:'cap',name:'Near the Cap',about:'99 PP with a perk and an Advantage to sell (H08).',setup:{day:11,pp:99,owned:[{id:'friendlyPress',paid:30},{id:'emergencyTeam',paid:15}],stock:offers('personalBrand','masterDebater','crisis','photo')}},
  {id:'protected',name:'A Protected Diary',about:'Both Diary places are promised, so a Diary booking must be refused (H05).',setup:{day:9,pp:50,stock:offers('localHero','underdog','forum','phones'),tomorrow:{rows:[3,2,2],held:[held(1,'listen','Listening Session',2,'Hearing due'),held(1,'policy','Policy Launch',5,'Pinned')],stamina:10}}},
  {id:'discount',name:'A Discount and a Gift',about:'An Advantage at 5 instead of 10, and a free one that sells for nothing (H10).',setup:{day:15,pp:30,owned:[{id:'emergencyTeam',paid:0}],stock:[...offers('localHero','earlyRiser'),{id:'intervention',kind:'advantage',price:shopPrice(15)},...offers('volunteers')]}}

@@ -64,8 +64,8 @@
 .cdesk .ofEmpty{min-height:88px;display:grid!important;grid-template-columns:1fr!important;place-items:center;color:var(--sub);text-align:center}
 .ofBar:is([data-lit],:has([data-drag])){position:sticky;bottom:0;z-index:5}.ofBar{display:flex;align-items:center;gap:14px;min-height:56px;margin-top:14px;padding:8px 14px;box-sizing:border-box;border:1.500px dashed #bfb9a6;border-radius:12px;background:#fbfaf7}.ofBar:has([data-drag]){z-index:30}.ofBar[data-lit]{border-style:solid;border-color:var(--rule);background:#fff;box-shadow:0 2px 10px -4px #0003}.ofBar[data-on]{border-color:var(--leaf);background:#eef6f2}.ofBar[data-bad]{background:#faf4ea;border-color:#e0cfa6}
 .cdesk .ofHint{margin:auto;color:var(--sub);font-size:13.500px;text-align:center}.ofInspect{flex:1;min-width:0;font-size:13px;line-height:1.45}.cdesk .ofInspect p{margin:0;color:var(--sub);font-size:13px}.cdesk .ofInspect>b{font-size:15px}.cdesk .ofInspect .ofPass b{color:var(--ink)}
-.cdesk .ofGo{flex:none;display:grid;gap:2px;width:232px;min-height:52px;padding:7px 14px;border:0;border-radius:26px;background:var(--leaf);color:#fff;font-size:14.500px;font-weight:700;line-height:1.25}.cdesk .ofGo small{color:#dcebe4;font-size:13px;font-weight:400}.cdesk .ofGo:disabled{background:#f0eeea;color:#55524a;font-size:13px}.cdesk .ofGo:disabled small{color:#55524a}
-@media(hover:hover){.cdesk .ofGo:not(:disabled):hover{background:#0d6b56}}
+.cdesk .ofGo,.cdesk .ofUpgrade{flex:none;display:grid;gap:2px;width:232px;min-height:52px;padding:7px 14px;border:0;border-radius:26px;background:var(--leaf);color:#fff;font-size:14.500px;font-weight:700;line-height:1.25}.cdesk .ofGo small,.cdesk .ofUpgrade small{color:#dcebe4;font-size:13px;font-weight:400}.cdesk .ofGo:disabled,.cdesk .ofUpgrade:disabled{background:#f0eeea;color:#55524a;font-size:13px}.cdesk .ofGo:disabled small,.cdesk .ofUpgrade:disabled small{color:#55524a}
+@media(hover:hover){.cdesk .ofGo:not(:disabled):hover,.cdesk .ofUpgrade:not(:disabled):hover{background:#0d6b56}}
 .ofOwned{display:flex;flex-direction:column;gap:12px;min-width:0}.ofOwned section{border:1px solid var(--rule);border-radius:11px;background:#fff;overflow:hidden}
 .cdesk .ofOwned h2{margin:0;padding:9px 12px;border-bottom:1px solid var(--rule);background:#f7f6f3;color:var(--ink);font-size:13.500px;font-weight:700;line-height:1.3}.cdesk .ofOwned h2 small{display:block;margin-top:1px;color:var(--sub);font-size:12.500px;font-weight:400}
 .ofOwned section>div{display:grid;gap:5px;padding:8px}.cdesk .ofOwned section>div>p{margin:0;color:var(--sub);font-size:13px}
@@ -94,7 +94,7 @@
  .ofMeta{padding:4px 13px}.ofFind{display:none}.ofTabs{flex:1;gap:16px}.cdesk .ofTabs button{flex:1;margin:0;font-size:14px}
  .ofMain{display:block;padding:0}.ofSwaps{padding:12px 13px 0}.ofHeads{padding:9px 13px 7px}.ofGrid .ofPlace{grid-template-columns:minmax(0,1fr) 74px;gap:6px;padding-right:11px}.ofArt{align-self:start;width:46px;height:46px}.ofArt .ofMark .mi{font-size:27px}
  .ofPrice{grid-column:2;grid-row:4;justify-self:start;align-self:start;font-size:16.500px}.ofPrice s{display:inline;margin-right:6px}.ofWhy{grid-row:5}.cdesk .ofBuy{width:74px}
- .ofBar{display:grid;gap:9px;margin:10px 11px;padding:9px 12px}.cdesk .ofGo{width:100%}.ofOwned{gap:9px;padding:6px 11px 14px}
+ .ofBar{display:grid;gap:9px;margin:10px 11px;padding:9px 12px}.cdesk .ofGo,.cdesk .ofUpgrade{width:100%}.ofOwned{gap:9px;padding:6px 11px 14px}
  .ofFoot{gap:7px;padding:9px 11px calc(11px + env(safe-area-inset-bottom))}.cdesk .ofFoot button{flex:1;min-width:0;padding:4px 6px;font-size:13px}.cdesk .ofFoot .ofOn{flex:1.2;padding-inline:6px;font-size:14.500px}
  .wallTab{grid-template-columns:minmax(0,1fr);gap:18px;padding:12px}.cdesk .wallTab p{min-height:0}
 }
