@@ -39,7 +39,7 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,next,partners,play,
   <div className="slots">
   {cards.map((c,j)=>{
    const on=selected===j,held=pinned===j,canPin=!on&&!last&&!c.carried&&!c.blocked
-   return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties}
+   return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties} data-at={j}
     className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')} data-partner={!on&&(partners.has(j)||!!c.hint)?(c.hintTier===3?'3':'2'):undefined}>
     <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.rival||c.tag==='Rival'||undefined}>
      <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)} {...hold(j)}
@@ -53,7 +53,12 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,next,partners,play,
     <span className="cardTools">{canPin&&<button type="button" className="holdButton" aria-pressed={held} aria-label={(held?'Release ':'Pin for tomorrow · ')+c.name} title={held?'Release pin':'Pin for tomorrow'} onClick={()=>pin(j)}><Pin/></button>}
      <button type="button" className="readCard" aria-label={'Read Card · '+c.name} title="Read Card" onClick={()=>read(j)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.500 3.500h5v5M16.500 3.500l-6 6M8.500 16.500h-5v-5M3.500 16.500l6-6"/></svg></button></span>
    </div>})}
-  {limit}</div></section>
+  {limit}
+  {cards.map((c,j)=>{
+   const on=selected===j,partner=!on&&(partners.has(j)||!!c.hint)?(c.hintTier===3?'3':'2'):undefined,aura=on&&combo?'combo':partner
+   return aura?<div key={'aura-'+c.id+c.name} aria-hidden="true" style={{'--at':j} as CSSProperties} data-at={j} data-aura={aura}
+    className={'comboAura'+(on?' playing':'')+(on&&combo?' inCombo':'')}/>:null
+  })}</div></section>
 }
 
 type Hand={/** C3: tomorrow's draw for each row. */ahead?:RowAhead[],hand:Spot[][],selected:number[],pins:number[],combo:boolean[],comboTier?:0|2|3,last:boolean,dealKey:number,

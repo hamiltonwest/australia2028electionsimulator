@@ -181,9 +181,9 @@ body:has(.cdesk){background:#e9e1cd}
 :where(.cdesk) .fan .reportCard.combo-firing:nth-child(2) .sheen,:where(.cdesk) .tripCards .paired:nth-child(2) .sheen{animation-delay:.18s}
 :where(.cdesk) .fan .reportCard.combo-firing:nth-child(3) .sheen,:where(.cdesk) .tripCards .paired:nth-child(3) .sheen{animation-delay:.28s}
 :root[data-pace]:not([data-pace="0"]) .cdesk .handSlot.inCombo>.frame{animation:comboSnap calc(.3s * var(--pace,1)) var(--bounce)}
-:where(.cdesk) .handArea[data-combo-tier="2"] .handSlot.inCombo>.frame{box-shadow:0 0 14px 4px #f3d58a88}
-:where(.cdesk) .handArea[data-combo-tier="3"] .handSlot.inCombo>.frame{box-shadow:0 0 24px 8px #ff6a00dd,0 0 44px 14px #ff8c0077}
-:root[data-pace]:not([data-pace="0"]) .cdesk .handArea[data-combo-tier="3"] .handSlot.inCombo>.frame{animation:comboSnap calc(.3s * var(--pace,1)) var(--bounce),x3Pulse 1.6s ease-in-out .32s infinite}
+:where(.cdesk) .handArea[data-combo-tier="2"] .comboAura.inCombo{box-shadow:0 0 14px 4px #f3d58a88}
+:where(.cdesk) .handArea[data-combo-tier="3"] .comboAura.inCombo{box-shadow:0 0 24px 8px #ff6a00dd,0 0 44px 14px #ff8c0077}
+:root[data-pace]:not([data-pace="0"]) .cdesk .handArea[data-combo-tier="3"] .comboAura.inCombo{animation:comboSnap calc(.3s * var(--pace,1)) var(--bounce),x3Pulse 1.6s ease-in-out .32s infinite}
 @keyframes comboSnap{0%{transform:scale(1)}45%{transform:scale(1.045)}100%{transform:scale(1)}}
 @keyframes x3Pulse{0%,100%{box-shadow:0 0 20px 6px #ff6a00cc,0 0 38px 10px #ff8c0055}50%{box-shadow:0 0 32px 10px #ff6a00ff,0 0 54px 16px #ff8c0088}}
 :where(.cdesk) .glare{inset:-50%;background:radial-gradient(circle closest-side,#ffffff33,transparent 80%);opacity:0;transition:opacity .25s}:where(.cdesk) .frame[data-lean] .glare{opacity:1}
