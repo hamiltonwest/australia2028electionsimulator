@@ -365,7 +365,9 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    }
    refit.current=targeting?(animate=false)=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60){settleZoom(m);whole();m.fitBounds(national,{animate,...room()})}}:(animate=false)=>frame(animate)
    // On the beta desk only an explicit zoom moves a national map. Picking a card never does.
+   const first=!moved.current
    if(!targeting||(smooth?focus!==lastFocus.current:focus>0))frame(smooth&&moved.current)
+   if(smooth&&first&&!targeting)requestAnimationFrame(()=>{if(map.current===m)refit.current?.(false)})
    moved.current=true
    lastFocus.current=focus
    setOverview(smooth?wide():m.getZoom()<5)

@@ -75,7 +75,9 @@ abstract class Picture extends L.Layer{
   pane.style.zIndex=this.order
   pane.style.pointerEvents='none'
   pane.append(this.canvas)
-  this.request()
+  const s=map.getSize()
+  if(!s.x||!s.y)requestAnimationFrame(()=>{if(this._map){this._map.invalidateSize({animate:false});this.request()}})
+  else this.request()
   return this
  }
  onRemove(){this.ticket++;this.studio.close();this.canvas.remove();return this}
