@@ -1,6 +1,6 @@
 // The newspaper on the menu's desk. A computer shows the whole broadsheet, a phone shows it folded in half, so the columns run off over the fold.
 // Every size is a share of the page's width, so it's laid out the same however big it's printed.
-import {Fragment,type ReactNode} from 'react'
+import {Fragment,useLayoutEffect,useRef,type ReactNode} from 'react'
 import {Boot} from './collection/Store'
 import './deskPaper.css'
 
@@ -48,11 +48,33 @@ const Folio=({page,name,left}:{page:number,name:string,left?:boolean})=><header 
 type Seats={name:string,margin:number}[]
 
 export function FrontPage({whole}:{/** Open full length, rather than folded in half. */whole:boolean}){
- return <div className="np">
+ const front=useRef<HTMLDivElement>(null)
+ useLayoutEffect(()=>{
+  if(whole||!front.current)return
+  const paper=front.current
+  const lines=Array.from(paper.querySelectorAll<HTMLElement>('.npFitText'))
+  const fit=()=>{
+   for(const text of lines){
+    const heading=text.parentElement!
+    const width=heading.clientWidth
+    if(!width)continue
+    heading.style.setProperty('--np-fit','1')
+    const naturalWidth=text.offsetWidth
+    if(naturalWidth)heading.style.setProperty('--np-fit',String(Math.min(1,width*.96/naturalWidth)))
+   }
+  }
+  fit()
+  // The text observer catches font swaps, even when the paper width stays the same.
+  const observer=new ResizeObserver(fit)
+  observer.observe(paper)
+  for(const text of lines)observer.observe(text)
+  return ()=>observer.disconnect()
+ },[whole])
+ return <div className="np" ref={front}>
   {whole&&<div className="npSky"><span><b>Candidate Guide</b> Every seat and who’s after it, page 3</span><span><b>Canberra 14°</b> Fog, then spin</span></div>}
-  <h1>Campaign ’28</h1>
+  <h1>{whole?'Campaign ’28':<span className="npFitText">Campaign ’28</span>}</h1>
   <div className="npFolio"><span>Election Special</span><span>Federal Election 2028</span><span>No. 28{whole&&' · $4.50'}</span></div>
-  <h2 className="npBig">Where Will You Run?</h2>
+  <h2 className="npBig">{whole?'Where Will You Run?':<span className="npFitText">Where Will You Run?</span>}</h2>
   <div className="npTier">
    <div className="npMain">
     <figure><img src="../assets/menu/front.webp" alt="" draggable={false}/><figcaption>Up for grabs: any seat here could change hands.</figcaption></figure>

@@ -46,8 +46,9 @@
 /* The letters are set larger, in two level columns, so page 2 is full */
 .wide .behind .np .npCols{--fine:3.080cqw}.wide .behind .np .npCols>div{columns:2!important;column-fill:balance}
 
-/* Leave room for different font metrics on the folded phone newspaper. */
+/* Each folded front-page heading fits its own line at the current font width. */
 @media(max-width:980px){
- .cdesk .tall .dkPage.front .np h1{font-size:11.2cqw;white-space:normal}
- .cdesk .tall .dkPage.front .np h2.npBig{font-size:7.2cqw;white-space:normal}
+ .cdesk .tall .dkPage.front .np h1{font-size:calc(13.1cqw * var(--np-fit,.76));white-space:nowrap}
+ .cdesk .tall .dkPage.front .np h2.npBig{font-size:calc(8.7cqw * var(--np-fit,.76));white-space:nowrap}
+ .cdesk .tall .dkPage.front .npFitText{display:inline-block}
 }

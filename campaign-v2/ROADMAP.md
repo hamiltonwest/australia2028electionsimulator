@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Phone main menu.** The folded newspaper uses smaller front-page display type so the masthead and headline fit.
+**Phone main menu.** The folded newspaper fits the masthead and headline to one line each, updating when the font or page width changes.
 
 **Beta starters.** Blank collections get leader editions for Anthony Albanese and Angus Taylor, plus one random sitting Liberal candidate and one random sitting Labor candidate. The draw is saved with the profile.
 
