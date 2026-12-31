@@ -47,7 +47,8 @@ const Ballot=()=><section className="npVote"><h4>Number Every Box</h4><ul>{([['2
 const Folio=({page,name,left}:{page:number,name:string,left?:boolean})=><header className="npFolio head">{left&&<span>{page}</span>}<b>{name}</b>{!left&&<span>{page}</span>}</header>
 type Seats={name:string,margin:number}[]
 
-export function FrontPage({whole}:{/** Open full length, rather than folded in half. */whole:boolean}){
+export type PaperCollection={candidates:number,leaders:number,seats:number}
+export function FrontPage({whole,play,collection}:{/** Open full length, rather than folded in half. */whole:boolean,play?:ReactNode,collection:PaperCollection}){
  const front=useRef<HTMLDivElement>(null)
  useLayoutEffect(()=>{
   if(whole||!front.current)return
@@ -75,7 +76,7 @@ export function FrontPage({whole}:{/** Open full length, rather than folded in h
   <h1>{whole?'Campaign ’28':<span className="npFitText">Campaign ’28</span>}</h1>
   <div className="npFolio"><span>Election Special</span><span>Federal Election 2028</span><span>No. 28{whole&&' · $4.50'}</span></div>
   <h2 className="npBig">{whole?'Where Will You Run?':<span className="npFitText">Where Will You Run?</span>}</h2>
-  <div className="npTier">
+  {whole?<div className="npTier">
    <div className="npMain">
     <figure><img src="../assets/menu/front.webp" alt="" draggable={false}/><figcaption>Up for grabs: any seat here could change hands.</figcaption></figure>
     {whole&&<h3>150 Seats, Three Weeks and One Very Long Barbecue</h3>}
@@ -84,7 +85,16 @@ export function FrontPage({whole}:{/** Open full length, rather than folded in h
    <aside><h3>All Quiet in the House</h3>{whole&&<figure><img className="chamber" src="../assets/menu/chamber.webp" alt="" draggable={false}/><figcaption>Vacant: 150 seats, one careful owner.</figcaption></figure>}
     <Cols n={1} of={EMPTY}/>
     {whole&&<div className="npIndex"><h4>Inside</h4><ul>{[['Letters',2],['Crossword',2],['Candidate Guide',3],['Closest Seats',3]].map(([t,n])=><li key={t}><span>{t}</span><b>{n}</b></li>)}</ul><i className="npBars"/></div>}</aside>
-  </div>
+  </div>:<>
+   <div className="npTier npPhoneStory">
+    <figure><img src="../assets/menu/front.webp" alt="" draggable={false}/><figcaption>The next campaign starts here.</figcaption></figure>
+    <aside><h3>The Shortlist</h3><p>Your binder holds <b>{collection.candidates}</b> {collection.candidates===1?'candidate':'candidates'} and <b>{collection.leaders}</b> {collection.leaders===1?'leader':'leaders'}.</p></aside>
+   </div>
+   <div className="npPhoneFoot">
+    <p><b>{collection.seats} {collection.seats===1?'seat':'seats'} unlocked.</b> Pick your ticket and take it to the voters.</p>
+    {play}
+   </div>
+  </>}
   {whole&&<div className="npFoot"><section><h3>Street Has More Corflutes Than Voters</h3><Cols n={2} of={CORFLUTES}/></section><div className="npAd"><Boot/><p>Every seat has a story. It’s in a pack.</p></div></div>}
  </div>
 }

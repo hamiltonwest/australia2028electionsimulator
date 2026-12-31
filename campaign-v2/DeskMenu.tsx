@@ -4,7 +4,7 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {measure} from './collection/Binder'
 import {useWide} from './collection/Store'
-import {FrontPage,GuidePage,LettersPage} from './DeskPaper'
+import {FrontPage,GuidePage,LettersPage,type PaperCollection} from './DeskPaper'
 import {Deck} from './LaptopDeck'
 import {leaveSeam} from './collection/seam'
 import {animationPace} from './motion'
@@ -65,7 +65,7 @@ function Directory(){
 }
 
 export type DeskActions={play:()=>void,/** The real build screen, waiting behind the menu. */ready:()=>Promise<HTMLElement>,shop?:()=>void,binder?:()=>void,options:()=>void,quit:()=>void}
-export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest seats at the last election, printed on page 3. */close:{name:string,margin:number}[],moving:boolean,found:number,total:number,cart:number,act:DeskActions}){
+export function DeskMenu({close,moving,found,total,cart,act,collection}:{collection:PaperCollection,/** The tightest seats at the last election, printed on page 3. */close:{name:string,margin:number}[],moving:boolean,found:number,total:number,cart:number,act:DeskActions}){
  const laptop=useWide(),[size,resize]=useState(()=>[innerWidth,innerHeight]),[going,go]=useState<''|'paper'|'device'|'binder'>(''),[landed,land]=useState(false)
  const L=useMemo(()=>arrange(size[0],size[1],laptop),[size,laptop]),pace=animationPace(),light=useMemo(sky,[])
  const cam=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null),page=useRef<HTMLDivElement>(null),busy=useRef(false),held=useRef<Animation[]>([])
@@ -219,6 +219,7 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
  // The open lid stands up from its hinge, so its shadow leans away from the lamp.
  const lidUp=D.h*Math.sin(34*Math.PI/180),lidFlat=D.h*Math.cos(34*Math.PI/180),[lx,ly]=lamp(L.wide),lidFar=Math.hypot(D.x+D.w-lx,D.y+D.h-ly),lidX=(D.x+D.w-lx)/lidFar*lidUp*.62,lidY=(D.y+D.h-ly)/lidFar*lidUp*.62
  const k=Math.max(1,.82/L.u)
+ const playLabel=<span className="dkGo">Play<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9.500 1.500 14 6l-4.500 4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
  return <div className={'dkView '+(L.wide?'wide':'tall')+' '+light+(going?' going to-'+going:'')+(landed?' landed':'')} data-moving={moving} style={{'--k':k,'--pace':pace,'--thick':thick,'--pw':L.page+'px','--mug':MM.mug*L.mm/84,'--pen':MM.pen*L.mm/176,'--book':MM.directory*L.mm/250} as CSSProperties} onPointerMove={pointer} onPointerLeave={()=>{lean.current.tx=lean.current.ty=0}}>
   <div className="dkCam" ref={cam}><div className="dkStage" ref={stage} style={{width:L.W,height:L.H,zoom:L.Z}}>
    <img className="dkWood" src="../assets/img/spill/desk-above.webp" alt="" draggable={false}/><i className="dkSun" style={{left:lamp(L.wide)[0],top:lamp(L.wide)[1]}}/>
@@ -227,7 +228,7 @@ export function DeskMenu({close,moving,found,total,cart,act}:{/** The tightest s
     <i className="dkFall"/><Body w={P.w} h={P.h} z={thick-2} n={L.wide?1:3} kind="news"/>
     <i className="dkSheet"/>
     <div className="dkPage inside" ref={page} style={{width:P.w*sharp,height:P.h*sharp,'--in':1/sharp} as CSSProperties}><GuidePage whole={L.wide} close={close} plate={<div className="dkPlate" style={{width:plateW*sharp,height:plateW*sharp/ratio}}><img src={plate} alt="" draggable={false}/></div>}/></div>
-    <div className="dkLeaf"><div className="dkFace"><div className="dkPage front"><FrontPage whole={L.wide}/><i className="turnShade"/></div><span className="dkGo">Play<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9.500 1.500 14 6l-4.500 4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span></div><div className="dkPage behind"><LettersPage whole={L.wide}/><i className="turnShade"/></div></div>
+    <div className="dkLeaf"><div className="dkFace"><div className="dkPage front"><FrontPage collection={collection} whole={L.wide} play={L.wide?undefined:playLabel}/><i className="turnShade"/></div>{L.wide&&playLabel}</div><div className="dkPage behind"><LettersPage whole={L.wide}/><i className="turnShade"/></div></div>
    </button>
    <button className={'mmKey dkItem dkDevice'+(laptop?' onLap':'')} aria-label="Shop" onClick={()=>open('device',act.shop)} style={{...at(D),...mid(D,PHONE+3,3)}}>
     {laptop?<><i className="dkFall base" style={{top:D.h-2,width:D.w,height:D.h}}/><i className="dkFall lid" style={{width:D.w,height:lidFlat,top:D.h-lidFlat,transform:`translateZ(.5px) skewX(${-Math.atan2(lidX,lidFlat-lidY)}rad) scaleY(${1-lidY/lidFlat})`}}/><div className="dkBase" style={{top:D.h-2,width:D.w,height:D.h}}><Slices n={6} gap={1.55} of={i=><b className="dkSlab alu" style={{width:D.w,height:D.h,'--i':i} as CSSProperties}/>}/><div className="top"><Deck tall={1500*D.h/D.w}/></div></div>

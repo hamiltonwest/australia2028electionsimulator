@@ -1,6 +1,8 @@
 import {ProfilePanel} from './collection/ProfilePanel'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {rows,useAlbum} from './Build'
+import {homeReady} from './collection/access'
+import type {SeatName} from './progress'
 import {albumArt} from './Cork'
 import {DeskMenu} from './DeskMenu'
 import {cards} from './collection/catalogue'
@@ -37,8 +39,13 @@ export function MainMenu({play,ready}:{play:(ticket?:Ticket)=>void,/** Puts a fr
  }
  const leave=(ticket?:Ticket)=>{play(ticket);if(!ticket)next.current?.screen.then(s=>s.loops.forEach(a=>{try{a.play()}catch{}}))}
  const all=useMemo(()=>cards.filter(c=>!c.hidden),[]),found=all.filter(c=>album?.owned.has(c.id)).length
+ const collection={
+  candidates:cards.filter(c=>c.kind==='candidate'&&album?.owned.has(c.id)).length,
+  leaders:cards.filter(c=>c.kind==='leader'&&album?.owned.has(c.id)).length,
+  seats:rows.filter(row=>row.ready&&homeReady(album,row.name as SeatName)).length
+ }
  return <div className="cdesk mm" data-pan={motion}>
-  <DeskMenu close={close} moving={motion&&!reduced} found={found} total={all.length} cart={cartSize(savedCart())} act={{play:()=>leave(),ready:warm,binder:()=>open.current?.binder(),shop:()=>open.current?.shop(),options:()=>options.current?.showModal(),quit:()=>location.assign('../index.html')}}/>
+  <DeskMenu collection={collection} close={close} moving={motion&&!reduced} found={found} total={all.length} cart={cartSize(savedCart())} act={{play:()=>leave(),ready:warm,binder:()=>open.current?.binder(),shop:()=>open.current?.shop(),options:()=>options.current?.showModal(),quit:()=>location.assign('../index.html')}}/>
   <Wallet value={album} render={albumArt} refresh={update} play={leave} launcher={(binder,shop)=>{open.current={binder,shop};return null}}/>
   <dialog className="mmOptions" ref={options} aria-labelledby="mmHeading">
    <h2 id="mmHeading">Options</h2>
