@@ -174,7 +174,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const {side,mine,me,who,htvDefaults,rivalDeal,homeHtv,leanOf,lean,later,worth}=useMemo(()=>conditions(save,seat,scenario),[save.seed,save.leader,save.experiment,save.htv,seat,scenario])
  const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   return groups.map(x=>{const k=dfac.findIndex(f=>f.k===x.fac);return presence(k<0?0:s?.fz?.[k]??0)})},[seat])
- const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,trend,stake,today:dawn,htvDue,officeDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,followUp,history,trend,stake,today:dawn,htvDue,officeDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
  const cardsOn=(turn:number)=>turn>DEAL_DAY?homeHtv:undefined
  // H2: the voter groups a plan's Diary and Crew cards would court on a good day (once per group every three days).
  const courts=(plan:readonly {id:string}[])=>worth?[...new Set([...[plan[1],plan[2]].map(c=>cardGroups[c.id]),...(g.hq?courted(plan as Pick3,stateOf(g.hq)) as GroupId[]:[])].filter(id=>id&&i-g.groupLast[groupIndex[id]]>=3))].map(id=>groups[groupIndex[id!]].name+' +1'):[]
@@ -366,7 +366,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   front={htvFront(nominees[nominee].name,seat)} commit={h=>reset({...save,htv:h})}/>:
  save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election Night':officeDue?'Open the Office':'Next Turn'} close={closeReview}/>:
- pending?<Question seat={seat} card={pending} date={dates[i-1]} groupsOn={!!worth} respond={n=>reset({...reply(save,sites,n,lean,later,worth),review:leader?'press':undefined})}/>:
+ pending?<Question seat={seat} card={pending} date={dates[i-1]} groupsOn={!!worth} ppBalance={pp?.balance} followUp={followUp} respond={n=>reset({...reply(save,sites,n,lean,later,worth),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} cards={cardsOn(archive.turn)} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
  const points=(n:number)=>pts(n).replace('-','−')

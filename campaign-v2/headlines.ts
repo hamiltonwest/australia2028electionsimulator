@@ -318,12 +318,31 @@ const pressCopy:Record<string,{
  }
 }
 
+import {betaStoryById} from './betaNews.ts'
+
+const storyCopy=(id:string)=>{
+ const c=pressCopy[id]
+ if(c)return c
+ const b=betaStoryById[id]
+ if(!b)return undefined
+ return {
+  topic:b.title,
+  pledgeHeadline:b.title+': Forum Promised',
+  pledgeSummary:b.stories[0],
+  winHeadline:b.title+': Strong Local Response',
+  winSummary:b.stories[1],
+  lossHeadline:b.title+': Interview Backfires',
+  lossSummary:'A shaky media exchange hands your rival an opening on '+b.title.toLowerCase()+'.',
+  briefHeadline:b.title+': Tactical Response',
+  briefSummary:b.stories[2]
+ }
+}
 /** The headline each answer can lead to. The gamble has two. */
-export const tomorrow=(id:string)=>{const c=pressCopy[id];return c?[[c.pledgeHeadline],[c.winHeadline,c.lossHeadline],[c.briefHeadline]]:[[],[],[]]}
+export const tomorrow=(id:string)=>{const c=storyCopy(id);return c?[[c.pledgeHeadline],[c.winHeadline,c.lossHeadline],[c.briefHeadline]]:[[],[],[]]}
 export const pressConsequence=(response:NonNullable<TurnResult['response']>,seat:string)=>speakAll(laborConsequence(response,seat),seat)
 function laborConsequence(response:NonNullable<TurnResult['response']>,seat:string):PressConsequence{
  const {card,option,effect,power,success}=response
- const copy=pressCopy[card.id]??{
+ const copy=storyCopy(card.id)??{
   topic:'Campaign credibility',
   pledgeHeadline:'Public Hearing Promised to Voters',
   pledgeSummary:'Organisers expect a community forum or listening session next turn.',

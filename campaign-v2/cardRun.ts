@@ -7,7 +7,7 @@ import {commitDecision,officePost,treasury,openTurn,spendRedraw,spendDeal} from 
 import {DEAL_DAY,dealOf,followFrom,honours,type Htv} from './preferences.ts'
 import {crewName,sideOf} from './sides.ts'
 import {effectWords,memberEffect,type Bad,type Good} from './memberEffects.ts'
-import {CARD_COOLDOWN,RIVAL_COOLDOWN,groups,cardGroups,clampStanding,dealGroups,decisionGroups,eventGroups,groupIndex,type GroupId,type Shift} from './groups.ts'
+import {CARD_COOLDOWN,RIVAL_COOLDOWN,groups,cardGroups,clampStanding,dealGroups,decisionGroups,eventGroups,eventGroupShift,groupIndex,type GroupId,type Shift} from './groups.ts'
 import {officeDecision} from './dilemmas.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes,depleted,handSlots} from './attributes.ts'
@@ -134,7 +134,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(pp)g.power=pp.balance
  }
  let open=false
- let promise='',pending:ReturnType<typeof afterTurn>['pending']
+ let promise='',pending:ReturnType<typeof afterTurn>['pending'],lastFollowUp:string|undefined
  let carry:Carry=[]
  let previous:Card[]=[],stamina=10,base=10
  const crew=pp?crewName[sideOf(sites.seat)]:undefined
@@ -275,10 +275,16 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.local.note,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
   const beforeEvent=g.shift
-  const outcome=afterTurn(g,plan,promise,journal,dates,pp,!!g.hq)
+  const outcome=afterTurn(g,plan,promise,journal,dates,pp,!!g.hq,!!g.fresh)
+  if(outcome.followUp)lastFollowUp=outcome.followUp
+  if(outcome.promiseStanding&&g.standing&&a.area&&g.standing[a.area.index]<3){
+   g.standing[a.area.index]=Math.min(3,g.standing[a.area.index]+outcome.promiseStanding)
+  }
   if(st&&g.shift!==beforeEvent)shiftTo(st,st.p+(g.shift-beforeEvent)/100)
   // The press answer's groups land with the answer, after the day's own result.
-  const r=outcome.response,answerGroups=r&&eventGroups[r.card.id]?shiftGroups(eventGroups[r.card.id][r.option===0?0:r.option===1?(r.success?1:2):3],'answer',i+1):0
+  const r=outcome.response,gs=r?eventGroupShift(r.card.id):undefined,answerGroups=r&&gs?shiftGroups(gs[r.option===0?0:r.option===1?(r.success?1:2):3],'answer',i+1):0
+  if(r?.extra?.calm)g.rivalPressure=Math.max(0,(g.rivalPressure??0)-r.extra.calm)
+  if(pp&&r?.extra?.ppCost)g.power=pp.balance
   promise=outcome.promise
   pending=outcome.pending
   if(order.pledge!==undefined&&(!pp||typeof order.pledge!=='boolean'))throw Error('Invalid pledge')
@@ -291,6 +297,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   const comboArg=comboFx?{success:(comboFx.unity||comboFx.support)?{source:'combo',name:a.pair.name,unity:comboFx.unity,support:comboFx.support}:undefined,cushion:comboFx.cushion?a.pair.name:undefined}:undefined
   const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert,map?.unity,h&&officeChanges(h,cards,{spent:a.cost,place:a.area?.name,turn:i+1,met:a.covered,kept:hearingResult?.support===10}),traitChange(a,g.leader),comboArg)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
+  if(g.fresh&&(r?.extra?.unity||r?.extra?.support))g.tracks=attributes('local',g.tracks.unity+(r.extra.unity??0),g.tracks.support+(r.extra.support??0))
   history.push({...(map?{receipts:map.receipts}:{}),morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0)-answerGroups,response:outcome.response,groups:g.groupLog.filter(x=>x.day===i+1),stamina,date:dates[i],commitment})
   if(order.flip&&!(g.hq?.deck&&a.pair.name==='Morning Rush'&&i+1<dates.length))throw Error('No Diary to bring forward')
   // Before the evening clears today's Advantage, because Encore sends a card back.
@@ -330,7 +337,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  const htvDue=!!st&&!pending&&orders.length===DEAL_DAY&&!save.htv
  if(st&&current&&orders.length===DEAL_DAY&&save.htv&&!deal9)dealDay()
  if(st&&current&&!htvDue){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift;if(g.hq)g.hq.behind=st.s<50}
- return {g,due,pp,stamina,previous,journal,pending,promise,current,history,trend,stake:st,today,htvDue,/** The office is open tonight, waiting for you. */officeDue:open?g.hq!.office:undefined}
+ return {g,due,pp,stamina,previous,journal,pending,...(pending&&lastFollowUp?{followUp:lastFollowUp}:{}),promise,current,history,trend,stake:st,today,htvDue,/** The office is open tonight, waiting for you. */officeDue:open?g.hq!.office:undefined}
 }
 const hearingKept=(due:number,d:Card,turn:number)=>hearing(turn,due,d).support===10
 const officeCtx=(g:Playing,a:{covered:boolean,cost:number,area?:{name:string}},kept:boolean)=>({place:a.area?.name,turn:g.orders.length+1,met:a.covered,kept,spent:a.cost})

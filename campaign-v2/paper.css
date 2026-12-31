@@ -52,3 +52,6 @@
 }
 /* H2 · the voter groups an answer moves, under its figures */
 .paperGroups{margin:6px 0 10px!important;font-size:13px!important;line-height:1.35!important}.paperGroups b{font-weight:800;margin-right:4px}
+.paperStopPress{margin:10px 0 0;padding:7px 11px;border:1px solid #1b181355;background:#ebe3cf;font-size:13.5px;line-height:1.35}.paperStopPress b{text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.paperRival{margin:8px 0 0;padding:6px 10px;border-left:3px solid #1b1813;background:#efe8d6;font-size:13.5px;line-height:1.35}.paperRival b{margin-right:5px}
+.paperBlankPhoto{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#e8e0cc 0 10px,#dfd6be 10px 20px);color:#5c5342;font:700 13px/1.2 var(--text);letter-spacing:.06em;text-transform:uppercase}
