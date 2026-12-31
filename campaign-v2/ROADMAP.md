@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Beta starters.** Blank collections get candidate and leader editions for Anthony Albanese and Angus Taylor, plus one random sitting Liberal candidate and one random sitting Labor candidate. The draw is saved with the profile.
+**Beta starters.** Blank collections get leader editions for Anthony Albanese and Angus Taylor, plus one random sitting Liberal candidate and one random sitting Labor candidate. The draw is saved with the profile.
 
 **Campaign setup.** Unlocked identifies seats and leaders available to play. New local setups pick an unlocked seat with its sitting MP and an available default leader. Random Ticket also randomises the candidate and leader.
 
@@ -1027,7 +1027,7 @@ Borders, for looks only: Platinum Brushed Chrome 500, Parliament Prism 1,500, an
 | Every other pack | True Believers, Broad Church, Green Wave, Please Explain, The Crossbench | 1,000 |
 | About 1 pack in 5 | Cabinet-in-Confidence, Upper House, Lower House, State Heroes | 250 |
 | About 1 pack in 15 | The Concession, Acting PM | 250 |
-| Owned from the start | The Dispatch Box, Albanese and Taylor candidate cards, and two random candidates | Not numbered |
+| Owned from the start | The Dispatch Box and two random candidates | Not numbered |
 
 **Pack opening in 3D (29 December, in beta).** Eight foil packs, one for each state and territory, with a well-known federal politician on each. Drag across the top to tear it, pull the cards up, then turn them over one by one, leader last. The light from the tear hints at what is inside. Sounds are made in the browser. The token is spent on the first bit of tear, and a pack left half open comes back torn with the same cards.
 

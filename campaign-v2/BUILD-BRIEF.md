@@ -183,7 +183,7 @@ What the ten taught us:
 
 ## 6. Unlocks
 
-- Fresh beta collections start with six editions. Anthony Albanese and Angus Taylor each have a candidate and leader edition, plus one random Liberal and one random Labor candidate card.
+- Fresh beta collections start with four editions. Anthony Albanese and Angus Taylor each have a leader edition, plus one random Liberal and one random Labor candidate card.
 - **Collect each other edition from its pack.** Local tickets need the candidate and compatible leader. A campaign manager is free. A national run requires the selected leader. Owned Vault Legends can fill compatible roles. Wins alone cannot grant editions.
 - **Foils and rarity are cosmetic**, apart from the existing grade and trait rules.
 

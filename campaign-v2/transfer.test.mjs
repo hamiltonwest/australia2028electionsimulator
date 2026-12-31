@@ -94,14 +94,14 @@ test('Beta cheats cover packs, all playable leaders and a scoped reset',()=>{
  assert.equal(profile(s).owned.size,3)
 })
 
-test('a blank beta profile keeps its two leader pairs and two random candidate cards',()=>{
+test('a blank beta profile keeps its two leader cards and two random candidate cards',()=>{
  const s=memory()
  dealStarter(s,()=>.25)
- const fixed=['candidate:anthony_albanese','candidate:angus_taylor','leader:anthony_albanese','leader:angus_taylor']
+ const fixed=['leader:anthony_albanese','leader:angus_taylor']
  const first=profile(s).owned
- assert.equal(first.size,6)
+ assert.equal(first.size,4)
  for(const id of fixed)assert.ok(first.has(id),id)
- assert.ok(!first.has('candidate:richard_marles'))
+ for(const person of ['richard_marles','anthony_albanese','angus_taylor'])assert.ok(!first.has('candidate:'+person),person)
  const random=[...first].filter(id=>!fixed.includes(id)).map(id=>byId.get(id))
  assert.deepEqual(random.map(c=>c.party).sort(),['ALP','LIB'])
  assert.ok(random.every(c=>c.kind==='candidate'&&c.seat&&c.adapted))

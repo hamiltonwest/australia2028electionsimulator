@@ -85,10 +85,11 @@ export function dealStarter(store:Store,random=Math.random){
  if(data.starter||data.cards||(data.packs as string[]|undefined)?.length||
     Object.keys(data.honours??{}).length||(data.history as Records[]|undefined)?.length||
     Object.keys(data.career??{}).length)return
- const fixed=['candidate:anthony_albanese','candidate:angus_taylor','leader:anthony_albanese','leader:angus_taylor']
+ const fixed=['leader:anthony_albanese','leader:angus_taylor']
+ const excludedCandidates=new Set(['anthony_albanese','angus_taylor','richard_marles'])
  const candidates=['LIB','ALP'].map(party=>{
   const eligible=catalogue.filter(c=>c.kind==='candidate'&&c.party===party&&c.seat&&c.adapted&&!c.hidden&&
-   !fixed.includes(c.id)&&c.id!=='candidate:richard_marles')
+   !excludedCandidates.has(c.person))
   return eligible[Math.floor(random()*eligible.length)].id
  })
  store.setItem(keys.starter,JSON.stringify([...fixed,...candidates]))
