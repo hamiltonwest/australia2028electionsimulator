@@ -51,16 +51,16 @@ with sync_playwright() as w:
   mine=lambda name:p.locator('.ofMini',has_text=name)
   # H03 by tap: read the price, sell, undo.
   start('evening9');check('day 9');shot('day9');assert pp()==15
-  mine('Friendly Press').click();assert '15 → 30' in p.locator('.ofGo').inner_text();check('sell');shot('sell')
+  mine('Spin Room').click();assert '15 → 30' in p.locator('.ofGo').inner_text();check('sell');shot('sell')
   p.locator('.ofGo').click();assert pp()==30 and 'Bought 1/5 · Holding 0' in p.locator('.ofOwned').inner_text()
-  p.get_by_role('button',name='Undo').click();assert pp()==15 and mine('Friendly Press').count()==1
+  p.get_by_role('button',name='Undo').click();assert pp()==15 and mine('Spin Room').count()==1
   # H03 by drag: away from the bar, cancelled over it, then onto it.
-  lit,on=drag(mine('Friendly Press'),'away');assert pp()==15 and not on
-  drag(mine('Friendly Press'),'bar',cancel=True);assert pp()==15
-  lit,on=drag(mine('Friendly Press'),'bar');assert on and 'Sell Friendly Press' in lit and '15 → 30' in lit,lit;assert pp()==30
+  lit,on=drag(mine('Spin Room'),'away');assert pp()==15 and not on
+  drag(mine('Spin Room'),'bar',cancel=True);assert pp()==15
+  lit,on=drag(mine('Spin Room'),'bar');assert on and 'Sell Spin Room' in lit and '15 → 30' in lit,lit;assert pp()==30
   p.get_by_role('button',name='Undo').click()
   lit,on=drag(card('Community Forum'),'bar');assert 'Buy Community Forum' in lit and '15 → 10' in lit,lit;assert pp()==10 and 'Booked' in p.locator('.ofNext').inner_text()
-  drag(card('Local Hero'),'bar');assert pp()==10;check('booked');shot('booked')
+  drag(card('Doorstep Blitz'),'bar');assert pp()==10;check('booked');shot('booked')
   p.reload();p.locator('.office').wait_for();assert pp()==10 and 'Community Forum bought' in p.locator('.ofGrid').inner_text()
   # H10: two fast taps on Continue make one move.
   p.evaluate("()=>{const b=document.querySelector('.ofOn');b.click();b.click()}");p.locator('.ofDay').wait_for();assert 'Day 10' in p.locator('.ofDay').inner_text() and 'as booked' in p.locator('.ofDay').inner_text();shot('morning')
@@ -68,13 +68,13 @@ with sync_playwright() as w:
   start('protected');assert 'Every Diary place tomorrow is taken' in card('Community Forum').inner_text();lit,on=drag(card('Community Forum'),'bar');assert pp()==50;check('protected')
   # H04: the fifth perk, both versions of the limit.
   for limit in ('lifetime','active'):
-   start('fifth',limit=limit);card('Personal Brand').click();p.locator('.ofGo').click();assert pp()==65
-   mine('Personal Brand').click();text=p.locator('.ofBar').inner_text();assert '+7 PP' in text,text;shot('fifth_'+limit);p.locator('.ofGo').click();assert pp()==72
+   start('fifth',limit=limit);card('Penny Pincher').click();p.locator('.ofGo').click();assert pp()==65
+   mine('Penny Pincher').click();text=p.locator('.ofBar').inner_text();assert '+7 PP' in text,text;shot('fifth_'+limit);p.locator('.ofGo').click();assert pp()==72
    assert ('That is the limit' in card('Deep Pockets').inner_text())==(limit=='lifetime');check('fifth')
    if limit=='active':
     card('Deep Pockets').click();p.locator('.ofGo').click();assert pp()==52 and 'Holding 5/5' in p.locator('.ofOwned').inner_text()
   # H08: no wasteful sale at the cap.
-  start('cap');mine('Friendly Press').click();assert p.locator('.ofGo').is_disabled() and 'Spend 14 PP first' in p.locator('.ofGo').inner_text();check('cap');shot('cap')
+  start('cap');mine('Spin Room').click();assert p.locator('.ofGo').is_disabled() and 'Spend 14 PP first' in p.locator('.ofGo').inner_text();check('cap');shot('cap')
   # H10: a gift needs a second tap to throw away.
   start('discount');mine('Emergency Team').click();p.locator('.ofGo').click();assert mine('Emergency Team').count()==1 and 'Tap Again' in p.locator('.ofGo').inner_text();p.locator('.ofGo').click();assert not mine('Emergency Team').count() and pp()==30
   # Keyboard alone: choose, move to the bar, buy. Escape lets go.

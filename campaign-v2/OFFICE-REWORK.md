@@ -156,8 +156,8 @@ Every reworked Perk and Advantage keeps a clear `national` adaptation in `office
 1. **Phase A · Categories & Leveling (`office.ts`, `officeStock.ts`, `OfficeDesk.tsx`, `office.css`) — DONE (31 Dec 2026):**
    - Added `category: 'field'|'media'|'machine'|'warChest'|'morale'` and `level: 1|2|3` to `Owned` and `Item`.
    - Enforced the 1-per-category cap in `buyBlock()` / `stockFor()` (bypassed by `factionalPact`), added `upgrade` action + `upgradeBlock()` + `upgradePrice()` in `office.ts` (with Undo support), scaled Legendary weights by week (`4% → 8% → 14%`), and added Category/Lv badges + Upgrade button in `OfficeDesk.tsx`.
-2. **Phase B · Reworked Perks & Rule-Breakers (`officeEffects.ts`, `cardRun.ts`, `Table.tsx`):**
-   - Implement the 27 reworked perks (including *Factional Pact* 6th slot, *Double-Booked* 2 bookings, *Shadow Cabinet* 2 Crew cards, *Blank Cheque* 150 PP cap + free refreshes, *Teflon Don* zero-loss backfires).
+2. **Phase B · Reworked Perks & Rule-Breakers (`officeStock.ts`, `officeEffects.ts`, `office.ts`, `politicalPower.ts`, `cardRun.ts`, `OfficeDesk.tsx`) — DONE (31 Dec 2026):**
+   - Replaced the 50 old perks with the 40 reworked perks (2C/2U/2R/2L per category) with Lv 1/2/3 descriptions and scaling, plus rule-breaking Legendaries (*Blank Cheque* 150 PP cap + free refreshes + 25% off + 2 Advantages/day, *Kingmaker* 100% sell refund + +1 Lv on new/other perks + double lowest-level bonus, *Double-Booked* 2 bookings + free weekly booking, *Teflon Don* zero-loss backfires + story/standing, *Factional Pact* 6th slot + category pairing, *Shadow Cabinet* 2 Crew plays/extra Crew, *24-Hour News Cycle*, *Grassroots Wildfire*).
 3. **Phase C · Reworked Advantages & National Parity (`officeEffects.ts`, `leadership.ts`):**
    - Implement the tactical Advantages (*Snap Polling*, *Leak to the Press*, *Night-Before Blitz*, *Hostile Takeover*, *Double Shift*, *Dead Cat*) and update `national` descriptions.
 4. **Phase D · Balance & Checks:**

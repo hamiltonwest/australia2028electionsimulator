@@ -39,7 +39,7 @@ test('what tonight does to the piles: one card comes forward, none is made or lo
  }
 })
 test('Two-Town Tour reaches one more place you hold, never one you don’t, and works beside The Messiah',()=>{
- const h=(perks=[],more={})=>({...E.newHQ({setup:{seed:1,role:'candidate'},perks:perks.map(id=>({id,day:1})),reserves:[]}),...more}),echo=(ids,others,x=h())=>E.officeTerms(x,trio(...ids),5,{off:0,held:0,others,far:false,unity:50})
+ const h=(perks=[],more={})=>({...E.newHQ({setup:{seed:1,role:'candidate'},perks:perks.map(x=>typeof x==='string'?{id:x,day:1}:x),reserves:[]}),...more}),echo=(ids,others,x=h())=>E.officeTerms(x,trio(...ids),5,{off:0,held:0,others,far:false,unity:50})
  assert.deepEqual(echo(['market','twotown','phones'],[['a',1],['b',3]]).echo,['b']);assert.deepEqual(echo(['market','twotown','phones'],[['a',0]]).echo,[]);assert.deepEqual(echo(['market','walk','phones'],[['a',1]]).echo,[])
- const m=echo(['market','twotown','phones'],[['a',1],['b',3],['c',2],['d',1]],h(['messiah'],{behind:true}));assert.deepEqual([m.echo,m.messiah],[['b','c','a','d'],true]);assert.equal(echo(['market','twotown','phones'],[['a',1]],h(['messiah'],{behind:true})).messiah,false)
+ const m=echo(['market','twotown','phones'],[['a',1],['b',3],['c',2],['d',1]],h([{id:'messiah',day:1,level:3}],{behind:true}));assert.deepEqual([m.echo,m.messiah],[['b','c','a','d'],true]);assert.equal(echo(['market','twotown','phones'],[['a',1]],h([{id:'messiah',day:1,level:3}],{behind:true})).messiah,true)
 })

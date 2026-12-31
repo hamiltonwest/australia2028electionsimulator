@@ -5,9 +5,9 @@ export type Office='candidate'|'ALP'|'COA'
 type Entry={decision?:string,turn:number,source:string,change:number,balance:number,overflow:number}
 /** With a campaign office, every role earns the same each morning. */
 export const officeIncome=10
-export function treasury(office:Office,seed?:number,/** Paid the office's flat income. */flat=false,opening=40){
+export function treasury(office:Office,seed?:number,/** Paid the office's flat income. */flat=false,opening=40,cap=100){
  const entries:Entry[]=[{turn:1,source:'opening',change:opening,balance:opening,overflow:0}]
- return {office,seed,balance:opening,entries,...(flat?{flat}:{})}
+ return {office,seed,balance:opening,entries,...(flat?{flat}:{}),...(cap!==100?{cap}:{})}
 }
 export type Treasury=ReturnType<typeof treasury>
 export const redrawPrice=10
@@ -22,7 +22,7 @@ function post(book:Treasury,turn:number,source:string,amount:number){
  if(!Number.isInteger(turn)||turn<1||turn>DAYS||!Number.isInteger(amount)||
     book.entries.some(e=>e.turn===turn&&e.source===source))throw Error('Invalid PP transaction')
  if(book.balance+amount<0)throw Error('Insufficient political power')
- const balance=Math.min(100,book.balance+amount)
+ const balance=Math.min(book.cap??100,book.balance+amount)
  const change=balance-book.balance
  book.entries.push({turn,source,change,balance,overflow:amount-change})
  book.balance=balance

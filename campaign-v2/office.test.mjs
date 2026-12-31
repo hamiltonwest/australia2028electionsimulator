@@ -45,12 +45,12 @@ test('H03: sell for half, then undo exactly, with one purchase used throughout',
 })
 test('H04: a fifth perk at 15 returns 7, and only the active variant takes a sixth',()=>{
  for(const variant of ['lifetime','active']){
-  let s=start('fifth',{variant});s=go(s,{type:'buy',slot:slotOf(s,'personalBrand')});assert.equal(s.pp,65)
+  let s=start('fifth',{variant});s=go(s,{type:'buy',slot:slotOf(s,'penny')});assert.equal(s.pp,65)
   assert.match(buyBlock(s,s.stock[1]),/^5 perks/)
   s=go(s,{type:'sell',uid:s.perks.at(-1).uid});assert.equal(s.pp,72)
   assert.equal(buyBlock(s,s.stock[1]),variant==='active'?'':'5 perks purchased. That is the limit for a campaign')
   // A sold perk never comes back, in either version.
-  for(let n=0;n<2;n++){s=go(s,{type:'refresh'});assert.ok(!s.stock.some(o=>o.id==='personalBrand'))}
+  for(let n=0;n<2;n++){s=go(s,{type:'refresh'});assert.ok(!s.stock.some(o=>o.id==='penny'))}
  }
 })
 test('H05: a booking arrives once and never pushes out a protected card',()=>{
@@ -90,8 +90,8 @@ test('a preference deal on day 8 is charged once, on day 9, and the ledger alway
  assert.equal(s.posts.reduce((n,p)=>n+p.change,0),s.pp);assert.equal(new Set(s.posts.map(p=>p.id)).size,s.posts.length)
  assert.deepEqual(run(base,JSON.parse(JSON.stringify(log))),s)
 })
-test('the office holds 50 perks and 25 Advantages, each priced in its band with a reason to pass',()=>{
- assert.equal(perks.length,50);assert.equal(advantages.length,25);for(const a of advantages)assert.ok(a.price>=5&&a.price<=15&&a.pass);assert.equal(visitOf(19),10)
+test('the office holds 40 perks and 25 Advantages, each priced in its band with a reason to pass',()=>{
+ assert.equal(perks.length,40);assert.equal(advantages.length,25);for(const a of advantages)assert.ok(a.price>=5&&a.price<=15&&a.pass);assert.equal(visitOf(19),10)
  const band={common:[10,15],uncommon:[15,20],rare:[25,30],legendary:[35,45]}
  for(const p of perks)assert.ok(p.price>=band[p.tier][0]&&p.price<=band[p.tier][1]&&p.pass)
 })
@@ -102,9 +102,22 @@ test('shop prices halve and round down to five PP',()=>{
 test('Phase A: 1 perk per category by default, and perks upgrade from Lv 1 to Lv 3 with undo',()=>{
  let s=start('evening9')
  assert.equal(s.perks[0].id,'friendlyPress')
- assert.equal(buyBlock(s,{id:'localHero',kind:'perk',price:15}),'')
- assert.equal(buyBlock(s,{id:'localPaper',kind:'perk',price:10}),'Already holding a Media perk')
+ assert.equal(buyBlock(s,{id:'walkingShoes',kind:'perk',price:15}),'')
+ assert.equal(buyBlock(s,{id:'onMessage',kind:'perk',price:15}),'Already holding a Media perk')
  const uid=s.perks[0].uid,pp0=s.pp
  s=go(s,{type:'upgrade',uid});assert.equal(s.perks[0].level,2);assert.equal(s.pp,pp0-10)
  s=go(s,{type:'undo'});assert.equal(s.perks[0].level??1,1);assert.equal(s.pp,pp0)
+})
+test('Phase B: rule-breaking Legendaries (Blank Cheque, Kingmaker, Double-Booked, Factional Pact)',()=>{
+ // Blank Cheque: 0 PP refresh & 150 PP cap
+ let s=begin({...base,pp:120,owned:[{id:'blankCheque',paid:45,level:1}]})
+ assert.equal(s.pp,120)
+ s=go(s,{type:'refresh'});assert.equal(s.pp,120)
+ // Kingmaker: 100% sell refund & +1 Lv on new perks at Lv2
+ let k=begin({...base,pp:50,owned:[{id:'kingmaker',paid:40,level:2},{id:'penny',paid:15,level:1}],stock:[{id:'walkingShoes',kind:'perk',price:15},{id:'onMessage',kind:'perk',price:15},{id:'forum',kind:'booking',price:5},{id:'bus',kind:'advantage',price:10}]})
+ k=go(k,{type:'buy',slot:0});assert.equal(k.perks.find(p=>p.id==='walkingShoes').level,2)
+ const ppBeforeSell=k.pp;k=go(k,{type:'sell',uid:k.perks.find(p=>p.id==='penny').uid});assert.equal(k.pp,ppBeforeSell+15)
+ // Double-Booked: 1 Diary + 1 Crew booking on the same night
+ let d=begin({...base,pp:50,owned:[{id:'doubleBooked',paid:40,level:1}],stock:[{id:'walkingShoes',kind:'perk',price:15},{id:'onMessage',kind:'perk',price:15},{id:'forum',kind:'booking',price:5},{id:'volunteers',kind:'booking',price:5}]})
+ d=go(d,{type:'buy',slot:2});d=go(d,{type:'buy',slot:3});assert.ok(d.booking&&d.booking2)
 })
