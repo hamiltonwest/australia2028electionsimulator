@@ -7,7 +7,7 @@
 .cdesk .newsBar{display:flex;align-items:center;width:100%;height:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;font:600 15px/1 var(--text);text-align:left;white-space:nowrap;overflow:hidden}
 .cdesk .newsBar:before{content:"";position:absolute;inset:-4px 0}
 .cdesk .news :focus-visible{outline-color:var(--gold);outline-offset:-4px}
-.cdesk .newsTab{position:relative;z-index:2;flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 19px 0 14px;background:linear-gradient(#fbe6a9,#e3b956);color:var(--ink);font-weight:800;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}.cdesk .newsTab svg{width:15px;height:15px;fill:var(--ink)}
+.cdesk .newsTab{position:relative;z-index:4;flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 19px 0 14px;background:linear-gradient(#fbe6a9,#e3b956);color:var(--ink);font-weight:800;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);filter:drop-shadow(2px 0 0 #1a1610)}.cdesk .newsTab svg{width:15px;height:15px;fill:var(--ink)}
 .cdesk .newsRun{flex:1;min-width:0;height:100%;display:flex;align-items:center;overflow:hidden;margin-left:-5px}
 .cdesk .lap{flex:none;min-width:100%;box-sizing:border-box;display:flex;align-items:center;animation:lap var(--time,40s) 2.5s linear infinite}
 @keyframes lap{to{transform:translateX(-100%)}}
@@ -18,7 +18,7 @@
 .cdesk .one{min-width:0;animation:arrive .3s ease-out}.cdesk .one .headline>span{overflow:hidden;text-overflow:ellipsis}
 .cdesk .newsTitle{padding-left:14px;font:700 17px/1 var(--display)}
 .cdesk .newsPill{position:relative;z-index:2;flex:none;height:100%;display:flex;align-items:center;padding:0 16px 0 10px;background:#1c1811;box-shadow:-8px 0 10px #1c1811;color:var(--gold);font-weight:800}
-.cdesk .news .alert{position:absolute;z-index:3;inset:0 0 0 86px;display:flex;align-items:center;gap:8px;height:auto;min-height:0;margin:0;padding:0 14px 0 20px;border:0;border-radius:0;background:var(--gold);color:var(--ink);font:750 15px/1.1 var(--text);text-align:left;white-space:nowrap;clip-path:polygon(11px 0,100% 0,100% 100%,0 100%);animation:unroll .34s var(--settle)}
+.cdesk .news .alert{position:absolute;z-index:3;inset:0;display:flex;align-items:center;gap:8px;height:auto;min-height:0;margin:0;padding:0 14px 0 98px;border:0;border-radius:0;background:var(--gold);color:var(--ink);font:750 15px/1.1 var(--text);text-align:left;white-space:nowrap;animation:unroll .34s var(--settle)}
 .cdesk .alert svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.cdesk .alert span{overflow:hidden;text-overflow:ellipsis}.cdesk .alert i{margin-left:auto;font-style:normal}
 .cdesk .briefing{position:absolute;top:100%;left:0;width:min(480px,100%);max-height:calc(100dvh - 200px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:4px 18px 12px;background:var(--stock);color:var(--ink);border:solid var(--gilt);border-width:0 2px 2px 0;border-radius:0 0 12px;box-shadow:0 14px 30px #1a181473;animation:arrive .22s ease-out}
 .cdesk .briefing section{padding:12px 0}.cdesk .briefing section+section{border-top:1px solid #d8ccae}.cdesk .briefing h3{display:flex;align-items:center;gap:9px;font-size:17px;line-height:1.12}.cdesk .briefing h3 i{flex:none;background:var(--ink)}.cdesk .briefing p{margin-top:6px;font-size:14.5px;line-height:1.35;color:#3f392e}
@@ -124,7 +124,7 @@
 
 @media(max-width:980px){
  .cdesk{height:100dvh;min-height:560px;overflow:clip}
- .cdesk .newsBar{font-size:14px}.cdesk .newsTab{padding:0 17px 0 10px}.cdesk .newsPill{padding:0 10px}.cdesk .news .alert{left:78px;font-size:14px;padding:0 10px 0 18px}.cdesk .briefing{width:100%;padding-inline:14px;border-right:0;border-radius:0}
+ .cdesk .newsBar{font-size:14px}.cdesk .newsTab{padding:0 17px 0 10px}.cdesk .newsPill{padding:0 10px}.cdesk .news .alert{font-size:14px;padding:0 10px 0 88px}.cdesk .briefing{width:100%;padding-inline:14px;border-right:0;border-radius:0}
  .cdesk .staminaBar{padding:8px 8px 0}.cdesk .meter{flex:0 1 auto;min-width:0;min-height:40px;gap:8px;padding:0 10px}.cdesk .segments{flex:0 1 auto;min-width:0;gap:1.5px}.cdesk .segments i{flex:0 1 17px}.cdesk .segments svg{width:100%;max-width:17px}.cdesk .nextStamina{display:none}.cdesk .staminaText{font-size:13px}.cdesk .staminaText strong{font-size:16px}
  .cdesk .mapTools{flex:none;display:grid;grid-template-columns:40px 40px;gap:7px}.cdesk .mapTools>button{min-width:0;width:40px;min-height:40px;padding:0;font-size:0;gap:0}.cdesk .mapTools>button :is(small,span:not(.srOnly)){display:none}.cdesk .mapTools>button{position:relative}.cdesk .mapTools>button:after{content:"";position:absolute;inset:-3px}
  .cdesk .mapTools>.pairsButton{display:grid;place-items:center;order:3;font-size:21px;line-height:1;color:var(--gold)}.cdesk .mapTools .mapToggle{order:4;grid-column:2}

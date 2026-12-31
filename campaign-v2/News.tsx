@@ -30,6 +30,11 @@ export function News({turn,stories,pill,alerts}:{turn:number,stories:Story[],pil
  // An alert that goes away and comes back is news again.
  useEffect(()=>{see(old=>old.filter(t=>texts.split('|').includes(t)))},[texts])
  useEffect(()=>{show(false)},[turn])
+ useEffect(()=>{
+  if(!first||still)return
+  const t=setTimeout(()=>see(old=>old.includes(first.text)?old:[...old,first.text]),5000)
+  return ()=>clearTimeout(t)
+ },[first?.text,still])
  // A steady reading speed, whatever the length of the day's news.
  useLayoutEffect(()=>{
   const el=run.current
