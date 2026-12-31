@@ -23,8 +23,8 @@ const canvass=(area,target='x')=>({kind:'canvass',target,area}),attack={kind:'at
 const day=(g,p,{covered=false,intent=attack,turn=5,ok=true,cash=false,convert=false}={})=>{const t=terms(g,p,{covered,issue:'local',turn,intent,area:areaOf(seat,p[0].name)},{cash});return settle(g,p,{covered,turn,intent,...t},ok,{convert})}
 
 test('neighbours pay, both links save a stamina, and one named play is chosen',()=>{
- assert.deepEqual([pay(trio('hall','forum','volunteers')).name,pay(trio('hall','forum','volunteers')).boost,pay(trio('hall','forum','volunteers')).discount],['Packed Hall',4,1])
- assert.deepEqual([pay(trio('tv','forum','volunteers')).name,pay(trio('tv','forum','volunteers')).boost],['One Link',2]);assert.equal(pay(trio('hq','prep','off')).name,'')
+ assert.deepEqual([pay(trio('hall','forum','volunteers')).name,pay(trio('hall','forum','volunteers')).boost,pay(trio('hall','forum','volunteers')).discount],['Packed Hall',6,1])
+ assert.deepEqual([pay(trio('tv','forum','volunteers')).name,pay(trio('tv','forum','volunteers')).boost],['One Link',3]);assert.equal(pay(trio('hq','prep','off')).name,'')
  const rival=trio('market','forum','volunteers');rival[0].contested=true;assert.equal(pay(rival).name,'Taking the Fight to Them')
  const both=trio('hall','forum','volunteers');both[0].contested=true;assert.equal(pay(both).name,'Packed Hall')
  const meeting=trio('hall','forum','volunteers');meeting[2]={...meeting[2],meeting:true,tag:'rest'};assert.deepEqual([pay(meeting).name,pay(meeting).discount],['Packed Hall',0])

@@ -13,6 +13,7 @@ const {itinerary,quiet}=await import('./tour.ts')
 const {previewEffects,stateHearing}=await import('./campaignEffects.ts')
 const {combinations,dealtId}=await import('./hand.ts')
 const {settleStates}=await import('./newRulesNational.ts')
+const {comboEffects}=await import('./newRules.ts')
 const {tripCostNotes}=await import('./planNotes.ts')
 const {act,buyBlock,officeOpen,refreshBlock,sellBlock,trial}=await import('./office.ts')
 const {advantages,perks,catalogue,ruleOf}=await import('./officeStock.ts')
@@ -55,7 +56,9 @@ test('full national campaigns: the forecast is the result, trades settle once, a
    assert.equal(tripCostNotes(t).reduce((n,x)=>n+x[1],0),t.spent)
    const a=terms(party,s.desk,turn,{seat,action:t.action},t,s.standing[state]??0),follow=stateHearing(turn,s.tour.hearing,t.cards[1],seat,state,pledge)
    const ctx={place:state,national:true,turn,spent:t.spent,met:!!t.now.covered,kept:follow.support===10},told=ok=>[...settleStates(quiet(s.tour.fresh,s.tour.hq),t.cards,t.now,s.standing,state,ok,false).receipts,...E.officeReceipts(s.tour.hq,t.cards,ctx,t.office,ok,s.tour.stamina-t.spent,true)]
-   const fx=previewEffects(s.tracks,t.cards,s.trips.at(-1)?.cards??[],follow,undefined,s.desk.recent.includes(seat),false,settleStates(s.tour.fresh,t.cards,t.now,s.standing,state,true,false).unity,E.officeChanges(s.tour.hq,t.cards,ctx)),good=told(true),bad=told(false)
+   const comboFx=t.now?comboEffects(t.cards,t.now.paid):undefined
+   const comboArg=comboFx?{success:(comboFx.unity||comboFx.support)?{source:'combo',name:t.pair.name,unity:comboFx.unity,support:comboFx.support}:undefined,cushion:comboFx.cushion?t.pair.name:undefined}:undefined
+   const fx=previewEffects(s.tracks,t.cards,s.trips.at(-1)?.cards??[],follow,undefined,s.desk.recent.includes(seat),false,settleStates(s.tour.fresh,t.cards,t.now,s.standing,state,true,false).unity,E.officeChanges(s.tour.hq,t.cards,ctx),undefined,comboArg),good=told(true),bad=told(false)
    save=order(save,t,{...extra,...(pledge?{pledge}:{})});const after=run(save),me=after.reports.at(-1)[party==='ALP'?'labor':'coalition']
    assert.deepEqual(after.receipts.at(-1),me.backfire?bad:good);assert.equal(me.effect,me.backfire?(a.loss?-a.loss:0):a.gain);assert.equal(me.risk,a.risk)
    if(!me.backfire||t.cards[0].id!=='church'&&t.cards[0].id!=='home')assert.deepEqual(after.effects.at(-1),fx[me.backfire?'backfire':'success'])

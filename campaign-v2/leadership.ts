@@ -17,7 +17,7 @@ import {federalAgenda,resolveFederal} from './national.ts'
 import {baseCities,baseCityNames,type BaseCity} from './states.ts'
 import {roll} from './trail.ts'
 import {national as fresher,newGround,echoSeats,reaches,settleStates,stateIntent,type Fresh,type Ground} from './newRulesNational.ts'
-import type {Receipt} from './newRules.ts'
+import {comboEffects,type Receipt} from './newRules.ts'
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
 import {newDeck} from './deck.ts'
 import {answerBlock,answerOutcome,debate,debateOutcome,DEBATE,eventAt,eventDays,questionOn,rivalAnswer,ROUNDS,scoreRound,styles,type EventReport,type Outcome,type Question,type Round,type Style} from './nationalEvents.ts'
@@ -310,12 +310,15 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
      if(ground&&banksStory(hq,trip.cards[1],!player.backfire,turn))ground={...ground,story:turn+1}
     }
     const traitFx=!player.backfire&&(who.fx.sup||who.fx.uni)?{source:'leader-trait',name:who.name,unity:who.fx.uni??0,support:who.fx.sup??0}:undefined
-    const report=previewEffects(tracks,trip.cards,previous,followup,order.play?.decision,desk.recent.includes(player.seat),false,unity,hq&&officeChanges(hq,trip.cards,ctx),traitFx)[player.backfire?'backfire':'success']
+    const comboFx=trip.now?comboEffects(trip.cards,trip.now.paid):undefined
+    const comboArg=comboFx?{success:(comboFx.unity||comboFx.support)?{source:'combo',name:trip.pair.name,unity:comboFx.unity,support:comboFx.support}:undefined,cushion:comboFx.cushion?trip.pair.name:undefined}:undefined
+    const report=previewEffects(tracks,trip.cards,previous,followup,order.play?.decision,desk.recent.includes(player.seat),false,unity,hq&&officeChanges(hq,trip.cards,ctx),traitFx,comboArg)[player.backfire?'backfire':'success']
     effects[i]=report
     tracks=report.after
     if(order.play?.flip&&!(hq?.deck&&trip.pair.name==='Morning Rush'&&turn<DAYS))throw Error('No Diary to bring forward')
     if(hq)closeDeck(hq,carry,turn,order.play?.flip,trip.cards)
     if(pp&&!player.backfire&&who.fx.pp)officePost(pp,turn,who.name,who.fx.pp)
+    if(pp&&!player.backfire&&comboFx?.pp)officePost(pp,turn,trip.pair.name,comboFx.pp)
     if(hq&&pp&&trip.office&&turn<DAYS){
      const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,spent:trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,kept:ctx.kept,met:ctx.met,struck:receipts[i]?.some(r=>/^Rival unanswered/.test(r.text)),survived:report.changes.some(c=>c.source==='survivor')})
      tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',Math.max(-pp.balance,end.chest))

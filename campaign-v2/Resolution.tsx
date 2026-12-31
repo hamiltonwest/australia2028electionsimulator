@@ -24,6 +24,7 @@ import {
  fullDate,netReach,seatStatus,turnTotal,type AbilityShowcase
 } from './verdict'
 import {pressConsequence,turnStory,type DispatchScene} from './headlines'
+import {comboLine} from './newRules'
 import {detectMilestones,nationalReport,type SeatFlip} from './milestones'
 import {playCue,saveSoundPref,soundPref} from './sound'
 import '../assets/css/campaign.css?card-front'
@@ -297,7 +298,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
      </div>
     </div>
    })}
-    {a.pair.name&&<span className="comboTag" data-state={comboState}>★ {a.pair.name}{a.now?'':' combo'} {a.convert?'· +10 Support':a.pair.boost?'+'+a.pair.boost:''}</span>}
+    {a.pair.name&&<span className="comboTag" data-state={comboState}>★ {a.pair.name}{a.now?' · '+comboLine(cards,a.now.paid):' combo '+(a.convert?'· +10 Support':a.pair.boost?'+'+a.pair.boost:'')}</span>}
    </div>
 
    <section className="tally" aria-labelledby="tallyTitle">

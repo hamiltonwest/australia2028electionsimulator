@@ -2,6 +2,7 @@
 // They grew out of version B+ of the lab. Matching neighbours pay, named plays change the map, and the rival says what they will do.
 // Only state the game already keeps is used, plus teams, one story and which areas have been lost.
 import {areaOf,areasOf,type Area} from './areas.ts'
+import {daily} from './days.ts'
 import type {Attributes} from './attributes.ts'
 import type {Sites} from './places.ts'
 import type {Rule} from './cardRules.ts'
@@ -11,7 +12,9 @@ import {recipes} from './recipes.ts'
 import {roll} from './trail.ts'
 
 /** Every number under test. `ease` lowers the reach needed, because links pay less than the old pairs did. */
-export const numbers={link:2,story:8,team:12,amplify:4,delegation:5,unity:8,attack:12,booth:8,crowd:8,ease:2,teams:3}
+export const numbers={link:3,story:8,team:12,amplify:4,delegation:5,unity:8,attack:12,booth:8,crowd:8,ease:2,teams:3,
+ x2Unity:2,x2Support:1,x3LocalUnity:4,x3LocalSupport:2,x3LocalCalm:4,x3MediaSupport:3,x3MediaUnity:2,x3MediaPP:5,x3MixUnity:3,x3MixSupport:2,
+ briefing:4,airwavesReach:4,airwavesSupport:2,boothReach:5,boothUnity:3}
 export type NewState={/** C3: Morning Rush orders tomorrow's Diary pile, so it no longer cancels fatigue. */decks?:true,teams:boolean[],planted:boolean[],lostIn:boolean[],story:number,kept:number,intents:Intent['kind'][]}
 export const newState=():NewState=>({teams:[],planted:[],lostIn:[],story:0,kept:0,intents:[]})
 export type Game=NewState&{seed:number,orders:readonly unknown[],standing?:number[],sites?:Sites,tracks?:Attributes}
@@ -28,20 +31,80 @@ export function intentOf(g:Game,target:string):Intent{
  return {kind,target,area}
 }
 
-const play=(name:string,p:Pick3)=>recipes.find(r=>r.name===name)!.test(p)
+const part=(row:number,needs:string,...ids:string[])=>({row,needs,is:(c:Card)=>ids.includes(c.id)})
+export type BetaPlay={name:string,slots:readonly [boolean,boolean,boolean],parts:readonly {row:number,needs:string,is:(c:Card)=>boolean}[],test:(p:Pick3)=>boolean}
+const sig=(name:string,...parts:{row:number,needs:string,is:(c:Card)=>boolean}[]):BetaPlay=>({
+ name,parts,slots:[0,1,2].map(k=>parts.some(p=>p.row===k)) as [boolean,boolean,boolean],test:p=>parts.every(q=>q.is(p[q.row]))
+})
+const boothIds=['sausage','schoolbooth','church','showground']
+export const betaPlays:readonly BetaPlay[]=[
+ sig('Packed Hall',part(0,'a Town Hall','hall'),part(1,'Community Forum or Listening Session','forum','listen')),
+ sig('Taking the Fight to Them',{row:0,needs:'the rival’s stop',is:c=>c.id==='rival'||daily&&!!c.contested},part(1,'Community Forum, Talkback Calls or Doorknocking','forum','callin','doors'),part(2,'Volunteers','volunteers')),
+ sig('Morning Rush',part(0,'a Station','platform'),part(1,'Station Greetings','commute')),
+ sig('National Audience',part(0,'a TV Studio','tv'),part(1,'TV Debate','night')),
+ sig('Inbox Cleared',part(0,'an Office','office'),part(1,'Reply to Residents','letters')),
+ sig('Front Page',part(1,'Photo Opportunity','photo'),part(2,'Camera Operator','camera')),
+ sig('Highway Blitz',part(0,'a Road Trip','road'),part(2,'Volunteer Drivers','drivers')),
+ sig('Briefing Room',part(1,'Policy Launch','policy'),part(2,'Research Desk','research')),
+ sig('Airwaves Blitz',part(1,'Talkback Calls','callin'),part(2,'Phone Bank or Digital Team','phones','digital')),
+ sig('Booth Captain',part(0,'a Polling Day Booth',...boothIds),part(2,'Volunteers','volunteers'))
+]
+const play=(name:string,p:Pick3)=>betaPlays.find(r=>r.name===name)?.test(p)??recipes.find(r=>r.name===name)!.test(p)
 /** One named play a day. At a Town Hall a hearing is a Packed Hall, whoever else is there. */
-export const order=['Packed Hall','Taking the Fight to Them','Morning Rush','National Audience','Inbox Cleared','Front Page'] as const
+export const order=['Packed Hall','Taking the Fight to Them','Morning Rush','National Audience','Inbox Cleared','Front Page','Highway Blitz','Briefing Room','Airwaves Blitz','Booth Captain'] as const
 /** The rows a named play needs, whatever its links do. */
-export const partsOf=(name:string)=>recipes.find(r=>r.name===name&&r.parts)?.slots
+export const partsOf=(name:string)=>betaPlays.find(r=>r.name===name)?.slots??recipes.find(r=>r.name===name&&r.parts)?.slots
+export const tagOf=(c:Card)=>c.id==='prepollshop'?'local':c.tag
+/** Strict realism exclusions between Venue and Diary even when both share a tag. */
+export function venueDiaryExcluded(v:Card,d:Card){
+ if(v.id==='office'&&(d.id==='rally'||d.id==='doors'||d.id==='walk'))return true
+ if(v.id==='home'&&d.id==='rally')return true
+ if(v.id==='hall'&&(d.id==='doors'||d.id==='walk'))return true
+ if(v.id==='platform'&&(d.id==='doors'||d.id==='rally'))return true
+ return false
+}
 /** A column goes out on its own. */
-const joined=(a:Card,b:Card)=>a.id!=='column'&&b.id!=='column'&&b.id!=='merch'&&(a.tag==='local'&&b.id==='teletown'||a.tag===b.tag&&(a.tag==='local'||a.tag==='media')||b.also===a.tag||a.also===b.tag)
+const joined=(a:Card,b:Card)=>{
+ const ta=tagOf(a),tb=tagOf(b)
+ return a.id!=='column'&&b.id!=='column'&&b.id!=='merch'&&(ta==='local'&&b.id==='teletown'||ta===tb&&(ta==='local'||ta==='media')||b.also===ta||a.also===tb)
+}
+const venueDiaryJoined=(v:Card,d:Card)=>!venueDiaryExcluded(v,d)&&(d.id==='photo'&&v.tag!=='rest'&&v.id!=='column'||joined(v,d))
+const diaryCrewJoined=(d:Card,c:Card)=>!c.meeting&&(joined(d,c)||d.id==='callin'&&c.id==='phones')
 export function pay(p:Pick3){
- const [v,d,c]=p,own=joined(d,c),links:[boolean,boolean]=[joined(v,d),own||!!c.endorsed&&!c.meeting&&d.id!=='column'&&c.id!=='merch'&&(d.tag==='local'||d.tag==='media')],lit=Number(links[0])+Number(links[1])
+ const [v,d,c]=p,own=diaryCrewJoined(d,c),links:[boolean,boolean]=[venueDiaryJoined(v,d),own||!!c.endorsed&&!c.meeting&&d.id!=='column'&&c.id!=='merch'&&(d.tag==='local'||d.tag==='media')],lit=Number(links[0])+Number(links[1])
  // A Team Meeting takes the Crew out of every pair but leaves the Venue and Diary alone.
  // A clean-up with no cameras isn't the day for a big set piece.
  const plain=v.id==='storm'&&!p.some(c=>c.tag==='media'),named=(plain?undefined:order.find(n=>(!c.meeting||!partsOf(n)![2])&&play(n,p)))??'',parts=partsOf(named)??[false,false,false]
- return {name:named||(lit===2?'Both Links':lit?'One Link':''),named:!!named,links,boost:lit*numbers.link,discount:Number(links[0]&&own&&d.id!=='bbq'),
+ const tier:(0|2|3)=lit===2||named==='Taking the Fight to Them'?3:lit===1||!!named?2:0
+ const name=named||(tier===3?'Both Links':tier===2?'One Link':'')
+ return {name,named:!!named,links,tier,boost:tier===3?2*numbers.link:tier===2?numbers.link:0,discount:Number(links[0]&&own&&d.id!=='bbq'),
   slots:[links[0]||parts[0],lit>0||parts[1],links[1]||parts[2]] as [boolean,boolean,boolean]}
+}
+export function comboEffects(p:Pick3,paid:ReturnType<typeof pay>){
+ const [v,d,c]=p,vt=tagOf(v),dt=tagOf(d),ct=tagOf(c)
+ let unity=0,support=0,pp=0,calm=0
+ if(paid.tier===2){
+  if(dt==='media')support+=numbers.x2Support
+  else unity+=numbers.x2Unity
+ }else if(paid.tier===3){
+  if(vt==='local'&&dt==='local'&&ct==='local'){unity+=numbers.x3LocalUnity;support+=numbers.x3LocalSupport;calm+=numbers.x3LocalCalm}
+  else if(vt==='media'&&dt==='media'&&ct==='media'){support+=numbers.x3MediaSupport;unity+=numbers.x3MediaUnity;pp+=numbers.x3MediaPP}
+  else{unity+=numbers.x3MixUnity;support+=numbers.x3MixSupport}
+ }
+ if(paid.name==='Airwaves Blitz')support+=numbers.airwavesSupport
+ if(paid.name==='Booth Captain')unity+=numbers.boothUnity
+ return {unity,support,pp,calm,cushion:paid.tier===3}
+}
+export function comboLine(p:Pick3,paid:ReturnType<typeof pay>,national=false){
+ if(!paid.tier)return ''
+ const fx=comboEffects(p,paid),bits=['x'+paid.tier]
+ if(paid.boost)bits.push('+'+paid.boost+' reach')
+ if(paid.discount)bits.push('−1 stamina')
+ if(fx.unity)bits.push('+'+fx.unity+' Unity')
+ if(fx.support)bits.push('+'+fx.support+' '+(national?'Confidence':'Support'))
+ if(fx.pp)bits.push('+'+fx.pp+' PP')
+ if(fx.calm)bits.push('−'+fx.calm+' rival pressure')
+ return bits.join(' · ')
 }
 
 /** The reach, risk, price and energy the new rules add to a plan. */
@@ -56,14 +119,17 @@ export function terms(g:Game,p:Pick3,ctx:{covered:boolean,issue:'local'|'media',
  if(crew==='press'&&media)notes.push(['Press Delegation, with a Media Diary',numbers.delegation])
  if(crew==='union'&&d.tag!=='local')notes.push(['Union Organisers, without a Local Diary',-6])
  if(v.id==='sausage'&&g.kept>0)notes.push(['A hearing you kept',numbers.booth])
+ if(paid.name==='Briefing Room')notes.push(['Briefing Room',numbers.briefing])
+ if(paid.name==='Airwaves Blitz')notes.push(['Airwaves Blitz',numbers.airwavesReach])
+ if(paid.name==='Booth Captain')notes.push(['Booth Captain',numbers.boothReach])
  const staffed=v.id==='church'&&(g.tracks?.unity??0)>=44
  if(staffed)notes.push(['Branch staffs the booth',numbers.booth])
  const attacked=media&&ctx.intent.kind==='attack'&&!ctx.covered&&d.id!=='callin'
  const quiet=v.id==='queue'&&d.cost<=2&&!!v.contested
- return {paid,notes,extra:notes.reduce((n,x)=>n+x[1],0),spends,cash,staffed,
+ return {paid,notes,extra:notes.reduce((n,x)=>n+x[1],0),spends,cash,staffed,briefing:paid.name==='Briefing Room',
   risk:attacked?numbers.attack:0,shielded:quiet,calm:v.id==='studio',steady:crew==='media'||crew==='camera',
   cost:Math.round((crew==='research'&&media?.5:1)*46)+(v.id==='showground'&&v.contested?numbers.crowd:0),
-  travels:!remote,next:paid.name==='Morning Rush'&&!g.decks?1:0,clears:d.id==='callin'}
+  travels:!remote&&paid.name!=='Highway Blitz',next:(paid.name==='Morning Rush'&&!g.decks?1:0)+(paid.name==='Highway Blitz'?1:0),clears:d.id==='callin'}
 }
 export const canCash=(g:Game,v:Card)=>!!v.poll&&!!g.teams[areaOf(g.sites?.seat,v.name)?.index??-1]
 
@@ -126,14 +192,24 @@ export const jobs:Record<string,Rule[]>={
  research:[{kind:'gain',when:'If it backfires',text:'Halves a Media backfire'}],phones:[{kind:'gain',when:'Standing',text:'Holds the rival’s target'}],press:[{kind:'gain',when:'With a Media Diary',text:'+5 reach on Media'}],
  union:[{kind:'cost',when:'Without a Local Diary',text:'−6 reach off Local'}],digital:[{kind:'gain',when:'With a banked story',text:'+4 reach on a story'}]
 }
-export const rewards:Record<string,string>={'Packed Hall':'+1 Standing here','Taking the Fight to Them':'+1 Standing here','Morning Rush':'Choose tomorrow’s first Diary','National Audience':'+1 Standing in a second area','Inbox Cleared':'Holds the rival’s target','Front Page':'Story for tomorrow'}
+export const rewards:Record<string,string>={
+ 'Packed Hall':'+1 Standing here','Taking the Fight to Them':'+1 Standing here','Morning Rush':'Choose tomorrow’s first Diary',
+ 'National Audience':'+1 Standing in a second area','Inbox Cleared':'Holds the rival’s target','Front Page':'Story for tomorrow',
+ 'Highway Blitz':'Free travel, +1 stamina tomorrow','Briefing Room':'+4 reach, halves risk','Airwaves Blitz':'+4 reach, +2 Support','Booth Captain':'+5 reach, +3 Unity'
+}
 export const intentWords=(i:Intent,area:string)=>i.kind==='canvass'?'Rival canvass. '+area+' loses 1 Standing tonight':'Rival attack. Media Diary +'+numbers.attack+' risk today'
 /** The same words cut to fit a small card. */
 export const faces:Record<string,string>={'+10 Confidence':'+10 always','Phone Bank or Residents’ mail next':'One back next','Your best used Crew is next':'Best Crew','A cheap Diary is next':'Cheap Diary','Half counts in your next best place':'Half elsewhere','Half its reach, up to +8':'Up to +8','Half that reach, up to +8':'Up to +8','Shuffles every used card back in':'Reshuffles all','The stronger of your next 2 Crew is next':'Best of next 2','A backfire costs no votes':'Safe if pinned','Volunteers join your hand':'+1 Volunteers','+4 reach and 12 points safer':'+4 at a booth','+4 reach and 4 points safer':'+4 last week','+3 reach, up to +12':'+3 per place','−10 Unity':'−10 on backfire','+5 Unity, doubled at 33% or less':'+5, +10 if low','+15 PP':'+15 PP','Wins rural voters if it works':'Rural voters','Wins renters if it works':'Renters','+5 Confidence if it works':'+5 on Local','+5 Unity, +5 Support':'+5 and +5','+5 Unity, +5 Confidence':'+5 and +5','+5 Support and families, not +9 reach':'+5 for issue','+5 Confidence for −5 reach':'+5 for −5 reach','Halves rival pressure':'Halves rival','+10 PP, not +9 reach':'+10 PP issue','+10 PP for −5 reach':'+10 PP Local','Calms rival pressure':'Calms rival','Calms rival pressure twice':'Calms rival ×2','Your stop costs 1 less':'Stop −1 next','Your Crew costs 1 less':'Crew −1 next','No links':'No links','Banks a story':'Banks a story','Free':'Free if 2 cheap','Links to it':'Links any stop','Matches it, up to +10':'Up to +10','+3 reach, up to +9':'+3 per visit','+12 PP, no Crew link':'+12 PP, no link','+10 Support, +5 Unity':'+10 and +5','+10 Confidence, +5 Unity':'+10 and +5','+5 Support, +5 Unity':'+5 +5 hearing','+5 Confidence, +5 Unity':'+5 +5 hearing','18 points less risk on air':'Safer on air','6 points less risk on air':'Safer on air','Tomorrow’s Crew costs 1 less':'Crew −1 next','+2 stamina tomorrow':'+2 if all Local','Wins multicultural voters':'Multicultural','+10 Unity if it works':'+10 all Local','No discount':'No discount','Media Diary 20 points safer':'Safer on air','Media Diary 6 points safer':'Safer on air','Biggest risk cut by a third':'Cuts top risk','No Standing lost tomorrow':'Safe next','−15 PP':'−15 PP','−10 PP':'−10 PP','No Diary risk':'Safe on air','Halves the stop’s risk':'Halves risk','+25 risk':'+25 risk','+8 risk':'+8 risk','+8 Unity, not Standing':'+8 instead','Swapped in to fit your stamina':'Cheaper swap','Wins back lost ground':'Regain','Shows two Diaries ahead':'See 2 ahead','No low-Support penalty':'No scrutiny','Short Diary avoids rival':'2-cost safe','A story fits the issue':'Story fits issue','+8 reach for −10 Unity':'+8 if Unity 44',
  '−8 reach if contested':'−8 if beaten','Places a team':'Places a team','Ignores rival attacks':'Safe on air','Halves a Media backfire':'Half backfire','Halves a Media loss':'Half backfire','25% more lost if met':'Worse if lost','Holds the rival’s target':'Holds target','+5 reach on Media':'+5 on Media','−6 reach off Local':'−6 off Local','+4 reach on a story':'+4 on a story','+8 reach once':'+8 if kept'}
+const betaPartners:Record<string,[string,string[]]>={
+ rival:['Community Forum, Talkback or Doorknocking and Volunteers',['forum','callin','doors','volunteers']],
+ road:['Volunteer Drivers',['drivers']],drivers:['Road Trip',['road']],policy:['Research Desk',['research']],research:['Policy Launch',['policy']],
+ callin:['Phone Bank or Digital Team',['phones','digital']],phones:['Talkback Calls',['callin']],digital:['Talkback Calls',['callin']],
+ sausage:['Volunteers',['volunteers']],schoolbooth:['Volunteers',['volunteers']],church:['Volunteers',['volunteers']],showground:['Volunteers',['volunteers']]
+}
 /** The pair line in the reader. */
 export function pairRule(c:Card,row:number,names:Record<string,[string,string[]]>,pays=rewards):Rule|undefined{
- const play=order.find(n=>recipes.find(r=>r.name===n)!.parts!.some(p=>p.row===row&&p.is(c))),who=names[c.id]
+ const play=order.find(n=>(betaPlays.find(r=>r.name===n)??recipes.find(r=>r.name===n))!.parts!.some(p=>p.row===row&&p.is(c))),who=betaPartners[c.id]??names[c.id]
  if(play&&who)return {kind:'pair',when:'Pairs with',text:who[0]+'. '+(pays[play]??rewards[play])}
- return c.tag==='local'||c.tag==='media'?{kind:'pair',when:'Pairs with',text:'a matching neighbour, +'+numbers.link+' reach'}:undefined
+ return tagOf(c)==='local'||tagOf(c)==='media'?{kind:'pair',when:'Pairs with',text:'a matching neighbour, +'+numbers.link+' reach (x2) or +'+2*numbers.link+' (x3)'}:undefined
 }

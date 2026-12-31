@@ -62,7 +62,8 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:S
  const action=visitAction(d,desk)
  const reach=cards.reduce((n,x)=>n+x.reach,0)+pair.boost+(now?.extra??0)+(office?.reach??0)
  const scrutiny=!now?.calm&&tour.tracks&&tour.tracks.support<=30&&desk.recent.includes(v.name)&&d.id!=='listen'?8:0
- const risk=scrutiny+(atRival(v)&&!now?.shielded||v.tag==='contest'?12:0)+(d.tag==='media'?6:0)-((now?now.steady:c.tag==='media')?8:0)+(now?.risk??0)
+ const rawRisk=scrutiny+(atRival(v)&&!now?.shielded||v.tag==='contest'?12:0)+(d.tag==='media'?6:0)-((now?now.steady:c.tag==='media')?8:0)+(now?.risk??0)
+ const risk=now?.briefing?Math.floor(Math.max(0,rawRisk)/2):rawRisk
  const mobilisation=tour.tracks&&c.id==='blitz'&&!c.meeting&&!atRival(v)?.5:0
  const pitch=(reach-39+(now?.ease??0))/12+(atRival(v)?.5:0)+mobilisation+(office?.calm??0)/2+(office?.hush?.5:0)
  // Only the cheapest crew and a Listening Session at the promised stop

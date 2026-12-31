@@ -31,12 +31,15 @@ export function tripTerms(f:Fresh,p:Pick3){
  if(crew==='press'&&media)notes.push(['Press Delegation, with a Media Diary',numbers.delegation])
  if(crew==='union'&&d.tag!=='local')notes.push(['Union Organisers, without a Local Diary',-6])
  if(v.id==='sausage'&&g.kept>0)notes.push(['A hearing you kept',numbers.booth])
+ if(paid.name==='Briefing Room')notes.push(['Briefing Room',numbers.briefing])
+ if(paid.name==='Airwaves Blitz')notes.push(['Airwaves Blitz',numbers.airwavesReach])
+ if(paid.name==='Booth Captain')notes.push(['Booth Captain',numbers.boothReach])
  const staffed=v.id==='church'&&(f.tracks?.unity??0)>=44
  if(staffed)notes.push(['Branch staffs the booth',numbers.booth])
  const covered=!!v.contested&&d.tag!=='rest'
- return {ease:f.decks?national.deckEase:national.ease,paid,notes,spends,staffed,covered,extra:notes.reduce((n,x)=>n+x[1],0),
+ return {ease:f.decks?national.deckEase:national.ease,paid,notes,spends,staffed,covered,briefing:paid.name==='Briefing Room',extra:notes.reduce((n,x)=>n+x[1],0),
   risk:media&&f.intent?.kind==='attack'&&!covered&&d.id!=='callin'?national.attack:0,shielded:v.id==='queue'&&d.cost<=2,calm:v.id==='studio',steady:!c.meeting&&(crew==='media'||crew==='camera'),
-  lossScale:(crew==='research'&&media?.5:1)*(v.id==='showground'&&v.contested?1.25:1),travels:v.id!=='road'&&v.id!=='mobile',next:paid.name==='Morning Rush'&&!f.decks?1:0}
+  lossScale:(crew==='research'&&media?.5:1)*(v.id==='showground'&&v.contested?1.25:1),travels:v.id!=='road'&&v.id!=='mobile'&&paid.name!=='Highway Blitz',next:(paid.name==='Morning Rush'&&!f.decks?1:0)+(paid.name==='Highway Blitz'?1:0)}
 }
 export type TripTerms=ReturnType<typeof tripTerms>
 /** The closest other seat in this state that the party is in the running for. */
@@ -92,5 +95,8 @@ export const stateIntentWords=(i:StateIntent)=>i.kind==='canvass'?'Rival canvass
 export const nationalJobs:Record<string,Rule[]>={
  prepollshop:[],research:[{kind:'gain',when:'If it backfires',text:'Halves a Media loss'}],showground:[{kind:'cost',when:'If it backfires',text:'25% more lost if met'}]
 }
-export const nationalRewards:Record<string,string>={'Packed Hall':'+1 Standing in this state','Taking the Fight to Them':'+1 Standing in this state','National Audience':'A third of the gain in a second seat'}
+export const nationalRewards:Record<string,string>={
+ 'Packed Hall':'+1 Standing in this state','Taking the Fight to Them':'+1 Standing in this state','National Audience':'A third of the gain in a second seat',
+ 'Highway Blitz':'Free travel, +1 stamina tomorrow','Briefing Room':'+4 reach, halves risk','Airwaves Blitz':'+4 reach, +2 Confidence','Booth Captain':'+5 reach, +3 Unity'
+}
 export const teamJob='Half today’s gain in a second seat'

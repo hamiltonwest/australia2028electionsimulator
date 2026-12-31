@@ -8,7 +8,7 @@ import {few,inFull} from './quick.mjs'
 const {assess,begin,commit,leaves,play,purchases,reply,traitChange}=await import('./cardRun.ts')
 const {previewEffects,hearing}=await import('./campaignEffects.ts')
 const {combinations,printed}=await import('./hand.ts')
-const {pay}=await import('./newRules.ts'),{ledger}=await import('./ledger.ts')
+const {comboEffects,pay}=await import('./newRules.ts'),{ledger}=await import('./ledger.ts')
 const {act}=await import('./office.ts')
 const D=await import('./deck.ts'),E=await import('./officeEffects.ts'),N=await import('./everyday.ts')
 const {cardRules,cardNumber,totalFor,triggers,site,shortRule}=await import('./cardRules.ts')
@@ -97,7 +97,10 @@ test('full local campaigns: the forecast is the result, and Power arrives once, 
    if(s.officeDue){save=send(save,s.officeDue,move(s.officeDue));continue}
    if(!s.current)break
    const fits=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina),p=fits.sort((a,b)=>b.filter(c=>N.everyday.has(c.id)).length-a.filter(c=>N.everyday.has(c.id)).length)[0]
-   const a=assess(s.g,p,s.previous),turn=s.history.length+1,future=hearing(turn,s.due,p[1]),told=ok=>previewEffects(s.g.tracks,p,s.previous,future,undefined,false,false,leaves(s.g,p,a,ok).unity,purchases(s.g,p,a,future.support===10),traitChange(a,s.g.leader,s.g.nominee))[ok?'success':'backfire']
+   const a=assess(s.g,p,s.previous),turn=s.history.length+1,future=hearing(turn,s.due,p[1])
+   const comboFx=a.now?comboEffects(p,a.now.paid):undefined
+   const comboArg=comboFx?{success:(comboFx.unity||comboFx.support)?{source:'combo',name:a.pair.name,unity:comboFx.unity,support:comboFx.support}:undefined,cushion:comboFx.cushion?a.pair.name:undefined}:undefined
+   const told=ok=>previewEffects(s.g.tracks,p,s.previous,future,undefined,false,false,leaves(s.g,p,a,ok).unity,purchases(s.g,p,a,future.support===10),traitChange(a,s.g.leader,s.g.nominee),comboArg)[ok?'success':'backfire']
    save=commit(save,p);const done=play(save,sites),h=done.history.at(-1);assert.deepEqual(h.effects.after,told(h.success).after);ledger(h,save.nominee,save.leader)
    const fx=N.effectsOf(p,E.stateOf(s.g.hq,{turn,place:a.area?.name}),h.success),pp=fx.reduce((n,e)=>n+e.power,0),got=done.pp.entries.filter(e=>e.turn===turn&&e.source==='war chest').reduce((n,e)=>n+e.change,0)
    if(pp>0&&turn<DAYS){assert.ok(h.receipts.some(r=>r.text===(fx.find(e=>e.power).power>0?'+':'−')+Math.abs(fx.find(e=>e.power).power)+' PP tonight'));if(got!==undefined&&s.pp.balance+pp<=100)assert.equal(got,pp)}

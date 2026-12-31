@@ -27,7 +27,7 @@ import {candidateEffect,candidateNamed,candidateWords,ownCandidate} from './cand
 import {named,pairOf,personal,traitsFor,type Scene} from './leaderTraits.ts'
 import {courted} from './everyday.ts'
 import {closeDeck,deckHand,dusk,has,lv,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,stateOf,banksStory,deepens,guarded,spoiled,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
-import {newState,numbers,intentOf,settle,terms,type NewState,type Receipt} from './newRules.ts'
+import {comboEffects,newState,numbers,intentOf,settle,terms,type NewState,type Receipt} from './newRules.ts'
 
 type Order={/** Morning Rush: bring tomorrow's second Diary card forward. */flip?:true,use?:Use,borrow?:number,peek?:true,cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each office visit. Needs the new rules. */office?:OfficeAction[][],use?:Use,borrow?:number,peek?:true,/** The beta’s default rules. Unset plays the old beta rules, and the standard game. */rules?:'new',practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
@@ -55,7 +55,8 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const totalShield=(trait.shield??0)+(local.shield??0),totalDiscount=trait.discount+(local.discount??0)
  const hq=g.hq&&now?officeTerms(g.hq,cards,g.orders.length+1,{off:totalDiscount,held:g.standing?.[areaOf(g.sites?.seat,v.name)?.index??-1]??0,others:(areasOf(g.sites?.seat??'')?.areas??[]).flatMap((z,k)=>k===areaOf(g.sites?.seat,v.name)?.index?[]:[[z.name,g.standing?.[k]??0] as const]),far:(z=>!!z&&!z.near)(areaOf(g.sites?.seat,v.name)),unity:g.tracks?.unity??0,place:areaOf(g.sites?.seat,v.name)?.name}):undefined
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'&&!now?.calm&&!(totalShield>0)&&!hq?.waiveScrutiny?8:0
- const chance=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100,odds=Math.min(100,chance+(hq?risk?hq.odds:Math.min(0,hq.odds):0))
+ const baseRisk=now?.briefing?Math.floor((risk+scrutiny)/2):risk+scrutiny
+ const chance=risk?Math.min(95,100-baseRisk+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100,odds=Math.min(100,chance+(hq?risk?hq.odds:Math.min(0,hq.odds):0))
  const opponent=g.leader&&!now?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
@@ -220,7 +221,9 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(order.cash&&!a.now?.cash)throw Error('No team to spend here')
   if(a.cost>stamina)throw Error('Over budget')
   const success=roll(seed,'card-risk',i)*100<a.odds
+  const comboFx=a.now?comboEffects(cards,a.now.paid):undefined
   if(a.hq?.calm&&success)a.nextPressure=Math.max(0,a.nextPressure-4*a.hq.calm)
+  if(comboFx?.calm&&success)a.nextPressure=Math.max(0,a.nextPressure-comboFx.calm)
   if(order.decision==='radio'&&success)a.nextPressure=Math.max(0,a.nextPressure-4)
   const {swing,...assessment}=a
   let delta=swing(success),applied:Applied|undefined
@@ -285,13 +288,14 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    if(hearingResult.note)journal.push(dates[i]+' · '+hearingResult.note)
   }
   if(g.fresh&&hearingResult?.support===10)g.fresh.kept++
-  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert,map?.unity,h&&officeChanges(h,cards,{spent:a.cost,place:a.area?.name,turn:i+1,met:a.covered,kept:hearingResult?.support===10}),traitChange(a,g.leader))[success?'success':'backfire']:undefined
+  const comboArg=comboFx?{success:(comboFx.unity||comboFx.support)?{source:'combo',name:a.pair.name,unity:comboFx.unity,support:comboFx.support}:undefined,cushion:comboFx.cushion?a.pair.name:undefined}:undefined
+  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert,map?.unity,h&&officeChanges(h,cards,{spent:a.cost,place:a.area?.name,turn:i+1,met:a.covered,kept:hearingResult?.support===10}),traitChange(a,g.leader),comboArg)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
   history.push({...(map?{receipts:map.receipts}:{}),morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0)-answerGroups,response:outcome.response,groups:g.groupLog.filter(x=>x.day===i+1),stamina,date:dates[i],commitment})
   if(order.flip&&!(g.hq?.deck&&a.pair.name==='Morning Rush'&&i+1<dates.length))throw Error('No Diary to bring forward')
   // Before the evening clears today's Advantage, because Encore sends a card back.
   if(g.hq)closeDeck(g.hq,carry,i+1,order.flip,cards)
-  const traitPP=(a.trait.pp??0)+(a.local.pp??0)
+  const traitPP=(a.trait.pp??0)+(a.local.pp??0)+(success&&comboFx?comboFx.pp:0)
   if(pp&&traitPP){
    const dpp=Math.max(-pp.balance,traitPP)
    if(dpp){officePost(pp,i+1,leaders[g.leader!].name,dpp);journal.push(dates[i]+' · '+leaders[g.leader!].name+' · '+(dpp<0?'−':'+')+Math.abs(dpp)+' PP');g.power=pp.balance}

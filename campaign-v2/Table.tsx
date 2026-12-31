@@ -23,7 +23,7 @@ import {Compare} from './Compare'
 import {linkPlans,pairGaps,pairHints,pairPlans,compare,comboHints,nextHand,outlook} from './compare'
 import {costNotes,reachNotes,signedNote} from './planNotes'
 import {overlap} from './recipes'
-import {canCash,intentOf,intentWords,partsOf,pay as payNew} from './newRules'
+import {canCash,comboLine,intentOf,intentWords,partsOf,pay as payNew} from './newRules'
 import {inBrief,Receipts} from './Receipts'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
@@ -347,7 +347,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
-  save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed Hall · +10 Support':a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed Plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed Hall · +10 Support':a.pair.name?(a.now&&all?a.pair.name+' · '+comboLine(all,a.now.paid):a.pair.name+' +'+a.pair.boost+' reach'):'Mixed Plan',!a.now&&a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
  const likely=(p:Pick3)=>{if(deckView)return aheadLine(deckView);const n=save.use?.id==='internalPolling'?3:1,x=lookAhead(save.seed,i+1,p,keep,n);return 'Diary: '+x.diary.join(', ')+(n>1?'. Crew: '+x.crew.join(', '):'')+'. Pins, hearings and bookings can change this'}
@@ -520,7 +520,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards for '+redrawCost+' Power'+(held?' and clear pins':'')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 6.500A7 7 0 1 0 17 11M16.500 2.500v4.500H12"/></svg>{save.redraw?<span>Redrawn</span>:<>Redraw<small> · {redrawCost} Power{current.flat().some(c=>c.booked)?', lose booking':''}</small></>}</button>}
      limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
-     plan={{lead:!all?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
+     plan={{lead:!all?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:!over&&a?.now&&all?comboLine(all,a.now.paid)||undefined:a?.pair.discount&&!over?'−1 stamina':undefined,
       star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,cost:a?{spent:spent+extra,of:stamina+extra,
        lines:[...costNotes(a,all!,leaderCard.name).map(signedNote),['Total cost',(spent+extra)+' of '+(stamina+extra)+' stamina']]}:undefined,why:all&&!g.fresh?overlap(all):'',ready:[...new Set(pairs.filter(p=>p.named).map(p=>p.name))],
       short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+brief(a.swing(true),true)+', else '+brief(a.swing(false),false):brief(a.swing(true),true)+(stake?'':' pts'),

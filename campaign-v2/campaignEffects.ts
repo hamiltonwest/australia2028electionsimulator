@@ -31,7 +31,7 @@ export function resolveEffects(before:Attributes,changes:Change[],/** Political 
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0,/** Office purchases. */office?:{success:Change[],backfire:Change[],floor?:boolean},extra?:Change){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0,/** Office purchases. */office?:{success:Change[],backfire:Change[],floor?:boolean},extra?:Change,combo?:{success?:Change,cushion?:string}){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -59,6 +59,11 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
     (before.scope==='local'?atRival(venue)&&diary.tag!=='rest':!success))add(crew,10,0)
   if(office)changes.push(...office[success?'success':'backfire'])
   if(extra)changes.push(extra)
+  if(success&&combo?.success&&(combo.success.unity||combo.success.support))changes.push(combo.success)
+  if(!success&&combo?.cushion){
+   const negUnity=changes.filter(c=>!c.spend&&c.unity<0).reduce((n,c)=>n-c.unity,0)
+   if(negUnity>0)changes.push({source:'combo-cushion',name:combo.cushion+' (x3)',unity:Math.ceil(negUnity/2),support:0})
+  }
   return resolveEffects(before,changes,office?.floor)
  }
  return {success:branch(true),backfire:branch(false)}

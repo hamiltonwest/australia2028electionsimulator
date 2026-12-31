@@ -10,7 +10,7 @@ const {combinations,printed,dealtId}=await import('./hand.ts')
 const {act,buyBlock,officeOpen,refreshBlock,refreshPrice,sellBlock,step,campaignOffice,enter,plainDay,trial}=await import('./office.ts')
 const {advantages,perks,catalogue}=await import('./officeStock.ts')
 const E=await import('./officeEffects.ts')
-const {pay}=await import('./newRules.ts')
+const {comboEffects,pay}=await import('./newRules.ts')
 const {costNotes,reachNotes}=await import('./planNotes.ts')
 const D=await import('./deck.ts')
 const {ledger}=await import('./ledger.ts')
@@ -69,7 +69,9 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
    save=commit(save,p);const after=look(),hist=after.history.at(-1),told=leaves(now.g,p,a,hist.success,false,facts)
    ledger(hist,homes[seat],leadersOf(seat)[0])
    assert.deepEqual(hist.receipts,told.receipts)
-   const fx=previewEffects(now.g.tracks,p,now.previous,future,undefined,false,false,told.unity,purchases(now.g,p,a,future.support===10),traitChange(a,now.g.leader,now.g.nominee))[hist.success?'success':'backfire']
+   const comboFx=a.now?comboEffects(p,a.now.paid):undefined
+   const comboArg=comboFx?{success:(comboFx.unity||comboFx.support)?{source:'combo',name:a.pair.name,unity:comboFx.unity,support:comboFx.support}:undefined,cushion:comboFx.cushion?a.pair.name:undefined}:undefined
+   const fx=previewEffects(now.g.tracks,p,now.previous,future,undefined,false,false,told.unity,purchases(now.g,p,a,future.support===10),traitChange(a,now.g.leader,now.g.nominee),comboArg)[hist.success?'success':'backfire']
    assert.deepEqual(hist.effects,fx);assert.equal(hist.delta===undefined,false)
   }
   const {pp,g}=look(),by=x=>pp.entries.filter(e=>e.source===x).length
@@ -95,8 +97,8 @@ test('each reworked perk does what its card says across Lv 1, Lv 2 and Lv 3',()=
  assert.equal(E.officeTerms(holding(['friendlyPress']),trio('hall','forum','off'),5,X).odds,0)
  // Saturation Bombing (mediaEmpire)
  assert.equal(E.officeTerms(holding([{id:'mediaEmpire',level:2}]),trio('tv','radio','off'),5,X).waiveRepeat,true)
- const v=trio('hall','radio','volunteers');v[1].also='local';assert.deepEqual([pay(v).boost,pay(v).discount],[4,1])
- const m=trio('tv','radio','media');m[1].also='local';assert.equal(pay(m).boost,4)
+ const v=trio('hall','radio','volunteers');v[1].also='local';assert.deepEqual([pay(v).boost,pay(v).discount],[6,1])
+ const m=trio('tv','radio','media');m[1].also='local';assert.equal(pay(m).boost,6)
  const e=trio('hall','listen','media');e[2].endorsed=true;assert.deepEqual([pay(e).links,pay(e).discount],[[true,true],0])
  // Kingmaker Lv3 boosts other perks +1 Level and doubles lowest-level perk
  const km=holding([{id:'kingmaker',level:3},{id:'friendlyPress',level:1}])
