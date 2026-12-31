@@ -120,7 +120,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const m=map.current!,{paddingTopLeft:a=[4,4],paddingBottomRight:b=[4,4]}=room()
   if(smooth)m.options.minZoom=1
   const view=(m as unknown as {_getBoundsCenterZoom:(b:L.LatLngBounds,o:object)=>{center:L.LatLng,zoom:number}})._getBoundsCenterZoom(national,{paddingTopLeft:a,paddingBottomRight:b})
-  if(smooth&&m.getSize().y>=60)m.options.minZoom=view.zoom
+  if(smooth&&m.getSize().y>=60&&m.getSize().x>=60)m.options.minZoom=view.zoom
   return view
  }
  const home=()=>{into.current=undefined;if(map.current)whole();if(map.current)settleZoom(map.current);map.current?.fitBounds(national,{animate:smooth&&moved.current,...room()});setOverview(true);setPlace('')}
@@ -200,12 +200,12 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    })
   }
   home()
-  let tall=el.current!.clientHeight,handTall=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')?.offsetHeight??0
+  let tall=el.current!.clientHeight,broad=el.current!.clientWidth,handTall=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')?.offsetHeight??0
   const observer=new ResizeObserver(()=>{
    m.invalidateSize()
    // A phone switches between a map strip and a full map, or the card row settles on first load. Frame the stops again.
-   const now=el.current?.clientHeight??0,nowHand=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')?.offsetHeight??0
-   if(smooth&&(Math.abs(now-tall)>12||Math.abs(nowHand-handTall)>8)){tall=now;handTall=nowHand;refit.current?.()}
+   const now=el.current?.clientHeight??0,broadNow=el.current?.clientWidth??0,nowHand=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')?.offsetHeight??0
+   if(smooth&&(Math.abs(now-tall)>12||Math.abs(broadNow-broad)>12||Math.abs(nowHand-handTall)>8)){tall=now;broad=broadNow;handTall=nowHand;refit.current?.()}
   })
   observer.observe(el.current!)
   const rowsEl=el.current?.closest('.deskMain')?.querySelector<HTMLElement>('.handRows')
@@ -350,10 +350,10 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     if(tour.isValid()&&site)tour.extend([site[2],site[3]])
    }
    const frame=(animate:boolean)=>{
-    if(smooth&&el.current!.clientHeight<60)return
-    brink.current=Math.min(5,seatZoom()-.3)
+    if(smooth&&(el.current!.clientHeight<60||el.current!.clientWidth<60))return
     // Leaflet keeps its old size until told. An animated fit against that size lands in the wrong place.
     if(smooth&&(m.getSize().y!==el.current!.clientHeight||m.getSize().x!==el.current!.clientWidth)){m.invalidateSize({animate:false});animate=false}
+    brink.current=Math.min(5,seatZoom()-.3)
     settleZoom(m)
     if(!smooth){m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[30,30],maxZoom:13,animate});return}
     const c=cover(),g=gap()
@@ -363,7 +363,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     const maxZoom=phone?Math.min(12.5,seatZoom()+1):13
     m.fitBounds(phone?bounds.pad(.2):bounds,{paddingTopLeft:[g.left,c.top+g.y],paddingBottomRight:[g.right,c.bottom+g.y],maxZoom,animate})
    }
-   refit.current=targeting?(animate=false)=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60){settleZoom(m);whole();m.fitBounds(national,{animate,...room()})}}:(animate=false)=>frame(animate)
+   refit.current=targeting?(animate=false)=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60&&el.current!.clientWidth>=60){settleZoom(m);whole();m.fitBounds(national,{animate,...room()})}}:(animate=false)=>frame(animate)
    // On the beta desk only an explicit zoom moves a national map. Picking a card never does.
    const first=!moved.current
    if(!targeting||(smooth?focus!==lastFocus.current:focus>0))frame(smooth&&moved.current)
@@ -572,7 +572,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  },[status,rivalPlane?.at,rivalPlane?.from,rivalPlane?.turn,final,smooth,targeting])
  useEffect(()=>{
    const chosen=spots&&stops?.[booth]?spot(stops[booth]):undefined,row=spots?chosen&&[...chosen,0,0,1,stops![booth]] as const:results(seat).b[booth]
-   if(!row||status||row[0]==null||row[1]==null||smooth&&el.current!.clientHeight<60)return
+   if(!row||status||row[0]==null||row[1]==null||smooth&&(el.current!.clientHeight<60||el.current!.clientWidth<60))return
    settleZoom(map.current!)
    // Keep the camera still when the chosen stop is already in view.
    if(!smooth)map.current!.setView([row[0],row[1]],stops?12:14,{animate:smooth})
