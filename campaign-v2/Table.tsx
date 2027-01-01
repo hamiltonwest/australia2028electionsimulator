@@ -366,7 +366,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   front={htvFront(nominees[nominee].name,seat)} commit={h=>reset({...save,htv:h})}/>:
  save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election Night':officeDue?'Open the Office':'Next Turn'} close={closeReview}/>:
- pending?<Question seat={seat} card={pending} date={dates[i-1]} groupsOn={!!worth} ppBalance={pp?.balance} followUp={followUp} respond={n=>reset({...reply(save,sites,n,lean,later,worth),review:leader?'press':undefined})}/>:
+ pending?<Question seat={seat} card={pending} date={dates[i-1]} groupsOn={!!worth} ppBalance={pending.availablePower} followUp={followUp} respond={n=>reset({...reply(save,sites,n,lean,later,worth),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} cards={cardsOn(archive.turn)} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
  const points=(n:number)=>pts(n).replace('-','−')

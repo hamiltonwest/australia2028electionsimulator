@@ -86,7 +86,7 @@ export function answer(save:Save,venues:readonly string[],option:number):Save{
 }
 
 export type AfterTurnResult={
- promise:string,pending?:ReturnType<typeof offer>,followUp?:string,promiseStanding?:number,
+ promise:string,pending?:(ReturnType<typeof offer>&{availablePower?:number}),followUp?:string,promiseStanding?:number,
  response?:{card:ReturnType<typeof offer>,option:number,effect:number,power:number,extra?:BetaExtra,success:boolean|null}
 }
 export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[],timeline=dates,pp?:Treasury,office=false,beta=false):AfterTurnResult{
@@ -111,7 +111,8 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
    return {promise,pending:undefined,followUp,promiseStanding}
   }
   const card=offer(id,g.seed,turn,pp?Math.min(pressReward,100-pp.balance):2,beta)
-  if(!p.reply){return {promise,pending:card,followUp,promiseStanding}}
+  // News choices settle before income from the day's traits and perks.
+  if(!p.reply){return {promise,pending:beta&&pp?{...card,availablePower:pp.balance}:card,followUp,promiseStanding}}
   const {option,id:chosen}=p.reply
   if(chosen!==id||!Number.isInteger(option)||!card.options[option])throw Error('Invalid reply')
   const success=roll(g.seed,'press',turn)*100<card.odds

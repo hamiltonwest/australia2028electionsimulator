@@ -73,6 +73,26 @@ test('the weekly exchange comes before the shop, once, and Continue keeps the de
  const kept=step(o,act(o,{type:'exchange',pick:-1}));assert.ok(!kept.swapped);assert.deepEqual(kept.stock.map(x=>x.id),enter(campaignOffice(2,'candidate'),7,60,plainDay).stock.map(x=>x.id));assert.ok(step(o,act(o,{type:'next'})).closed)
 })
 const send=(save,o,m)=>{const k=(o.day+1)/2-1,office=save.office.slice();office[k]=[...(office[k]??[]),act(o,m)];return {...save,office}}
+test('a paid news answer uses the balance before evening income',()=>{
+ const where=localSites('Corio')
+ const save={...begin(9,'anthony_albanese','richard_marles'),experiment:true,rules:'new',deck:true,
+  office:[[{type:'buy',slot:3,at:0},{type:'next',at:1}],[{type:'buy',slot:2,at:2},{type:'next',at:3}],[{type:'next',at:4}]],
+  orders:[
+   {keep:[null,null,{slot:0,id:'leaflet',name:'Letterbox Run'}],redraw:true,ids:['bar','evpush','youth']},
+   {keep:[{slot:0,id:'hospital',name:'Bell Post Hill'},null,null],redraw:true,ids:['hq','forum','liaisons'],reply:{id:'CAMP_B2_05',option:2}},
+   {keep:[{slot:2,id:'tv',name:'Rippleside'},{slot:1,id:'signing',name:'Pledge Signing'},{slot:0,id:'director',name:'Field Director'}],redraw:true,ids:['studio','night','research']},
+   {keep:[null,null,{slot:1,id:'nightcrew',name:'Night Crew'}],redraw:true,ids:['tv','signing','director']},
+   {flip:true,keep:[null,{slot:1,id:'listen',name:'Listening Session'},null],redraw:true,ids:['platform','commute','watchers']},
+   {keep:[null,null,null],redraw:true,ids:['rooftop','callin','camera']},
+  ]}
+ const {pending,pp}=play(save,where)
+ assert.equal(pending.title,'Builder Collapses')
+ assert.equal(pending.fx[2].ppCost,8)
+ assert.equal(pp.balance,13)
+ assert.equal(pending.availablePower,2)
+ assert.throws(()=>play(reply(save,where,2),where),/Not enough PP/)
+ assert.equal(play(reply(save,where,1),where).pending,undefined)
+})
 test('full local campaigns with a deck replay exactly and keep every card',()=>{
  let flips=0,swaps=0,redraws=0,booked=0
  for(const seat of ['Corio','Bradfield'])for(let seed=0;seed<few(20,2);seed++){
@@ -83,7 +103,12 @@ test('full local campaigns with a deck replay exactly and keep every card',()=>{
     if(o.exchange){const pick=Math.floor(r('x')*4)-1;swaps+=Number(pick>=0);save=send(save,o,{type:'exchange',pick});o=look().officeDue}
     for(let k=0;k<2;k++){const can=o.stock.flatMap((x,j)=>buyBlock(o,x)?[]:[j]);if(!can.length)break;save=send(save,o,{type:'buy',slot:can[Math.floor(r('b')*can.length)]});o=look().officeDue}
     const want=o.booking?.id;save=send(save,o,{type:'next'});s=look();if(want){booked++;assert.equal(s.current.flat().filter(c=>c.id===want).length,1,want)}}
-   if(s.pending){save=reply(save,where,Math.floor(r('a')*3));continue}
+   if(s.pending){
+    const option=Math.floor(r('a')*3)
+    const cost=s.pending.fx?.[2]?.ppCost??0
+    save=reply(save,where,option===2&&cost>s.pending.availablePower?0:option)
+    continue
+   }
    for(const row of [0,1,2])assert.equal(new Set(D.copiesOf(s.g.hq.today??s.g.hq.deck,row)).size,D.SIZE)
    if(s.history.length===DAYS)break
    const u=s.g.hq.office.reserves.find(o=>['extraShift','lateChange'].includes(o.id));if(u&&r('u')<.8){const c=s.current[2][0];if(!E.useBlock(s.g.hq,u.id,{turn:s.history.length+1,hand:s.current,tracks:s.g.tracks,card:c,due:false,low:s.g.tracks.support<=33})){save={...save,use:{id:u.id,uid:u.uid,...(u.id==='lateChange'?{row:2,card:dealtId(c)}:{})}};s=look()}}

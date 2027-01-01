@@ -1,5 +1,11 @@
 # Campaign V2 roadmap
 
+**Collection card text.** The strength and weakness panels share the available height according to their text, so longer traits fit inside the existing card frame.
+
+**Local evening news.** Paid answers use the PP balance at the time the answer settles, before trait and perk income from that evening.
+
+**Local stamina.** The fallback for a hand with no affordable plan uses the final price of each trio, including travel and candidate or leader traits.
+
 **Phone main menu.** The folded newspaper fits the masthead and headline to one line each, updating when the font or page width changes. The folded front page sets collection counts beside Play and bends the main story around the bottom edge. Play flips the folded paper over to reveal setup on its back.
 
 **Beta starters.** Blank collections get leader editions for Anthony Albanese and Angus Taylor, plus one random sitting Liberal candidate and one random sitting Labor candidate. The draw is saved with the profile.

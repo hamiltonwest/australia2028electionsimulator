@@ -171,10 +171,17 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   h.use=undefined;h.issue=briefing(g).issue===0?'local':'media'
   stamina+=startDay(h,{use,borrow,peek},{turn,tracks:g.tracks,due:!!promise||due===turn,purse:pp?.balance??0,look:()=>hand(redraw,true)})
  }
- // Travel can lift every plan above the day's stamina about once in 700 campaigns. The day then starts with enough for the cheapest one.
+ // Travel and traits can put every plan over budget. Keep the day's original
+ // stamina if any complete plan is affordable, otherwise cover the cheapest one.
  function enough(dealt:Hand){
-  if(!pp||dealt.reduce((t,row)=>t+Math.min(...row.map(c=>c.cost)),1)<=stamina)return
-  stamina=Math.max(stamina,Math.min(...combinations(dealt).map(p=>assess(g,p,previous).cost)))
+  if(!pp)return
+  let cheapest=Infinity
+  for(const plan of combinations(dealt)){
+   const cost=assess(g,plan,previous).cost
+   if(cost<=stamina)return
+   cheapest=Math.min(cheapest,cost)
+  }
+  if(Number.isFinite(cheapest))stamina=cheapest
  }
  /** Your share at the start and after each day, for the office graph. */
  const trend:number[]=[]
