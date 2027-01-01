@@ -18,7 +18,7 @@ function resultsTable(labels,parent,kind=''){
  return values=>{
   const tr=element(body,'tr'),line=[]
   values.forEach((v,i)=>{
-   const {text=v,g,link,bold,delta}=v&&typeof v==='object'?v:{text:v}
+   const {text=v,g,link,bold,delta,sub,italicSub}=v&&typeof v==='object'?v:{text:v}
    if(g>=0){
     // A colour takes a narrow column of its own. Cells without one span both.
     if(!keyed.has(i)){keyed.add(i);for(const l of lines){l[i].colSpan=2;l[i].classList.add('party')}}
@@ -32,6 +32,7 @@ function resultsTable(labels,parent,kind=''){
    else if(link)cell.innerHTML=wl(text,link)
    else if(bold)element(cell,'b',text)
    else cell.textContent=text
+   if(sub){cell.append(document.createElement('br'));element(cell,italicSub?'em':'span',sub)}
    line.push(cell)
   })
   lines.push(line)
@@ -129,6 +130,21 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   ['29 April 2028','Polling day'],
   ['26 May 2028','Return of writs']
  ])addDates(row)
+ const pendulum=D.seats.flatMap(s=>{
+  const count=prevTcp({n:s.n})
+  if(!count)return []
+  const ab=count[0].pct>count[1].pct?count[0].ab:count[1].ab
+  const holder=TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab
+  return [{name:s.n,state:s.s,holder,margin:Math.abs(count[0].pct-count[1].pct)/2}]
+ }).sort((a,b)=>a.margin-b.margin).slice(0,10)
+ if(pendulum.length){
+  heading('pendulum','Pre-election pendulum','h3')
+  const details=element(story,'details')
+  details.className='seatChanges'
+  element(details,'summary','Most marginal seats entering 2028')
+  const addPend=table(['Division','2025 holder','2025 margin'],details)
+  for(const row of pendulum)addPend([{text:row.name+' ('+row.state+')',link:'Division of '+row.name},party(row.holder,shortParty(row.holder)),row.margin.toFixed(2)+'%'])
+ }
  heading('system','Electoral system')
  paragraph('Members of the House of Representatives were elected from single-member divisions by preferential voting. A party or coalition required 76 seats for an absolute majority.')
  paragraph('Senators were elected by proportional representation using the single transferable vote. Six seats in each state and both seats in each of the two mainland territories were contested.')
@@ -188,9 +204,20 @@ function renderElectionText(election,paragraphs,info,defeated,record){
  }
  if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',{text:0,bold:true},{delta:0}])
  addParty(['Total','100.00%',result.rows.length,''])
+ const turnoutText=[...document.querySelectorAll('#box table.wpib tr')].find(tr=>tr.querySelector('th')?.textContent?.trim()==='Turnout')?.querySelector('td')?.textContent?.match(/\d+\.\d+%/)?.[0]
  const coaNote=coalitionBreakdown(result.rows)
  const prefNote=preferenceFlows(result.votes,result.tpp)
- if(coaNote||prefNote)paragraph([coaNote,prefNote].filter(Boolean).join(' '))
+ const turnoutNote=turnoutText?'Turnout for the House of Representatives was '+turnoutText+' under compulsory voting.':''
+ if(turnoutNote||coaNote||prefNote)paragraph([turnoutNote,coaNote,prefNote].filter(Boolean).join(' '))
+ const coaRows=result.rows.filter(r=>r.winner==='COA')
+ if(coaRows.length){
+  const lnp=coaRows.filter(r=>r.state==='QLD').length,clp=coaRows.filter(r=>r.state==='NT').length,libNat=coaRows.length-lnp-clp
+  const addCoa=resultsTable(['Coalition component','Seats'],story,' plain')
+  addCoa([{text:'Liberal & National',g:GI('COA')},libNat])
+  if(lnp)addCoa([{text:'Liberal National (Qld)',g:GI('COA')},lnp])
+  if(clp)addCoa([{text:'Country Liberal (NT)',g:GI('COA')},clp])
+  addCoa([{text:'Coalition total',bold:true},{text:coaRows.length,bold:true}])
+ }
  paragraph('The Gallagher index of disproportionality for the House of Representatives result was '+gallagherIndex(result.votes,R.likeCount,result.rows.length)+'.')
  const bars=element(story,'div')
  bars.className='wikiBars'
@@ -210,6 +237,7 @@ function renderElectionText(election,paragraphs,info,defeated,record){
  }
  addState(['Total',...[0,1,2,3].map((_,i)=>result.rows.filter(row=>row.winner===['ALP','COA','GRN','ON'][i]).length),result.rows.filter(row=>!['ALP','COA','GRN','ON'].includes(row.winner)).length])
  heading('notable','Seats changing hands','h3')
+ const seatMeta=new Map(D.seats.map(s=>[s.n,s]))
  const changes=result.rows.flatMap(row=>{
   const count=prevTcp({n:row.name})
   if(!count)return []
@@ -218,7 +246,10 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   if(previous===row.winner)return []
   const prevMargin=Math.abs(count[0].pct-count[1].pct)/2
   const swing=prevMargin+row.margin
-  return [{...row,previous,prevMargin,swing}]
+  const held=HELDBY[row.name],orig=seatMeta.get(row.name)?.mem
+  const retired=!held||held==='—'
+  const prevMember=retired?(orig&&orig!=='—'?orig:''):held
+  return [{...row,previous,prevMargin,swing,prevMember,retired}]
  }).sort((a,b)=>a.name.localeCompare(b.name))
  paragraph('The winning party or grouping differed from the 2025 result in '+changes.length+' divisions. Liberal and National candidates are grouped as the Coalition. Independents are grouped together.')
  if(changes.length){
@@ -228,10 +259,11 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   const add=table(['Division','2025','2028','Swing'],details)
   for(const row of changes)add([
    {text:row.name,link:'Division of '+row.name},
-   party(row.previous,shortParty(row.previous)+' ('+row.prevMargin.toFixed(1)+'%)'),
+   {...party(row.previous,shortParty(row.previous)+' ('+row.prevMargin.toFixed(1)+'%)'),...(row.prevMember?{sub:row.prevMember,italicSub:row.retired}:{})},
    party(row.winner,shortParty(row.winner)+' ('+row.margin.toFixed(1)+'%)'),
    '+'+row.swing.toFixed(2)+'%'
   ])
+  if(changes.some(r=>r.retired))element(details,'p','Members listed in italics did not contest their seat at this election.')
  }
  paragraph(closest)
  const tight=[...result.rows].sort((a,b)=>a.margin-b.margin).slice(0,5)

@@ -116,4 +116,5 @@ test('Lead details, election night, Gallagher index, endorsements and aftermath 
  assert.equal(after.leaderSection[0].heading,'Defeat of Peter Dutton')
  assert.match(after.leaderSection[0].text,/second time in federal history/)
  assert.match(after.reaction,/immediate pressure/)
+ assert.match(after.reaction,/Internationally, leaders/)
 })

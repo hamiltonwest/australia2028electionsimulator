@@ -254,6 +254,8 @@ export function aftermathDetails(election,record,defeated){
  if(top&&bot&&top.n&&bot.n&&top.share!==bot.share)reactionBits.push('Regionally, '+(stateWords[top.st]??top.st)+' delivered the incoming government’s strongest share of seats, while '+(stateWords[bot.st]??bot.st)+' proved more resistant to the national trend.')
  const beatenCount=defeated.filter(x=>x.name&&x.name!=='—').length
  if(beatenCount)reactionBits.push('In total, '+beatenCount+' sitting member'+(beatenCount===1?'':'s')+' lost '+(beatenCount===1?'their seat':'their seats')+' to a rival party or independent challenger.')
+ const winnerName=plan.g===0?labor:coalition
+ reactionBits.push('Internationally, leaders including the Prime Ministers of New Zealand and the United Kingdom and the President of the United States issued statements congratulating '+winnerName+' on the outcome.')
  return {leaderSection,reaction:reactionBits.join(' ')}
 }
 
