@@ -125,7 +125,12 @@ export function leadDetails(election,record){
  if(cross>=12)bits.push('A '+cross+'-member crossbench was returned to the lower house, including '+g+' Greens and '+o+' One Nation MPs.')
  const partyName=code=>({ALP:'Labor',COA:'Coalition',GRN:'Greens',ON:'One Nation'}[code]||names[code]||code)
  for(const loss of leaderLosses){
-  bits.push(loss.name+' ('+loss.role+') lost the seat of '+loss.seat+' to '+partyName(loss.winner)+'.')
+  const precedent=loss.role==='Prime Minister'
+   ?', becoming only the third sitting Prime Minister since Federation—after Stanley Bruce in 1929 and John Howard in 2007—to lose their own seat'
+   :loss.role==='Leader of the Opposition'
+    ?', becoming only the second federal Opposition Leader in Australian history—after Peter Dutton in 2025—to lose their own seat at a general election'
+    :''
+  bits.push(loss.name+' ('+loss.role+') lost the seat of '+loss.seat+' to '+partyName(loss.winner)+precedent+'.')
  }
  const out=[]
  if(bits.length)out.push(bits.join(' '))
@@ -140,14 +145,46 @@ export function leadDetails(election,record){
 
 export function electionNight(election,record){
  const {result:{tpp}}=election
- const {plan,counts:[a,c],labor,coalition}=record
+ const {plan,counts:[a,c],labor,coalition,leaderLosses=[]}=record
  const winSeats=plan.g===0?a:c
  const govt=plan.g===0?'Labor':'the Coalition'
  const loser=plan.g===0?coalition:labor,winner=plan.g===0?labor:coalition
+ const loserLost=leaderLosses.some(l=>l.name===loser)
  if(plan.minority)return 'With neither major grouping reaching the 76-seat threshold on election night, the outcome remained undecided pending formal negotiations with the crossbench.'
  if(winSeats<=78)return 'Counting in several marginal divisions continued for days after polling day before '+govt+'’s narrow majority was confirmed, with '+winner+' claiming victory only after late postal and declaration votes were tallied.'
- if(winSeats>=88)return 'With a decisive national swing evident early in the count, television networks projected a '+govt+' victory within hours of polls closing in the eastern states. '+loser+' conceded defeat later that evening.'
- return 'Counting on election night showed a clear lead for '+govt+' ('+(plan.g===0?tpp:100-tpp).toFixed(2)+'% two-party-preferred), with '+loser+' conceding defeat and '+winner+' claiming victory later that night.'
+ if(winSeats>=88)return 'With a decisive national swing evident shortly after 8:00 pm AEST, television networks projected a '+govt+' victory within hours of polls closing in the eastern states. '+loser+' conceded defeat later that evening and announced they would step down as party leader.'
+ return 'Counting on election night showed a clear lead for '+govt+' ('+(plan.g===0?tpp:100-tpp).toFixed(2)+'% two-party-preferred), with '+loser+' conceding defeat around 10:30 pm AEST'+(loserLost?' after losing their own seat':'')+' and '+winner+' claiming victory later that night.'
+}
+
+export function coalitionBreakdown(rows){
+ const coa=rows.filter(r=>r.winner==='COA')
+ if(!coa.length)return ''
+ const lnp=coa.filter(r=>r.state==='QLD').length
+ const clp=coa.filter(r=>r.state==='NT').length
+ const rest=coa.length-lnp-clp
+ const parts=[]
+ if(lnp)parts.push(lnp+' by the Liberal National Party in Queensland')
+ if(clp)parts.push(clp+' by the Country Liberal Party in the Northern Territory')
+ if(rest)parts.push(rest+' by Liberal and National members in the remaining states and territories')
+ return 'Of the Coalition’s '+coa.length+' seats, '+new Intl.ListFormat('en-AU').format(parts)+'.'
+}
+
+export function preferenceFlows(votes,tpp){
+ const alp=votes.ALP||0,coa=votes.COA||0,minor=100-alp-coa
+ if(minor<=1)return ''
+ const raw=50+((2*tpp-100)-(alp-coa))/(2*minor)*100
+ const toAlp=Math.max(5,Math.min(95,raw))
+ return 'After the distribution of preferences from minor parties and independents, an estimated '+toAlp.toFixed(1)+'% of non-major-party preferences flowed to Labor and '+(100-toAlp).toFixed(1)+'% to the Coalition.'
+}
+
+export function pollingNote(polls,tpp){
+ if(!polls?.length)return ''
+ const last=polls.at(-1).tpp,diff=tpp-last
+ if(Math.abs(diff)>=2.5){
+  return 'Final published opinion polling underestimated '+(diff>0?'Labor':'the Coalition')+'’s national two-party-preferred vote by '+Math.abs(diff).toFixed(1)+' percentage points, echoing earlier polling misses such as 1993 and 2019.'
+ }
+ if(Math.abs(diff)<=1)return 'Final published opinion polling closely tracked the national two-party-preferred outcome within one percentage point.'
+ return ''
 }
 
 export function gallagherIndex(votes,counts,totalSeats){
@@ -165,28 +202,44 @@ export function gallagherIndex(votes,counts,totalSeats){
 
 export function endorsementsFor(election){
  const tpp=election.result.tpp
- const papers=[
+ return [
   ['The Australian','National','News Corp',tpp>=54.5?'Labor':'Coalition'],
-  ['Australian Financial Review','National','Nine Entertainment',tpp>=55?'Labor':'Coalition'],
+  ['Australian Financial Review','National','Nine Entertainment',tpp>=55.5?'Labor':'Coalition'],
   ['The Sydney Morning Herald','Sydney','Nine Entertainment',tpp<=47.5?'Coalition':'Labor'],
-  ['The Age','Melbourne','Nine Entertainment',tpp<=47.5?'Coalition':'Labor'],
+  ['The Age','Melbourne','Nine Entertainment',tpp<=46.5?'No endorsement':'Labor'],
   ['Herald Sun','Melbourne','News Corp',tpp>=56?'Labor':'Coalition'],
-  ['The Daily Telegraph','Sydney','News Corp',tpp>=56?'Labor':'Coalition'],
-  ['The Courier-Mail','Brisbane','News Corp',tpp>=55.5?'Labor':'Coalition'],
+  ['The Daily Telegraph','Sydney','News Corp',tpp>=54?'Labor':'Coalition'],
+  ['The Courier-Mail','Brisbane','News Corp',tpp>=53.5?'Labor':'Coalition'],
+  ['The Mercury','Hobart','News Corp','No endorsement'],
   ['The West Australian','Perth','Seven West Media',tpp>=52?'Labor':'Coalition'],
   ['Guardian Australia','National','Guardian Media',tpp<=45?'No endorsement':'Labor']
  ]
- return papers
+}
+
+export function endorsementSummary(election){
+ const rows=endorsementsFor(election)
+ const alp=rows.filter(r=>r[3]==='Labor').length
+ const coa=rows.filter(r=>r[3]==='Coalition').length
+ if(alp>coa)return 'Major metropolitan and national mastheads leaned towards Labor in the final week of the campaign, citing cost-of-living relief and incumbency stability, while conservative outlets backing the Coalition focused on economic management.'
+ if(coa>alp)return 'Most major commercial mastheads endorsed the Coalition, arguing for fiscal restraint and stronger economic management, while Labor retained backing from progressive and Nine metropolitan titles on climate and social policy.'
+ return 'Editorial endorsements were evenly divided across major Australian mastheads, with several outlets declining to endorse either major party.'
 }
 
 export function aftermathDetails(election,record,defeated){
  const {result:{rows,names}}=election
  const {plan,counts:[a,c],labor,coalition,leaderLosses=[]}=record
- const partyName=code=>({ALP:'Labor',COA:'the Coalition',GRN:'the Greens',ON:'One Nation',IND:'an independent'}[code]||names[code]||code)
- const leaderSection=leaderLosses.map(loss=>({
-  heading:'Defeat of '+loss.name,
-  text:loss.name+', '+loss.role+', was defeated in '+loss.seat+' by '+partyName(loss.winner)+' candidate'+(loss.winnerName?' '+loss.winnerName:'')+', becoming one of the highest-profile casualties of the election.'
- }))
+ const partyName=code=>({ALP:'Labor',COA:'the Coalition',GRN:'Greens',ON:'One Nation',IND:'an independent'}[code]||names[code]||code)
+ const leaderSection=leaderLosses.map(loss=>{
+  const extra=loss.role==='Prime Minister'
+   ?' It marked only the third time since Federation that a sitting Prime Minister lost their own seat.'
+   :loss.role==='Leader of the Opposition'
+    ?' It was only the second time in federal history that an Opposition Leader was defeated in their own division.'
+    :''
+  return {
+   heading:'Defeat of '+loss.name,
+   text:loss.name+', '+loss.role+', was defeated in '+loss.seat+' by '+partyName(loss.winner)+' candidate'+(loss.winnerName?' '+loss.winnerName:'')+', becoming one of the highest-profile casualties of the election.'+extra
+  }
+ })
  const stateSwings=['NSW','VIC','QLD','WA','SA'].map(st=>{
   const stRows=rows.filter(r=>r.state===st)
   const share=stRows.length?stRows.filter(r=>r.winner===(plan.g===0?'ALP':'COA')).length/stRows.length:0

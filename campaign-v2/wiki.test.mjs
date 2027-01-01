@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {formation,report,successor,agreement,campaignStory,terms,compare,leadDetails,electionNight,gallagherIndex,endorsementsFor,aftermathDetails} from './wikiStory.js'
+import {formation,report,successor,agreement,campaignStory,terms,compare,leadDetails,electionNight,gallagherIndex,endorsementsFor,aftermathDetails,coalitionBreakdown,preferenceFlows,pollingNote,endorsementSummary} from './wikiStory.js'
 import {coverageOf} from './wikiCoverage.ts'
 import {keep,pastElections} from './wikiArchive.ts'
 
@@ -107,8 +107,13 @@ test('Lead details, election night, Gallagher index, endorsements and aftermath 
  assert.match(lead,/needing 11 votes from the 18-member crossbench/)
  assert.match(electionNight(election,record),/projected a Labor victory within hours/)
  assert.ok(Number(gallagherIndex(election.result.votes,record.counts,150))>0)
- assert.equal(endorsementsFor(election).length,9)
+ assert.equal(endorsementsFor(election).length,10)
+ assert.match(endorsementSummary(election),/Major metropolitan|Editorial/)
+ assert.match(coalitionBreakdown([{state:'QLD',winner:'COA'},{state:'NT',winner:'COA'},{state:'NSW',winner:'COA'}]),/Liberal National Party in Queensland.*Country Liberal Party/)
+ assert.match(preferenceFlows({ALP:36,COA:30},55.5),/flowed to Labor/)
+ assert.match(pollingNote([{tpp:51.5}],55.5),/underestimated Labor/)
  const after=aftermathDetails(election,record,[{name:'Peter Dutton',seat:'Dickson',winner:'ALP',from:1}])
  assert.equal(after.leaderSection[0].heading,'Defeat of Peter Dutton')
+ assert.match(after.leaderSection[0].text,/second time in federal history/)
  assert.match(after.reaction,/immediate pressure/)
 })

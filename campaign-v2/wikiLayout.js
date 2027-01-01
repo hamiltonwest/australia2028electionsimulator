@@ -114,7 +114,11 @@ function renderElectionText(election,paragraphs,info,defeated,record){
  if(record)for(const extra of leadDetails(election,record))paragraph(extra)
  heading('background','Background')
  heading('previous','Previous election','h3')
- paragraph('At the 2025 federal election, the Australian Labor Party, led by Anthony Albanese, was returned for a second term. Labor won 94 of the 150 seats in the House of Representatives. The Liberal–National Coalition, led by Peter Dutton, won 43 seats.')
+ paragraph('At the 2025 federal election, the Australian Labor Party, led by Anthony Albanese, was returned for a second term with 55.22% of the two-party-preferred vote. Labor won 94 of the 150 seats in the House of Representatives, the Liberal–National Coalition under Peter Dutton won 43 seats, the Greens won 1 seat, and 12 seats were won by independents and minor parties.')
+ heading('composition','Composition of parliament','h3')
+ paragraph('Entering the 2028 election, the 48th Parliament opened with Labor holding a commanding 94-seat majority against 43 Coalition MPs and a 13-member crossbench.'+(election.took?' During the parliamentary term, '+(election.side==='ALP'?S.ldr.Labor:S.ldr.Coalition)+' replaced '+election.took+' in a party leadership ballot.':''))
+ heading('election-date','Election date','h3')
+ paragraph('Under Section 28 of the Constitution, the House of Representatives continues for a maximum of three years from its first sitting, while Section 32 requires writs to be issued within ten days of dissolution. Polling day was fixed for Saturday, 29 April 2028 following a 36-day campaign.')
  heading('timeline','Key dates','h3')
  const addDates=resultsTable(['Date','Event'],story,' words plain')
  for(const row of [
@@ -147,17 +151,31 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   if(election.campaign.polls){
    heading('polling','Opinion polling','h3')
    paragraph('Forecasts of the two-party-preferred vote and seats in the House of Representatives, with the election result.')
+   const pNote=pollingNote(election.campaign.polls,result.tpp)
+   if(pNote)paragraph(pNote)
    const add=table(['Date','Labor','Coalition','Seats (L–C)'])
    const line=(date,tpp,l,c)=>add([date.replace(' April',' Apr'),tpp.toFixed(1)+'%',(100-tpp).toFixed(1)+'%',l+'–'+c])
    for(const p of election.campaign.polls)line(p.date,p.tpp,p.labor,p.coalition)
    line('Result',result.tpp,R.likeCount[0],R.likeCount[1])
   }
   heading('endorsements','Newspaper endorsements','h3')
+  paragraph(endorsementSummary(election))
   const addEndorse=resultsTable(['Newspaper','Publisher','Endorsement'],story,' words plain')
   for(const [paper,,pub,who] of endorsementsFor(election))addEndorse([paper,pub,who])
  }
  heading('results','Results')
  heading('house','House of Representatives','h3')
+ const govSeats=R.likeCount[R.plan.g]||0,oppSeats=R.likeCount[1-R.plan.g]||0,crossHouse=150-govSeats-oppSeats
+ const comp=element(story,'div')
+ comp.className='wikiCompBar'
+ for(const [label,n,color] of [
+  [(R.plan.g===0?'Government (Labor)':'Government (Coalition)')+': '+govSeats,govSeats,col(R.plan.g)],
+  [(R.plan.g===0?'Opposition (Coalition)':'Opposition (Labor)')+': '+oppSeats,oppSeats,col(1-R.plan.g)],
+  ['Crossbench: '+crossHouse,crossHouse,'#777']
+ ]){
+  const chip=element(comp,'span',label)
+  chip.style.borderLeftColor=color
+ }
  paragraph(vote)
  if(record)paragraph(electionNight(election,record))
  const addParty=table(['Party','First preferences','Seats','Change'])
@@ -170,6 +188,9 @@ function renderElectionText(election,paragraphs,info,defeated,record){
  }
  if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',{text:0,bold:true},{delta:0}])
  addParty(['Total','100.00%',result.rows.length,''])
+ const coaNote=coalitionBreakdown(result.rows)
+ const prefNote=preferenceFlows(result.votes,result.tpp)
+ if(coaNote||prefNote)paragraph([coaNote,prefNote].filter(Boolean).join(' '))
  paragraph('The Gallagher index of disproportionality for the House of Representatives result was '+gallagherIndex(result.votes,R.likeCount,result.rows.length)+'.')
  const bars=element(story,'div')
  bars.className='wikiBars'
@@ -193,15 +214,23 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   if(!count)return []
   const ab=count[0].pct>count[1].pct?count[0].ab:count[1].ab
   const previous=TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab
-  return previous===row.winner?[]:[{...row,previous}]
+  if(previous===row.winner)return []
+  const prevMargin=Math.abs(count[0].pct-count[1].pct)/2
+  const swing=prevMargin+row.margin
+  return [{...row,previous,prevMargin,swing}]
  }).sort((a,b)=>a.name.localeCompare(b.name))
  paragraph('The winning party or grouping differed from the 2025 result in '+changes.length+' divisions. Liberal and National candidates are grouped as the Coalition. Independents are grouped together.')
  if(changes.length){
   const details=element(story,'details')
   details.className='seatChanges'
   element(details,'summary','Changes by electoral division')
-  const add=table(['Division','2025','2028','Margin'],details)
-  for(const row of changes)add([{text:row.name,link:'Division of '+row.name},party(row.previous,shortParty(row.previous)),party(row.winner,shortParty(row.winner)),row.margin.toFixed(2)+'%'])
+  const add=table(['Division','2025','2028','Swing'],details)
+  for(const row of changes)add([
+   {text:row.name,link:'Division of '+row.name},
+   party(row.previous,shortParty(row.previous)+' ('+row.prevMargin.toFixed(1)+'%)'),
+   party(row.winner,shortParty(row.winner)+' ('+row.margin.toFixed(1)+'%)'),
+   '+'+row.swing.toFixed(2)+'%'
+  ])
  }
  paragraph(closest)
  const tight=[...result.rows].sort((a,b)=>a.margin-b.margin).slice(0,5)
@@ -225,7 +254,20 @@ function renderElectionText(election,paragraphs,info,defeated,record){
  const parties=S2.groups.map((p,i)=>({name:p.n,n:total[i]})).filter(p=>p.n===largest)
  const govSen=total[R.plan.g]||0,oppSen=total[1-R.plan.g]||0,crossSen=76-govSen-oppSen
  const senBalance=govSen>=39?' The incoming government secured an outright majority in the upper house.':' The government required '+(39-govSen)+' votes from the '+crossSen+'-member crossbench to pass legislation opposed by '+(R.plan.g===0?'the Coalition':'Labor')+' ('+oppSen+' seats).'
- paragraph('Following the half-Senate election, '+new Intl.ListFormat('en-AU').format(parties.map(p=>p.name))+' held '+largest+' of the 76 seats'+(parties.length>1?' each':'')+'. '+(largest<39?'No party or coalition held the 39 seats required for a majority.':'')+senBalance)
+ paragraph('Following the half-Senate election for 40 of the 76 seats, '+new Intl.ListFormat('en-AU').format(parties.map(p=>p.name))+' held '+largest+' of the 76 seats'+(parties.length>1?' each':'')+'. '+(largest<39?'No party or coalition held the 39 seats required for a majority.':'')+senBalance)
+ if(R.senCentral.st?.length){
+  const addSen=table(['Party','Won','Not up','Total'])
+  const senOrder=S2.groups.map((_,i)=>i).filter(i=>total[i]||S2.cont[i]).sort((a,b)=>total[b]-total[a])
+  let wonSum=0,contSum=0
+  for(const i of senOrder){
+   const won=R.senCentral.st.reduce((s,st)=>s+(st.won?.[i]||0),0)
+   const notUp=S2.cont[i]||0
+   wonSum+=won;contSum+=notUp
+   const grp=S2.groups[i]
+   addSen([{text:grp.n,g:GI(grp.ab)>=0?GI(grp.ab):undefined,link:grp.n},won,notUp,{text:total[i],bold:true}])
+  }
+  addSen(['Total',wonSum,contSum,76])
+ }
  const beaten=defeated.filter(x=>x.name&&x.name!=='—')
  const after=record?aftermathDetails(election,record,defeated):{leaderSection:[],reaction:''}
  if(R.plan.minority||beaten.length||after.leaderSection.length||after.reaction)heading('aftermath','Aftermath')
@@ -250,6 +292,20 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   const add=table(['Member','Division','Held by','Won by'],details)
   for(const x of beaten)add([x.name,{text:x.seat,link:'Division of '+x.seat},party(x.from,shortParty(P[x.from].ab)),party(x.winner,shortParty(x.winner))])
  }
+ heading('see-also','See also')
+ const seeList=element(story,'ul')
+ seeList.className='wikiSeeAlso'
+ for(const [label,target] of [
+  ['2025 Australian federal election','2025 Australian federal election'],
+  ['Elections in Australia','Elections in Australia'],
+  ['Australian Electoral Commission','Australian Electoral Commission'],
+  ['Opinion polling for the next Australian federal election','Opinion polling for the next Australian federal election']
+ ]){
+  const li=element(seeList,'li')
+  li.innerHTML=wl(label,target)
+ }
+ heading('notes','Notes')
+ paragraph('This article is a simulated record generated from a single playthrough of electionsimulator2028.au. Seat counts, preferences, Senate totals, and endorsements reflect the simulated campaign rather than a real-world forecast.')
 }
 
 const playedOn=at=>new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(at))
