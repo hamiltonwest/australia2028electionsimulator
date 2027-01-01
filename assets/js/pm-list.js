@@ -2402,6 +2402,20 @@ window.pmListHTML=function(info){
         const mps=chosenTier.filter(x=>x.chamber==='mp');
         if(mps.length&&(mps.length===chosenTier.length||(h2%100)<78))finalPool=mps;
       }
+      const rolePol={Treasurer:'economy',Defence:'defence','Home Affairs':'migration'}[role];
+      if(rolePol){
+        const cabArea={
+          'Jim Chalmers':['economy'],'Katy Gallagher':['economy'],'Don Farrell':['economy'],'Amanda Rishworth':['economy'],'Anne Aly':['economy'],'Tim Ayres':['economy'],'Daniel Mulino':['economy'],'Patrick Gorman':['economy'],'Andrew Leigh':['economy'],'Kristy McBain':['economy'],
+          'Tim Wilson':['economy'],'Claire Chandler':['economy'],'Jane Hume':['economy'],'Jacinta Nampijinpa Price':['economy','education'],'Aaron Violi':['economy','energy'],'Tony Pasin':['economy'],'Maria Kovacic':['economy'],'Simon Kennedy':['economy','defence'],'Rick Wilson':['economy'],'Dean Smith':['economy'],
+          'Richard Marles':['defence'],'Pat Conroy':['defence'],'Matt Keogh':['defence'],'Peter Khalil':['defence'],'James Paterson':['defence'],'Phillip Thompson':['defence'],'Jessica Collins':['defence'],
+          'Tony Burke':['migration'],'Matt Thistlethwaite':['migration'],'Julian Hill':['migration','education'],'Andrew Hastie':['migration'],'Dave Sharma':['migration']
+        };
+        const pols=['health','housing','economy','energy','defence','migration','climate','education'];
+        const fixedPol=s=>{let fh=2166136261;for(const c of s){fh=Math.imul(fh^c.charCodeAt(0),16777619)>>>0;}fh^=fh>>>13;return Math.imul(fh,1274126177)>>>0;};
+        const hasPol=nm=>(cabArea[nm]||[pols[fixedPol(nm+'p')%pols.length]]).includes(rolePol);
+        const pref=finalPool.filter(x=>hasPol(x.name));
+        if(pref.length&&((h2>>>20)%100)<80)finalPool=pref;
+      }
       const ch=finalPool[(h2>>>8)%finalPool.length];
       taken.add(ch.name);
       return hasPartner?[role,ch.name,oppSeatFmt(ch,ch.name,tg),tagFor(ch,tg,rb,natOnly,libOnly)]:[role,ch.name,oppSeatFmt(ch,ch.name,tg)];
