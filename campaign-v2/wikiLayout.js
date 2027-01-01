@@ -130,12 +130,13 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   ['29 April 2028','Polling day'],
   ['26 May 2028','Return of writs']
  ])addDates(row)
+ const seatState=new Map(result.rows.map(r=>[r.name,r.state]))
  const pendulum=D.seats.flatMap(s=>{
   const count=prevTcp({n:s.n})
   if(!count)return []
   const ab=count[0].pct>count[1].pct?count[0].ab:count[1].ab
   const holder=TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab
-  return [{name:s.n,state:s.s,holder,margin:Math.abs(count[0].pct-count[1].pct)/2}]
+  return [{name:s.n,state:seatState.get(s.n)||'',holder,margin:Math.abs(count[0].pct-count[1].pct)/2}]
  }).sort((a,b)=>a.margin-b.margin).slice(0,10)
  if(pendulum.length){
   heading('pendulum','Pre-election pendulum','h3')
@@ -143,7 +144,7 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   details.className='seatChanges'
   element(details,'summary','Most marginal seats entering 2028')
   const addPend=table(['Division','2025 holder','2025 margin'],details)
-  for(const row of pendulum)addPend([{text:row.name+' ('+row.state+')',link:'Division of '+row.name},party(row.holder,shortParty(row.holder)),row.margin.toFixed(2)+'%'])
+  for(const row of pendulum)addPend([{text:row.name+(row.state?' ('+row.state+')':''),link:'Division of '+row.name},party(row.holder,shortParty(row.holder)),row.margin.toFixed(2)+'%'])
  }
  heading('system','Electoral system')
  paragraph('Members of the House of Representatives were elected from single-member divisions by preferential voting. A party or coalition required 76 seats for an absolute majority.')
@@ -247,8 +248,8 @@ function renderElectionText(election,paragraphs,info,defeated,record){
   const prevMargin=Math.abs(count[0].pct-count[1].pct)/2
   const swing=prevMargin+row.margin
   const held=HELDBY[row.name],orig=seatMeta.get(row.name)?.mem
-  const retired=!held||held==='—'
-  const prevMember=retired?(orig&&orig!=='—'?orig:''):held
+  const retired=held==='—'||(!held&&(!orig||orig==='—'))
+  const prevMember=retired?(orig&&orig!=='—'?orig:''):(held||orig)
   return [{...row,previous,prevMargin,swing,prevMember,retired}]
  }).sort((a,b)=>a.name.localeCompare(b.name))
  paragraph('The winning party or grouping differed from the 2025 result in '+changes.length+' divisions. Liberal and National candidates are grouped as the Coalition. Independents are grouped together.')

@@ -73,6 +73,7 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader .seatChanges{overflow:hidden;border:1px solid var(--rule);background:#f8f9fa;margin:.7em 0;font:14px/1.5 sans-serif}
 #reader .seatChanges summary{cursor:pointer;color:var(--link);padding:.55em .75em}
 #reader .seatChanges .resultsTable{max-height:45vh;margin:0}
+#reader .seatChanges>p{margin:0;padding:.45em .75em;font-size:13px;color:#54595d;border-top:1px solid var(--rule)}
 @media(max-width:980px){#reader .attribution:after{content:' · Simulated history';color:#54595d}}
 @media(max-width:600px){
  #reader .titleBar h1{font-size:27px}
