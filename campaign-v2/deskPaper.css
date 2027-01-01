@@ -63,12 +63,13 @@
 }
 .cdesk .tall .dkPage.front .dkGo svg{width:3.6cqw;height:2.7cqw;flex:none}
 
-/* The story runs beneath the caption and down to the shadow at the fold. */
+/* The folded story continues on angled strips below the last flat line. */
 .cdesk .npPhoneStory figure img{aspect-ratio:2.65}
 .cdesk .npPhoneStory figcaption{margin-top:.9cqw}
 .cdesk .npPhoneStory .npMain{gap:1.4cqw}
 .cdesk .npPhoneStory .npMain .npCols{--fine:2.1cqw;margin-bottom:-1.6cqw}
 .cdesk .npPhoneStory .npMain .npCols>div{column-gap:1.8cqw}
+.npFoldStrip{pointer-events:none;user-select:none}
 .cdesk .npPhoneStory aside{gap:1.2cqw}
 .cdesk .npPhoneStory aside p{font-size:2.2cqw;text-align:left}
 .cdesk .tall .dkItem:focus-visible .dkGo{outline-color:#363129;outline-offset:1px}

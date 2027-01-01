@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Phone main menu.** The folded newspaper fits the masthead and headline to one line each, updating when the font or page width changes. The folded front page sets collection counts beside Play and runs the main story under the map into the fold.
+**Phone main menu.** The folded newspaper fits the masthead and headline to one line each, updating when the font or page width changes. The folded front page sets collection counts beside Play and bends the main story around the bottom edge. Play flips the folded paper over to reveal setup on its back.
 
 **Beta starters.** Blank collections get leader editions for Anthony Albanese and Angus Taylor, plus one random sitting Liberal candidate and one random sitting Labor candidate. The draw is saved with the profile.
 

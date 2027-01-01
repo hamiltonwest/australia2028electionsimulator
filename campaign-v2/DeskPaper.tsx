@@ -1,6 +1,6 @@
 // The newspaper on the menu's desk. A computer shows the whole broadsheet, a phone shows it folded in half, so the columns run off over the fold.
 // Every size is a share of the page's width, so it's laid out the same however big it's printed.
-import {Fragment,useLayoutEffect,useRef,type ReactNode} from 'react'
+import {Fragment,useLayoutEffect,useRef,type CSSProperties,type ReactNode} from 'react'
 import {Boot} from './collection/Store'
 import './deskPaper.css'
 
@@ -17,6 +17,31 @@ const LEAD=['The writs are out, the corflutes are up and somebody has already pa
  'What happens next is anyone’s guess. The map on this page will not look like this when the counting is done. Seats that were safe are being called interesting. Seats that were interesting are being called at dinner time.',
  'Candidates have until Friday to nominate. They will need a seat, a slogan and shoes they do not mind losing. A sense of humour is optional, though those who have been through it before recommend packing two.',
  'Polls open at eight. The barbecue will be lit well before that, and the onions will be on the bottom, where they belong.']
+// Bend one continuous column layout into five strips, from face-up to nearly edge-on.
+const foldBand=7
+const foldAngles=[8,24,42,60,76]
+const foldLength=foldBand*foldAngles.length
+const projected=(angle:number)=>foldBand*Math.cos(angle*Math.PI/180)
+const foldedHeight=foldAngles.reduce((height,angle)=>height+projected(angle),0)
+function FoldedLead(){
+ const copy=LEAD.slice(0,2).map((paragraph,i)=><p className={i?'':'drop'} key={i}>{shy(paragraph)}</p>)
+ const style={columnCount:2,bottom:foldedHeight-foldLength} as const
+ return <div className="npCols npFoldedLead">
+  <div style={{...style,clipPath:`inset(0 0 ${foldLength}px)`}}>{copy}</div>
+  {foldAngles.map((angle,i)=>{
+   const start=i*foldBand
+   const shift=foldAngles.slice(0,i).reduce((height,previous)=>height+projected(previous),0)-start
+   const top=`calc(100% - ${foldLength-start}px)`
+   const strip:CSSProperties={
+    ...style,
+    clipPath:`inset(${top} 0 ${foldLength-start-foldBand}px)`,
+    transformOrigin:`center ${top}`,
+    transform:`translateY(${shift}px) rotateX(${-angle}deg)`
+   }
+   return <div key={angle} className="npFoldStrip" aria-hidden="true" style={strip}>{copy}</div>
+  })}
+ </div>
+}
 const EMPTY=['Every seat in the House was free yesterday, and for once nobody interjected.',
  'The green benches will stay empty until voters decide who gets to fall asleep on them. Cleaners reported finding eleven pens, a lost speech and half a lamington.',
  'The lamington has been claimed by both sides.',
@@ -89,7 +114,7 @@ export function FrontPage({whole,play,collection}:{/** Open full length, rather 
    <div className="npTier npPhoneStory">
     <div className="npMain">
      <figure><img src="../assets/menu/front.webp" alt="" draggable={false}/><figcaption>Electorates in play as nominations open.</figcaption></figure>
-     <Cols n={2} of={LEAD} drop/>
+     <FoldedLead/>
     </div>
     <aside>
      <h3><span className="npFitText">The Shortlist</span></h3>

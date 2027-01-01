@@ -100,3 +100,16 @@
 /* Browsers don't smooth the edge of a tilted layer, only what is drawn inside it. A hairline of almost nothing around each one gives them an edge to smooth. */
 .dkSide,.dkTop,.dkSheet,.dkOut,.dkPage,.dkSlab,.dkPhone,.dkBase .top,.dkLid,.dkLid .shopLid,.dkBook .face,.dkNote>span{outline:2px solid #6a44200a}
 .dkReal.far{transition:opacity calc(.3s*var(--pace)) ease calc(.12s*var(--pace))}.to-binder .dkReal.far{opacity:0}
+
+/* The phone's folded paper turns over in place to reveal the printed setup. */
+.tall .dkLeaf{transform-origin:50% 50%}
+.tall.to-paper .dkLeaf{
+ transform:translateZ(calc(var(--thick)*1px + 1px)) rotateY(-180deg);
+ animation:dkFlipFolded calc(.68s*var(--pace)) cubic-bezier(.5,.05,.25,1) both
+}
+@keyframes dkFlipFolded{
+ from{transform:translateZ(calc(var(--thick)*1px + .5px)) rotateY(0)}
+ 50%{transform:translateZ(calc(var(--thick)*1px + 48px)) rotateY(-90deg)}
+ to{transform:translateZ(calc(var(--thick)*1px + 1px)) rotateY(-180deg)}
+}
+.tall .dkPage.foldedBack{display:grid;place-items:center}
