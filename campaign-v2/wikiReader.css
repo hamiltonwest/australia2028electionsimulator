@@ -102,6 +102,7 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 
 #reader .resultsTable.words td{text-align:left}
 #reader .resultsTable.words tbody th{white-space:nowrap}
+@media(max-width:600px){#reader .resultsTable.words tbody th{white-space:normal}}
 #pastNote{margin:0 0 10px;padding:8px 12px;background:#f8f9fa;border:1px solid var(--rule);font-size:14px}
 #pastNote[hidden]{display:none}
 #reader :is(.pastList,#pastNote) button{font:600 14px/1.2 sans-serif;color:var(--link);background:#fff;border:1px solid var(--rule);border-radius:2px;padding:0 12px;min-height:36px;cursor:pointer}
@@ -127,3 +128,11 @@ html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 /* The sandbox draws a second line for its sticky header. The article scrolls as one page, so one line is enough. */
 #reader .pmlist table.pmt tbody tr th{position:static!important;box-shadow:none!important}
 .wikiView[hidden]{display:none}#reader .wikiView>.wikiHeader{margin-top:0}
+#reader .wlost{display:block;font-size:12px;color:#54595d}
+#reader .wikiBars{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:1em 0}
+#reader .wikiBarCard{background:#f8f9fa;border:1px solid var(--rule);padding:10px 12px}
+#reader .wikiBarCard h4{margin:0 0 8px;font:bold 14px/1.3 sans-serif;color:#202122;text-align:center}
+#reader .wikiBarRow{margin:6px 0}
+#reader .wikiBarMeta{display:flex;justify-content:space-between;gap:8px;font:13px/1.3 sans-serif;color:#202122;margin-bottom:2px;font-variant-numeric:tabular-nums}
+#reader .wikiBarTrack{height:12px;background:#eaecf0;border:1px solid #c8ccd1;overflow:hidden}
+#reader .wikiBarFill{height:100%}

@@ -79,22 +79,28 @@ export function report(election,record){
  const party=code=>({COA:'the Coalition',ALP:'Labor',ON:'One Nation',GRN:'the Greens',IND:'an independent'}[code]||names[code]||code)
  const pct=v=>v.toFixed(2)+'%'
  const change=(now,then)=>now===then?'unchanged from 2025':Math.abs(now-then)+(now>then?' more':' fewer')+' than in 2025'
+ const winSeats=plan.g===0?a:c
+ const swing=tpp-tpp25
+ const landslide=!plan.minority&&(winSeats>=88||(winSeats>=82&&Math.abs(swing)>=4.5))
+ const narrow=!plan.minority&&winSeats<=78
  const lead='The 2028 Australian federal election was held on Saturday, 29 April 2028, to elect members of the 49th Parliament of Australia. All 150 seats in the House of Representatives and 40 of the 76 seats in the Senate were contested.'
  const incumbent='The incumbent Australian Labor Party, led by Prime Minister '+labor+(election.took&&side==='ALP'?', who had replaced '+election.took+' in a leadership ballot':'')
- const opposition='the Liberal–National Coalition, led by '+coalition+(election.took&&side==='COA'?', who had replaced '+election.took+' as Liberal leader'  :'')
+ const opposition='the Liberal–National Coalition, led by '+coalition+(election.took&&side==='COA'?', who had replaced '+election.took+' as Liberal leader':'')
  const govt=plan.g===0?'Labor':'The Coalition'
  const outcomeText=plan.minority?'The election resulted in a hung parliament. '+govt+' formed a minority government'+(plan.g===0?' for a third consecutive term.':', ending six years of Labor government.'):
-  plan.g===0?incumbent+', was returned for a third consecutive term, defeating '+opposition+'.':
-  'The Australian Labor Party government of '+labor+' was defeated by '+opposition+'. Labor had held office since 2022.'
+  plan.g===0?incumbent+', was returned for a third consecutive term'+(landslide?' in a landslide':narrow?', narrowly retaining its majority':'')+', defeating '+opposition+'.':
+  'The Australian Labor Party government of '+labor+' was defeated by '+opposition+(landslide?' in a landslide':narrow?' by a narrow margin':'')+'. Labor had held office since 2022.'
  const support=plan.partners.length?' '+govt+' secured confidence and supply from '+agreement(plan,names)+', bringing its support to '+plan.total+' members.':''
  const speaker=plan.speaker?' With the House evenly divided, the election of a Speaker from outside the government bloc gave it a 75–74 advantage on the floor.':''
  const majority=a===76||c===76?' The government won exactly the 76 seats required for a majority.':''
  const succession=pm?replaced?' After '+replaced+' lost their seat, '+pm+' was elected party leader and became prime minister.':' '+pm+(pm===labor?' continued as':' became')+' prime minister.':' The succession to the prime ministership remained unresolved.'
- const house='Labor won '+a+' seats, '+change(a,last[0])+'. The Coalition won '+c+', '+change(c,last[1])+'. Of the '+(150-a-c)+' seats won outside the two major groups, '+g+' went to the Greens and '+o+' to One Nation.'+majority+(plan.minority?'':succession)
- const swing=tpp-tpp25
+ const otherCross=150-a-c-g-o
+ const crossTail=otherCross>0?', with '+otherCross+' won by independents and minor parties':''
+ const house='Labor won '+a+' seats, '+change(a,last[0])+'. The Coalition won '+c+', '+change(c,last[1])+'. Of the '+(150-a-c)+' seats won outside the two major groups, '+g+' went to the Greens and '+o+' to One Nation'+crossTail+'.'+majority+(plan.minority?'':succession)
  const vote='On first preferences, Labor received '+pct(votes.ALP||0)+' of the national vote and the Coalition received '+pct(votes.COA||0)+'. After the distribution of preferences, Labor recorded '+pct(tpp)+' of the national two-party-preferred vote'+(Math.abs(swing)<.005?', unchanged from 2025.':', a swing of '+Math.abs(swing).toFixed(2)+' percentage points towards '+(swing>0?'Labor':'the Coalition')+' since 2025.')+((a>=76&&tpp<50)||(c>=76&&tpp>50)?' The party grouping with a majority of seats received less than half of the two-party-preferred vote.':'')
  const closest=rows.reduce((x,y)=>x.margin<y.margin?x:y)
- const close='The closest contest was in '+closest.name+' ('+closest.state+'), where '+party(closest.winner)+' defeated '+party(closest.runner)+' by a margin of '+closest.margin.toFixed(2)+' percentage points.'
+ const tightCount=rows.filter(r=>r.margin<1).length
+ const close='The closest contest was in '+closest.name+' ('+closest.state+'), where '+party(closest.winner)+' defeated '+party(closest.runner)+' by a margin of '+closest.margin.toFixed(2)+' percentage points.'+(tightCount>1?' Across the country, '+tightCount+' divisions were decided by margins of less than one percentage point.':'')
  const candidate=member||(election.campaign?.polls&&election.leader)||'The local candidate'
  const comparison=previous?.find(x=>x.code===l.winner)
  const delta=comparison&&previous.some(x=>x.code===l.runner)?50+l.margin-comparison.pct:0
@@ -102,6 +108,100 @@ export function report(election,record){
  const action={open:'issued an open how-to-vote card',greens:'reached a preference agreement with the Greens',independent:'reached a preference agreement with an independent',onenation:'reached a preference agreement with One Nation',labor:'reached a preference agreement with Labor',coalition:'reached a preference agreement with the Coalition'}[deal]
  const personal=candidate+(l.winner===side?' won the seat':l.runner===side?' was defeated in the final count':' was eliminated before the final two')+' after receiving '+pct(l.primary[side]||0)+' of first preferences.'+(action?' During the campaign, '+candidate+' '+action+'.':'')+(booth?' The strongest polling booth for '+candidate+' after preferences was '+booth.replace(' · ',' at ')+'.':'')
  return [lead+' '+outcomeText,house,vote,...(plan.minority?[(support+speaker+succession).trim()]:[]),close,local,personal]
+}
+
+export function leadDetails(election,record){
+ const {result:{votes,tpp,names}}=election
+ const {plan,counts:[a,c,g,o],senate,leaderLosses=[]}=record
+ const bits=[]
+ if(!plan.minority&&plan.g===0&&a>94)bits.push('Labor surpassed its 2025 result of 94 seats, setting a new record for a single party in the House of Representatives.')
+ else if(!plan.minority&&plan.g===0)bits.push('It was the first time Labor had won three consecutive federal elections since the Hawke–Keating government.')
+ if(c<43)bits.push('The Coalition fell below its 2025 tally of 43 seats, recording its lowest seat total since the Liberal Party’s formation in 1944.')
+ else if(plan.g===1&&!plan.minority&&c>=90)bits.push('It was the Coalition’s strongest House result since winning 90 seats in 2013.')
+ if((a>=76&&tpp<50)||(c>=76&&tpp>50))bits.push('The incoming government won a House majority despite finishing behind on the national two-party-preferred vote.')
+ const major=(votes.ALP||0)+(votes.COA||0)
+ if(major>0&&major<68.3)bits.push('The combined major-party first-preference vote of '+major.toFixed(2)+'% fell below the 2022 low of 68.3%, while minor parties and independents won '+(100-major).toFixed(2)+'%.')
+ const cross=150-a-c
+ if(cross>=12)bits.push('A '+cross+'-member crossbench was returned to the lower house, including '+g+' Greens and '+o+' One Nation MPs.')
+ const partyName=code=>({ALP:'Labor',COA:'Coalition',GRN:'Greens',ON:'One Nation'}[code]||names[code]||code)
+ for(const loss of leaderLosses){
+  bits.push(loss.name+' ('+loss.role+') lost the seat of '+loss.seat+' to '+partyName(loss.winner)+'.')
+ }
+ const out=[]
+ if(bits.length)out.push(bits.join(' '))
+ if(senate?.length){
+  const govSeats=senate[plan.g]||0,oppSeats=senate[1-plan.g]||0,crossSeats=76-govSeats-oppSeats
+  const govt=plan.g===0?'Labor':'the Coalition',opp=plan.g===0?'the Coalition':'Labor'
+  if(govSeats>=39)out.push('In the Senate, '+govt+' won '+govSeats+' of the 76 seats, securing an outright upper-house majority.')
+  else out.push('In the Senate, '+govt+' held '+govSeats+' of the 76 seats and '+opp+' held '+oppSeats+', leaving the government needing '+(39-govSeats)+' votes from the '+crossSeats+'-member crossbench to pass legislation opposed by the Opposition.')
+ }
+ return out
+}
+
+export function electionNight(election,record){
+ const {result:{tpp}}=election
+ const {plan,counts:[a,c],labor,coalition}=record
+ const winSeats=plan.g===0?a:c
+ const govt=plan.g===0?'Labor':'the Coalition'
+ const loser=plan.g===0?coalition:labor,winner=plan.g===0?labor:coalition
+ if(plan.minority)return 'With neither major grouping reaching the 76-seat threshold on election night, the outcome remained undecided pending formal negotiations with the crossbench.'
+ if(winSeats<=78)return 'Counting in several marginal divisions continued for days after polling day before '+govt+'’s narrow majority was confirmed, with '+winner+' claiming victory only after late postal and declaration votes were tallied.'
+ if(winSeats>=88)return 'With a decisive national swing evident early in the count, television networks projected a '+govt+' victory within hours of polls closing in the eastern states. '+loser+' conceded defeat later that evening.'
+ return 'Counting on election night showed a clear lead for '+govt+' ('+(plan.g===0?tpp:100-tpp).toFixed(2)+'% two-party-preferred), with '+loser+' conceding defeat and '+winner+' claiming victory later that night.'
+}
+
+export function gallagherIndex(votes,counts,totalSeats){
+ if(!totalSeats)return '0.00'
+ const keys=['ALP','COA','GRN','ON']
+ let sum=0,vRest=100,sRest=totalSeats
+ for(const [i,code] of keys.entries()){
+  const vp=votes[code]||0,sp=(counts[i]||0)/totalSeats*100
+  vRest-=vp;sRest-=counts[i]||0
+  sum+=(vp-sp)**2
+ }
+ sum+=(Math.max(0,vRest)-Math.max(0,sRest/totalSeats*100))**2
+ return Math.sqrt(0.5*sum).toFixed(2)
+}
+
+export function endorsementsFor(election){
+ const tpp=election.result.tpp
+ const papers=[
+  ['The Australian','National','News Corp',tpp>=54.5?'Labor':'Coalition'],
+  ['Australian Financial Review','National','Nine Entertainment',tpp>=55?'Labor':'Coalition'],
+  ['The Sydney Morning Herald','Sydney','Nine Entertainment',tpp<=47.5?'Coalition':'Labor'],
+  ['The Age','Melbourne','Nine Entertainment',tpp<=47.5?'Coalition':'Labor'],
+  ['Herald Sun','Melbourne','News Corp',tpp>=56?'Labor':'Coalition'],
+  ['The Daily Telegraph','Sydney','News Corp',tpp>=56?'Labor':'Coalition'],
+  ['The Courier-Mail','Brisbane','News Corp',tpp>=55.5?'Labor':'Coalition'],
+  ['The West Australian','Perth','Seven West Media',tpp>=52?'Labor':'Coalition'],
+  ['Guardian Australia','National','Guardian Media',tpp<=45?'No endorsement':'Labor']
+ ]
+ return papers
+}
+
+export function aftermathDetails(election,record,defeated){
+ const {result:{rows,names}}=election
+ const {plan,counts:[a,c],labor,coalition,leaderLosses=[]}=record
+ const partyName=code=>({ALP:'Labor',COA:'the Coalition',GRN:'the Greens',ON:'One Nation',IND:'an independent'}[code]||names[code]||code)
+ const leaderSection=leaderLosses.map(loss=>({
+  heading:'Defeat of '+loss.name,
+  text:loss.name+', '+loss.role+', was defeated in '+loss.seat+' by '+partyName(loss.winner)+' candidate'+(loss.winnerName?' '+loss.winnerName:'')+', becoming one of the highest-profile casualties of the election.'
+ }))
+ const stateSwings=['NSW','VIC','QLD','WA','SA'].map(st=>{
+  const stRows=rows.filter(r=>r.state===st)
+  const share=stRows.length?stRows.filter(r=>r.winner===(plan.g===0?'ALP':'COA')).length/stRows.length:0
+  return {st,share,n:stRows.length}
+ }).sort((x,y)=>y.share-x.share)
+ const top=stateSwings[0],bot=stateSwings.at(-1)
+ const winSeats=plan.g===0?a:c
+ const loser=plan.g===0?coalition:labor,loserParty=plan.g===0?'the Coalition':'Labor'
+ const reactionBits=[]
+ if(winSeats>=85&&!plan.minority)reactionBits.push('Following the heavy defeat, '+loser+' faced immediate pressure over '+loserParty+'’s leadership and post-election direction.')
+ else if(plan.minority)reactionBits.push('The hung parliament prompted calls within both major parties to review their campaign strategies and relationships with minor parties and independents.')
+ if(top&&bot&&top.n&&bot.n&&top.share!==bot.share)reactionBits.push('Regionally, '+(stateWords[top.st]??top.st)+' delivered the incoming government’s strongest share of seats, while '+(stateWords[bot.st]??bot.st)+' proved more resistant to the national trend.')
+ const beatenCount=defeated.filter(x=>x.name&&x.name!=='—').length
+ if(beatenCount)reactionBits.push('In total, '+beatenCount+' sitting member'+(beatenCount===1?'':'s')+' lost '+(beatenCount===1?'their seat':'their seats')+' to a rival party or independent challenger.')
+ return {leaderSection,reaction:reactionBits.join(' ')}
 }
 
 const stateWords={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'the Australian Capital Territory',NT:'the Northern Territory'}

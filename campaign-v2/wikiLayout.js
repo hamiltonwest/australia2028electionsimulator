@@ -44,7 +44,27 @@ const trend=v=>v>0?mark('Increase','<path d="M5.5 1 10.6 10H.4z" fill="#58c848"/
 const party=(code,text)=>{const g=typeof code==='number'?code:GI(code),name=g===4?'Independent':g>=0?P[g].n:text;return {text:text??name,g:g>=0?g:undefined,link:g>=0?name:text??name}}
 const shortParty=code=>({ALP:'Labor',COA:'Coalition',ON:'One Nation',GRN:'Greens',IND:'Ind.',XEN:'CA'}[code]||code)
 
-function renderElectionText(election,paragraphs,info,defeated){
+function renderBars(parent,title,items){
+ const box=element(parent,'div')
+ box.className='wikiBarCard'
+ element(box,'h4',title)
+ for(const {label,pct,color} of items){
+  const row=element(box,'div')
+  row.className='wikiBarRow'
+  const meta=element(row,'div')
+  meta.className='wikiBarMeta'
+  element(meta,'span',label)
+  element(meta,'span',pct.toFixed(2)+'%')
+  const track=element(row,'div')
+  track.className='wikiBarTrack'
+  const fill=element(track,'div')
+  fill.className='wikiBarFill'
+  fill.style.width=Math.max(0,Math.min(100,pct))+'%'
+  fill.style.background=color
+ }
+}
+
+function renderElectionText(election,paragraphs,info,defeated,record){
  const {result}=election
  const story=document.getElementById('story')
  const references=new Map([
@@ -56,7 +76,8 @@ function renderElectionText(election,paragraphs,info,defeated){
   ['Greens','Australian Greens'],['One Nation',"Pauline Hanson's One Nation"],
   ['two-party-preferred vote','Two-party-preferred vote'],['2025 federal election','2025 Australian federal election'],
   ['preferential voting','Instant-runoff voting'],['single transferable vote','Single transferable vote'],
-  ['Australian Electoral Commission','Australian Electoral Commission']
+  ['Australian Electoral Commission','Australian Electoral Commission'],
+  ['Gallagher index','Gallagher index']
  ])
  for(const name of [S.ldr.Labor,S.ldr.Coalition,info.name]){
   if(name&&DATA.leaders.some(l=>l.name===name))references.set(name,name)
@@ -90,9 +111,20 @@ function renderElectionText(election,paragraphs,info,defeated){
  const [closest,local,candidate]=paragraphs.slice(-3)
  paragraph(lead)
  paragraph(house)
+ if(record)for(const extra of leadDetails(election,record))paragraph(extra)
  heading('background','Background')
  heading('previous','Previous election','h3')
  paragraph('At the 2025 federal election, the Australian Labor Party, led by Anthony Albanese, was returned for a second term. Labor won 94 of the 150 seats in the House of Representatives. The Liberal–National Coalition, led by Peter Dutton, won 43 seats.')
+ heading('timeline','Key dates','h3')
+ const addDates=resultsTable(['Date','Event'],story,' words plain')
+ for(const row of [
+  ['24 March 2028','Dissolution of the 48th Parliament and issue of writs'],
+  ['31 March 2028','Close of electoral rolls'],
+  ['4 April 2028','Close of candidate nominations'],
+  ['17 April 2028','Early voting centres open'],
+  ['29 April 2028','Polling day'],
+  ['26 May 2028','Return of writs']
+ ])addDates(row)
  heading('system','Electoral system')
  paragraph('Members of the House of Representatives were elected from single-member divisions by preferential voting. A party or coalition required 76 seats for an absolute majority.')
  paragraph('Senators were elected by proportional representation using the single transferable vote. Six seats in each state and both seats in each of the two mainland territories were contested.')
@@ -120,10 +152,14 @@ function renderElectionText(election,paragraphs,info,defeated){
    for(const p of election.campaign.polls)line(p.date,p.tpp,p.labor,p.coalition)
    line('Result',result.tpp,R.likeCount[0],R.likeCount[1])
   }
+  heading('endorsements','Newspaper endorsements','h3')
+  const addEndorse=resultsTable(['Newspaper','Publisher','Endorsement'],story,' words plain')
+  for(const [paper,,pub,who] of endorsementsFor(election))addEndorse([paper,pub,who])
  }
  heading('results','Results')
  heading('house','House of Representatives','h3')
  paragraph(vote)
+ if(record)paragraph(electionNight(election,record))
  const addParty=table(['Party','First preferences','Seats','Change'])
  const groups=P.map((_,g)=>g).filter(g=>R.likeCount[g]||DATA.last[g]).sort((a,b)=>R.likeCount[b]-R.likeCount[a]||R.primary[b]-R.primary[a])
  let rest=0
@@ -134,6 +170,15 @@ function renderElectionText(election,paragraphs,info,defeated){
  }
  if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',{text:0,bold:true},{delta:0}])
  addParty(['Total','100.00%',result.rows.length,''])
+ paragraph('The Gallagher index of disproportionality for the House of Representatives result was '+gallagherIndex(result.votes,R.likeCount,result.rows.length)+'.')
+ const bars=element(story,'div')
+ bars.className='wikiBars'
+ renderBars(bars,'Popular vote',groups.slice(0,4).map(g=>({label:P[g].n,pct:R.primary[g]*100,color:col(g)})))
+ renderBars(bars,'Two-party-preferred vote',[
+  {label:'Labor',pct:result.tpp,color:col(0)},
+  {label:'Coalition',pct:100-result.tpp,color:col(1)}
+ ])
+ renderBars(bars,'Parliament seats',groups.filter(g=>R.likeCount[g]>0).slice(0,4).map(g=>({label:P[g].n,pct:R.likeCount[g]/result.rows.length*100,color:col(g)})))
  heading('states','Results by state and territory','h3')
  const addState=table(['State','ALP','L/NP','GRN','ON','Other'])
  for(const state of ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT']){
@@ -159,6 +204,14 @@ function renderElectionText(election,paragraphs,info,defeated){
   for(const row of changes)add([{text:row.name,link:'Division of '+row.name},party(row.previous,shortParty(row.previous)),party(row.winner,shortParty(row.winner)),row.margin.toFixed(2)+'%'])
  }
  paragraph(closest)
+ const tight=[...result.rows].sort((a,b)=>a.margin-b.margin).slice(0,5)
+ if(tight.length){
+  const details=element(story,'details')
+  details.className='seatChanges'
+  element(details,'summary','Five closest divisions')
+  const addTight=table(['Division','Winner','Runner-up','Margin'],details)
+  for(const r of tight)addTight([{text:r.name+' ('+r.state+')',link:'Division of '+r.name},party(r.winner,shortParty(r.winner)),party(r.runner,shortParty(r.runner)),r.margin.toFixed(2)+'%'])
+ }
  heading('division','Division of '+result.local.name,'h3')
  paragraph(local)
  paragraph(candidate)
@@ -170,12 +223,23 @@ function renderElectionText(election,paragraphs,info,defeated){
  const total=R.senCentral.tot
  const largest=Math.max(...total)
  const parties=S2.groups.map((p,i)=>({name:p.n,n:total[i]})).filter(p=>p.n===largest)
- paragraph('Following the half-Senate election, '+new Intl.ListFormat('en-AU').format(parties.map(p=>p.name))+' held '+largest+' of the 76 seats'+(parties.length>1?' each':'')+'. '+(largest<39?'No party or coalition held the 39 seats required for a majority.':''))
+ const govSen=total[R.plan.g]||0,oppSen=total[1-R.plan.g]||0,crossSen=76-govSen-oppSen
+ const senBalance=govSen>=39?' The incoming government secured an outright majority in the upper house.':' The government required '+(39-govSen)+' votes from the '+crossSen+'-member crossbench to pass legislation opposed by '+(R.plan.g===0?'the Coalition':'Labor')+' ('+oppSen+' seats).'
+ paragraph('Following the half-Senate election, '+new Intl.ListFormat('en-AU').format(parties.map(p=>p.name))+' held '+largest+' of the 76 seats'+(parties.length>1?' each':'')+'. '+(largest<39?'No party or coalition held the 39 seats required for a majority.':'')+senBalance)
  const beaten=defeated.filter(x=>x.name&&x.name!=='—')
- if(R.plan.minority||beaten.length)heading('aftermath','Aftermath')
+ const after=record?aftermathDetails(election,record,defeated):{leaderSection:[],reaction:''}
+ if(R.plan.minority||beaten.length||after.leaderSection.length||after.reaction)heading('aftermath','Aftermath')
  if(R.plan.minority){
   heading('formation','Formation of government','h3')
   paragraph(paragraphs[3]+terms(election.asks))
+ }
+ for(const [idx,sec] of after.leaderSection.entries()){
+  heading('leader-loss-'+idx,sec.heading,'h3')
+  paragraph(sec.text)
+ }
+ if(after.reaction){
+  heading('reactions','Reactions and aftermath','h3')
+  paragraph(after.reaction)
  }
  if(beaten.length){
   heading('defeated','Defeated members','h3')

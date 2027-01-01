@@ -1,4 +1,4 @@
-import{r as a,k as y,p as g,j as u,t as w}from"./index-CjL4aRto.js";const L=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
+import{r as a,k as y,p as g,j as u,t as w}from"./index-Dt77_22F.js";const L=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
    Rows 29-31 are copied from Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Australia). */
 const PML={"head": "<tr><th rowspan=\\"2\\" scope=\\"col\\"><abbr title=\\"Number\\">No.</abbr></th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Name<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"3\\" scope=\\"col\\">Term of office</th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Election<br><span style=\\"font-size: 85%;\\">(Parliament)</span></th><th rowspan=\\"2\\" scope=\\"col\\">Seats</th><th rowspan=\\"2\\" scope=\\"col\\">Ministry</th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Deputy Prime Minister<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Monarch(s)</th></tr>", "t1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">29</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Malcolm_Turnbull_PEO_(cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"146\\" src=\\"assets/img/members/malcolm-turnbull-commons.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Malcolm_Turnbull\\" title=\\"Malcolm Turnbull\\">Malcolm Turnbull</a><br><span style=\\"font-size: 85%;\\">(b. 1954)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Wentworth\\" title=\\"Division of Wentworth\\">Wentworth, NSW</a></span></td><td rowspan=\\"2\\">15 September 2015</td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/2018_Liberal_Party_of_Australia_leadership_spills\\" title=\\"2018 Liberal Party of Australia leadership spills\\">24 August 2018</a></td><td rowspan=\\"2\\"><span>2</span><span> </span><span>years, 343</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/44th_Parliament_of_Australia\\" title=\\"44th Parliament of Australia\\">44th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Turnbull_Ministry\\" title=\\"First Turnbull Ministry\\">Turnbull I</a></td></tr>", "t2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2016_Australian_federal_election\\" title=\\"2016 Australian federal election\\">2016</a> (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Turnbull_Ministry\\" title=\\"Second Turnbull Ministry\\">Turnbull II</a></td></tr>", "m1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">30</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Scott_Morrison_portrait_(3x4_cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"133\\" src=\\"assets/img/members/scott-morrison.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Scott_Morrison\\" title=\\"Scott Morrison\\">Scott Morrison</a><br><span style=\\"font-size: 85%;\\">(b. 1968)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Cook\\" title=\\"Division of Cook\\">Cook, NSW</a></span></td><td rowspan=\\"2\\">24 August 2018</td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\"><span>3</span><span> </span><span>years, 272</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Morrison_Ministry\\" title=\\"First Morrison Ministry\\">Morrison I</a></td></tr>", "m2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2019_Australian_federal_election\\" title=\\"2019 Australian federal election\\">2019</a> (<a href=\\"https://en.wikipedia.org/wiki/46th_Parliament_of_Australia\\" title=\\"46th Parliament of Australia\\">46th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Morrison_Ministry\\" title=\\"Second Morrison Ministry\\">Morrison II</a></td></tr>", "a1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">31</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Anthony_Albanese_2026_Portrait.webp\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"125\\" src=\\"assets/img/members/anthony-albanese.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Anthony_Albanese\\" title=\\"Anthony Albanese\\">Anthony Albanese</a><br><span style=\\"font-size: 85%;\\">(b. 1963)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Grayndler\\" title=\\"Division of Grayndler\\">Grayndler, NSW</a></span></td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\">Incumbent</td><td rowspan=\\"2\\"><span>4</span><span> </span><span>years, 199</span><span> </span><span>days</span><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-as_of-52\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>i<span class=\\"cite-bracket\\">]</span></span></a></sup></td><th rowspan=\\"2\\" style=\\"background:#E03A40;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Australian_Labor_Party\\" title=\\"Australian Labor Party\\">Labor</a> <img class=\\"pmico\\" src=\\"assets/img/party-icons/alp.png\\" alt=\\"\\"></td><td><a href=\\"https://en.wikipedia.org/wiki/2022_Australian_federal_election\\" title=\\"2022 Australian federal election\\">2022</a> (<a href=\\"https://en.wikipedia.org/wiki/47th_Parliament_of_Australia\\" title=\\"47th Parliament of Australia\\">47th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/First_Albanese_ministry\\" title=\\"First Albanese ministry\\">Albanese I</a></td></tr>", "a2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2025_Australian_federal_election\\" title=\\"2025 Australian federal election\\">2025</a> (<a href=\\"https://en.wikipedia.org/wiki/48th_Parliament_of_Australia\\" title=\\"48th Parliament of Australia\\">48th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/Second_Albanese_ministry\\" title=\\"Second Albanese ministry\\">Albanese II</a></td><td><a href=\\"https://en.wikipedia.org/wiki/Charles_III\\" title=\\"Charles III\\">Charles III</a><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-54\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>j<span class=\\"cite-bracket\\">]</span></span></a></sup><br><span style=\\"font-size: 85%;\\">r. 2022–present</span></td></tr>", "head2": "<tr><th>Took office</th><th>Left office</th><th>Time in office</th></tr>"};
 (function(){
@@ -3604,22 +3604,28 @@ function report(election,record){
  const party=code=>({COA:'the Coalition',ALP:'Labor',ON:'One Nation',GRN:'the Greens',IND:'an independent'}[code]||names[code]||code)
  const pct=v=>v.toFixed(2)+'%'
  const change=(now,then)=>now===then?'unchanged from 2025':Math.abs(now-then)+(now>then?' more':' fewer')+' than in 2025'
+ const winSeats=plan.g===0?a:c
+ const swing=tpp-tpp25
+ const landslide=!plan.minority&&(winSeats>=88||(winSeats>=82&&Math.abs(swing)>=4.5))
+ const narrow=!plan.minority&&winSeats<=78
  const lead='The 2028 Australian federal election was held on Saturday, 29 April 2028, to elect members of the 49th Parliament of Australia. All 150 seats in the House of Representatives and 40 of the 76 seats in the Senate were contested.'
  const incumbent='The incumbent Australian Labor Party, led by Prime Minister '+labor+(election.took&&side==='ALP'?', who had replaced '+election.took+' in a leadership ballot':'')
- const opposition='the Liberal–National Coalition, led by '+coalition+(election.took&&side==='COA'?', who had replaced '+election.took+' as Liberal leader'  :'')
+ const opposition='the Liberal–National Coalition, led by '+coalition+(election.took&&side==='COA'?', who had replaced '+election.took+' as Liberal leader':'')
  const govt=plan.g===0?'Labor':'The Coalition'
  const outcomeText=plan.minority?'The election resulted in a hung parliament. '+govt+' formed a minority government'+(plan.g===0?' for a third consecutive term.':', ending six years of Labor government.'):
-  plan.g===0?incumbent+', was returned for a third consecutive term, defeating '+opposition+'.':
-  'The Australian Labor Party government of '+labor+' was defeated by '+opposition+'. Labor had held office since 2022.'
+  plan.g===0?incumbent+', was returned for a third consecutive term'+(landslide?' in a landslide':narrow?', narrowly retaining its majority':'')+', defeating '+opposition+'.':
+  'The Australian Labor Party government of '+labor+' was defeated by '+opposition+(landslide?' in a landslide':narrow?' by a narrow margin':'')+'. Labor had held office since 2022.'
  const support=plan.partners.length?' '+govt+' secured confidence and supply from '+agreement(plan,names)+', bringing its support to '+plan.total+' members.':''
  const speaker=plan.speaker?' With the House evenly divided, the election of a Speaker from outside the government bloc gave it a 75–74 advantage on the floor.':''
  const majority=a===76||c===76?' The government won exactly the 76 seats required for a majority.':''
  const succession=pm?replaced?' After '+replaced+' lost their seat, '+pm+' was elected party leader and became prime minister.':' '+pm+(pm===labor?' continued as':' became')+' prime minister.':' The succession to the prime ministership remained unresolved.'
- const house='Labor won '+a+' seats, '+change(a,last[0])+'. The Coalition won '+c+', '+change(c,last[1])+'. Of the '+(150-a-c)+' seats won outside the two major groups, '+g+' went to the Greens and '+o+' to One Nation.'+majority+(plan.minority?'':succession)
- const swing=tpp-tpp25
+ const otherCross=150-a-c-g-o
+ const crossTail=otherCross>0?', with '+otherCross+' won by independents and minor parties':''
+ const house='Labor won '+a+' seats, '+change(a,last[0])+'. The Coalition won '+c+', '+change(c,last[1])+'. Of the '+(150-a-c)+' seats won outside the two major groups, '+g+' went to the Greens and '+o+' to One Nation'+crossTail+'.'+majority+(plan.minority?'':succession)
  const vote='On first preferences, Labor received '+pct(votes.ALP||0)+' of the national vote and the Coalition received '+pct(votes.COA||0)+'. After the distribution of preferences, Labor recorded '+pct(tpp)+' of the national two-party-preferred vote'+(Math.abs(swing)<.005?', unchanged from 2025.':', a swing of '+Math.abs(swing).toFixed(2)+' percentage points towards '+(swing>0?'Labor':'the Coalition')+' since 2025.')+((a>=76&&tpp<50)||(c>=76&&tpp>50)?' The party grouping with a majority of seats received less than half of the two-party-preferred vote.':'')
  const closest=rows.reduce((x,y)=>x.margin<y.margin?x:y)
- const close='The closest contest was in '+closest.name+' ('+closest.state+'), where '+party(closest.winner)+' defeated '+party(closest.runner)+' by a margin of '+closest.margin.toFixed(2)+' percentage points.'
+ const tightCount=rows.filter(r=>r.margin<1).length
+ const close='The closest contest was in '+closest.name+' ('+closest.state+'), where '+party(closest.winner)+' defeated '+party(closest.runner)+' by a margin of '+closest.margin.toFixed(2)+' percentage points.'+(tightCount>1?' Across the country, '+tightCount+' divisions were decided by margins of less than one percentage point.':'')
  const candidate=member||(election.campaign?.polls&&election.leader)||'The local candidate'
  const comparison=previous?.find(x=>x.code===l.winner)
  const delta=comparison&&previous.some(x=>x.code===l.runner)?50+l.margin-comparison.pct:0
@@ -3627,6 +3633,100 @@ function report(election,record){
  const action={open:'issued an open how-to-vote card',greens:'reached a preference agreement with the Greens',independent:'reached a preference agreement with an independent',onenation:'reached a preference agreement with One Nation',labor:'reached a preference agreement with Labor',coalition:'reached a preference agreement with the Coalition'}[deal]
  const personal=candidate+(l.winner===side?' won the seat':l.runner===side?' was defeated in the final count':' was eliminated before the final two')+' after receiving '+pct(l.primary[side]||0)+' of first preferences.'+(action?' During the campaign, '+candidate+' '+action+'.':'')+(booth?' The strongest polling booth for '+candidate+' after preferences was '+booth.replace(' · ',' at ')+'.':'')
  return [lead+' '+outcomeText,house,vote,...(plan.minority?[(support+speaker+succession).trim()]:[]),close,local,personal]
+}
+
+function leadDetails(election,record){
+ const {result:{votes,tpp,names}}=election
+ const {plan,counts:[a,c,g,o],senate,leaderLosses=[]}=record
+ const bits=[]
+ if(!plan.minority&&plan.g===0&&a>94)bits.push('Labor surpassed its 2025 result of 94 seats, setting a new record for a single party in the House of Representatives.')
+ else if(!plan.minority&&plan.g===0)bits.push('It was the first time Labor had won three consecutive federal elections since the Hawke–Keating government.')
+ if(c<43)bits.push('The Coalition fell below its 2025 tally of 43 seats, recording its lowest seat total since the Liberal Party’s formation in 1944.')
+ else if(plan.g===1&&!plan.minority&&c>=90)bits.push('It was the Coalition’s strongest House result since winning 90 seats in 2013.')
+ if((a>=76&&tpp<50)||(c>=76&&tpp>50))bits.push('The incoming government won a House majority despite finishing behind on the national two-party-preferred vote.')
+ const major=(votes.ALP||0)+(votes.COA||0)
+ if(major>0&&major<68.3)bits.push('The combined major-party first-preference vote of '+major.toFixed(2)+'% fell below the 2022 low of 68.3%, while minor parties and independents won '+(100-major).toFixed(2)+'%.')
+ const cross=150-a-c
+ if(cross>=12)bits.push('A '+cross+'-member crossbench was returned to the lower house, including '+g+' Greens and '+o+' One Nation MPs.')
+ const partyName=code=>({ALP:'Labor',COA:'Coalition',GRN:'Greens',ON:'One Nation'}[code]||names[code]||code)
+ for(const loss of leaderLosses){
+  bits.push(loss.name+' ('+loss.role+') lost the seat of '+loss.seat+' to '+partyName(loss.winner)+'.')
+ }
+ const out=[]
+ if(bits.length)out.push(bits.join(' '))
+ if(senate?.length){
+  const govSeats=senate[plan.g]||0,oppSeats=senate[1-plan.g]||0,crossSeats=76-govSeats-oppSeats
+  const govt=plan.g===0?'Labor':'the Coalition',opp=plan.g===0?'the Coalition':'Labor'
+  if(govSeats>=39)out.push('In the Senate, '+govt+' won '+govSeats+' of the 76 seats, securing an outright upper-house majority.')
+  else out.push('In the Senate, '+govt+' held '+govSeats+' of the 76 seats and '+opp+' held '+oppSeats+', leaving the government needing '+(39-govSeats)+' votes from the '+crossSeats+'-member crossbench to pass legislation opposed by the Opposition.')
+ }
+ return out
+}
+
+function electionNight(election,record){
+ const {result:{tpp}}=election
+ const {plan,counts:[a,c],labor,coalition}=record
+ const winSeats=plan.g===0?a:c
+ const govt=plan.g===0?'Labor':'the Coalition'
+ const loser=plan.g===0?coalition:labor,winner=plan.g===0?labor:coalition
+ if(plan.minority)return 'With neither major grouping reaching the 76-seat threshold on election night, the outcome remained undecided pending formal negotiations with the crossbench.'
+ if(winSeats<=78)return 'Counting in several marginal divisions continued for days after polling day before '+govt+'’s narrow majority was confirmed, with '+winner+' claiming victory only after late postal and declaration votes were tallied.'
+ if(winSeats>=88)return 'With a decisive national swing evident early in the count, television networks projected a '+govt+' victory within hours of polls closing in the eastern states. '+loser+' conceded defeat later that evening.'
+ return 'Counting on election night showed a clear lead for '+govt+' ('+(plan.g===0?tpp:100-tpp).toFixed(2)+'% two-party-preferred), with '+loser+' conceding defeat and '+winner+' claiming victory later that night.'
+}
+
+function gallagherIndex(votes,counts,totalSeats){
+ if(!totalSeats)return '0.00'
+ const keys=['ALP','COA','GRN','ON']
+ let sum=0,vRest=100,sRest=totalSeats
+ for(const [i,code] of keys.entries()){
+  const vp=votes[code]||0,sp=(counts[i]||0)/totalSeats*100
+  vRest-=vp;sRest-=counts[i]||0
+  sum+=(vp-sp)**2
+ }
+ sum+=(Math.max(0,vRest)-Math.max(0,sRest/totalSeats*100))**2
+ return Math.sqrt(0.5*sum).toFixed(2)
+}
+
+function endorsementsFor(election){
+ const tpp=election.result.tpp
+ const papers=[
+  ['The Australian','National','News Corp',tpp>=54.5?'Labor':'Coalition'],
+  ['Australian Financial Review','National','Nine Entertainment',tpp>=55?'Labor':'Coalition'],
+  ['The Sydney Morning Herald','Sydney','Nine Entertainment',tpp<=47.5?'Coalition':'Labor'],
+  ['The Age','Melbourne','Nine Entertainment',tpp<=47.5?'Coalition':'Labor'],
+  ['Herald Sun','Melbourne','News Corp',tpp>=56?'Labor':'Coalition'],
+  ['The Daily Telegraph','Sydney','News Corp',tpp>=56?'Labor':'Coalition'],
+  ['The Courier-Mail','Brisbane','News Corp',tpp>=55.5?'Labor':'Coalition'],
+  ['The West Australian','Perth','Seven West Media',tpp>=52?'Labor':'Coalition'],
+  ['Guardian Australia','National','Guardian Media',tpp<=45?'No endorsement':'Labor']
+ ]
+ return papers
+}
+
+function aftermathDetails(election,record,defeated){
+ const {result:{rows,names}}=election
+ const {plan,counts:[a,c],labor,coalition,leaderLosses=[]}=record
+ const partyName=code=>({ALP:'Labor',COA:'the Coalition',GRN:'the Greens',ON:'One Nation',IND:'an independent'}[code]||names[code]||code)
+ const leaderSection=leaderLosses.map(loss=>({
+  heading:'Defeat of '+loss.name,
+  text:loss.name+', '+loss.role+', was defeated in '+loss.seat+' by '+partyName(loss.winner)+' candidate'+(loss.winnerName?' '+loss.winnerName:'')+', becoming one of the highest-profile casualties of the election.'
+ }))
+ const stateSwings=['NSW','VIC','QLD','WA','SA'].map(st=>{
+  const stRows=rows.filter(r=>r.state===st)
+  const share=stRows.length?stRows.filter(r=>r.winner===(plan.g===0?'ALP':'COA')).length/stRows.length:0
+  return {st,share,n:stRows.length}
+ }).sort((x,y)=>y.share-x.share)
+ const top=stateSwings[0],bot=stateSwings.at(-1)
+ const winSeats=plan.g===0?a:c
+ const loser=plan.g===0?coalition:labor,loserParty=plan.g===0?'the Coalition':'Labor'
+ const reactionBits=[]
+ if(winSeats>=85&&!plan.minority)reactionBits.push('Following the heavy defeat, '+loser+' faced immediate pressure over '+loserParty+'’s leadership and post-election direction.')
+ else if(plan.minority)reactionBits.push('The hung parliament prompted calls within both major parties to review their campaign strategies and relationships with minor parties and independents.')
+ if(top&&bot&&top.n&&bot.n&&top.share!==bot.share)reactionBits.push('Regionally, '+(stateWords[top.st]??top.st)+' delivered the incoming government’s strongest share of seats, while '+(stateWords[bot.st]??bot.st)+' proved more resistant to the national trend.')
+ const beatenCount=defeated.filter(x=>x.name&&x.name!=='—').length
+ if(beatenCount)reactionBits.push('In total, '+beatenCount+' sitting member'+(beatenCount===1?'':'s')+' lost '+(beatenCount===1?'their seat':'their seats')+' to a rival party or independent challenger.')
+ return {leaderSection,reaction:reactionBits.join(' ')}
 }
 
 const stateWords={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'the Australian Capital Territory',NT:'the Northern Territory'}
@@ -3715,7 +3815,27 @@ const trend=v=>v>0?mark('Increase','<path d="M5.5 1 10.6 10H.4z" fill="#58c848"/
 const party=(code,text)=>{const g=typeof code==='number'?code:GI(code),name=g===4?'Independent':g>=0?P[g].n:text;return {text:text??name,g:g>=0?g:undefined,link:g>=0?name:text??name}}
 const shortParty=code=>({ALP:'Labor',COA:'Coalition',ON:'One Nation',GRN:'Greens',IND:'Ind.',XEN:'CA'}[code]||code)
 
-function renderElectionText(election,paragraphs,info,defeated){
+function renderBars(parent,title,items){
+ const box=element(parent,'div')
+ box.className='wikiBarCard'
+ element(box,'h4',title)
+ for(const {label,pct,color} of items){
+  const row=element(box,'div')
+  row.className='wikiBarRow'
+  const meta=element(row,'div')
+  meta.className='wikiBarMeta'
+  element(meta,'span',label)
+  element(meta,'span',pct.toFixed(2)+'%')
+  const track=element(row,'div')
+  track.className='wikiBarTrack'
+  const fill=element(track,'div')
+  fill.className='wikiBarFill'
+  fill.style.width=Math.max(0,Math.min(100,pct))+'%'
+  fill.style.background=color
+ }
+}
+
+function renderElectionText(election,paragraphs,info,defeated,record){
  const {result}=election
  const story=document.getElementById('story')
  const references=new Map([
@@ -3727,7 +3847,8 @@ function renderElectionText(election,paragraphs,info,defeated){
   ['Greens','Australian Greens'],['One Nation',"Pauline Hanson's One Nation"],
   ['two-party-preferred vote','Two-party-preferred vote'],['2025 federal election','2025 Australian federal election'],
   ['preferential voting','Instant-runoff voting'],['single transferable vote','Single transferable vote'],
-  ['Australian Electoral Commission','Australian Electoral Commission']
+  ['Australian Electoral Commission','Australian Electoral Commission'],
+  ['Gallagher index','Gallagher index']
  ])
  for(const name of [S.ldr.Labor,S.ldr.Coalition,info.name]){
   if(name&&DATA.leaders.some(l=>l.name===name))references.set(name,name)
@@ -3761,9 +3882,20 @@ function renderElectionText(election,paragraphs,info,defeated){
  const [closest,local,candidate]=paragraphs.slice(-3)
  paragraph(lead)
  paragraph(house)
+ if(record)for(const extra of leadDetails(election,record))paragraph(extra)
  heading('background','Background')
  heading('previous','Previous election','h3')
  paragraph('At the 2025 federal election, the Australian Labor Party, led by Anthony Albanese, was returned for a second term. Labor won 94 of the 150 seats in the House of Representatives. The Liberal–National Coalition, led by Peter Dutton, won 43 seats.')
+ heading('timeline','Key dates','h3')
+ const addDates=resultsTable(['Date','Event'],story,' words plain')
+ for(const row of [
+  ['24 March 2028','Dissolution of the 48th Parliament and issue of writs'],
+  ['31 March 2028','Close of electoral rolls'],
+  ['4 April 2028','Close of candidate nominations'],
+  ['17 April 2028','Early voting centres open'],
+  ['29 April 2028','Polling day'],
+  ['26 May 2028','Return of writs']
+ ])addDates(row)
  heading('system','Electoral system')
  paragraph('Members of the House of Representatives were elected from single-member divisions by preferential voting. A party or coalition required 76 seats for an absolute majority.')
  paragraph('Senators were elected by proportional representation using the single transferable vote. Six seats in each state and both seats in each of the two mainland territories were contested.')
@@ -3791,10 +3923,14 @@ function renderElectionText(election,paragraphs,info,defeated){
    for(const p of election.campaign.polls)line(p.date,p.tpp,p.labor,p.coalition)
    line('Result',result.tpp,R.likeCount[0],R.likeCount[1])
   }
+  heading('endorsements','Newspaper endorsements','h3')
+  const addEndorse=resultsTable(['Newspaper','Publisher','Endorsement'],story,' words plain')
+  for(const [paper,,pub,who] of endorsementsFor(election))addEndorse([paper,pub,who])
  }
  heading('results','Results')
  heading('house','House of Representatives','h3')
  paragraph(vote)
+ if(record)paragraph(electionNight(election,record))
  const addParty=table(['Party','First preferences','Seats','Change'])
  const groups=P.map((_,g)=>g).filter(g=>R.likeCount[g]||DATA.last[g]).sort((a,b)=>R.likeCount[b]-R.likeCount[a]||R.primary[b]-R.primary[a])
  let rest=0
@@ -3805,6 +3941,15 @@ function renderElectionText(election,paragraphs,info,defeated){
  }
  if(rest<.99995)addParty(['Other parties',((1-rest)*100).toFixed(2)+'%',{text:0,bold:true},{delta:0}])
  addParty(['Total','100.00%',result.rows.length,''])
+ paragraph('The Gallagher index of disproportionality for the House of Representatives result was '+gallagherIndex(result.votes,R.likeCount,result.rows.length)+'.')
+ const bars=element(story,'div')
+ bars.className='wikiBars'
+ renderBars(bars,'Popular vote',groups.slice(0,4).map(g=>({label:P[g].n,pct:R.primary[g]*100,color:col(g)})))
+ renderBars(bars,'Two-party-preferred vote',[
+  {label:'Labor',pct:result.tpp,color:col(0)},
+  {label:'Coalition',pct:100-result.tpp,color:col(1)}
+ ])
+ renderBars(bars,'Parliament seats',groups.filter(g=>R.likeCount[g]>0).slice(0,4).map(g=>({label:P[g].n,pct:R.likeCount[g]/result.rows.length*100,color:col(g)})))
  heading('states','Results by state and territory','h3')
  const addState=table(['State','ALP','L/NP','GRN','ON','Other'])
  for(const state of ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT']){
@@ -3830,6 +3975,14 @@ function renderElectionText(election,paragraphs,info,defeated){
   for(const row of changes)add([{text:row.name,link:'Division of '+row.name},party(row.previous,shortParty(row.previous)),party(row.winner,shortParty(row.winner)),row.margin.toFixed(2)+'%'])
  }
  paragraph(closest)
+ const tight=[...result.rows].sort((a,b)=>a.margin-b.margin).slice(0,5)
+ if(tight.length){
+  const details=element(story,'details')
+  details.className='seatChanges'
+  element(details,'summary','Five closest divisions')
+  const addTight=table(['Division','Winner','Runner-up','Margin'],details)
+  for(const r of tight)addTight([{text:r.name+' ('+r.state+')',link:'Division of '+r.name},party(r.winner,shortParty(r.winner)),party(r.runner,shortParty(r.runner)),r.margin.toFixed(2)+'%'])
+ }
  heading('division','Division of '+result.local.name,'h3')
  paragraph(local)
  paragraph(candidate)
@@ -3841,12 +3994,23 @@ function renderElectionText(election,paragraphs,info,defeated){
  const total=R.senCentral.tot
  const largest=Math.max(...total)
  const parties=S2.groups.map((p,i)=>({name:p.n,n:total[i]})).filter(p=>p.n===largest)
- paragraph('Following the half-Senate election, '+new Intl.ListFormat('en-AU').format(parties.map(p=>p.name))+' held '+largest+' of the 76 seats'+(parties.length>1?' each':'')+'. '+(largest<39?'No party or coalition held the 39 seats required for a majority.':''))
+ const govSen=total[R.plan.g]||0,oppSen=total[1-R.plan.g]||0,crossSen=76-govSen-oppSen
+ const senBalance=govSen>=39?' The incoming government secured an outright majority in the upper house.':' The government required '+(39-govSen)+' votes from the '+crossSen+'-member crossbench to pass legislation opposed by '+(R.plan.g===0?'the Coalition':'Labor')+' ('+oppSen+' seats).'
+ paragraph('Following the half-Senate election, '+new Intl.ListFormat('en-AU').format(parties.map(p=>p.name))+' held '+largest+' of the 76 seats'+(parties.length>1?' each':'')+'. '+(largest<39?'No party or coalition held the 39 seats required for a majority.':'')+senBalance)
  const beaten=defeated.filter(x=>x.name&&x.name!=='—')
- if(R.plan.minority||beaten.length)heading('aftermath','Aftermath')
+ const after=record?aftermathDetails(election,record,defeated):{leaderSection:[],reaction:''}
+ if(R.plan.minority||beaten.length||after.leaderSection.length||after.reaction)heading('aftermath','Aftermath')
  if(R.plan.minority){
   heading('formation','Formation of government','h3')
   paragraph(paragraphs[3]+terms(election.asks))
+ }
+ for(const [idx,sec] of after.leaderSection.entries()){
+  heading('leader-loss-'+idx,sec.heading,'h3')
+  paragraph(sec.text)
+ }
+ if(after.reaction){
+  heading('reactions','Reactions and aftermath','h3')
+  paragraph(after.reaction)
  }
  if(beaten.length){
   heading('defeated','Defeated members','h3')
@@ -4087,6 +4251,31 @@ window.readElection=(election,version,archive)=>{
  window.shownElection={...election,plan:R.plan}
  const defeated=D.seats.flatMap((s,i)=>R.likely[i]!==gOf(s)?[{name:HELDBY[s.n]||s.mem,seat:s.n,winner:election.result.rows.find(row=>row.name===s.n).winner,from:gOf(s)}]:[])
  info.lost=[...new Set([...info.lost,...defeated.map(x=>x.name)])].filter(n=>n&&n!=='—'&&!retained.has(n))
+ const lostSet=new Set(info.lost)
+ const leaderRoles=[[S.ldr.Labor,'Prime Minister'],[S.ldr.Coalition,'Leader of the Opposition'],[S.ldr.Greens,'Greens leader'],[S.ldr['One Nation'],'One Nation leader']]
+ const leaderLosses=leaderRoles.flatMap(([name,role])=>{
+  if(!name||!lostSet.has(name))return []
+  const hit=defeated.find(d=>d.name===name)
+  const cand=DATA.leaders.find(l=>l.name===name)
+  const seat=hit?.seat||cand?.seat?.split(' (')[0]
+  if(!seat)return []
+  const row=election.result.rows.find(r=>r.name===seat)
+  return [{name,role,seat,winner:hit?.winner||row?.winner||'',winnerName:row?.winnerName||''}]
+ })
+ if(leaderLosses.length){
+  for(const tr of document.querySelectorAll('#box table.wpib tr')){
+   const head=tr.querySelector('th')?.textContent?.trim()
+   if(head!=="Leader's seat"&&head!=='Leader’s seat')continue
+   for(const td of tr.querySelectorAll('td')){
+    if(leaderLosses.some(l=>td.textContent.includes(l.seat))&&!td.querySelector('.wlost')){
+     const note=document.createElement('span')
+     note.className='wlost'
+     note.textContent=' (lost seat)'
+     td.append(note)
+    }
+   }
+  }
+ }
  const senator=info.chamber==='sen'&&SENBY[info.name]
  const lostSenate=senator&&!senFate(senator).cont&&!senFate(senator).hold
  const plan=R.plan
@@ -4119,8 +4308,9 @@ window.readElection=(election,version,archive)=>{
  }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
- const paragraphs=report(election,{plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
- renderElectionText(election,paragraphs,info,defeated)
+ const record={plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name,senate:R.senCentral.tot,leaderLosses}
+ const paragraphs=report(election,record)
+ renderElectionText(election,paragraphs,info,defeated,record)
  document.getElementById('future').innerHTML=pending?'The incoming prime minister had yet to be confirmed.':window.pmListHTML(info)
  renderPast(archive)
  setupContents()
@@ -4230,6 +4420,7 @@ window.readElection=(election,version,archive)=>{
 
 #reader .resultsTable.words td{text-align:left}
 #reader .resultsTable.words tbody th{white-space:nowrap}
+@media(max-width:600px){#reader .resultsTable.words tbody th{white-space:normal}}
 #pastNote{margin:0 0 10px;padding:8px 12px;background:#f8f9fa;border:1px solid var(--rule);font-size:14px}
 #pastNote[hidden]{display:none}
 #reader :is(.pastList,#pastNote) button{font:600 14px/1.2 sans-serif;color:var(--link);background:#fff;border:1px solid var(--rule);border-radius:2px;padding:0 12px;min-height:36px;cursor:pointer}
@@ -4255,6 +4446,14 @@ window.readElection=(election,version,archive)=>{
 /* The sandbox draws a second line for its sticky header. The article scrolls as one page, so one line is enough. */
 #reader .pmlist table.pmt tbody tr th{position:static!important;box-shadow:none!important}
 .wikiView[hidden]{display:none}#reader .wikiView>.wikiHeader{margin-top:0}
+#reader .wlost{display:block;font-size:12px;color:#54595d}
+#reader .wikiBars{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:1em 0}
+#reader .wikiBarCard{background:#f8f9fa;border:1px solid var(--rule);padding:10px 12px}
+#reader .wikiBarCard h4{margin:0 0 8px;font:bold 14px/1.3 sans-serif;color:#202122;text-align:center}
+#reader .wikiBarRow{margin:6px 0}
+#reader .wikiBarMeta{display:flex;justify-content:space-between;gap:8px;font:13px/1.3 sans-serif;color:#202122;margin-bottom:2px;font-variant-numeric:tabular-nums}
+#reader .wikiBarTrack{height:12px;background:#eaecf0;border:1px solid #c8ccd1;overflow:hidden}
+#reader .wikiBarFill{height:100%}
 `;function i(e,t){return`<header class="wikiHeader">
  <div class="titleBar"><details class="contentsMenu"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3M3 12h3M3 19h3M9 5h12M9 12h12M9 19h12" stroke="currentColor" stroke-width="2"/></svg></summary><div class="readerMenu"><strong>Contents</strong></div></details>
  <h1 id="${e}">${t}</h1></div>

@@ -63,6 +63,31 @@ window.readElection=(election,version,archive)=>{
  window.shownElection={...election,plan:R.plan}
  const defeated=D.seats.flatMap((s,i)=>R.likely[i]!==gOf(s)?[{name:HELDBY[s.n]||s.mem,seat:s.n,winner:election.result.rows.find(row=>row.name===s.n).winner,from:gOf(s)}]:[])
  info.lost=[...new Set([...info.lost,...defeated.map(x=>x.name)])].filter(n=>n&&n!=='—'&&!retained.has(n))
+ const lostSet=new Set(info.lost)
+ const leaderRoles=[[S.ldr.Labor,'Prime Minister'],[S.ldr.Coalition,'Leader of the Opposition'],[S.ldr.Greens,'Greens leader'],[S.ldr['One Nation'],'One Nation leader']]
+ const leaderLosses=leaderRoles.flatMap(([name,role])=>{
+  if(!name||!lostSet.has(name))return []
+  const hit=defeated.find(d=>d.name===name)
+  const cand=DATA.leaders.find(l=>l.name===name)
+  const seat=hit?.seat||cand?.seat?.split(' (')[0]
+  if(!seat)return []
+  const row=election.result.rows.find(r=>r.name===seat)
+  return [{name,role,seat,winner:hit?.winner||row?.winner||'',winnerName:row?.winnerName||''}]
+ })
+ if(leaderLosses.length){
+  for(const tr of document.querySelectorAll('#box table.wpib tr')){
+   const head=tr.querySelector('th')?.textContent?.trim()
+   if(head!=="Leader's seat"&&head!=='Leader’s seat')continue
+   for(const td of tr.querySelectorAll('td')){
+    if(leaderLosses.some(l=>td.textContent.includes(l.seat))&&!td.querySelector('.wlost')){
+     const note=document.createElement('span')
+     note.className='wlost'
+     note.textContent=' (lost seat)'
+     td.append(note)
+    }
+   }
+  }
+ }
  const senator=info.chamber==='sen'&&SENBY[info.name]
  const lostSenate=senator&&!senFate(senator).cont&&!senFate(senator).hold
  const plan=R.plan
@@ -95,8 +120,9 @@ window.readElection=(election,version,archive)=>{
  }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
- const paragraphs=report(election,{plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
- renderElectionText(election,paragraphs,info,defeated)
+ const record={plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name,senate:R.senCentral.tot,leaderLosses}
+ const paragraphs=report(election,record)
+ renderElectionText(election,paragraphs,info,defeated,record)
  document.getElementById('future').innerHTML=pending?'The incoming prime minister had yet to be confirmed.':window.pmListHTML(info)
  renderPast(archive)
  setupContents()

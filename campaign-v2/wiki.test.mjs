@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {formation,report,successor,agreement,campaignStory,terms,compare} from './wikiStory.js'
+import {formation,report,successor,agreement,campaignStory,terms,compare,leadDetails,electionNight,gallagherIndex,endorsementsFor,aftermathDetails} from './wikiStory.js'
 import {coverageOf} from './wikiCoverage.ts'
 import {keep,pastElections} from './wikiArchive.ts'
 
@@ -83,4 +83,32 @@ test('Finished campaigns are kept once, newest first, and survive a full store',
  room=data.length/3;keep(store,make(99));assert.equal(pastElections(store)[0].election.seed,99)
  data='{broken';assert.deepEqual(pastElections(store),[])
  assert.equal(compare(make(1).result,{rows:make(1).result.rows.map((r,i)=>i?r:{...r,winner:'ON'})}).length,1)
+})
+test('Lead details, election night, Gallagher index, endorsements and aftermath handle varied outcomes',()=>{
+ const rows=[
+  {name:'Dickson',state:'QLD',winner:'ALP',runner:'COA',margin:1.2},
+  {name:'Corio',state:'VIC',winner:'ALP',runner:'COA',margin:8.4},
+  {name:'Curtin',state:'WA',winner:'COA',runner:'IND',margin:0.4}
+ ]
+ const election={result:{votes:{ALP:36,COA:30,GRN:14,ON:8},tpp:55.5,rows,names:{}}}
+ const record={
+  plan:{g:0,minority:false,partners:[]},
+  counts:[96,38,8,2],
+  senate:[28,30,12,4,2],
+  labor:'Anthony Albanese',
+  coalition:'Peter Dutton',
+  leaderLosses:[{name:'Peter Dutton',role:'Leader of the Opposition',seat:'Dickson',winner:'ALP',winnerName:'Ali France'}]
+ }
+ const lead=leadDetails(election,record).join(' ')
+ assert.match(lead,/surpassed its 2025 result of 94 seats/)
+ assert.match(lead,/lowest seat total since the Liberal Party/)
+ assert.match(lead,/below the 2022 low of 68\.3%/)
+ assert.match(lead,/Peter Dutton \(Leader of the Opposition\) lost the seat of Dickson/)
+ assert.match(lead,/needing 11 votes from the 18-member crossbench/)
+ assert.match(electionNight(election,record),/projected a Labor victory within hours/)
+ assert.ok(Number(gallagherIndex(election.result.votes,record.counts,150))>0)
+ assert.equal(endorsementsFor(election).length,9)
+ const after=aftermathDetails(election,record,[{name:'Peter Dutton',seat:'Dickson',winner:'ALP',from:1}])
+ assert.equal(after.leaderSection[0].heading,'Defeat of Peter Dutton')
+ assert.match(after.reaction,/immediate pressure/)
 })
