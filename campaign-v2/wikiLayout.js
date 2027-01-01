@@ -194,7 +194,8 @@ function renderElectionText(election,paragraphs,info,defeated,record){
  paragraph('The Gallagher index of disproportionality for the House of Representatives result was '+gallagherIndex(result.votes,R.likeCount,result.rows.length)+'.')
  const bars=element(story,'div')
  bars.className='wikiBars'
- renderBars(bars,'Popular vote',groups.slice(0,4).map(g=>({label:P[g].n,pct:R.primary[g]*100,color:col(g)})))
+ const byVote=[...groups].sort((a,b)=>R.primary[b]-R.primary[a])
+ renderBars(bars,'Popular vote',byVote.slice(0,4).map(g=>({label:P[g].n,pct:R.primary[g]*100,color:col(g)})))
  renderBars(bars,'Two-party-preferred vote',[
   {label:'Labor',pct:result.tpp,color:col(0)},
   {label:'Coalition',pct:100-result.tpp,color:col(1)}
